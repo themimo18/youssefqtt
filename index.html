@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Youssefqtt — High Probability QT Forecast</title>
+  <title>Youssefqtt — High Probability QT Forecast &amp; Weekly Heatmap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root, [data-theme="dark"] {
       --bg: #08090b;
-      --header-bg: rgba(8, 9, 11, 0.9);
+      --header-bg: rgba(8, 9, 11, 0.92);
       --surface: #101216;
       --surface-hover: #171b22;
-      --card-bg: rgba(16, 18, 22, 0.84);
+      --card-bg: rgba(16, 18, 22, 0.86);
       --chip-bg: rgba(255, 255, 255, 0.03);
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.18);
@@ -34,7 +34,8 @@
 
       --neon: #00ff9d;
       --neon-bg: rgba(0, 255, 157, 0.12);
-      --neon-border: rgba(0, 255, 157, 0.5);
+      --neon-bg-soft: rgba(0, 255, 157, 0.06);
+      --neon-border: rgba(0, 255, 157, 0.52);
       --neon-txt: #00ff9d;
 
       --live-bg: rgba(74, 163, 102, 0.14);
@@ -58,15 +59,20 @@
       --mixed-border: rgba(77, 130, 214, 0.38);
 
       --neutral-bg: rgba(255, 255, 255, 0.04);
+      --heat-high-bg: rgba(59, 141, 86, 0.16);
+      --heat-high-border: rgba(74, 163, 102, 0.42);
+      --heat-med-bg: rgba(69, 119, 201, 0.13);
+      --heat-med-border: rgba(77, 130, 214, 0.34);
+      --heat-low-bg: rgba(255, 255, 255, 0.02);
       color-scheme: dark;
     }
 
     [data-theme="light"] {
       --bg: #f5f6f8;
-      --header-bg: rgba(245, 246, 248, 0.92);
+      --header-bg: rgba(245, 246, 248, 0.94);
       --surface: #ffffff;
       --surface-hover: #f8fafc;
-      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-bg: rgba(255, 255, 255, 0.94);
       --chip-bg: #ffffff;
       --border: rgba(15, 23, 42, 0.1);
       --border-strong: rgba(15, 23, 42, 0.25);
@@ -86,8 +92,9 @@
       --fri-bg: #d97706;
 
       --neon: #00c471;
-      --neon-bg: rgba(0, 196, 113, 0.12);
-      --neon-border: rgba(0, 196, 113, 0.52);
+      --neon-bg: rgba(0, 196, 113, 0.14);
+      --neon-bg-soft: rgba(0, 196, 113, 0.07);
+      --neon-border: rgba(0, 196, 113, 0.58);
       --neon-txt: #047857;
 
       --live-bg: rgba(22, 163, 74, 0.1);
@@ -111,6 +118,11 @@
       --mixed-border: rgba(37, 99, 235, 0.35);
 
       --neutral-bg: rgba(15, 23, 42, 0.04);
+      --heat-high-bg: rgba(22, 163, 74, 0.09);
+      --heat-high-border: rgba(22, 163, 74, 0.34);
+      --heat-med-bg: rgba(37, 99, 235, 0.08);
+      --heat-med-border: rgba(37, 99, 235, 0.28);
+      --heat-low-bg: rgba(15, 23, 42, 0.02);
       color-scheme: light;
     }
 
@@ -147,10 +159,17 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      padding: 15px 32px;
+      padding: 14px 32px;
       border-bottom: 1px solid var(--border);
       background: var(--header-bg);
       backdrop-filter: blur(10px);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
     }
 
     .brand { display: flex; flex-direction: column; gap: 2px; }
@@ -168,9 +187,39 @@
     .brand-sub {
       font-family: 'JetBrains Mono', monospace;
       font-size: 9.5px;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.22em;
       color: var(--muted);
       text-transform: uppercase;
+    }
+
+    .page-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .page-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .page-tab:hover { color: var(--text); }
+
+    .page-tab.active {
+      background: var(--neon-bg);
+      color: var(--neon-txt);
+      font-weight: 600;
     }
 
     .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
@@ -189,7 +238,7 @@
       color: var(--muted);
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-      padding: 6px 11px;
+      padding: 6px 10px;
       cursor: pointer;
       transition: all 0.16s ease;
     }
@@ -271,13 +320,15 @@
       z-index: 5;
       flex: 1;
       width: 100%;
-      max-width: 1340px;
+      max-width: 1360px;
       margin: 0 auto;
       padding: 20px 32px 36px;
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
+
+    .hidden { display: none !important; }
 
     .hero-grid {
       display: grid;
@@ -295,13 +346,7 @@
       user-select: none;
     }
 
-    #qtWheel {
-      width: 100%;
-      height: 100%;
-      display: block;
-      overflow: visible;
-    }
-
+    #qtWheel { width: 100%; height: 100%; display: block; overflow: visible; }
     .slice { cursor: pointer; transition: opacity 0.18s ease, filter 0.18s ease; }
     .slice:hover { filter: brightness(1.2); }
 
@@ -312,35 +357,22 @@
       dominant-baseline: central;
     }
 
-    /* === NEON RADAR ANIMATIONS === */
     @keyframes neonArcPulse {
       0%, 100% { opacity: 1; }
       50%      { opacity: 0.48; }
     }
-
     @keyframes neonBeamPulse {
       0%, 100% { opacity: 0.34; }
       50%      { opacity: 0.12; }
     }
-
     @keyframes neonStrokeBreath {
       0%, 100% { stroke-opacity: 1; }
       50%      { stroke-opacity: 0.35; }
     }
 
-    .neon-arc-pulse {
-      animation: neonArcPulse 1.5s ease-in-out infinite;
-      cursor: pointer;
-    }
-
-    .neon-beam-pulse {
-      animation: neonBeamPulse 1.8s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .neon-slice-pulse {
-      animation: neonStrokeBreath 1.5s ease-in-out infinite;
-    }
+    .neon-arc-pulse { animation: neonArcPulse 1.5s ease-in-out infinite; cursor: pointer; }
+    .neon-beam-pulse { animation: neonBeamPulse 1.8s ease-in-out infinite; pointer-events: none; }
+    .neon-slice-pulse { animation: neonStrokeBreath 1.5s ease-in-out infinite; }
 
     .wheel-legend {
       display: flex;
@@ -354,24 +386,10 @@
       color: var(--muted);
     }
 
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
 
-    .legend-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-
-    .forecast-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      padding: 6px 4px;
-    }
+    .forecast-panel { display: flex; flex-direction: column; gap: 18px; padding: 6px 4px; }
 
     .eyebrow {
       font-family: 'JetBrains Mono', monospace;
@@ -382,7 +400,6 @@
       margin-bottom: 5px;
     }
 
-    /* High Probability Neon Banner */
     .hp-banner {
       display: flex;
       align-items: center;
@@ -395,6 +412,9 @@
       border: 1px solid var(--neon-border);
       box-shadow: 0 0 22px rgba(0, 255, 157, 0.08);
     }
+
+    .hp-banner.clickable { cursor: pointer; transition: transform 0.15s ease; }
+    .hp-banner.clickable:hover { transform: translateY(-1px); }
 
     .hp-banner-left { display: flex; flex-direction: column; gap: 3px; }
 
@@ -411,9 +431,7 @@
     }
 
     .hp-live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
+      width: 7px; height: 7px; border-radius: 50%;
       background: var(--neon);
       box-shadow: 0 0 8px var(--neon);
       animation: neonArcPulse 1.4s ease-in-out infinite;
@@ -480,29 +498,19 @@
       text-transform: uppercase;
     }
 
-    .profile-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
+    .profile-tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
     .cycle-rows { display: flex; flex-direction: column; gap: 14px; }
     .cycle-row { display: flex; align-items: center; gap: 16px; }
 
     .q-badge {
-      width: 44px;
-      height: 28px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      width: 44px; height: 28px; border-radius: 6px;
+      display: inline-flex; align-items: center; justify-content: center;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      font-weight: 600;
-      flex-shrink: 0;
+      font-size: 12px; font-weight: 600; flex-shrink: 0;
     }
 
     .q-badge.sm { width: 30px; height: 21px; font-size: 10px; border-radius: 4px; }
+    .q-badge.xs { width: 24px; height: 18px; font-size: 9px; border-radius: 3px; }
     .q1-bg { background: var(--q1-bg); color: var(--q1-txt); }
     .q2-bg { background: var(--q2-bg); color: #ffffff; }
     .q3-bg { background: var(--q3-bg); color: #ffffff; }
@@ -512,49 +520,25 @@
     .cycle-info { display: flex; flex-direction: column; gap: 2px; }
     .cycle-kicker {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      letter-spacing: 0.2em;
-      color: var(--muted);
-      text-transform: uppercase;
+      font-size: 9.5px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase;
     }
-
     .cycle-value {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 30px;
-      font-weight: 500;
-      color: var(--title);
-      line-height: 1.08;
+      font-size: 30px; font-weight: 500; color: var(--title); line-height: 1.08;
     }
-
-    .cycle-sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .cycle-sub { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .opens-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 7px;
+      padding-top: 12px; border-top: 1px solid var(--border);
     }
 
     .open-chip {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      background: var(--chip-bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
+      font-size: 10.5px; padding: 5px 10px; border-radius: 6px;
+      background: var(--chip-bg); border: 1px solid var(--border); color: var(--muted);
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
     }
-
     .open-chip:hover { border-color: var(--border-strong); color: var(--text); }
     .open-chip.active { background: var(--open-act-bg); border-color: var(--open-act-border); color: var(--open-act-txt); }
     .open-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.8; }
@@ -568,104 +552,44 @@
     }
 
     .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
     }
 
-    .windows-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
+    .windows-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 
     .win-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      transition: all 0.16s ease;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 7px; transition: all 0.16s ease;
     }
-
-    .win-card:hover {
-      background: var(--surface-hover);
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    .win-card.rank-1 {
-      border-color: var(--neon-border);
-      background: linear-gradient(180deg, var(--neon-bg) 0%, var(--surface) 45%);
-    }
-
-    .win-card.selected {
-      box-shadow: 0 0 0 1.5px var(--neon-border);
-    }
-
-    .win-card.now-active {
-      border-color: var(--neon);
-      box-shadow: 0 0 14px var(--neon-bg);
-    }
+    .win-card:hover { background: var(--surface-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+    .win-card.rank-1 { border-color: var(--neon-border); background: linear-gradient(180deg, var(--neon-bg) 0%, var(--surface) 45%); }
+    .win-card.selected { box-shadow: 0 0 0 1.5px var(--neon-border); }
+    .win-card.now-active { border-color: var(--neon); box-shadow: 0 0 14px var(--neon-bg); }
 
     .win-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-
     .rank-pill {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 4px;
-      letter-spacing: 0.06em;
+      font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.06em;
     }
-
     .rank-pill.r1 { background: var(--neon-bg); color: var(--neon-txt); border: 1px solid var(--neon-border); }
     .rank-pill.r2 { background: var(--mixed-bg); color: var(--mixed-txt); border: 1px solid var(--mixed-border); }
     .rank-pill.r3 { background: var(--gold-bg); color: var(--gold-txt); border: 1px solid var(--gold-border); }
 
-    .win-session-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-    }
-
-    .win-time-et {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 23px;
-      font-weight: 600;
-      color: var(--title);
-      line-height: 1.1;
-    }
-
-    .win-time-local {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      color: var(--sub-text);
-    }
-
+    .win-session-tag { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; }
+    .win-time-et { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 23px; font-weight: 600; color: var(--title); line-height: 1.1; }
+    .win-time-local { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--sub-text); }
     .win-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
     .win-score { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: var(--title); }
     .win-role { font-family: 'Inter', sans-serif; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
     .seq-badges { display: flex; align-items: center; gap: 4px; }
 
     .lethality-rows { display: flex; flex-direction: column; gap: 9px; }
-
     .lethality-row {
-      display: grid;
-      grid-template-columns: 74px 112px 86px 1fr;
-      align-items: center;
-      gap: 12px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      display: grid; grid-template-columns: 74px 112px 86px 1fr;
+      align-items: center; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
     }
-
     .seq-name { color: var(--muted); letter-spacing: 0.12em; font-size: 11px; }
     .seq-type { font-size: 10.5px; padding: 2px 8px; border-radius: 4px; text-align: center; width: fit-content; }
     .seq-type.pure    { background: var(--pure-bg); color: var(--pure-txt); border: 1px solid var(--pure-border); }
@@ -673,12 +597,286 @@
     .seq-type.neutral { background: var(--neutral-bg); color: var(--muted); border: 1px solid var(--border); }
     .seq-note { color: var(--note-text); font-size: 11.5px; }
 
+    /* === WEEKLY HEATMAP VIEW === */
+    .hm-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .hm-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 40px;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--title);
+      line-height: 1.05;
+    }
+
+    .hm-week-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hm-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .hm-grid {
+      display: grid;
+      grid-template-columns: 148px repeat(5, minmax(195px, 1fr));
+      gap: 10px;
+      min-width: 1120px;
+    }
+
+    .hm-corner {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 10px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.16em;
+    }
+
+    .hm-day-head {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all 0.16s ease;
+    }
+
+    .hm-day-head:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .hm-day-head.is-today {
+      border-color: var(--neon-border);
+      box-shadow: 0 0 0 1px var(--neon-border);
+    }
+
+    .hm-day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hm-day-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--title);
+      line-height: 1;
+    }
+
+    .hm-day-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hm-sess-label {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .hm-sess-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hm-sess-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--title);
+    }
+
+    .hm-sess-range {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .hm-sess-open {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--sub-text);
+      opacity: 0.85;
+    }
+
+    .hm-cell {
+      border-radius: 10px;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      background: var(--heat-low-bg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 122px;
+      position: relative;
+      transition: all 0.16s ease;
+    }
+
+    .hm-cell:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .hm-cell.heat-peak {
+      background: linear-gradient(155deg, var(--neon-bg) 0%, var(--surface) 78%);
+      border: 1.5px solid var(--neon-border);
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.12);
+    }
+
+    .hm-cell.heat-high {
+      background: var(--heat-high-bg);
+      border-color: var(--heat-high-border);
+    }
+
+    .hm-cell.heat-med {
+      background: var(--heat-med-bg);
+      border-color: var(--heat-med-border);
+    }
+
+    .hm-cell.heat-empty {
+      opacity: 0.52;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .hm-cell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hm-badge-peak {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--neon);
+      color: #04120c;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hm-badge-tier {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--neutral-bg);
+      color: var(--sub-text);
+      border: 1px solid var(--border);
+    }
+
+    .hm-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--title);
+    }
+
+    .hm-cell.heat-peak .hm-pct { color: var(--neon-txt); }
+
+    .hm-cell-et {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--title);
+      line-height: 1.05;
+    }
+
+    .hm-cell-local {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--sub-text);
+    }
+
+    .hm-cell-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .hm-cell-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .hm-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .hm-legend-items {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .hm-swatch {
+      width: 11px; height: 11px; border-radius: 3px; display: inline-block;
+    }
+
     @media (max-width: 980px) {
       header { padding: 14px 18px; }
       main { padding: 18px; }
       .hero-grid { grid-template-columns: 1fr; gap: 24px; }
       .windows-grid { grid-template-columns: 1fr; }
       .forecast-date { font-size: 40px; }
+      .hm-title { font-size: 32px; }
       .cycle-value { font-size: 25px; }
     }
 
@@ -700,15 +898,22 @@
   </svg>
 
   <header>
-    <div class="brand">
-      <div class="brand-title">YOUSSEFQTT</div>
-      <div class="brand-sub">Auto High-Probability Forecast · ET &amp; Local</div>
+    <div class="brand-group">
+      <div class="brand">
+        <div class="brand-title">YOUSSEFQTT</div>
+        <div class="brand-sub">QT Forecast &amp; Weekly Heatmap</div>
+      </div>
+
+      <div class="page-tabs">
+        <button id="tabDaily" class="page-tab active">◉ DAILY RADAR</button>
+        <button id="tabHeatmap" class="page-tab">▦ WEEKLY HEATMAP</button>
+      </div>
     </div>
 
     <div class="controls">
-      <div class="mode-switch">
-        <button id="btnForecastMode" class="active-forecast">★ BEST WINDOW</button>
-        <button id="btnLiveMode">● LIVE CLOCK</button>
+      <div class="mode-switch" id="modeSwitchWrap">
+        <button id="btnForecastMode" class="active-forecast">★ BEST</button>
+        <button id="btnLiveMode">● LIVE</button>
       </div>
 
       <div class="date-nav" title="Pick Trading Day (Skips Weekends)">
@@ -728,160 +933,182 @@
   </header>
 
   <main>
-    <section class="hero-grid">
-      <div>
-        <div class="wheel-wrap">
-          <svg id="qtWheel" viewBox="-26 -26 652 652"></svg>
-        </div>
-        <div class="wheel-legend">
-          <span class="legend-item"><span class="legend-dot" id="leg1"></span>#1 Neon Zone (Pulsing)</span>
-          <span class="legend-item"><span class="legend-dot" id="leg2"></span>#2 Secondary</span>
-          <span class="legend-item"><span class="legend-dot" id="leg3"></span>#3 Backup</span>
-          <span class="legend-item"><span class="legend-dot" id="legLive"></span>Live NY Time</span>
-        </div>
-      </div>
-
-      <div class="forecast-panel">
-        <div class="hp-banner" id="hpBanner">
-          <div class="hp-banner-left">
-            <div class="hp-kicker"><span class="hp-live-dot"></span><span id="hpKicker">★ #1 HIGH PROBABILITY</span></div>
-            <div class="hp-headline" id="hpHeadline">—</div>
-          </div>
-          <div class="hp-score" id="hpScore">--%</div>
-        </div>
-
+    <!-- ==================== VIEW 1: DAILY RADAR ==================== -->
+    <div id="dailyView" style="display:flex; flex-direction:column; gap:20px;">
+      <section class="hero-grid">
         <div>
-          <div class="eyebrow" id="modeLabel">DAILY FORECAST · AUTO BEST WINDOW</div>
-          <div class="date-header-row">
-            <div class="forecast-date" id="forecastDate">—</div>
-            <div class="live-clock-chip" id="etClock">Now: --:-- ET</div>
+          <div class="wheel-wrap">
+            <svg id="qtWheel" viewBox="-26 -26 652 652"></svg>
           </div>
-          <div class="weekly-meta">
-            <span class="weekly-pill" id="weeklyPill">WEEKLY · —</span>
-            <span class="profile-tag" id="dayRoleTag">—</span>
+          <div class="wheel-legend">
+            <span class="legend-item"><span class="legend-dot" id="leg1"></span>#1 Neon Zone (Pulsing)</span>
+            <span class="legend-item"><span class="legend-dot" id="leg2"></span>#2 Secondary</span>
+            <span class="legend-item"><span class="legend-dot" id="leg3"></span>#3 Backup</span>
+            <span class="legend-item"><span class="legend-dot" id="legLive"></span>Live NY Time</span>
           </div>
         </div>
 
-        <div class="cycle-rows">
-          <div class="cycle-row">
-            <span class="q-badge" id="badgeSession">Q1</span>
-            <div class="cycle-info">
-              <div class="cycle-kicker">SESSION (6H)</div>
-              <div class="cycle-value" id="valSession">—</div>
+        <div class="forecast-panel">
+          <div class="hp-banner" id="hpBanner">
+            <div class="hp-banner-left">
+              <div class="hp-kicker"><span class="hp-live-dot"></span><span id="hpKicker">★ #1 HIGH PROBABILITY</span></div>
+              <div class="hp-headline" id="hpHeadline">—</div>
+            </div>
+            <div class="hp-score" id="hpScore">--%</div>
+          </div>
+
+          <div>
+            <div class="eyebrow" id="modeLabel">DAILY FORECAST · AUTO BEST WINDOW</div>
+            <div class="date-header-row">
+              <div class="forecast-date" id="forecastDate">—</div>
+              <div class="live-clock-chip" id="etClock">Now: --:-- ET</div>
+            </div>
+            <div class="weekly-meta">
+              <span class="weekly-pill" id="weeklyPill">WEEKLY · —</span>
+              <span class="profile-tag" id="dayRoleTag">—</span>
             </div>
           </div>
 
-          <div class="cycle-row">
-            <span class="q-badge" id="badge90">Q1</span>
-            <div class="cycle-info">
-              <div class="cycle-kicker">90 MINUTE BLOCK</div>
-              <div class="cycle-value" id="val90">—</div>
+          <div class="cycle-rows">
+            <div class="cycle-row">
+              <span class="q-badge" id="badgeSession">Q1</span>
+              <div class="cycle-info">
+                <div class="cycle-kicker">SESSION (6H)</div>
+                <div class="cycle-value" id="valSession">—</div>
+              </div>
+            </div>
+
+            <div class="cycle-row">
+              <span class="q-badge" id="badge90">Q1</span>
+              <div class="cycle-info">
+                <div class="cycle-kicker">90 MINUTE BLOCK</div>
+                <div class="cycle-value" id="val90">—</div>
+              </div>
+            </div>
+
+            <div class="cycle-row">
+              <span class="q-badge" id="badgeMicro">Q1</span>
+              <div class="cycle-info">
+                <div class="cycle-kicker">MICRO, 22.5 MINUTES</div>
+                <div class="cycle-value" id="valMicro">—</div>
+                <div class="cycle-sub" id="microSub">—</div>
+              </div>
             </div>
           </div>
 
-          <div class="cycle-row">
-            <span class="q-badge" id="badgeMicro">Q1</span>
-            <div class="cycle-info">
-              <div class="cycle-kicker">MICRO, 22.5 MINUTES</div>
-              <div class="cycle-value" id="valMicro">—</div>
-              <div class="cycle-sub" id="microSub">—</div>
+          <div>
+            <div class="eyebrow" style="margin-bottom: 9px;">TRUE OPENS (CLICK TO INSPECT)</div>
+            <div class="opens-strip" id="opensStrip">
+              <div class="open-chip" data-open="19:30"><span class="dot"></span>ATOP · 19:30</div>
+              <div class="open-chip" data-open="00:00"><span class="dot"></span>TDO · 00:00</div>
+              <div class="open-chip" data-open="01:30"><span class="dot"></span>LTOP · 01:30</div>
+              <div class="open-chip" data-open="07:30"><span class="dot"></span>NTOP · 07:30</div>
+              <div class="open-chip" data-open="13:30"><span class="dot"></span>PTOP · 13:30</div>
             </div>
           </div>
         </div>
+      </section>
 
-        <div>
-          <div class="eyebrow" style="margin-bottom: 9px;">TRUE OPENS (CLICK TO INSPECT)</div>
-          <div class="opens-strip" id="opensStrip">
-            <div class="open-chip" data-open="19:30"><span class="dot"></span>ATOP · 19:30</div>
-            <div class="open-chip" data-open="00:00"><span class="dot"></span>TDO · 00:00</div>
-            <div class="open-chip" data-open="01:30"><span class="dot"></span>LTOP · 01:30</div>
-            <div class="open-chip" data-open="07:30"><span class="dot"></span>NTOP · 07:30</div>
-            <div class="open-chip" data-open="13:30"><span class="dot"></span>PTOP · 13:30</div>
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow" style="margin-bottom: 2px;">HIGH PROBABILITY WINDOWS FOR THIS DAY (AUTO-RANKED ACROSS ALL SESSIONS)</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--sub-text);" id="windowsSub">—</div>
           </div>
+          <div class="eyebrow" style="margin: 0;" id="monthWeekTag">M: Q- · W: Q-</div>
         </div>
-      </div>
-    </section>
+        <div class="windows-grid" id="windowsGrid"></div>
+      </section>
 
-    <section class="card">
-      <div class="card-head">
+      <section class="card">
+        <div class="card-head" style="margin-bottom: 12px;">
+          <div class="eyebrow" style="margin: 0;">LETHALITY RULE · ACTIVE WINDOW ALIGNMENT</div>
+          <div class="eyebrow" style="margin: 0;" id="activeSeqSummary">D·90·M</div>
+        </div>
+        <div class="lethality-rows" id="lethalityRows"></div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: WEEKLY HEATMAP ==================== -->
+    <div id="heatmapView" class="hidden" style="display:flex; flex-direction:column; gap:18px;">
+      <section class="hm-topbar">
         <div>
-          <div class="eyebrow" style="margin-bottom: 2px;">HIGH PROBABILITY WINDOWS FOR THIS DAY (AUTO-RANKED ACROSS ALL SESSIONS)</div>
-          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--sub-text);" id="windowsSub">—</div>
+          <div class="eyebrow">WEEKLY PREP · MON – FRI PROBABILITY MATRIX</div>
+          <div class="hm-title" id="hmWeekTitle">—</div>
         </div>
-        <div class="eyebrow" style="margin: 0;" id="monthWeekTag">M: Q- · W: Q-</div>
-      </div>
-      <div class="windows-grid" id="windowsGrid"></div>
-    </section>
+        <div class="hm-week-controls">
+          <button id="btnPrevWeek" class="pill-btn">‹ PREV WEEK</button>
+          <button id="btnThisWeek" class="pill-btn">THIS WEEK</button>
+          <button id="btnNextWeek" class="pill-btn">NEXT WEEK ›</button>
+        </div>
+      </section>
 
-    <section class="card">
-      <div class="card-head" style="margin-bottom: 12px;">
-        <div class="eyebrow" style="margin: 0;">LETHALITY RULE · ACTIVE WINDOW ALIGNMENT</div>
-        <div class="eyebrow" style="margin: 0;" id="activeSeqSummary">D·90·M</div>
+      <!-- Peak Window of the Entire Week -->
+      <div class="hp-banner clickable" id="hmWeekPeakBanner" title="Click to open this window on Daily Radar">
+        <div class="hp-banner-left">
+          <div class="hp-kicker"><span class="hp-live-dot"></span><span id="hmPeakKicker">★ #1 PEAK WINDOW OF THE WEEK</span></div>
+          <div class="hp-headline" id="hmPeakHeadline">—</div>
+        </div>
+        <div class="hp-score" id="hmPeakScore">--%</div>
       </div>
-      <div class="lethality-rows" id="lethalityRows"></div>
-    </section>
+
+      <!-- 5x4 Heatmap Matrix Card -->
+      <section class="card" style="padding: 18px 20px;">
+        <div class="hm-scroll">
+          <div class="hm-grid" id="hmGrid"></div>
+        </div>
+
+        <div class="hm-legend" style="margin-top: 14px;">
+          <div class="hm-legend-items">
+            <span class="legend-item"><span class="hm-swatch" style="background:var(--neon); box-shadow:0 0 8px var(--neon);"></span>★ #1 Day Peak</span>
+            <span class="legend-item"><span class="hm-swatch" style="background:var(--heat-high-bg); border:1px solid var(--heat-high-border);"></span>High Prob (85%+)</span>
+            <span class="legend-item"><span class="hm-swatch" style="background:var(--heat-med-bg); border:1px solid var(--heat-med-border);"></span>Secondary / 09:30 Open</span>
+            <span class="legend-item"><span class="hm-swatch" style="background:var(--heat-low-bg); border:1px solid var(--border);"></span>No / Low Alignment</span>
+          </div>
+          <span>Click any cell to jump straight to that window on Daily Radar</span>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script>
     const CX = 300, CY = 300;
     const SESSIONS = [
-      { q: 1, name: 'ASIA',   range: '18:00 – 00:00 ET', startH: 18 },
-      { q: 2, name: 'LONDON', range: '00:00 – 06:00 ET', startH: 0  },
-      { q: 3, name: 'NY AM',  range: '06:00 – 12:00 ET', startH: 6  },
-      { q: 4, name: 'NY PM',  range: '12:00 – 18:00 ET', startH: 12 }
+      { q: 1, name: 'ASIA',   range: '18:00 – 00:00 ET', openTag: 'ATOP · 19:30 ET', startH: 18 },
+      { q: 2, name: 'LONDON', range: '00:00 – 06:00 ET', openTag: 'LTOP · 01:30 ET', startH: 0  },
+      { q: 3, name: 'NY AM',  range: '06:00 – 12:00 ET', openTag: 'NTOP · 07:30 ET', startH: 6  },
+      { q: 4, name: 'NY PM',  range: '12:00 – 18:00 ET', openTag: 'PTOP · 13:30 ET', startH: 12 }
     ];
 
     const DAYS = [
-      { idx: 1, short: 'MON', full: 'MONDAY',    q: 1, role: 'Accumulation · Weekly Range Build' },
-      { idx: 2, short: 'TUE', full: 'TUESDAY',   q: 2, role: 'Manipulation · Weekly High / Low Sweep' },
-      { idx: 3, short: 'WED', full: 'WEDNESDAY', q: 3, role: 'Distribution · Prime Expansion Day' },
+      { idx: 1, short: 'MON', full: 'MONDAY',    q: 1, role: 'Accumulation · Range Build' },
+      { idx: 2, short: 'TUE', full: 'TUESDAY',   q: 2, role: 'Manipulation · Weekly H/L' },
+      { idx: 3, short: 'WED', full: 'WEDNESDAY', q: 3, role: 'Distribution · Expansion' },
       { idx: 4, short: 'THU', full: 'THURSDAY',  q: 4, role: 'Continuation / Reversal (X)' },
-      { idx: 5, short: 'FRI', full: 'FRIDAY',    q: 5, role: 'Outside Mon–Thu Cycle · Intraday Prime' }
+      { idx: 5, short: 'FRI', full: 'FRIDAY',    q: 5, role: 'Intraday Only (Weekly X)' }
     ];
 
     const PALETTES = {
       dark: {
         q: { 1: '#8a919e', 2: '#c94e4e', 3: '#3b8d56', 4: '#4577c9', 5: '#d9822b' },
-        neon1: '#00ff9d',
-        neon2: '#38bdf8',
-        neon3: '#fbbf24',
-        neonTxt: '#04120c',
-        liveDot: '#ffffff',
-        liveHalo: 'rgba(255,255,255,0.22)',
-        guideStroke: 'rgba(255,255,255,0.07)',
-        tickMaj: 'rgba(255,255,255,0.34)',
-        tickMin: 'rgba(255,255,255,0.12)',
-        hourTxt: '#7c828f',
-        sliceBorderOff: 'rgba(255,255,255,0.06)',
-        sliceBorderOn: 'rgba(255,255,255,0.55)',
-        dayTxtOff: '#6c7280', dayTxtOn: '#ffffff',
-        sessTxtOff: '#9aa0ac', sessTxtOn: '#0c0e11',
-        blkTxtOff: '#858b98', blkTxtOn: '#0c0e11',
-        micTxtOff: '#7b818f', micTxtOn: '#ffffff',
-        offOp: 0.16,
-        centerFill: '#0a0b0e', centerStroke: 'rgba(255,255,255,0.08)',
+        neon1: '#00ff9d', neon2: '#38bdf8', neon3: '#fbbf24', neonTxt: '#04120c',
+        liveDot: '#ffffff', liveHalo: 'rgba(255,255,255,0.22)',
+        guideStroke: 'rgba(255,255,255,0.07)', tickMaj: 'rgba(255,255,255,0.34)', tickMin: 'rgba(255,255,255,0.12)',
+        hourTxt: '#7c828f', sliceBorderOff: 'rgba(255,255,255,0.06)', sliceBorderOn: 'rgba(255,255,255,0.55)',
+        dayTxtOff: '#6c7280', dayTxtOn: '#ffffff', sessTxtOff: '#9aa0ac', sessTxtOn: '#0c0e11',
+        blkTxtOff: '#858b98', blkTxtOn: '#0c0e11', micTxtOff: '#7b818f', micTxtOn: '#ffffff',
+        offOp: 0.16, centerFill: '#0a0b0e', centerStroke: 'rgba(255,255,255,0.08)',
         centerKicker: '#00ff9d', centerRange: '#d0d4dc', centerSub: '#7c828f'
       },
       light: {
         q: { 1: '#64748b', 2: '#dc2626', 3: '#16a34a', 4: '#2563eb', 5: '#d97706' },
-        neon1: '#00d27a',
-        neon2: '#0ea5e9',
-        neon3: '#f59e0b',
-        neonTxt: '#032014',
-        liveDot: '#0f172a',
-        liveHalo: 'rgba(15,23,42,0.18)',
-        guideStroke: 'rgba(15,23,42,0.12)',
-        tickMaj: 'rgba(15,23,42,0.45)',
-        tickMin: 'rgba(15,23,42,0.16)',
-        hourTxt: '#475569',
-        sliceBorderOff: 'rgba(15,23,42,0.09)',
-        sliceBorderOn: 'rgba(15,23,42,0.4)',
-        dayTxtOff: '#64748b', dayTxtOn: '#ffffff',
-        sessTxtOff: '#475569', sessTxtOn: '#ffffff',
-        blkTxtOff: '#475569', blkTxtOn: '#ffffff',
-        micTxtOff: '#475569', micTxtOn: '#ffffff',
-        offOp: 0.14,
-        centerFill: '#ffffff', centerStroke: 'rgba(15,23,42,0.12)',
+        neon1: '#00d27a', neon2: '#0ea5e9', neon3: '#f59e0b', neonTxt: '#032014',
+        liveDot: '#0f172a', liveHalo: 'rgba(15,23,42,0.18)',
+        guideStroke: 'rgba(15,23,42,0.12)', tickMaj: 'rgba(15,23,42,0.45)', tickMin: 'rgba(15,23,42,0.16)',
+        hourTxt: '#475569', sliceBorderOff: 'rgba(15,23,42,0.09)', sliceBorderOn: 'rgba(15,23,42,0.4)',
+        dayTxtOff: '#64748b', dayTxtOn: '#ffffff', sessTxtOff: '#475569', sessTxtOn: '#ffffff',
+        blkTxtOff: '#475569', blkTxtOn: '#ffffff', micTxtOff: '#475569', micTxtOn: '#ffffff',
+        offOp: 0.14, centerFill: '#ffffff', centerStroke: 'rgba(15,23,42,0.12)',
         centerKicker: '#059669', centerRange: '#1e293b', centerSub: '#64748b'
       }
     };
@@ -891,6 +1118,7 @@
     const DOW_MAP = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
     let currentTheme = localStorage.getItem('youssefqtt_theme') || 'dark';
+    let activePage = 'daily'; // 'daily' | 'heatmap'
     let alertEnabled = false;
     let lastAlertKey = '';
     let viewMode = 'forecast'; // 'forecast' | 'live' | 'manual'
@@ -898,6 +1126,7 @@
     let selectedDaySec = 0;
     let lastLiveSliceKey = '';
     let currentTop3 = [];
+    let currentWeekPeak = null;
 
     function pad2(n) { return String(n).padStart(2, '0'); }
     function is14(q) { return q === 1 || q === 4; }
@@ -915,10 +1144,8 @@
           gain.gain.setValueAtTime(0.001, now + i * 0.14);
           gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.14 + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + i * 0.14);
-          osc.stop(now + i * 0.14 + 0.38);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.14); osc.stop(now + i * 0.14 + 0.38);
         });
       } catch (e) {}
     }
@@ -935,13 +1162,9 @@
         if (p.type !== 'literal') parts[p.type] = p.value;
       }
       return {
-        year: parseInt(parts.year, 10),
-        month: parseInt(parts.month, 10),
-        day: parseInt(parts.day, 10),
-        dow: DOW_MAP[parts.weekday],
-        hour: parseInt(parts.hour, 10) % 24,
-        minute: parseInt(parts.minute, 10),
-        second: parseInt(parts.second, 10)
+        year: parseInt(parts.year, 10), month: parseInt(parts.month, 10), day: parseInt(parts.day, 10),
+        dow: DOW_MAP[parts.weekday], hour: parseInt(parts.hour, 10) % 24,
+        minute: parseInt(parts.minute, 10), second: parseInt(parts.second, 10)
       };
     }
 
@@ -984,10 +1207,7 @@
       if (isWeekend) {
         const addDays = shifted.dow === 6 ? 2 : 1;
         const mon = new Date(Date.UTC(y, m - 1, dom + addDays));
-        y = mon.getUTCFullYear();
-        m = mon.getUTCMonth() + 1;
-        dom = mon.getUTCDate();
-        dayIdx = 1;
+        y = mon.getUTCFullYear(); m = mon.getUTCMonth() + 1; dom = mon.getUTCDate(); dayIdx = 1;
       }
       return { year: y, month: m, dom, dayIdx, isWeekend, daySec, nyHour: ny.hour, nyMin: ny.minute, nySec: ny.second };
     }
@@ -1003,7 +1223,7 @@
       return { type: 'neutral', label: 'no align', note: 'Mixed quarters — no sequence alignment on this tier.' };
     }
 
-    function rankDayWindows(qMonth, qWeek, seqMode) {
+    function scoreAllDayWindows(qMonth, qWeek, seqMode) {
       const candidates = [];
       for (let d = 1; d <= 4; d++) {
         for (let m90 = 1; m90 <= 4; m90++) {
@@ -1041,6 +1261,7 @@
             if (d === 4 && m90 === 1 && mic === 1) rawScore += 8;
             if (isDeadRollover) rawScore -= 58;
 
+            let shortTag = d90mPure ? `PURE ${d}-${m90}-${mic}` : (isNyOpen ? '09:30 OPEN' : `MIXED ${d}-${m90}-${mic}`);
             let action = 'Watch key liquidity sweep + SSMT -> 1m CISD';
             if (d === 2 && m90 === 2 && mic === 2) action = 'London Manipulation right after LTOP (01:30) · Sweep Asia/PDH-L -> CISD';
             else if (d === 3 && m90 === 3 && mic === 3) action = 'NY AM Distribution · Expansion right after 09:30 Open Sweep';
@@ -1056,15 +1277,19 @@
               sessionName: SESSIONS[d - 1].name,
               key: `${d}-${m90}-${mic}`,
               blockKey: `${d}-${m90}`,
+              shortTag,
               reasonText: reasons.join(' · '),
               action
             });
           }
         }
       }
-
       candidates.sort((a, b) => b.rawScore - a.rawScore);
+      return candidates;
+    }
 
+    function rankDayWindows(qMonth, qWeek, seqMode) {
+      const candidates = scoreAllDayWindows(qMonth, qWeek, seqMode);
       const top = [];
       const usedBlocks = new Set();
       for (const c of candidates) {
@@ -1075,6 +1300,16 @@
         if (top.length === 3) break;
       }
       return top;
+    }
+
+    function setPage(page) {
+      activePage = page;
+      document.getElementById('tabDaily').classList.toggle('active', page === 'daily');
+      document.getElementById('tabHeatmap').classList.toggle('active', page === 'heatmap');
+      document.getElementById('dailyView').classList.toggle('hidden', page !== 'daily');
+      document.getElementById('heatmapView').classList.toggle('hidden', page !== 'heatmap');
+      document.getElementById('modeSwitchWrap').classList.toggle('hidden', page !== 'daily');
+      render();
     }
 
     function applyTheme(theme) {
@@ -1096,13 +1331,18 @@
       document.getElementById('btnLiveMode').className = viewMode === 'live' ? 'active-live' : '';
     }
 
-    function setTradingDate(y, m, d) {
+    function setTradingDate(y, m, d, customSec = null) {
       const dt = new Date(Date.UTC(y, m - 1, d));
       let dow = dt.getUTCDay();
       if (dow === 6) { dt.setUTCDate(dt.getUTCDate() + 2); dow = 1; }
       else if (dow === 0) { dt.setUTCDate(dt.getUTCDate() + 1); dow = 1; }
       selectedDate = { year: dt.getUTCFullYear(), month: dt.getUTCMonth() + 1, dom: dt.getUTCDate(), dayIdx: dow };
-      viewMode = 'forecast';
+      if (customSec !== null) {
+        viewMode = 'manual';
+        selectedDaySec = customSec;
+      } else {
+        viewMode = 'forecast';
+      }
       updateModeButtons();
       render();
     }
@@ -1111,6 +1351,12 @@
       const base = selectedDate || computeLiveNow();
       const dt = new Date(Date.UTC(base.year, base.month - 1, base.dom));
       do { dt.setUTCDate(dt.getUTCDate() + delta); } while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6);
+      setTradingDate(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+    }
+
+    function stepWeek(deltaWeeks) {
+      const base = selectedDate || computeLiveNow();
+      const dt = new Date(Date.UTC(base.year, base.month - 1, base.dom + deltaWeeks * 7));
       setTradingDate(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
     }
 
@@ -1141,6 +1387,148 @@
       return node;
     }
 
+    function renderHeatmap(liveNow, seqMode, pal) {
+      const base = selectedDate || liveNow;
+      const monDate = new Date(Date.UTC(base.year, base.month - 1, base.dom - (base.dayIdx - 1)));
+
+      const weekDays = [];
+      let peakOverall = null;
+
+      for (let i = 0; i < 5; i++) {
+        const dt = new Date(Date.UTC(monDate.getUTCFullYear(), monDate.getUTCMonth(), monDate.getUTCDate() + i));
+        const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, dom = dt.getUTCDate();
+        const qMonth = Math.min(4, Math.floor((dom - 1) / 7) + 1);
+        const qWeek = i + 1;
+        const allScored = scoreAllDayWindows(qMonth, qWeek, seqMode);
+        const top3 = rankDayWindows(qMonth, qWeek, seqMode);
+        const dayPeak = top3[0];
+
+        // Best window per session (1..4)
+        const bySession = {};
+        for (let s = 1; s <= 4; s++) {
+          const found = allScored.find(w => w.d === s && w.rawScore > 0);
+          bySession[s] = found || null;
+        }
+
+        if (dayPeak && (!peakOverall || dayPeak.rawScore > peakOverall.win.rawScore)) {
+          peakOverall = { y, m, dom, dayObj: DAYS[i], win: dayPeak };
+        }
+
+        const isToday = (y === liveNow.year && m === liveNow.month && dom === liveNow.dom);
+        weekDays.push({ y, m, dom, qMonth, qWeek, dayObj: DAYS[i], dayPeak, bySession, isToday });
+      }
+
+      currentWeekPeak = peakOverall;
+
+      const first = weekDays[0], last = weekDays[4];
+      const rangeStr = first.m === last.m
+        ? `${first.dom} – ${last.dom} ${MONTH_NAMES[first.m - 1]} ${first.y}`
+        : `${first.dom} ${MONTH_NAMES[first.m - 1]} – ${last.dom} ${MONTH_NAMES[last.m - 1]} ${last.y}`;
+      document.getElementById('hmWeekTitle').textContent = `Week of ${rangeStr}`;
+
+      if (peakOverall) {
+        const pw = peakOverall.win;
+        const pLocS = formatLocalTime(peakOverall.y, peakOverall.m, peakOverall.dom, pw.startSec);
+        const pLocE = formatLocalTime(peakOverall.y, peakOverall.m, peakOverall.dom, pw.endSec);
+        document.getElementById('hmPeakKicker').textContent =
+          `★ #1 PEAK WINDOW OF THE WEEK · ${peakOverall.dayObj.full} ${peakOverall.dom} ${MONTH_NAMES[peakOverall.m - 1]}`;
+        document.getElementById('hmPeakHeadline').textContent =
+          `${pw.sessionName} (${pw.key}) · ${formatETFromDaySec(pw.startSec, true)} – ${formatETFromDaySec(pw.endSec, true)} ET · Local ${pLocS} – ${pLocE} · ${pw.reasonText}`;
+        document.getElementById('hmPeakScore').textContent = `${pw.pct}%`;
+      }
+
+      const grid = document.getElementById('hmGrid');
+      grid.innerHTML = '';
+
+      // Header Row: Corner + Mon..Fri
+      const corner = document.createElement('div');
+      corner.className = 'hm-corner';
+      corner.innerHTML = `<span>SESSION (6H)</span><span style="opacity:0.65;margin-top:3px;">ET + LOCAL</span>`;
+      grid.appendChild(corner);
+
+      weekDays.forEach(wd => {
+        const head = document.createElement('div');
+        head.className = `hm-day-head${wd.isToday ? ' is-today' : ''}`;
+        head.innerHTML = `
+          <div class="hm-day-top">
+            <span class="hm-day-name">${wd.dayObj.short} ${wd.dom} ${MONTH_NAMES[wd.m - 1]}</span>
+            <span class="q-badge xs ${Q_CLASSES[wd.qWeek]}">${wd.qWeek === 5 ? 'X' : 'Q' + wd.qWeek}</span>
+          </div>
+          <div class="hm-day-role">M:Q${wd.qMonth} · ${wd.dayObj.role}</div>
+        `;
+        head.addEventListener('click', () => {
+          setTradingDate(wd.y, wd.m, wd.dom, null);
+          setPage('daily');
+        });
+        grid.appendChild(head);
+      });
+
+      // 4 Session Rows
+      SESSIONS.forEach(sess => {
+        const sLabel = document.createElement('div');
+        sLabel.className = 'hm-sess-label';
+        sLabel.innerHTML = `
+          <div class="hm-sess-top">
+            <span class="q-badge xs ${Q_CLASSES[sess.q]}">Q${sess.q}</span>
+            <span class="hm-sess-name">${sess.name}</span>
+          </div>
+          <div class="hm-sess-range">${sess.range}</div>
+          <div class="hm-sess-open">${sess.openTag}</div>
+        `;
+        grid.appendChild(sLabel);
+
+        weekDays.forEach(wd => {
+          const w = wd.bySession[sess.q];
+          const cell = document.createElement('div');
+
+          if (!w) {
+            cell.className = 'hm-cell heat-empty';
+            cell.innerHTML = `<div>—</div><div style="font-size:9.5px;margin-top:3px;">No Align</div>`;
+            cell.addEventListener('click', () => {
+              setTradingDate(wd.y, wd.m, wd.dom, (sess.q - 1) * 21600 + 60);
+              setPage('daily');
+            });
+            grid.appendChild(cell);
+            return;
+          }
+
+          const isDayPeak = wd.dayPeak && (wd.dayPeak.key === w.key);
+          const heatClass = isDayPeak ? 'heat-peak' : (w.pct >= 85 ? 'heat-high' : (w.pct >= 72 ? 'heat-med' : ''));
+          cell.className = `hm-cell ${heatClass}`;
+
+          const locS = formatLocalTime(wd.y, wd.m, wd.dom, w.startSec);
+          const locE = formatLocalTime(wd.y, wd.m, wd.dom, w.endSec);
+
+          cell.innerHTML = `
+            <div class="hm-cell-top">
+              ${isDayPeak
+                ? `<span class="hm-badge-peak">★ #1 DAY</span>`
+                : `<span class="hm-badge-tier">${w.shortTag}</span>`}
+              <span class="hm-pct">${w.pct}%</span>
+            </div>
+            <div>
+              <div class="hm-cell-et">${formatETFromDaySec(w.startSec, true)} – ${formatETFromDaySec(w.endSec, true)}</div>
+              <div class="hm-cell-local">Local: ${locS} – ${locE}</div>
+            </div>
+            <div class="hm-cell-foot">
+              <span class="seq-badges">
+                <span class="q-badge xs ${Q_CLASSES[w.d]}">Q${w.d}</span>
+                <span class="q-badge xs ${Q_CLASSES[w.m90]}">Q${w.m90}</span>
+                <span class="q-badge xs ${Q_CLASSES[w.mic]}">Q${w.mic}</span>
+              </span>
+              <span class="hm-cell-tag">${isDayPeak ? w.shortTag : 'ET'}</span>
+            </div>
+          `;
+
+          cell.addEventListener('click', () => {
+            setTradingDate(wd.y, wd.m, wd.dom, isDayPeak ? null : (w.startSec + 10));
+            setPage('daily');
+          });
+          grid.appendChild(cell);
+        });
+      });
+    }
+
     function render() {
       const liveNow = computeLiveNow();
       if (!selectedDate) {
@@ -1150,9 +1538,19 @@
       const pal = PALETTES[currentTheme];
       const seqMode = document.getElementById('seqMode').value;
 
-      const curDate = (viewMode === 'live')
+      const curDate = (viewMode === 'live' && activePage === 'daily')
         ? { year: liveNow.year, month: liveNow.month, dom: liveNow.dom, dayIdx: liveNow.dayIdx }
         : selectedDate;
+
+      const dp = document.getElementById('datePicker');
+      const isoDate = `${curDate.year}-${pad2(curDate.month)}-${pad2(curDate.dom)}`;
+      if (document.activeElement !== dp) dp.value = isoDate;
+
+      // Render Heatmap if active
+      if (activePage === 'heatmap') {
+        renderHeatmap(liveNow, seqMode, pal);
+        return;
+      }
 
       const qMonth = Math.min(4, Math.floor((curDate.dom - 1) / 7) + 1);
       const qWeek  = curDate.dayIdx;
@@ -1181,11 +1579,6 @@
       const sMicStart = s90Start + (qMicro - 1) * 1350;
       const sMicEnd   = sMicStart + 1350;
 
-      const dp = document.getElementById('datePicker');
-      const isoDate = `${curDate.year}-${pad2(curDate.month)}-${pad2(curDate.dom)}`;
-      if (document.activeElement !== dp) dp.value = isoDate;
-
-      // Top Neon Banner
       const bestLocS = formatLocalTime(curDate.year, curDate.month, curDate.dom, bestWin.startSec);
       const bestLocE = formatLocalTime(curDate.year, curDate.month, curDate.dom, bestWin.endSec);
       document.getElementById('hpKicker').textContent = `★ #1 HIGH PROBABILITY FOR ${dayObj.full} · ${bestWin.sessionName}`;
@@ -1237,7 +1630,6 @@
         chip.classList.toggle('active', chip.dataset.open === activeOpen || (qDaily === 2 && chip.dataset.open === '00:00'));
       });
 
-      // Top 3 Cards
       document.getElementById('monthWeekTag').textContent = `MONTH: Q${qMonth} · WEEK: ${qWeek === 5 ? 'X' : 'Q' + qWeek}`;
       document.getElementById('windowsSub').textContent =
         `${dayObj.full} Top 3 mapped on the 24H dial — Click any card or neon arc to inspect`;
@@ -1284,7 +1676,6 @@
         gridEl.appendChild(card);
       });
 
-      // Lethality Rule
       document.getElementById('activeSeqSummary').textContent = `ACTIVE: ${qDaily}-${q90}-${qMicro}`;
       const rowsData = [
         { name: 'M·W·D',  qs: [qMonth, qWeek, qDaily] },
@@ -1315,7 +1706,6 @@
       const svg = document.getElementById('qtWheel');
       svg.innerHTML = '';
 
-      // SVG Glow Filters
       const defs = el('defs');
       const filter = el('filter', { id: 'neonGlow', x: '-40%', y: '-40%', width: '180%', height: '180%' });
       filter.appendChild(el('feGaussianBlur', { stdDeviation: '4.5', result: 'blur' }));
@@ -1329,23 +1719,16 @@
       const best = top3[0];
       const bestStartDeg = (best.startSec / 86400) * 360;
       const bestEndDeg   = (best.endSec / 86400) * 360;
-      const bestMidDeg   = (bestStartDeg + bestEndDeg) / 2;
 
-      // 1) NEON RADAR BEAM (Exact 22.5m wedge slicing across the entire clock!)
       svg.appendChild(el('path', {
         d: donutPath(CX, CY, 88, 253, bestStartDeg, bestEndDeg),
-        fill: pal.neon1,
-        class: 'neon-beam-pulse',
-        filter: 'url(#neonGlow)'
+        fill: pal.neon1, class: 'neon-beam-pulse', filter: 'url(#neonGlow)'
       }));
 
-      // Outer 24H Guide Circle
       svg.appendChild(el('circle', {
-        cx: CX, cy: CY, r: 249,
-        fill: 'none', stroke: pal.guideStroke, 'stroke-width': 1.2
+        cx: CX, cy: CY, r: 249, fill: 'none', stroke: pal.guideStroke, 'stroke-width': 1.2
       }));
 
-      // 24H Clock Ticks & Labels
       const majorHours = [18, 21, 0, 3, 6, 9, 12, 15];
       for (let h = 0; h < 24; h++) {
         const deg = h * 15;
@@ -1354,36 +1737,29 @@
         const pOut = polar(CX, CY, isMaj ? 262 : 259, deg);
         svg.appendChild(el('line', {
           x1: pIn.x, y1: pIn.y, x2: pOut.x, y2: pOut.y,
-          stroke: isMaj ? pal.tickMaj : pal.tickMin,
-          'stroke-width': isMaj ? 1.2 : 1
+          stroke: isMaj ? pal.tickMaj : pal.tickMin, 'stroke-width': isMaj ? 1.2 : 1
         }));
         if (isMaj) {
           const pTxt = polar(CX, CY, 275, deg);
           svg.appendChild(el('text', {
-            x: pTxt.x, y: pTxt.y, class: 'ring-label',
-            fill: pal.hourTxt, 'font-size': 11
+            x: pTxt.x, y: pTxt.y, class: 'ring-label', fill: pal.hourTxt, 'font-size': 11
           }, pad2(majorHours[h / 3])));
         }
       }
 
       // RING 1: WEEKLY
       DAYS.forEach((d, i) => {
-        const start = i * 72 + 1.5;
-        const end = (i + 1) * 72 - 1.5;
+        const start = i * 72 + 1.5, end = (i + 1) * 72 - 1.5;
         const isAct = (d.idx === qWeek);
         const col = pal.q[d.q];
         const path = el('path', {
           d: donutPath(CX, CY, 222, 238, start, end),
-          fill: col,
-          'fill-opacity': isAct ? (currentTheme === 'light' ? 0.86 : 0.62) : pal.offOp,
-          stroke: isAct ? col : pal.sliceBorderOff,
-          'stroke-width': isAct ? 1.2 : 0.7,
-          class: 'slice'
+          fill: col, 'fill-opacity': isAct ? (currentTheme === 'light' ? 0.86 : 0.62) : pal.offOp,
+          stroke: isAct ? col : pal.sliceBorderOff, 'stroke-width': isAct ? 1.2 : 0.7, class: 'slice'
         });
         path.addEventListener('click', () => {
           const base = selectedDate || computeLiveNow();
-          const diff = d.idx - base.dayIdx;
-          const dt = new Date(Date.UTC(base.year, base.month - 1, base.dom + diff));
+          const dt = new Date(Date.UTC(base.year, base.month - 1, base.dom + (d.idx - base.dayIdx)));
           setTradingDate(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
         });
         svg.appendChild(path);
@@ -1391,47 +1767,38 @@
         const lp = polar(CX, CY, 230, (start + end) / 2);
         svg.appendChild(el('text', {
           x: lp.x, y: lp.y, class: 'ring-label',
-          fill: isAct ? pal.dayTxtOn : pal.dayTxtOff,
-          'font-size': 9.5, 'font-weight': isAct ? 600 : 400
+          fill: isAct ? pal.dayTxtOn : pal.dayTxtOff, 'font-size': 9.5, 'font-weight': isAct ? 600 : 400
         }, d.short));
       });
 
       // RING 2: DAILY 6H
       SESSIONS.forEach((s, i) => {
-        const start = i * 90 + 1.2;
-        const end = (i + 1) * 90 - 1.2;
+        const start = i * 90 + 1.2, end = (i + 1) * 90 - 1.2;
         const isAct = (s.q === qDaily);
         const col = pal.q[s.q];
         const path = el('path', {
           d: donutPath(CX, CY, 166, 212, start, end),
-          fill: col,
-          'fill-opacity': isAct ? 0.85 : pal.offOp,
-          stroke: isAct ? pal.sliceBorderOn : pal.sliceBorderOff,
-          'stroke-width': isAct ? 1.2 : 0.8,
-          class: 'slice'
+          fill: col, 'fill-opacity': isAct ? 0.85 : pal.offOp,
+          stroke: isAct ? pal.sliceBorderOn : pal.sliceBorderOff, 'stroke-width': isAct ? 1.2 : 0.8, class: 'slice'
         });
         path.addEventListener('click', () => {
-          viewMode = 'manual';
-          selectedDaySec = i * 21600 + (selectedDaySec % 21600);
-          updateModeButtons();
-          render();
+          viewMode = 'manual'; selectedDaySec = i * 21600 + (selectedDaySec % 21600);
+          updateModeButtons(); render();
         });
         svg.appendChild(path);
 
         const lp = polar(CX, CY, 189, (start + end) / 2);
         svg.appendChild(el('text', {
           x: lp.x, y: lp.y, class: 'ring-label',
-          fill: isAct ? pal.sessTxtOn : pal.sessTxtOff,
-          'font-size': 11.5, 'font-weight': 600, 'letter-spacing': '0.1em'
+          fill: isAct ? pal.sessTxtOn : pal.sessTxtOff, 'font-size': 11.5, 'font-weight': 600, 'letter-spacing': '0.1em'
         }, s.name));
       });
 
-      // RING 3: 90M BLOCKS (Pulsing Neon outline on #1 Best 90m block)
+      // RING 3: 90M BLOCKS
       for (let sIdx = 0; sIdx < 4; sIdx++) {
         for (let bIdx = 0; bIdx < 4; bIdx++) {
           const sliceIndex = sIdx * 4 + bIdx;
-          const start = sliceIndex * 22.5 + 0.9;
-          const end = (sliceIndex + 1) * 22.5 - 0.9;
+          const start = sliceIndex * 22.5 + 0.9, end = (sliceIndex + 1) * 22.5 - 0.9;
           const qNum = bIdx + 1;
           const isAct = (sIdx + 1 === qDaily) && (qNum === q90);
           const isBestBlock = (best.d === sIdx + 1 && best.m90 === qNum);
@@ -1439,34 +1806,29 @@
 
           const path = el('path', {
             d: donutPath(CX, CY, 126, 158, start, end),
-            fill: col,
-            'fill-opacity': isAct ? 0.92 : (isBestBlock ? 0.36 : pal.offOp),
+            fill: col, 'fill-opacity': isAct ? 0.92 : (isBestBlock ? 0.36 : pal.offOp),
             stroke: isBestBlock ? pal.neon1 : (isAct ? pal.sliceBorderOn : pal.sliceBorderOff),
             'stroke-width': isBestBlock ? 2.2 : (isAct ? 1.2 : 0.7),
             class: isBestBlock ? 'slice neon-slice-pulse' : 'slice',
             filter: isBestBlock ? 'url(#neonGlow)' : ''
           });
           path.addEventListener('click', () => {
-            viewMode = 'manual';
-            selectedDaySec = sIdx * 21600 + bIdx * 5400 + (selectedDaySec % 5400);
-            updateModeButtons();
-            render();
+            viewMode = 'manual'; selectedDaySec = sIdx * 21600 + bIdx * 5400 + (selectedDaySec % 5400);
+            updateModeButtons(); render();
           });
           svg.appendChild(path);
 
           const lp = polar(CX, CY, 142, (start + end) / 2);
           svg.appendChild(el('text', {
             x: lp.x, y: lp.y, class: 'ring-label',
-            fill: isAct ? pal.blkTxtOn : pal.blkTxtOff,
-            'font-size': 10, 'font-weight': isAct ? 600 : 400
+            fill: isAct ? pal.blkTxtOn : pal.blkTxtOff, 'font-size': 10, 'font-weight': isAct ? 600 : 400
           }, String(qNum)));
         }
       }
 
-      // RING 4: MICRO 22.5M (Pulsing Neon outline when inspecting #1 Micro)
+      // RING 4: MICRO 22.5M
       for (let mIdx = 0; mIdx < 4; mIdx++) {
-        const start = mIdx * 90 + 1.6;
-        const end = (mIdx + 1) * 90 - 1.6;
+        const start = mIdx * 90 + 1.6, end = (mIdx + 1) * 90 - 1.6;
         const qNum = mIdx + 1;
         const isAct = (qNum === qMicro);
         const isBestMicro = (qDaily === best.d && q90 === best.m90 && qNum === best.mic);
@@ -1474,8 +1836,7 @@
 
         const path = el('path', {
           d: donutPath(CX, CY, 94, 118, start, end),
-          fill: col,
-          'fill-opacity': isAct ? 0.94 : pal.offOp,
+          fill: col, 'fill-opacity': isAct ? 0.94 : pal.offOp,
           stroke: isBestMicro ? pal.neon1 : (isAct ? pal.sliceBorderOn : pal.sliceBorderOff),
           'stroke-width': isBestMicro ? 2.4 : (isAct ? 1.2 : 0.7),
           class: isBestMicro ? 'slice neon-slice-pulse' : 'slice',
@@ -1483,86 +1844,64 @@
         });
         path.addEventListener('click', () => {
           viewMode = 'manual';
-          const base90 = Math.floor(selectedDaySec / 5400) * 5400;
-          selectedDaySec = base90 + mIdx * 1350 + 10;
-          updateModeButtons();
-          render();
+          selectedDaySec = Math.floor(selectedDaySec / 5400) * 5400 + mIdx * 1350 + 10;
+          updateModeButtons(); render();
         });
         svg.appendChild(path);
 
         const lp = polar(CX, CY, 106, (start + end) / 2);
         svg.appendChild(el('text', {
           x: lp.x, y: lp.y, class: 'ring-label',
-          fill: isAct ? pal.micTxtOn : pal.micTxtOff,
-          'font-size': 10, 'font-weight': isAct ? 600 : 400
+          fill: isAct ? pal.micTxtOn : pal.micTxtOff, 'font-size': 10, 'font-weight': isAct ? 600 : 400
         }, String(qNum)));
       }
 
-      // 2) TOP 3 NEON ARCS ON THE 24H CLOCK ORBIT (r=243..254)
-      // Draw #3 and #2 first, then #1 on top so #1 always shines brightest
+      // TOP 3 NEON ARCS ON 24H ORBIT
       for (let idx = top3.length - 1; idx >= 0; idx--) {
         const w = top3[idx];
-        const sDeg = (w.startSec / 86400) * 360;
-        const eDeg = (w.endSec / 86400) * 360;
+        const sDeg = (w.startSec / 86400) * 360, eDeg = (w.endSec / 86400) * 360;
         const midDeg = (sDeg + eDeg) / 2;
         const isPrimary = (idx === 0);
         const arcColor = idx === 0 ? pal.neon1 : (idx === 1 ? pal.neon2 : pal.neon3);
 
         const arc = el('path', {
           d: donutPath(CX, CY, isPrimary ? 242 : 245, isPrimary ? 255 : 252, sDeg, eDeg),
-          fill: arcColor,
-          class: isPrimary ? 'neon-arc-pulse' : 'slice',
-          filter: 'url(#neonGlow)'
+          fill: arcColor, class: isPrimary ? 'neon-arc-pulse' : 'slice', filter: 'url(#neonGlow)'
         });
         arc.addEventListener('click', () => {
           viewMode = isPrimary ? 'forecast' : 'manual';
           selectedDaySec = w.startSec + 10;
-          updateModeButtons();
-          render();
+          updateModeButtons(); render();
         });
         svg.appendChild(arc);
 
         if (isPrimary) {
-          // Radar Laser Line cutting through the midpoint of #1 window
-          const pInner = polar(CX, CY, 88, midDeg);
-          const pOuter = polar(CX, CY, 255, midDeg);
+          const pInner = polar(CX, CY, 88, midDeg), pOuter = polar(CX, CY, 255, midDeg);
           svg.appendChild(el('line', {
             x1: pInner.x, y1: pInner.y, x2: pOuter.x, y2: pOuter.y,
             stroke: pal.neon1, 'stroke-width': 1.5, 'stroke-dasharray': '3 3',
             class: 'neon-arc-pulse', 'pointer-events': 'none'
           }));
 
-          // Expanding Radar Ping Ring on #1 Neon Zone
           const pingPos = polar(CX, CY, 249, midDeg);
           const pingRing = el('circle', {
-            cx: pingPos.x, cy: pingPos.y, r: 5,
-            fill: 'none', stroke: pal.neon1, 'stroke-width': 2,
-            'pointer-events': 'none'
+            cx: pingPos.x, cy: pingPos.y, r: 5, fill: 'none', stroke: pal.neon1, 'stroke-width': 2, 'pointer-events': 'none'
           });
-          const animR = el('animate', { attributeName: 'r', from: '4', to: '19', dur: '1.7s', repeatCount: 'indefinite' });
-          const animOp = el('animate', { attributeName: 'opacity', from: '0.95', to: '0', dur: '1.7s', repeatCount: 'indefinite' });
-          pingRing.appendChild(animR);
-          pingRing.appendChild(animOp);
+          pingRing.appendChild(el('animate', { attributeName: 'r', from: '4', to: '19', dur: '1.7s', repeatCount: 'indefinite' }));
+          pingRing.appendChild(el('animate', { attributeName: 'opacity', from: '0.95', to: '0', dur: '1.7s', repeatCount: 'indefinite' }));
           svg.appendChild(pingRing);
 
-          // Core bright neon dot
           svg.appendChild(el('circle', {
-            cx: pingPos.x, cy: pingPos.y, r: 4,
-            fill: pal.neon1, filter: 'url(#neonGlow)', 'pointer-events': 'none'
+            cx: pingPos.x, cy: pingPos.y, r: 4, fill: pal.neon1, filter: 'url(#neonGlow)', 'pointer-events': 'none'
           }));
 
-          // Floating Neon Pill Callout outside the wheel (★ 95%)
           const tagPos = polar(CX, CY, 297, midDeg);
-          const pillW = 54, pillH = 19;
           svg.appendChild(el('rect', {
-            x: tagPos.x - pillW / 2, y: tagPos.y - pillH / 2,
-            width: pillW, height: pillH, rx: 9.5,
-            fill: pal.neon1, filter: 'url(#neonGlow)',
-            class: 'neon-arc-pulse'
+            x: tagPos.x - 27, y: tagPos.y - 9.5, width: 54, height: 19, rx: 9.5,
+            fill: pal.neon1, filter: 'url(#neonGlow)', class: 'neon-arc-pulse'
           }));
           svg.appendChild(el('text', {
-            x: tagPos.x, y: tagPos.y + 0.5,
-            class: 'ring-label',
+            x: tagPos.x, y: tagPos.y + 0.5, class: 'ring-label',
             fill: pal.neonTxt, 'font-size': 9.5, 'font-weight': 700
           }, `★ ${w.pct}%`));
         }
@@ -1570,57 +1909,41 @@
 
       // CENTER DIAL
       svg.appendChild(el('circle', {
-        cx: CX, cy: CY, r: 85,
-        fill: pal.centerFill, stroke: pal.centerStroke, 'stroke-width': 1
+        cx: CX, cy: CY, r: 85, fill: pal.centerFill, stroke: pal.centerStroke, 'stroke-width': 1
       }));
       svg.appendChild(el('text', {
-        x: CX, y: CY - 32, class: 'ring-label',
-        fill: pal.centerKicker, 'font-size': 9, 'font-weight': 600, 'letter-spacing': '0.18em'
+        x: CX, y: CY - 32, class: 'ring-label', fill: pal.centerKicker, 'font-size': 9, 'font-weight': 600, 'letter-spacing': '0.18em'
       }, viewMode === 'live' ? 'LIVE IN' : 'FORMS IN'));
       svg.appendChild(el('text', {
-        x: CX, y: CY - 6, class: 'ring-label',
-        fill: pal.q[sessionObj.q], 'font-size': 21, 'font-weight': 600, 'letter-spacing': '0.08em'
+        x: CX, y: CY - 6, class: 'ring-label', fill: pal.q[sessionObj.q], 'font-size': 21, 'font-weight': 600, 'letter-spacing': '0.08em'
       }, sessionObj.name));
       svg.appendChild(el('text', {
-        x: CX, y: CY + 18, class: 'ring-label',
-        fill: pal.centerRange, 'font-size': 10.5
+        x: CX, y: CY + 18, class: 'ring-label', fill: pal.centerRange, 'font-size': 10.5
       }, sessionObj.range.replace(' ET', '')));
       svg.appendChild(el('text', {
-        x: CX, y: CY + 36, class: 'ring-label',
-        fill: pal.centerSub, 'font-size': 9.5
+        x: CX, y: CY + 36, class: 'ring-label', fill: pal.centerSub, 'font-size': 9.5
       }, `90m Q${q90} · micro Q${qMicro}`));
 
-      // 3) LIVE TIME POINTER (Updated smoothly without rebuilding SVG!)
       const liveAngle = (liveDaySec / 86400) * 360;
       const livePos = polar(CX, CY, 249, liveAngle);
-      svg.appendChild(el('circle', {
-        id: 'liveHalo', cx: livePos.x, cy: livePos.y, r: 8,
-        fill: pal.liveHalo, 'pointer-events': 'none'
-      }));
-      svg.appendChild(el('circle', {
-        id: 'liveCore', cx: livePos.x, cy: livePos.y, r: 3.5,
-        fill: pal.liveDot, 'pointer-events': 'none'
-      }));
+      svg.appendChild(el('circle', { id: 'liveHalo', cx: livePos.x, cy: livePos.y, r: 8, fill: pal.liveHalo, 'pointer-events': 'none' }));
+      svg.appendChild(el('circle', { id: 'liveCore', cx: livePos.x, cy: livePos.y, r: 3.5, fill: pal.liveDot, 'pointer-events': 'none' }));
     }
 
-    // Smooth 1-second tick (updates clock & live dot WITHOUT resetting neon animations)
     function tickLive() {
       const liveNow = computeLiveNow();
-      document.getElementById('etClock').textContent =
-        `Now: ${pad2(liveNow.nyHour)}:${pad2(liveNow.nyMin)}:${pad2(liveNow.nySec)} ET`;
+      const clockEl = document.getElementById('etClock');
+      if (clockEl) clockEl.textContent = `Now: ${pad2(liveNow.nyHour)}:${pad2(liveNow.nyMin)}:${pad2(liveNow.nySec)} ET`;
 
       const liveAngle = (liveNow.daySec / 86400) * 360;
       const livePos = polar(CX, CY, 249, liveAngle);
       const halo = document.getElementById('liveHalo');
       const core = document.getElementById('liveCore');
       if (halo && core) {
-        halo.setAttribute('cx', livePos.x);
-        halo.setAttribute('cy', livePos.y);
-        core.setAttribute('cx', livePos.x);
-        core.setAttribute('cy', livePos.y);
+        halo.setAttribute('cx', livePos.x); halo.setAttribute('cy', livePos.y);
+        core.setAttribute('cx', livePos.x); core.setAttribute('cy', livePos.y);
       }
 
-      // Live alert check
       if (alertEnabled && !liveNow.isWeekend && currentTop3.length > 0) {
         const hit = currentTop3.find(w => liveNow.daySec >= w.startSec && liveNow.daySec < w.endSec);
         if (hit) {
@@ -1629,7 +1952,7 @@
         }
       }
 
-      if (viewMode === 'live') {
+      if (activePage === 'daily' && viewMode === 'live') {
         const sliceKey = `${liveNow.dayIdx}-${Math.floor(liveNow.daySec / 1350)}`;
         if (sliceKey !== lastLiveSliceKey) {
           render();
@@ -1649,6 +1972,22 @@
     }
 
     // Event Listeners
+    document.getElementById('tabDaily').addEventListener('click', () => setPage('daily'));
+    document.getElementById('tabHeatmap').addEventListener('click', () => setPage('heatmap'));
+
+    document.getElementById('btnPrevWeek').addEventListener('click', () => stepWeek(-1));
+    document.getElementById('btnNextWeek').addEventListener('click', () => stepWeek(1));
+    document.getElementById('btnThisWeek').addEventListener('click', () => {
+      const live = computeLiveNow();
+      setTradingDate(live.year, live.month, live.dom);
+    });
+
+    document.getElementById('hmWeekPeakBanner').addEventListener('click', () => {
+      if (!currentWeekPeak) return;
+      setTradingDate(currentWeekPeak.y, currentWeekPeak.m, currentWeekPeak.dom, null);
+      setPage('daily');
+    });
+
     document.getElementById('btnForecastMode').addEventListener('click', () => {
       viewMode = 'forecast'; updateModeButtons(); render();
     });
@@ -1677,8 +2016,7 @@
         const [h, m] = chip.dataset.open.split(':').map(Number);
         viewMode = 'manual';
         selectedDaySec = ((h + 6) % 24) * 3600 + m * 60;
-        updateModeButtons();
-        render();
+        updateModeButtons(); render();
       });
     });
     document.getElementById('seqMode').addEventListener('change', render);
