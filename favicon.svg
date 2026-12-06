@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <filter id="g" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#08090b"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#00ff9d" stroke-opacity="0.28" stroke-width="1.5"/>
+  <g transform="translate(8,16) scale(1.41)">
+    <g fill="none" stroke="#00ff9d" stroke-opacity="0.28" stroke-width="0.8">
+      <rect x="0" y="0" width="34" height="21" rx="1.5"/>
+      <line x1="21" y1="0" x2="21" y2="21"/>
+      <line x1="21" y1="13" x2="34" y2="13"/>
+      <line x1="26" y1="13" x2="26" y2="21"/>
+      <line x1="21" y1="16" x2="26" y2="16"/>
+    </g>
+    <path d="M 0 21 A 21 21 0 0 1 21 0 A 13 13 0 0 1 34 13 A 8 8 0 0 1 26 21 A 5 5 0 0 1 21 16 A 3 3 0 0 1 24 13 A 2 2 0 0 1 26 15 A 1 1 0 0 1 25 16" fill="none" stroke="#00ff9d" stroke-width="2.1" stroke-linecap="round" filter="url(#g)"/>
+    <circle cx="25" cy="15.5" r="1.8" fill="#00ff9d" filter="url(#g)"/>
+  </g>
+</svg>

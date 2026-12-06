@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Youssefqtt — Decoding Market Maker Time</title>
+  <!-- PWA & META v6 -->
+  <meta name="theme-color" content="#08090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Youssefqtt" />
+  <meta name="description" content="Youssefqtt — Decoding Market Maker Time. High-Probability Quarterly Theory Forecast & Weekly Heatmap." />
+  <meta property="og:title" content="Youssefqtt — Decoding Market Maker Time" />
+  <meta property="og:description" content="Automated High-Probability Quarterly Theory Windows, Neon Radar & Weekly Heatmap." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <!-- /PWA & META v6 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1006,6 +1019,71 @@
       50%      { opacity: 0.42; }
     }
 
+  
+    /* === V6 PRE-ALERT & SHARE === */
+    .pill-btn.share-btn {
+      border-color: var(--neon-border);
+      color: var(--neon-txt);
+      background: var(--neon-bg);
+      font-weight: 600;
+    }
+    .pill-btn.share-btn:hover { filter: brightness(1.15); }
+
+    .hp-countdown {
+      width: 100%;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--neon-border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--sub-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hp-countdown.pre-soon {
+      color: var(--gold-txt);
+      border-top-color: var(--gold-border);
+      font-weight: 600;
+    }
+
+    .hp-countdown.live-now {
+      color: var(--neon-txt);
+      font-weight: 600;
+    }
+
+    #qtToast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 999;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--neon-border);
+      color: var(--title);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 18px var(--neon-bg);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.24s ease;
+    }
+
+    #qtToast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #qtToast.warn {
+      border-color: var(--gold-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 18px var(--gold-bg);
+    }
+
   </style>
 </head>
 <body>
@@ -1064,7 +1142,8 @@
         <option value="pure">Pure Only (Strict)</option>
       </select>
 
-      <button id="btnAlert" class="pill-btn" title="Sound Alert when a Top Window Starts Live">🔕 ALERT</button>
+      <button id="btnShare" class="pill-btn share-btn" title="Export 16:9 Dark-Mode Forecast Card (PNG)">⤓ SHARE PNG</button>
+      <button id="btnAlert" class="pill-btn" title="Sound Alert 5m Before & At Top Window Start">🔕 ALERT</button>
       <button id="btnTheme" class="pill-btn theme-btn">☀ LIGHT</button>
     </div>
   </header>
@@ -1092,6 +1171,7 @@
               <div class="hp-headline" id="hpHeadline">—</div>
             </div>
             <div class="hp-score" id="hpScore">--%</div>
+            <div class="hp-countdown" id="hpCountdown">Scanning live NY schedule...</div>
           </div>
 
           <div>
@@ -2161,6 +2241,374 @@
     applyTheme(currentTheme);
     updateModeButtons();
     setInterval(tickLive, 1000);
+    // === V6 ENGINE START ===
+    let lastPreAlertKey = '';
+    let toastTimer = null;
+
+    function showToast(msg, isWarn = false) {
+      const t = document.getElementById('qtToast');
+      if (!t) return;
+      t.textContent = msg;
+      t.className = isWarn ? 'show warn' : 'show';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.className = isWarn ? 'warn' : ''; }, 4500);
+    }
+
+    function playPreChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.13);
+          gain.gain.setValueAtTime(0.001, now + i * 0.13);
+          gain.gain.exponentialRampToValueAtTime(0.075, now + i * 0.13 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.13 + 0.34);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.13); osc.stop(now + i * 0.13 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function updatePreAlertAndCountdown() {
+      const cdEl = document.getElementById('hpCountdown');
+      if (!cdEl) return;
+
+      const liveNow = computeLiveNow();
+      if (liveNow.isWeekend) {
+        cdEl.className = 'hp-countdown';
+        cdEl.innerHTML = '<span>MARKET CLOSED · WEEKEND PREP</span><span>Opens Sun 18:00 ET</span>';
+        return;
+      }
+
+      const seqMode = document.getElementById('seqMode').value;
+      const liveQM = Math.min(4, Math.floor((liveNow.dom - 1) / 7) + 1);
+      const liveTop3 = rankDayWindows(liveQM, liveNow.dayIdx, seqMode);
+      const byTime = [...liveTop3].sort((a, b) => a.startSec - b.startSec);
+
+      // 1) Check if currently INSIDE a Top 3 window
+      const activeWin = byTime.find(w => liveNow.daySec >= w.startSec && liveNow.daySec < w.endSec);
+      if (activeWin) {
+        const rem = Math.max(0, activeWin.endSec - liveNow.daySec);
+        const rm = pad2(Math.floor(rem / 60)), rs = pad2(rem % 60);
+        cdEl.className = 'hp-countdown live-now';
+        cdEl.innerHTML = `<span>● LIVE WINDOW ACTIVE: ${activeWin.sessionName} (${activeWin.key}) · ${activeWin.pct}%</span><span>Ends in ${rm}:${rs}</span>`;
+
+        if (alertEnabled) {
+          const sKey = `start-${liveNow.year}-${liveNow.month}-${liveNow.dom}-${activeWin.key}`;
+          if (sKey !== lastAlertKey) {
+            lastAlertKey = sKey;
+            playChime();
+            showToast(`● LIVE NOW: ${activeWin.sessionName} (${activeWin.key}) — ${activeWin.pct}% High Prob`);
+          }
+        }
+        return;
+      }
+
+      // 2) Find next upcoming Top 3 window today
+      const nextWin = byTime.find(w => w.startSec > liveNow.daySec);
+      if (nextWin) {
+        const diff = nextWin.startSec - liveNow.daySec;
+        const dh = Math.floor(diff / 3600);
+        const dm = Math.floor((diff % 3600) / 60);
+        const ds = diff % 60;
+        const locS = formatLocalTime(liveNow.year, liveNow.month, liveNow.dom, nextWin.startSec);
+
+        if (diff <= 300) {
+          cdEl.className = 'hp-countdown pre-soon';
+          cdEl.innerHTML = `<span>⏰ 5M PRE-ALERT: ${nextWin.sessionName} (${nextWin.key}) STARTS IN ${pad2(dm)}:${pad2(ds)}</span><span>Local ${locS} · ${nextWin.pct}%</span>`;
+          if (alertEnabled) {
+            const pKey = `pre-${liveNow.year}-${liveNow.month}-${liveNow.dom}-${nextWin.key}`;
+            if (pKey !== lastPreAlertKey) {
+              lastPreAlertKey = pKey;
+              playPreChime();
+              showToast(`⏰ 5-MIN PRE-ALERT: ${nextWin.sessionName} (${nextWin.key}) at ${formatETFromDaySec(nextWin.startSec)} ET`, true);
+            }
+          }
+        } else {
+          const eta = dh > 0 ? `${dh}h ${pad2(dm)}m` : `${dm}m ${pad2(ds)}s`;
+          cdEl.className = 'hp-countdown';
+          cdEl.innerHTML = `<span>NEXT LIVE WINDOW: ${nextWin.sessionName} (${nextWin.key}) · ${formatETFromDaySec(nextWin.startSec)} ET (Local ${locS})</span><span>Starts in ${eta}</span>`;
+        }
+      } else {
+        cdEl.className = 'hp-countdown';
+        cdEl.innerHTML = '<span>ALL TOP WINDOWS COMPLETED TODAY</span><span>Prep next day at 18:00 ET</span>';
+      }
+    }
+
+    // === SHARE FORECAST CARD (1200x675 PNG) ===
+    function exportForecastCardPNG() {
+      const liveNow = computeLiveNow();
+      const curDate = (viewMode === 'live')
+        ? { year: liveNow.year, month: liveNow.month, dom: liveNow.dom, dayIdx: liveNow.dayIdx }
+        : (selectedDate || liveNow);
+      const seqMode = document.getElementById('seqMode').value;
+      const qMonth = Math.min(4, Math.floor((curDate.dom - 1) / 7) + 1);
+      const qWeek = curDate.dayIdx;
+      const dayObj = DAYS[qWeek - 1];
+      const top3 = rankDayWindows(qMonth, qWeek, seqMode);
+      const best = top3[0];
+
+      const W = 1200, H = 675;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      function rrect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // Background
+      ctx.fillStyle = '#08090b';
+      ctx.fillRect(0, 0, W, H);
+
+      // Ambient Neon Glow & Orbital Rings
+      const grad = ctx.createRadialGradient(960, 170, 20, 960, 170, 480);
+      grad.addColorStop(0, 'rgba(0, 255, 157, 0.14)');
+      grad.addColorStop(1, 'rgba(0, 255, 157, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+      ctx.lineWidth = 1;
+      [160, 280, 410].forEach(rad => {
+        ctx.beginPath(); ctx.arc(980, 240, rad, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      // Outer Frame
+      rrect(24, 24, W - 48, H - 48, 18);
+      ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Header: Fibonacci Spiral Icon
+      ctx.save();
+      ctx.translate(60, 56);
+      const sc = 1.45;
+      ctx.strokeStyle = 'rgba(0,255,157,0.3)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0, 0, 34 * sc, 21 * sc);
+      ctx.beginPath();
+      ctx.moveTo(21 * sc, 0); ctx.lineTo(21 * sc, 21 * sc);
+      ctx.moveTo(21 * sc, 13 * sc); ctx.lineTo(34 * sc, 13 * sc);
+      ctx.moveTo(26 * sc, 13 * sc); ctx.lineTo(26 * sc, 21 * sc);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#00ff9d';
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = '#00ff9d';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(21 * sc, 21 * sc, 21 * sc, Math.PI, Math.PI * 1.5);
+      ctx.arc(21 * sc, 13 * sc, 13 * sc, Math.PI * 1.5, Math.PI * 2);
+      ctx.arc(26 * sc, 13 * sc, 8 * sc, 0, Math.PI * 0.5);
+      ctx.arc(26 * sc, 16 * sc, 5 * sc, Math.PI * 0.5, Math.PI);
+      ctx.arc(24 * sc, 16 * sc, 3 * sc, Math.PI, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.restore();
+
+      // Header: YOUSSEFQTT Brand with SS & TT neon + SSMT underlines
+      const letters = [
+        { t: 'Y', n: false }, { t: 'O', n: false }, { t: 'U', n: false },
+        { t: 'S', n: true },  { t: 'S', n: true },
+        { t: 'E', n: false }, { t: 'F', n: false }, { t: 'Q', n: false },
+        { t: 'T', n: true },  { t: 'T', n: true }
+      ];
+      ctx.font = '600 32px Georgia, serif';
+      ctx.textBaseline = 'alphabetic';
+      let lx = 128;
+      const ly = 84;
+      const pos = [];
+      letters.forEach(item => {
+        ctx.save();
+        ctx.fillStyle = item.n ? '#00ff9d' : '#f4f5f7';
+        if (item.n) { ctx.shadowColor = 'rgba(0,255,157,0.7)'; ctx.shadowBlur = 12; }
+        ctx.fillText(item.t, lx, ly);
+        const w = ctx.measureText(item.t).width;
+        pos.push({ x: lx, w });
+        lx += w + 8;
+        ctx.restore();
+      });
+
+      // SSMT brackets under SS (idx 3-4) and TT (idx 8-9)
+      [[3, 4], [8, 9]].forEach(([a, b]) => {
+        const x1 = pos[a].x + 2, x2 = pos[b].x + pos[b].w - 2;
+        const yB = ly + 8;
+        ctx.save();
+        ctx.strokeStyle = '#00ff9d';
+        ctx.lineWidth = 1.6;
+        ctx.shadowColor = '#00ff9d'; ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.moveTo(x1, yB - 4); ctx.lineTo(x1, yB); ctx.lineTo(x2, yB); ctx.lineTo(x2, yB - 4);
+        ctx.stroke();
+        ctx.fillStyle = '#00ff9d';
+        ctx.font = '700 9px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SSMT', (x1 + x2) / 2, yB + 11);
+        ctx.restore();
+      });
+
+      ctx.fillStyle = '#7c828f';
+      ctx.font = '500 12px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('DECODING MARKET MAKER TIME', 128, 118);
+
+      // Top-right Date Pill
+      const dateStr = `${dayObj.full} ${pad2(curDate.dom)} ${MONTH_NAMES[curDate.month - 1].toUpperCase()} ${curDate.year}`;
+      const qTag = qWeek === 5 ? 'WEEKLY X' : `WEEKLY Q${qWeek}`;
+      const pillText = `${dateStr}  ·  ${qTag}  ·  MONTH Q${qMonth}`;
+      ctx.font = '600 13px monospace';
+      const pW = ctx.measureText(pillText).width + 36;
+      rrect(W - 60 - pW, 60, pW, 38, 19);
+      ctx.fillStyle = 'rgba(255,255,255,0.04)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#eceef2';
+      ctx.textAlign = 'center';
+      ctx.fillText(pillText, W - 60 - pW / 2, 84);
+
+      // HERO BOX: #1 HIGH PROBABILITY WINDOW
+      const bx = 60, by = 152, bw = W - 120, bh = 228;
+      rrect(bx, by, bw, bh, 16);
+      const hGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+      hGrad.addColorStop(0, 'rgba(0, 255, 157, 0.14)');
+      hGrad.addColorStop(0.65, 'rgba(16, 18, 22, 0.96)');
+      hGrad.addColorStop(1, 'rgba(16, 18, 22, 0.98)');
+      ctx.fillStyle = hGrad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0, 255, 157, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // #1 Kicker
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#00ff9d';
+      ctx.font = '700 14px monospace';
+      ctx.fillText(`★ #1 HIGH PROBABILITY WINDOW  ·  ${best.sessionName} SESSION  ·  SEQ ${best.key}`, bx + 34, by + 44);
+
+      // Big ET Time
+      const bestET = `${formatETFromDaySec(best.startSec, true)} – ${formatETFromDaySec(best.endSec, true)} ET`;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 62px Georgia, serif';
+      ctx.fillText(bestET, bx + 32, by + 118);
+
+      // Local Time & Alignment Reason
+      const bLocS = formatLocalTime(curDate.year, curDate.month, curDate.dom, best.startSec);
+      const bLocE = formatLocalTime(curDate.year, curDate.month, curDate.dom, best.endSec);
+      ctx.fillStyle = '#b4bac6';
+      ctx.font = '500 16px monospace';
+      ctx.fillText(`LOCAL TIME: ${bLocS} – ${bLocE}   |   ${best.reasonText}`, bx + 34, by + 158);
+
+      ctx.fillStyle = '#8b92a1';
+      ctx.font = '400 15px sans-serif';
+      ctx.fillText(best.action, bx + 34, by + 194);
+
+      // Big Probability Score Box on Right
+      rrect(bx + bw - 186, by + 48, 152, 130, 14);
+      ctx.fillStyle = 'rgba(0, 255, 157, 0.1)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0, 255, 157, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#00ff9d';
+      ctx.font = '700 46px monospace';
+      ctx.fillText(`${best.pct}%`, bx + bw - 110, by + 115);
+      ctx.fillStyle = '#b4bac6';
+      ctx.font = '600 11px monospace';
+      ctx.fillText('PROBABILITY', bx + bw - 110, by + 148);
+
+      // SECONDARY (#2 & #3) CARDS
+      const cardY = 408, cardH = 162, gap = 22;
+      const cardW = (bw - gap) / 2;
+      const secColors = ['#38bdf8', '#fbbf24'];
+      const secLabels = ['#2 SECONDARY WINDOW', '#3 BACKUP WINDOW'];
+
+      [1, 2].forEach((idx, i) => {
+        const w = top3[idx];
+        if (!w) return;
+        const cx = bx + i * (cardW + gap);
+        rrect(cx, cardY, cardW, cardH, 14);
+        ctx.fillStyle = '#101216';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = secColors[i];
+        ctx.font = '700 12px monospace';
+        ctx.fillText(`${secLabels[i]}  ·  ${w.sessionName}`, cx + 24, cardY + 34);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f4f5f7';
+        ctx.font = '700 18px monospace';
+        ctx.fillText(`${w.pct}%`, cx + cardW - 24, cardY + 36);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f4f5f7';
+        ctx.font = '600 32px Georgia, serif';
+        ctx.fillText(`${formatETFromDaySec(w.startSec, true)} – ${formatETFromDaySec(w.endSec, true)} ET`, cx + 24, cardY + 84);
+
+        const wLocS = formatLocalTime(curDate.year, curDate.month, curDate.dom, w.startSec);
+        const wLocE = formatLocalTime(curDate.year, curDate.month, curDate.dom, w.endSec);
+        ctx.fillStyle = '#9aa0ac';
+        ctx.font = '500 13px monospace';
+        ctx.fillText(`Local: ${wLocS} – ${wLocE}  ·  Seq ${w.key}`, cx + 24, cardY + 116);
+
+        ctx.fillStyle = '#7c828f';
+        ctx.font = '400 12.5px sans-serif';
+        ctx.fillText(w.reasonText, cx + 24, cardY + 142);
+      });
+
+      // Footer
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath(); ctx.moveTo(60, 602); ctx.lineTo(W - 60, 602); ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#7c828f';
+      ctx.font = '500 12px monospace';
+      ctx.fillText('TRUE OPENS:  ATOP 19:30  ·  TDO 00:00  ·  LTOP 01:30  ·  NTOP 07:30  ·  PTOP 13:30 ET', 60, 628);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#00ff9d';
+      ctx.font = '600 12.5px monospace';
+      ctx.fillText('YOUSSEFQTT · DECODING MARKET MAKER TIME', W - 60, 628);
+
+      const link = document.createElement('a');
+      link.download = `Youssefqtt-${dayObj.short}-${pad2(curDate.dom)}-${MONTH_NAMES[curDate.month - 1]}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(`✓ Exported ${link.download}`);
+    }
+
+    document.getElementById('btnShare').addEventListener('click', exportForecastCardPNG);
+
+    // Hook into live tick & initial load
+    updatePreAlertAndCountdown();
+    setInterval(updatePreAlertAndCountdown, 1000);
+
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    // === V6 ENGINE END ===
+
   </script>
+  <div id="qtToast" role="status" aria-live="polite"></div>
 </body>
 </html>
