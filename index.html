@@ -884,6 +884,151 @@
       .lethality-row { grid-template-columns: 1fr; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
       .lethality-row:last-child { border-bottom: none; padding-bottom: 0; }
     }
+  
+    /* === RADAR + SSMT LOGO === */
+    .brand-radar-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding-top: 11px;
+    }
+
+    .radar-orb {
+      position: relative;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--neon-border);
+      background: var(--neon-bg);
+      flex-shrink: 0;
+      box-shadow: 0 0 10px var(--neon-bg);
+    }
+
+    .radar-orb::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      border: 1.5px solid var(--neon);
+      animation: radarPing 2s ease-out infinite;
+    }
+
+    .radar-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0deg, transparent 235deg, var(--neon) 360deg);
+      animation: radarSpin 2.1s linear infinite;
+      opacity: 0.85;
+    }
+
+    .radar-core {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--neon);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 8px var(--neon);
+      animation: ssmtPulse 1.5s ease-in-out infinite;
+    }
+
+    .ssmt-bridge {
+      position: relative;
+      display: inline-block;
+    }
+
+    .ssmt-node {
+      color: var(--neon-txt);
+      font-weight: 600;
+      text-shadow: 0 0 10px var(--neon-bg), 0 0 16px var(--neon-bg);
+      animation: ssmtPulse 1.6s ease-in-out infinite;
+    }
+
+    [data-theme="dark"] .ssmt-node {
+      color: var(--neon);
+      text-shadow: 0 0 10px rgba(0, 255, 157, 0.75);
+    }
+
+    .ssmt-link {
+      position: absolute;
+      left: 11%;
+      right: 16%;
+      top: -15px;
+      height: 15px;
+      pointer-events: none;
+    }
+
+    .ssmt-link svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .ssmt-path {
+      stroke: var(--neon);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 3;
+      vector-effect: non-scaling-stroke;
+      filter: drop-shadow(0 0 4px var(--neon));
+      animation: ssmtFlow 1.4s linear infinite, ssmtPulse 1.6s ease-in-out infinite;
+    }
+
+    .ssmt-dot {
+      position: absolute;
+      bottom: -1px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--neon);
+      box-shadow: 0 0 7px var(--neon);
+      animation: ssmtPulse 1.6s ease-in-out infinite;
+    }
+
+    .ssmt-dot.left { left: -2px; }
+    .ssmt-dot.right { right: -2px; }
+
+    .ssmt-pill {
+      position: absolute;
+      left: 50%;
+      top: -5px;
+      transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: var(--neon);
+      color: #032014;
+      box-shadow: 0 0 10px var(--neon);
+      animation: ssmtPulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes radarPing {
+      0%   { transform: scale(0.95); opacity: 0.85; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    @keyframes ssmtPulse {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.42; }
+    }
+
+    @keyframes ssmtFlow {
+      from { stroke-dashoffset: 14; }
+      to   { stroke-dashoffset: 0; }
+    }
+
   </style>
 </head>
 <body>
@@ -899,9 +1044,15 @@
 
   <header>
     <div class="brand-group">
-      <div class="brand">
-        <div class="brand-title">YOUSSEFQTT</div>
-        <div class="brand-sub">QT Forecast &amp; Weekly Heatmap</div>
+            <div class="brand">
+        <div class="brand-radar-row">
+          <span class="radar-orb" aria-hidden="true">
+            <span class="radar-sweep"></span>
+            <span class="radar-core"></span>
+          </span>
+          <div class="brand-title" aria-label="YOUSSEFQTT">YOU<span class="ssmt-bridge"><span class="ssmt-node">SS</span>EFQ<span class="ssmt-node">TT</span><span class="ssmt-link" aria-hidden="true"><svg viewBox="0 0 100 15" preserveAspectRatio="none"><path class="ssmt-path" d="M 1 14 L 1 5 Q 50 0 99 5 L 99 14" fill="none"/></svg><span class="ssmt-dot left"></span><span class="ssmt-dot right"></span><span class="ssmt-pill">SSMT</span></span></span></div>
+        </div>
+        <div class="brand-sub" style="padding-left: 31px;">QT Forecast &amp; Weekly Heatmap</div>
       </div>
 
       <div class="page-tabs">
