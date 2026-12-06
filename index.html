@@ -884,58 +884,54 @@
       .lethality-row { grid-template-columns: 1fr; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
       .lethality-row:last-child { border-bottom: none; padding-bottom: 0; }
     }
+
   
-    /* === RADAR + SSMT LOGO === */
+    /* === FIBONACCI + SSMT LOGO === */
     .brand-radar-row {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding-top: 11px;
+      gap: 12px;
+      padding-bottom: 12px;
     }
 
-    .radar-orb {
-      position: relative;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 1.5px solid var(--neon-border);
-      background: var(--neon-bg);
+    .fib-logo {
+      width: 38px;
+      height: 24px;
       flex-shrink: 0;
-      box-shadow: 0 0 10px var(--neon-bg);
+      overflow: visible;
     }
 
-    .radar-orb::after {
-      content: '';
-      position: absolute;
-      inset: -2px;
-      border-radius: 50%;
-      border: 1.5px solid var(--neon);
-      animation: radarPing 2s ease-out infinite;
+    .fib-grid {
+      fill: none;
+      stroke: var(--neon-border);
+      stroke-width: 0.7;
+      opacity: 0.42;
     }
 
-    .radar-sweep {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, transparent 0deg, transparent 235deg, var(--neon) 360deg);
-      animation: radarSpin 2.1s linear infinite;
-      opacity: 0.85;
+    .fib-base {
+      fill: none;
+      stroke: var(--neon);
+      stroke-width: 1.2;
+      opacity: 0.28;
     }
 
-    .radar-core {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--neon);
-      transform: translate(-50%, -50%);
-      box-shadow: 0 0 8px var(--neon);
-      animation: ssmtPulse 1.5s ease-in-out infinite;
+    .fib-pulse {
+      fill: none;
+      stroke: var(--neon);
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-dasharray: 28 56;
+      filter: drop-shadow(0 0 4px var(--neon));
+      animation: fibFlow 2.6s linear infinite;
     }
 
-    .ssmt-bridge {
+    .fib-eye {
+      fill: var(--neon);
+      filter: drop-shadow(0 0 5px var(--neon));
+      animation: ssmtPulse 1.6s ease-in-out infinite;
+    }
+
+    .ssmt-pair {
       position: relative;
       display: inline-block;
     }
@@ -943,90 +939,71 @@
     .ssmt-node {
       color: var(--neon-txt);
       font-weight: 600;
-      text-shadow: 0 0 10px var(--neon-bg), 0 0 16px var(--neon-bg);
-      animation: ssmtPulse 1.6s ease-in-out infinite;
+      animation: ssmtPulse 1.8s ease-in-out infinite;
     }
 
     [data-theme="dark"] .ssmt-node {
       color: var(--neon);
-      text-shadow: 0 0 10px rgba(0, 255, 157, 0.75);
+      text-shadow: 0 0 10px rgba(0, 255, 157, 0.55);
     }
 
-    .ssmt-link {
+    .ssmt-under {
       position: absolute;
-      left: 11%;
-      right: 16%;
-      top: -15px;
-      height: 15px;
+      left: 0.08em;
+      right: 0.32em;
+      bottom: -12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
       pointer-events: none;
     }
 
-    .ssmt-link svg {
+    .ssmt-line {
       width: 100%;
-      height: 100%;
-      overflow: visible;
-      display: block;
-    }
-
-    .ssmt-path {
-      stroke: var(--neon);
-      stroke-width: 1.5;
-      stroke-dasharray: 4 3;
-      vector-effect: non-scaling-stroke;
-      filter: drop-shadow(0 0 4px var(--neon));
-      animation: ssmtFlow 1.4s linear infinite, ssmtPulse 1.6s ease-in-out infinite;
-    }
-
-    .ssmt-dot {
-      position: absolute;
-      bottom: -1px;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
+      height: 1.5px;
+      border-radius: 2px;
       background: var(--neon);
-      box-shadow: 0 0 7px var(--neon);
-      animation: ssmtPulse 1.6s ease-in-out infinite;
+      box-shadow: 0 0 6px var(--neon);
+      position: relative;
+      animation: ssmtPulse 1.8s ease-in-out infinite;
     }
 
-    .ssmt-dot.left { left: -2px; }
-    .ssmt-dot.right { right: -2px; }
-
-    .ssmt-pill {
+    .ssmt-line::before,
+    .ssmt-line::after {
+      content: '';
       position: absolute;
-      left: 50%;
-      top: -5px;
-      transform: translateX(-50%);
+      bottom: 0;
+      width: 1.5px;
+      height: 4px;
+      background: var(--neon);
+    }
+
+    .ssmt-line::before { left: 0; }
+    .ssmt-line::after  { right: 0; }
+
+    .ssmt-micro {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 7.5px;
+      font-size: 6.5px;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.1em;
       line-height: 1;
-      padding: 2px 5px;
-      border-radius: 999px;
-      background: var(--neon);
-      color: #032014;
-      box-shadow: 0 0 10px var(--neon);
-      animation: ssmtPulse 1.6s ease-in-out infinite;
+      color: var(--neon-txt);
     }
 
-    @keyframes radarSpin {
-      from { transform: rotate(0deg); }
-      to   { transform: rotate(360deg); }
+    [data-theme="dark"] .ssmt-micro {
+      color: var(--neon);
+      text-shadow: 0 0 6px rgba(0, 255, 157, 0.6);
     }
 
-    @keyframes radarPing {
-      0%   { transform: scale(0.95); opacity: 0.85; }
-      100% { transform: scale(1.75); opacity: 0; }
+    @keyframes fibFlow {
+      from { stroke-dashoffset: 84; }
+      to   { stroke-dashoffset: 0; }
     }
 
     @keyframes ssmtPulse {
       0%, 100% { opacity: 1; }
       50%      { opacity: 0.42; }
-    }
-
-    @keyframes ssmtFlow {
-      from { stroke-dashoffset: 14; }
-      to   { stroke-dashoffset: 0; }
     }
 
   </style>
@@ -1044,15 +1021,24 @@
 
   <header>
     <div class="brand-group">
-            <div class="brand">
+                  <div class="brand">
         <div class="brand-radar-row">
-          <span class="radar-orb" aria-hidden="true">
-            <span class="radar-sweep"></span>
-            <span class="radar-core"></span>
-          </span>
-          <div class="brand-title" aria-label="YOUSSEFQTT">YOU<span class="ssmt-bridge"><span class="ssmt-node">SS</span>EFQ<span class="ssmt-node">TT</span><span class="ssmt-link" aria-hidden="true"><svg viewBox="0 0 100 15" preserveAspectRatio="none"><path class="ssmt-path" d="M 1 14 L 1 5 Q 50 0 99 5 L 99 14" fill="none"/></svg><span class="ssmt-dot left"></span><span class="ssmt-dot right"></span><span class="ssmt-pill">SSMT</span></span></span></div>
+          <svg class="fib-logo" viewBox="-1 -1 36 23" aria-hidden="true">
+            <g class="fib-grid">
+              <rect x="0" y="0" width="34" height="21" rx="1.5"/>
+              <line x1="21" y1="0" x2="21" y2="21"/>
+              <line x1="21" y1="13" x2="34" y2="13"/>
+              <line x1="26" y1="13" x2="26" y2="21"/>
+              <line x1="21" y1="16" x2="26" y2="16"/>
+              <line x1="24" y1="13" x2="24" y2="16"/>
+            </g>
+            <path class="fib-base" d="M 0 21 A 21 21 0 0 1 21 0 A 13 13 0 0 1 34 13 A 8 8 0 0 1 26 21 A 5 5 0 0 1 21 16 A 3 3 0 0 1 24 13 A 2 2 0 0 1 26 15 A 1 1 0 0 1 25 16"/>
+            <path class="fib-pulse" d="M 0 21 A 21 21 0 0 1 21 0 A 13 13 0 0 1 34 13 A 8 8 0 0 1 26 21 A 5 5 0 0 1 21 16 A 3 3 0 0 1 24 13 A 2 2 0 0 1 26 15 A 1 1 0 0 1 25 16"/>
+            <circle class="fib-eye" cx="25" cy="15.5" r="1.2"/>
+          </svg>
+          <div class="brand-title" aria-label="YOUSSEFQTT">YOU<span class="ssmt-pair"><span class="ssmt-node">SS</span><span class="ssmt-under" aria-hidden="true"><span class="ssmt-line"></span><span class="ssmt-micro">SSMT</span></span></span>EFQ<span class="ssmt-pair"><span class="ssmt-node">TT</span><span class="ssmt-under" aria-hidden="true"><span class="ssmt-line"></span><span class="ssmt-micro">SSMT</span></span></span></div>
         </div>
-        <div class="brand-sub" style="padding-left: 31px;">QT Forecast &amp; Weekly Heatmap</div>
+        <div class="brand-sub" style="padding-left: 50px;">QT Forecast &amp; Weekly Heatmap</div>
       </div>
 
       <div class="page-tabs">
