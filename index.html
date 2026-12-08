@@ -1624,7 +1624,7 @@
           <button class="np-fbtn active" data-imp="ALL">ALL IMPACT</button>
           <button class="np-fbtn" data-imp="High">HIGH</button>
           <button class="np-fbtn" data-imp="Medium">MED+</button>
-          <button class="np-fbtn active" id="npUsdToggle">USD ONLY</button>
+          <button class="np-fbtn active" id="npUsdToggle">🎯 NQ ONLY</button>
         </div>
       </div>
 
@@ -2976,10 +2976,24 @@
     const NP_DAY_FULL = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
     const NP_MON_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
+    
+    const NQ_INCLUDE_RE = /\b(cpi|ppi|pce|fomc|federal funds|fed chair|powell|waller|fed\b|beige book|non-farm|nonfarm|nfp|payroll|unemployment|jobless|jolts|adp|average hourly|ism|pmi|retail sales|gdp|durable goods|consumer confidence|consumer sentiment|uom|umich|michigan|philly fed|empire state|employment cost|initial claims|10-y|30-y|bond auction)\b/i;
+    const NQ_EXCLUDE_RE = /\b(crude oil|natural gas|gasoline|rig count|baker hughes|mortgage|consumer credit|factory orders|wholesale|construction spending|building permits|housing starts|home sales|trade balance|current account|business inventories|challenger)\b/i;
+
+    function isNqRelevant(ev) {
+      if (ev._custom) return true;
+      const cur = (ev.currency || 'USD').toUpperCase();
+      if (cur !== 'USD') return false;
+      const title = (ev.title || '').trim();
+      if (NQ_EXCLUDE_RE.test(title)) return false;
+      if (ev.impact === 'Low') return false;
+      return NQ_INCLUDE_RE.test(title) || ev.impact === 'High';
+    }
+
     let npState = {
       mode: 'deep',       // 'compact' | 'deep'
       impFilter: 'ALL',   // 'ALL' | 'High' | 'Medium'
-      usdOnly: true,
+      scope: 'NQ',
       famFilter: 'ALL',   // 'ALL' | '414141' | '222' | '333'
       weekLabel: 'Dec 7 – 11, 2026',
       events: [],
@@ -3093,7 +3107,8 @@
         ...npState.customEvents.map((e, i) => ({ ...e, _custom: true, _idx: i }))
       ];
       const base = all.filter(ev => {
-        if (npState.usdOnly && ev.currency && ev.currency.toUpperCase() !== 'USD') return false;
+        if (npState.scope === 'NQ' && !isNqRelevant(ev)) return false;
+        if (npState.scope === 'USD' && ev.currency && ev.currency.toUpperCase() !== 'USD') return false;
         if (npState.impFilter === 'High' && ev.impact !== 'High') return false;
         if (npState.impFilter === 'Medium' && ev.impact === 'Low') return false;
         return true;
@@ -3125,7 +3140,7 @@
 
       const items = npState.famFilter === 'ALL' ? base : base.filter(e => e.qt.family === npState.famFilter);
       document.getElementById('npWeekSubtitle').textContent =
-        `Week of ${npState.weekLabel} · New York Time (ET) · ${items.length} events shown`;
+        `Week of ${npState.weekLabel} · ${npState.scope === 'NQ' ? 'NQ (NAS100) FILTER' : npState.scope === 'USD' ? 'ALL USD' : 'ALL CURRENCIES'} · New York Time (ET) · ${items.length} events`;
 
       const listEl = document.getElementById('npList');
       if (!items.length) {
@@ -3271,7 +3286,7 @@
 
       ctx.fillStyle = '#8b92a1';
       ctx.font = '500 16px monospace';
-      ctx.fillText(`Week of ${npState.weekLabel}  ·  ${isDeep ? '12-Tier QT Fractal Alignment' : 'DAY · 90M · MICRO · NANO · PICO'}`, 54, 160);
+      ctx.fillText(`Week of ${npState.weekLabel}  ·  ${npState.scope === 'NQ' ? 'NQ FOCUS' : npState.scope}  ·  ${isDeep ? '12-Tier QT Fractal Alignment' : 'DAY · 90M · MICRO · NANO · PICO'}`, 54, 160);
 
       // Counter Pills
       const cnt41 = base.filter(e => e.qt.family === '414141').length;
@@ -3468,9 +3483,10 @@
       });
     });
     document.getElementById('npUsdToggle').addEventListener('click', (e) => {
-      npState.usdOnly = !npState.usdOnly;
-      e.target.classList.toggle('active', npState.usdOnly);
-      e.target.textContent = npState.usdOnly ? 'USD ONLY' : 'ALL CURRENCIES';
+      const order = ['NQ', 'USD', 'ALL'];
+      npState.scope = order[(order.indexOf(npState.scope) + 1) % order.length];
+      e.target.classList.toggle('active', npState.scope !== 'ALL');
+      e.target.textContent = npState.scope === 'NQ' ? '🎯 NQ ONLY' : npState.scope === 'USD' ? 'USD ALL' : 'ALL CURRENCIES';
       renderNewsPlan();
     });
     document.getElementById('npSharePng').addEventListener('click', exportNewsCardPNG);
