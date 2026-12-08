@@ -1440,6 +1440,288 @@
     .np-act-inp:focus { border-color: #00ff9d; box-shadow: 0 0 8px rgba(0,255,157,0.25); }
     /* === /V7.4 NQ BIAS === */
 
+  
+    /* === V8 UPGRADE === */
+    .pill-btn.chk-nav-btn {
+      border-color: rgba(0, 255, 157, 0.45);
+      color: #00ff9d;
+      background: rgba(0, 255, 157, 0.08);
+      font-weight: 600;
+    }
+    .pill-btn.chk-nav-btn:hover { filter: brightness(1.18); }
+
+    /* Live NQ News Countdown Strip */
+    #v8NewsBanner {
+      max-width: 1260px;
+      margin: 10px auto 4px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(16, 18, 24, 0.94), rgba(10, 12, 16, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: #e5e7eb;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+    #v8NewsBanner.urgent {
+      border-color: rgba(239, 68, 68, 0.65);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.18);
+    }
+    .v8-nb-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+    .v8-live-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: v8Pulse 1.4s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes v8Pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.45; }
+    }
+    .v8-nb-tag { color: #9ca3af; font-size: 10.5px; letter-spacing: 0.08em; }
+    .v8-nb-ev  { color: #ffffff; font-weight: 700; }
+    .v8-nb-cd  {
+      background: rgba(0, 255, 157, 0.12);
+      color: #00ff9d;
+      border: 1px solid rgba(0, 255, 157, 0.38);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    #v8NewsBanner.urgent .v8-nb-cd {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.6);
+    }
+    .v8-nb-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .v8-mini-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      color: #cbd5e1;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .v8-mini-btn:hover { border-color: rgba(0, 255, 157, 0.5); color: #ffffff; }
+    .v8-mini-btn.armed {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.6);
+      color: #fcd34d;
+      font-weight: 700;
+    }
+    .v8-stat-chip {
+      font-size: 10.5px;
+      color: #94a3b8;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+    .v8-stat-chip b { color: #00ff9d; }
+
+    /* SVG Dial News Bomb Pulse */
+    .v8-bomb-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: v8BombRipple 1.8s ease-out infinite;
+    }
+    @keyframes v8BombRipple {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(2.35); opacity: 0; }
+    }
+    .v8-bomb-g { cursor: pointer; }
+    .v8-bomb-g:hover .v8-bomb-lbl { opacity: 1; }
+
+    /* Checklist & Journal Slide-Over Drawer */
+    #v8ChecklistOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 920;
+      background: rgba(4, 5, 8, 0.72);
+      backdrop-filter: blur(6px);
+      justify-content: flex-end;
+    }
+    #v8ChecklistOverlay.open { display: flex; }
+    .v8-drawer {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      background: #0b0d11;
+      border-left: 1px solid rgba(0, 255, 157, 0.22);
+      color: #eceef2;
+      overflow-y: auto;
+      padding: 20px 18px 40px;
+      box-shadow: -14px 0 40px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .v8-dr-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .v8-dr-hdr h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .v8-dr-hdr h3 span { color: #00ff9d; }
+
+    .v8-sec {
+      background: #11141a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+    .v8-sec-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #8b92a1;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .v8-grade {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .v8-grade.aplus { background: rgba(0, 255, 157, 0.2); color: #00ff9d; border: 1px solid #00ff9d; }
+    .v8-grade.a     { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+    .v8-grade.b     { background: rgba(251, 191, 36, 0.2); color: #fcd34d; border: 1px solid #fbbf24; }
+    .v8-grade.wait  { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+
+    .v8-chk-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #d1d5db;
+      transition: background 0.14s ease;
+      user-select: none;
+    }
+    .v8-chk-item:hover { background: rgba(255, 255, 255, 0.04); }
+    .v8-chk-item input {
+      width: 16px; height: 16px;
+      accent-color: #00ff9d;
+      cursor: pointer;
+    }
+    .v8-chk-item.done { color: #00ff9d; }
+
+    .v8-log-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .v8-log-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .v8-res-btn {
+      padding: 8px 0;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .v8-res-btn.win  { background: rgba(0, 255, 157, 0.16); color: #00ff9d; border-color: rgba(0, 255, 157, 0.5); }
+    .v8-res-btn.loss { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+    .v8-res-btn.be   { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); }
+    .v8-res-btn:hover { filter: brightness(1.18); }
+
+    .v8-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .v8-kpi {
+      background: #080a0d;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 9px;
+      padding: 9px 10px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .v8-kpi small { display: block; font-size: 9.5px; color: #7c828f; margin-bottom: 3px; }
+    .v8-kpi b { font-size: 16px; color: #ffffff; }
+    .v8-kpi b.pos { color: #00ff9d; }
+    .v8-kpi b.neg { color: #f87171; }
+
+    .v8-seq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+    .v8-seq-row:last-child { border-bottom: none; }
+
+    .v8-trade-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .v8-trade-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #080a0d;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .v8-tr-res.W  { color: #00ff9d; font-weight: 700; }
+    .v8-tr-res.L  { color: #f87171; font-weight: 700; }
+    .v8-tr-res.BE { color: #94a3b8; font-weight: 700; }
+    /* === /V8 UPGRADE === */
+
   </style>
 </head>
 <body>
@@ -1498,6 +1780,7 @@
         <option value="pure">Pure Only (Strict)</option>
       </select>
 
+      <button id="btnChecklist" class="pill-btn chk-nav-btn" title="NQ Pre-Trade Checklist & Sequence Winrate">✓ CHECKLIST</button>
       <button id="btnNewsPlan" class="pill-btn news-nav-btn" title="Open QT News Plan & 12-Tier Fractal Sequence">📰 NEWS PLAN</button>
       <button id="btnShare" class="pill-btn share-btn" title="Export 16:9 Dark-Mode Forecast Card (PNG)">⤓ SHARE PNG</button>
       <button id="btnAlert" class="pill-btn" title="Sound Alert 5m Before & At Top Window Start">🔕 ALERT</button>
@@ -1698,6 +1981,62 @@
     </div>
   </div>
   <!-- /V7 NEWS PLAN VIEW -->
+
+  
+  <!-- V8 CHECKLIST DRAWER -->
+  <div id="v8ChecklistOverlay" aria-hidden="true">
+    <div class="v8-drawer" role="dialog" aria-label="NQ Pre-Trade Checklist">
+      <div class="v8-dr-hdr">
+        <h3>NQ <span>Checklist &amp; Stats</span></h3>
+        <button id="v8CloseDrawer" class="v8-mini-btn">✕ CLOSE</button>
+      </div>
+
+      <div class="v8-sec">
+        <div class="v8-sec-title">
+          <span>PRE-TRADE CONFLUENCE</span>
+          <span id="v8GradePill" class="v8-grade wait">WAIT · 0/5</span>
+        </div>
+        <label class="v8-chk-item"><input type="checkbox" class="v8-chk" data-k="open" /> True Open Bias (TDO / TSO / 90M Open)</label>
+        <label class="v8-chk-item"><input type="checkbox" class="v8-chk" data-k="ssmt" /> 1H or 90M + 22.5m SSMT Confirmed</label>
+        <label class="v8-chk-item"><input type="checkbox" class="v8-chk" data-k="cisd" /> 1m CISD (3-Candle Close Shift)</label>
+        <label class="v8-chk-item"><input type="checkbox" class="v8-chk" data-k="eq" /> 50% Fractal EQ (Discount / Premium)</label>
+        <label class="v8-chk-item"><input type="checkbox" class="v8-chk" data-k="news" /> News Window Clear / Sequence Aligned</label>
+
+        <div class="v8-log-row">
+          <select id="v8SeqSel" class="np-inp" style="flex:1;">
+            <option value="2-2-2">Seq 2-2-2 (Manipulation)</option>
+            <option value="3-3-3">Seq 3-3-3 (Distribution)</option>
+            <option value="414141">Seq 414141 (1/4 Transition)</option>
+            <option value="Other">Other / Custom</option>
+          </select>
+          <input id="v8RInput" type="number" step="0.5" value="2" class="np-inp" style="width:72px;" title="R-Multiple (e.g. 2 for +2R)" placeholder="R" />
+          <button id="v8ResetChk" class="v8-mini-btn" title="Uncheck all">↺</button>
+        </div>
+        <input id="v8NoteInput" type="text" class="np-inp" style="width:100%;margin-top:8px;box-sizing:border-box;" placeholder="Quick note (e.g. London LTOP sweep + 1H Q2-Q3)" />
+        <div class="v8-log-btns">
+          <button class="v8-res-btn win"  data-res="W">✓ LOG WIN</button>
+          <button class="v8-res-btn loss" data-res="L">✕ LOG LOSS</button>
+          <button class="v8-res-btn be"   data-res="BE">• LOG BE</button>
+        </div>
+      </div>
+
+      <div class="v8-sec">
+        <div class="v8-sec-title">
+          <span>SEQUENCE PERFORMANCE</span>
+          <button id="v8ClearTrades" class="v8-mini-btn" style="font-size:9.5px;">CLEAR ALL</button>
+        </div>
+        <div class="v8-stats-grid" id="v8Kpis"></div>
+        <div id="v8SeqBreakdown"></div>
+      </div>
+
+      <div class="v8-sec">
+        <div class="v8-sec-title"><span>RECENT NQ LOGS</span><span id="v8LogCount">0 trades</span></div>
+        <div class="v8-trade-list" id="v8TradeList"></div>
+      </div>
+    </div>
+  </div>
+  <!-- /V8 CHECKLIST DRAWER -->
+
 
   <script>
     const CX = 300, CY = 300;
@@ -3696,6 +4035,487 @@
     loadNewsJson();
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && npOverlay.classList.contains('open')) { npOverlay.classList.remove('open'); npOverlay.setAttribute('aria-hidden', 'true'); } });
     // === V7 NEWS ENGINE END ===
+    // === V8 ENGINE START ===
+    const V8_TRADES_KEY = 'youssefqtt_nq_trades_v8';
+    const V8_ALERT_KEY  = 'youssefqtt_news_alert_armed_v8';
+
+    let v8Trades = [];
+    try {
+      const st = JSON.parse(localStorage.getItem(V8_TRADES_KEY) || '[]');
+      if (Array.isArray(st)) v8Trades = st;
+    } catch (e) {}
+
+    let v8AlertArmed = localStorage.getItem(V8_ALERT_KEY) === '1';
+    const v8FiredAlerts = new Set();
+    let v8LastDialSig = '';
+
+    // Exact NY (ET) -> UTC epoch ms conversion (DST-safe)
+    function v8NyToUtcMs(dateStr, timeET) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const [hh, mm]  = timeET.split(':').map(Number);
+      const guess = Date.UTC(y, m - 1, d, hh, mm, 0);
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      });
+      const parts = Object.fromEntries(fmt.formatToParts(new Date(guess)).map(x => [x.type, x.value]));
+      const hPart = parts.hour === '24' ? 0 : Number(parts.hour);
+      const nyAsUtc = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), hPart, Number(parts.minute), Number(parts.second));
+      const offsetMs = guess - nyAsUtc;
+      return guess + offsetMs;
+    }
+
+    function v8GetAllNqEvents() {
+      const all = [
+        ...(npState.events || []).map(e => ({ ...e, _custom: false })),
+        ...(npState.customEvents || []).map(e => ({ ...e, _custom: true }))
+      ];
+      return all.filter(ev => isNqRelevant(ev)).map(ev => ({
+        ...ev,
+        qt: calcNews12Tiers(ev.date, ev.timeET),
+        nq: calcNqImpact(ev),
+        utcMs: v8NyToUtcMs(ev.date, ev.timeET)
+      })).sort((a, b) => a.utcMs - b.utcMs);
+    }
+
+    function v8PlayChime(urgent = false) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const notes = urgent ? [880, 1174.66, 1318.5] : [659.25, 987.77];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + i * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.34);
+        });
+      } catch (e) {}
+    }
+
+    function v8Notify(title, body, urgent = false) {
+      v8PlayChime(urgent);
+      if (typeof showToast === 'function') showToast(`${title} — ${body}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body }); } catch (e) {}
+      }
+    }
+
+    // Mount Live NQ Countdown Banner right below header
+    function v8MountBanner() {
+      if (document.getElementById('v8NewsBanner')) return;
+      const banner = document.createElement('div');
+      banner.id = 'v8NewsBanner';
+      banner.innerHTML = `
+        <div class="v8-nb-left" id="v8NbOpen" title="Click to open full News Plan">
+          <span class="v8-live-dot"></span>
+          <span class="v8-nb-tag">NEXT NQ NEWS</span>
+          <span class="v8-nb-ev" id="v8NbTitle">Syncing NY schedule...</span>
+          <span class="np-badge neutral" id="v8NbSeq" style="padding:2px 7px;min-width:auto;font-size:10.5px;">—</span>
+          <span class="np-nq-pill neut" id="v8NbBias" style="padding:2px 7px;font-size:10px;">—</span>
+          <span class="v8-nb-cd" id="v8NbCd">--:--:--</span>
+        </div>
+        <div class="v8-nb-right">
+          <span class="v8-stat-chip" id="v8BannerStats" title="Open NQ Checklist & Sequence Stats">NQ WR: <b>—</b></span>
+          <button class="v8-mini-btn ${v8AlertArmed ? 'armed' : ''}" id="v8AlertToggle">${v8AlertArmed ? '🔔 5M ALERT ON' : '🔕 5M ALERT OFF'}</button>
+          <button class="v8-mini-btn" id="v8AlertTest" title="Test sound alert">🔊</button>
+        </div>
+      `;
+      const hdr = document.querySelector('header, .topbar, .nav, .header');
+      if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(banner, hdr.nextSibling);
+      else document.body.insertBefore(banner, document.body.firstChild);
+
+      document.getElementById('v8NbOpen').onclick = () => {
+        const btn = document.getElementById('btnNewsPlan');
+        if (btn) btn.click();
+      };
+      document.getElementById('v8BannerStats').onclick = () => v8OpenChecklist();
+      document.getElementById('v8AlertTest').onclick = () => {
+        v8Notify('YOUSSEFQTT Alert Test', '5-minute NQ News chime is working!', false);
+      };
+      document.getElementById('v8AlertToggle').onclick = () => v8ToggleAlert();
+
+      // Sync existing topbar ALERT button if present
+      document.querySelectorAll('button').forEach(b => {
+        if (b.id !== 'v8AlertToggle' && /alert/i.test(b.textContent || '') && b.classList.contains('pill-btn')) {
+          b.addEventListener('click', () => {
+            if (!v8AlertArmed) v8ToggleAlert(true);
+          });
+        }
+      });
+    }
+
+    function v8ToggleAlert(forceOn) {
+      v8AlertArmed = (typeof forceOn === 'boolean') ? forceOn : !v8AlertArmed;
+      localStorage.setItem(V8_ALERT_KEY, v8AlertArmed ? '1' : '0');
+      const btn = document.getElementById('v8AlertToggle');
+      if (btn) {
+        btn.classList.toggle('armed', v8AlertArmed);
+        btn.textContent = v8AlertArmed ? '🔔 5M ALERT ON' : '🔕 5M ALERT OFF';
+      }
+      if (v8AlertArmed) {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
+        v8PlayChime(false);
+        if (typeof showToast === 'function') showToast('🔔 Armed: 5m Pre-News NQ Alerts ON');
+      } else if (typeof showToast === 'function') {
+        showToast('🔕 5m Pre-News Alerts OFF');
+      }
+    }
+
+    function v8FmtCountdown(ms) {
+      if (ms <= 0) return 'LIVE NOW';
+      const s = Math.floor(ms / 1000);
+      const dd = Math.floor(s / 86400);
+      const hh = Math.floor((s % 86400) / 3600);
+      const mm = Math.floor((s % 3600) / 60);
+      const ss = s % 60;
+      const p2 = n => String(n).padStart(2, '0');
+      return dd > 0 ? `${dd}d ${p2(hh)}:${p2(mm)}:${p2(ss)}` : `${p2(hh)}:${p2(mm)}:${p2(ss)}`;
+    }
+
+    // Read active selected date on Daily Radar (YYYY-MM-DD)
+    function v8GetActiveRadarDate() {
+      const inp = document.querySelector('input[type="date"]:not(#npTestDate)');
+      if (inp && inp.value && /^\d{4}-\d{2}-\d{2}$/.test(inp.value)) return inp.value;
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+    }
+
+    // Find the main 24H Radar SVG & draw pulsing News Bombs for active date
+    function v8UpdateDialNewsBombs(nqEvents) {
+      const activeDate = v8GetActiveRadarDate();
+      const dayEvs = nqEvents.filter(e => e.date === activeDate);
+
+      // Find main 24H SVG dial
+      const svgs = Array.from(document.querySelectorAll('svg')).filter(s => !s.closest('#newsPlanOverlay') && !s.closest('#v8ChecklistOverlay'));
+      let dialSvg = null;
+      let maxArea = 0;
+      svgs.forEach(s => {
+        const vb = s.viewBox && s.viewBox.baseVal;
+        const area = vb ? (vb.width * vb.height) : (s.clientWidth * s.clientHeight);
+        if (area > maxArea && area >= 40000) {
+          maxArea = area;
+          dialSvg = s;
+        }
+      });
+      if (!dialSvg) return;
+
+      const sig = activeDate + '|' + dayEvs.map(e => `${e.timeET}:${e.title}:${e.qt.color}`).join(',');
+      if (sig === v8LastDialSig && dialSvg.querySelector('#v8NewsMarkers')) return;
+      v8LastDialSig = sig;
+
+      const oldG = dialSvg.querySelector('#v8NewsMarkers');
+      if (oldG) oldG.remove();
+      if (!dayEvs.length) return;
+
+      const vb = dialSvg.viewBox.baseVal;
+      const cx = vb.x + vb.width / 2;
+      const cy = vb.y + vb.height / 2;
+      const R  = Math.min(vb.width, vb.height) * 0.405;
+
+      // Group same-timestamp events so markers never overlap
+      const byTime = new Map();
+      dayEvs.forEach(ev => {
+        if (!byTime.has(ev.timeET)) byTime.set(ev.timeET, []);
+        byTime.get(ev.timeET).push(ev);
+      });
+
+      const NS = 'http://www.w3.org/2000/svg';
+      const gRoot = document.createElementNS(NS, 'g');
+      gRoot.id = 'v8NewsMarkers';
+
+      const colMap = { red: '#ef4444', green: '#00ff9d', blue: '#3b82f6', neutral: '#fbbf24' };
+
+      byTime.forEach((evs, timeET) => {
+        const first = evs[0];
+        const angle = (first.qt.shSec / 86400) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + Math.cos(angle) * R;
+        const y = cy + Math.sin(angle) * R;
+        const lx = cx + Math.cos(angle) * (R + 22);
+        const ly = cy + Math.sin(angle) * (R + 22);
+        const col = colMap[first.qt.color] || '#fbbf24';
+
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'v8-bomb-g');
+
+        const titleEl = document.createElementNS(NS, 'title');
+        titleEl.textContent = evs.map(e => `${e.timeET} ET · ${e.title} [${e.qt.deepCode}] (${e.nq.short})`).join('\n');
+        g.appendChild(titleEl);
+
+        // Pulsing outer ring
+        const ring = document.createElementNS(NS, 'circle');
+        ring.setAttribute('cx', x);
+        ring.setAttribute('cy', y);
+        ring.setAttribute('r', '7');
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', col);
+        ring.setAttribute('stroke-width', '2');
+        ring.setAttribute('class', 'v8-bomb-ring');
+        g.appendChild(ring);
+
+        // Solid marker dot
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('cx', x);
+        dot.setAttribute('cy', y);
+        dot.setAttribute('r', '5.5');
+        dot.setAttribute('fill', col);
+        dot.setAttribute('stroke', '#08090b');
+        dot.setAttribute('stroke-width', '1.8');
+        g.appendChild(dot);
+
+        // Compact time + count pill label
+        const lbl = document.createElementNS(NS, 'text');
+        lbl.setAttribute('x', lx);
+        lbl.setAttribute('y', ly + 3);
+        lbl.setAttribute('text-anchor', Math.cos(angle) > 0.25 ? 'start' : Math.cos(angle) < -0.25 ? 'end' : 'middle');
+        lbl.setAttribute('fill', col);
+        lbl.setAttribute('font-family', 'JetBrains Mono, monospace');
+        lbl.setAttribute('font-size', '10.5');
+        lbl.setAttribute('font-weight', '700');
+        lbl.setAttribute('class', 'v8-bomb-lbl');
+        lbl.textContent = evs.length > 1 ? `${timeET} (${evs.length})` : `${timeET} ${first.qt.compactBadge}`;
+        g.appendChild(lbl);
+
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const btn = document.getElementById('btnNewsPlan');
+          if (btn) btn.click();
+        });
+
+        gRoot.appendChild(g);
+      });
+
+      dialSvg.appendChild(gRoot);
+    }
+
+    function v8Tick() {
+      const nqEvents = v8GetAllNqEvents();
+      v8UpdateDialNewsBombs(nqEvents);
+
+      const now = Date.now();
+      const banner = document.getElementById('v8NewsBanner');
+      if (!banner) return;
+
+      // Find next upcoming (or active within last 90s) NQ event
+      const nextEv = nqEvents.find(e => e.utcMs > now - 90000);
+      const tEl = document.getElementById('v8NbTitle');
+      const sEl = document.getElementById('v8NbSeq');
+      const bEl = document.getElementById('v8NbBias');
+      const cEl = document.getElementById('v8NbCd');
+
+      if (!nextEv) {
+        banner.classList.remove('urgent');
+        tEl.textContent = 'No upcoming High/Med NQ events this week';
+        sEl.className = 'np-badge neutral'; sEl.textContent = 'CLEAR';
+        bEl.className = 'np-nq-pill neut';  bEl.textContent = 'CLEAN TAPE';
+        cEl.textContent = 'WEEK DONE';
+        return;
+      }
+
+      const sameSlot = nqEvents.filter(e => e.date === nextEv.date && e.timeET === nextEv.timeET);
+      const diffMs = nextEv.utcMs - now;
+      const isUrgent = diffMs <= 15 * 60000;
+      banner.classList.toggle('urgent', isUrgent);
+
+      const shortDate = nextEv.qt.dateLabel;
+      const extraCnt = sameSlot.length > 1 ? ` (+${sameSlot.length - 1})` : '';
+      tEl.textContent = `${shortDate} ${nextEv.timeET} ET · ${nextEv.title}${extraCnt}`;
+      sEl.className = `np-badge ${nextEv.qt.color}`;
+      sEl.textContent = nextEv.qt.deepCode;
+      bEl.className = `np-nq-pill ${nextEv.nq.cls}`;
+      bEl.textContent = nextEv.nq.short;
+      cEl.textContent = diffMs <= 0 ? '🔴 LIVE NOW' : `in ${v8FmtCountdown(diffMs)}`;
+
+      // Smart 5-Minute & Release-Time Alerts
+      if (v8AlertArmed) {
+        const slotKey5 = `5m|${nextEv.date}|${nextEv.timeET}`;
+        const slotKey0 = `0m|${nextEv.date}|${nextEv.timeET}`;
+        if (diffMs > 0 && diffMs <= 5 * 60000 && !v8FiredAlerts.has(slotKey5)) {
+          v8FiredAlerts.add(slotKey5);
+          v8Notify(`⚠️ NQ NEWS IN 5 MIN (${nextEv.timeET} ET)`, `${nextEv.title} · Seq ${nextEv.qt.deepCode} · ${nextEv.nq.label}`, true);
+        }
+        if (diffMs <= 0 && diffMs > -60000 && !v8FiredAlerts.has(slotKey0)) {
+          v8FiredAlerts.add(slotKey0);
+          v8Notify(`🔴 NQ NEWS LIVE (${nextEv.timeET} ET)`, `${nextEv.title} · ${nextEv.nq.rule}`, true);
+        }
+      }
+    }
+
+    // === CHECKLIST & SEQUENCE STATS ENGINE ===
+    const v8Overlay = document.getElementById('v8ChecklistOverlay');
+
+    function v8DetectLiveSeq() {
+      const now = new Date();
+      const dStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(now);
+      const tStr = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
+      const qt = calcNews12Tiers(dStr, tStr);
+      if (qt.family === '222') return '2-2-2';
+      if (qt.family === '333') return '3-3-3';
+      if (qt.family === '414141') return '414141';
+      return 'Other';
+    }
+
+    function v8OpenChecklist() {
+      document.getElementById('v8SeqSel').value = v8DetectLiveSeq();
+      v8RenderStats();
+      v8Overlay.classList.add('open');
+      v8Overlay.setAttribute('aria-hidden', 'false');
+    }
+
+    function v8CloseChecklist() {
+      v8Overlay.classList.remove('open');
+      v8Overlay.setAttribute('aria-hidden', 'true');
+    }
+
+    function v8UpdateGrade() {
+      const chks = Array.from(document.querySelectorAll('.v8-chk'));
+      let n = 0;
+      chks.forEach(c => {
+        if (c.checked) n++;
+        c.parentElement.classList.toggle('done', c.checked);
+      });
+      const pill = document.getElementById('v8GradePill');
+      if (n === 5)      { pill.className = 'v8-grade aplus'; pill.textContent = 'A+ SETUP · 5/5'; }
+      else if (n === 4) { pill.className = 'v8-grade a';     pill.textContent = 'A SETUP · 4/5'; }
+      else if (n === 3) { pill.className = 'v8-grade b';     pill.textContent = 'B SETUP · 3/5'; }
+      else              { pill.className = 'v8-grade wait';  pill.textContent = `WAIT · ${n}/5`; }
+    }
+
+    function v8RenderStats() {
+      const total = v8Trades.length;
+      const wins  = v8Trades.filter(t => t.res === 'W').length;
+      const losses = v8Trades.filter(t => t.res === 'L').length;
+      const decided = wins + losses;
+      const wr = decided ? Math.round((wins / decided) * 100) : 0;
+      const totalR = v8Trades.reduce((acc, t) => acc + (Number(t.r) || 0), 0);
+
+      const chip = document.getElementById('v8BannerStats');
+      if (chip) {
+        chip.innerHTML = total
+          ? `NQ WR: <b>${wr}%</b> (${wins}W-${losses}L · ${totalR >= 0 ? '+' : ''}${totalR.toFixed(1)}R)`
+          : `NQ LOG: <b>0 trades</b>`;
+      }
+
+      const kpiEl = document.getElementById('v8Kpis');
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="v8-kpi"><small>WINRATE</small><b class="${wr >= 50 ? 'pos' : decided ? 'neg' : ''}">${decided ? wr + '%' : '—'}</b></div>
+          <div class="v8-kpi"><small>NET R</small><b class="${totalR > 0 ? 'pos' : totalR < 0 ? 'neg' : ''}">${totalR >= 0 ? '+' : ''}${totalR.toFixed(1)}R</b></div>
+          <div class="v8-kpi"><small>W / L / BE</small><b>${wins}/${losses}/${total - decided}</b></div>
+        `;
+      }
+
+      const seqs = ['2-2-2', '3-3-3', '414141', 'Other'];
+      const bdEl = document.getElementById('v8SeqBreakdown');
+      if (bdEl) {
+        bdEl.innerHTML = seqs.map(s => {
+          const list = v8Trades.filter(t => t.seq === s);
+          const w = list.filter(t => t.res === 'W').length;
+          const l = list.filter(t => t.res === 'L').length;
+          const d = w + l;
+          const p = d ? Math.round((w / d) * 100) + '%' : '—';
+          const net = list.reduce((a, t) => a + (Number(t.r) || 0), 0);
+          return `<div class="v8-seq-row">
+            <span style="color:#d1d5db;font-weight:600;">${s}</span>
+            <span style="color:#94a3b8;">${w}W · ${l}L (${list.length})</span>
+            <span style="color:${d && (w/d)>=0.5 ? '#00ff9d' : '#f87171'};font-weight:700;">${p} · ${net >= 0 ? '+' : ''}${net.toFixed(1)}R</span>
+          </div>`;
+        }).join('');
+      }
+
+      const lcEl = document.getElementById('v8LogCount');
+      if (lcEl) lcEl.textContent = `${total} trades`;
+
+      const listEl = document.getElementById('v8TradeList');
+      if (listEl) {
+        if (!total) {
+          listEl.innerHTML = '<div style="color:#6b7280;font-size:11.5px;text-align:center;padding:10px 0;">No trades logged yet. Check confluences &amp; log your next NQ trade.</div>';
+        } else {
+          listEl.innerHTML = v8Trades.slice().reverse().slice(0, 25).map((t, revIdx) => {
+            const realIdx = v8Trades.length - 1 - revIdx;
+            const rStr = t.r > 0 ? `+${t.r}R` : `${t.r}R`;
+            return `<div class="v8-trade-item">
+              <div>
+                <span class="v8-tr-res ${t.res}">${t.res} (${rStr})</span>
+                <span style="color:#94a3b8;margin-left:6px;">${t.seq}</span>
+                <span style="color:#6b7280;margin-left:6px;">${t.grade}</span>
+                ${t.note ? `<div style="color:#9ca3af;font-size:10px;margin-top:2px;">${t.note}</div>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="color:#6b7280;font-size:9.5px;">${t.ts}</span>
+                <button class="np-del-btn" data-v8del="${realIdx}" title="Delete">✕</button>
+              </div>
+            </div>`;
+          }).join('');
+          listEl.querySelectorAll('[data-v8del]').forEach(b => {
+            b.onclick = () => {
+              v8Trades.splice(Number(b.dataset.v8del), 1);
+              localStorage.setItem(V8_TRADES_KEY, JSON.stringify(v8Trades));
+              v8RenderStats();
+            };
+          });
+        }
+      }
+    }
+
+    // Wire V8 Controls
+    document.getElementById('btnChecklist').addEventListener('click', v8OpenChecklist);
+    document.getElementById('v8CloseDrawer').addEventListener('click', v8CloseChecklist);
+    v8Overlay.addEventListener('click', (e) => { if (e.target === v8Overlay) v8CloseChecklist(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && v8Overlay.classList.contains('open')) v8CloseChecklist(); });
+
+    document.querySelectorAll('.v8-chk').forEach(c => c.addEventListener('change', v8UpdateGrade));
+    document.getElementById('v8ResetChk').addEventListener('click', () => {
+      document.querySelectorAll('.v8-chk').forEach(c => { c.checked = false; });
+      v8UpdateGrade();
+    });
+
+    document.querySelectorAll('.v8-res-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const res = btn.dataset.res;
+        const seq = document.getElementById('v8SeqSel').value;
+        const rawR = Math.abs(parseFloat(document.getElementById('v8RInput').value) || 1);
+        const r = res === 'W' ? rawR : res === 'L' ? -1 : 0;
+        const nChk = document.querySelectorAll('.v8-chk:checked').length;
+        const grade = `${nChk}/5`;
+        const note = document.getElementById('v8NoteInput').value.trim();
+        const ts = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+
+        v8Trades.push({ res, seq, r, grade, note, ts });
+        localStorage.setItem(V8_TRADES_KEY, JSON.stringify(v8Trades));
+        document.getElementById('v8NoteInput').value = '';
+        document.querySelectorAll('.v8-chk').forEach(c => { c.checked = false; });
+        v8UpdateGrade();
+        v8RenderStats();
+        if (typeof showToast === 'function') showToast(`✓ Logged ${res} (${r >= 0 ? '+' : ''}${r}R) on ${seq}`);
+      });
+    });
+
+    document.getElementById('v8ClearTrades').addEventListener('click', () => {
+      if (!v8Trades.length) return;
+      if (!confirm('Clear all logged NQ trades?')) return;
+      v8Trades = [];
+      localStorage.setItem(V8_TRADES_KEY, '[]');
+      v8RenderStats();
+    });
+
+    // Boot V8
+    v8MountBanner();
+    v8UpdateGrade();
+    v8RenderStats();
+    v8Tick();
+    setInterval(v8Tick, 1000);
+    // === V8 ENGINE END ===
+
 
 
   </script>
