@@ -52,7 +52,7 @@ jobs:
               if not dt_str:
                   continue
               try:
-                  dt = datetime.datetime.fromisoformat(dt_str).astimezone(ny)
+                  dt = datetime.datetime.fromisoformat(dt_str.replace("Z", "+00:00")); dt = dt.replace(tzinfo=ny) if dt.tzinfo is None else dt.astimezone(ny)
               except Exception:
                   continue
               imp = item.get("impact", "Low")

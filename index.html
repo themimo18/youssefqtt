@@ -3302,7 +3302,7 @@
         htmlOut += `<div class="np-day">
           <div class="np-day-hdr">
             <span class="np-day-name">${firstQT.dateLabel}</span>
-            <span class="np-day-wk">${wkTag}</span>
+            <span class="np-day-wk">${wkTag} · NY (ET)</span>
           </div>`;
 
         evs.forEach(ev => {
@@ -3340,7 +3340,7 @@
             htmlOut += `<div class="np-card fam-${qt.color}">
               <div>
                 <div class="np-card-time">${ev.timeET}</div>
-                ${locTime ? `<div class="np-card-loc">Loc ${locTime}</div>` : ''}
+                <div class="np-card-loc">NY (ET)</div>
               </div>
               <div>
                 <div class="np-card-head">
@@ -3676,12 +3676,7 @@
     document.getElementById('npSharePng').addEventListener('click', exportNewsCardPNG);
 
     // Init tester date to today
-    const nowLive = (typeof computeLiveNow === 'function') ? computeLiveNow() : null;
-    if (nowLive) {
-      document.getElementById('npTestDate').value = `${nowLive.year}-${pad2(nowLive.month)}-${pad2(nowLive.dom)}`;
-    } else {
-      document.getElementById('npTestDate').value = new Date().toISOString().slice(0, 10);
-    }
+    document.getElementById('npTestDate').value = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
     document.getElementById('npTestDate').addEventListener('change', updateTesterPreview);
     document.getElementById('npTestTime').addEventListener('input', updateTesterPreview);
     document.getElementById('npAddBtn').addEventListener('click', () => {
