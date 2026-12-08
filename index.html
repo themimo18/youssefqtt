@@ -1598,6 +1598,60 @@
     </div>
   </main>
 
+  <!-- V7 NEWS PLAN VIEW -->
+  <div id="newsPlanOverlay" aria-hidden="true">
+    <div class="np-wrap">
+      <div class="np-top">
+        <div class="np-title-block">
+          <h2>YOUSSEFQTT <span>News Plan</span></h2>
+          <div class="np-sub" id="npWeekSubtitle">Loading ForexFactory weekly schedule... · New York Time (ET)</div>
+        </div>
+        <div class="np-actions">
+          <button id="npModeCompact" class="np-fbtn">COMPACT</button>
+          <button id="npModeDeep" class="np-fbtn active">DEEP 12-TIER</button>
+          <button id="npSharePng" class="pill-btn share-btn">⤓ SHARE NEWS PNG</button>
+          <button id="npClose" class="pill-btn">← BACK TO RADAR</button>
+        </div>
+      </div>
+
+      <div class="np-counters">
+        <div class="np-pills" id="npCounters">
+          <span class="np-cnt c-blue"  data-fam="414141">414141 × 0</span>
+          <span class="np-cnt c-red"   data-fam="222">222 × 0</span>
+          <span class="np-cnt c-green" data-fam="333">333 × 0</span>
+        </div>
+        <div class="np-filters">
+          <button class="np-fbtn active" data-imp="ALL">ALL IMPACT</button>
+          <button class="np-fbtn" data-imp="High">HIGH</button>
+          <button class="np-fbtn" data-imp="Medium">MED+</button>
+          <button class="np-fbtn active" id="npUsdToggle">USD ONLY</button>
+        </div>
+      </div>
+
+      <div class="np-tester">
+        <label>TEST / ADD NY TIME</label>
+        <input id="npTestDate" type="date" class="np-inp" />
+        <input id="npTestTime" type="time" class="np-inp" value="14:00" />
+        <input id="npTestTitle" type="text" class="np-inp" placeholder="Event name (e.g. CPI / FOMC)" style="flex:1; min-width:160px;" />
+        <select id="npTestImp" class="np-inp">
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <button id="npAddBtn" class="np-fbtn active">+ ADD</button>
+        <div class="np-tester-res" id="npTesterPreview">Select date &amp; NY time to preview exact 12-tier QT sequence.</div>
+      </div>
+
+      <div id="npList"></div>
+
+      <div class="np-foot">
+        <span>SEQUENCE = 4Y · YR · QT · MO · WK · DY · 90 · MC · NA · PC · FM · AT</span>
+        <span>TIMES NEW YORK (ET) · FOREXFACTORY AUTO-SYNC · YOUSSEFQTT</span>
+      </div>
+    </div>
+  </div>
+  <!-- /V7 NEWS PLAN VIEW -->
+
   <script>
     const CX = 300, CY = 300;
     const SESSIONS = [
@@ -3443,65 +3497,16 @@
       showToast(`+ Added ${title} (${timeET} ET)`);
     });
     updateTesterPreview();
+    renderNewsPlan();
+    loadNewsJson();
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && npOverlay.classList.contains('open')) { npOverlay.classList.remove('open'); npOverlay.setAttribute('aria-hidden', 'true'); } });
     // === V7 NEWS ENGINE END ===
 
 
   </script>
   <div id="qtToast" role="status" aria-live="polite"></div>
 
-  <!-- V7 NEWS PLAN VIEW -->
-  <div id="newsPlanOverlay" aria-hidden="true">
-    <div class="np-wrap">
-      <div class="np-top">
-        <div class="np-title-block">
-          <h2>YOUSSEFQTT <span>News Plan</span></h2>
-          <div class="np-sub" id="npWeekSubtitle">Loading ForexFactory weekly schedule... · New York Time (ET)</div>
-        </div>
-        <div class="np-actions">
-          <button id="npModeCompact" class="np-fbtn">COMPACT</button>
-          <button id="npModeDeep" class="np-fbtn active">DEEP 12-TIER</button>
-          <button id="npSharePng" class="pill-btn share-btn">⤓ SHARE NEWS PNG</button>
-          <button id="npClose" class="pill-btn">← BACK TO RADAR</button>
-        </div>
-      </div>
-
-      <div class="np-counters">
-        <div class="np-pills" id="npCounters">
-          <span class="np-cnt c-blue"  data-fam="414141">414141 × 0</span>
-          <span class="np-cnt c-red"   data-fam="222">222 × 0</span>
-          <span class="np-cnt c-green" data-fam="333">333 × 0</span>
-        </div>
-        <div class="np-filters">
-          <button class="np-fbtn active" data-imp="ALL">ALL IMPACT</button>
-          <button class="np-fbtn" data-imp="High">HIGH</button>
-          <button class="np-fbtn" data-imp="Medium">MED+</button>
-          <button class="np-fbtn active" id="npUsdToggle">USD ONLY</button>
-        </div>
-      </div>
-
-      <div class="np-tester">
-        <label>TEST / ADD NY TIME</label>
-        <input id="npTestDate" type="date" class="np-inp" />
-        <input id="npTestTime" type="time" class="np-inp" value="14:00" />
-        <input id="npTestTitle" type="text" class="np-inp" placeholder="Event name (e.g. CPI / FOMC)" style="flex:1; min-width:160px;" />
-        <select id="npTestImp" class="np-inp">
-          <option value="High">High</option>
-          <option value="Medium">Medium</option>
-          <option value="Low">Low</option>
-        </select>
-        <button id="npAddBtn" class="np-fbtn active">+ ADD</button>
-        <div class="np-tester-res" id="npTesterPreview">Select date &amp; NY time to preview exact 12-tier QT sequence.</div>
-      </div>
-
-      <div id="npList"></div>
-
-      <div class="np-foot">
-        <span>SEQUENCE = 4Y · YR · QT · MO · WK · DY · 90 · MC · NA · PC · FM · AT</span>
-        <span>TIMES NEW YORK (ET) · FOREXFACTORY AUTO-SYNC · YOUSSEFQTT</span>
-      </div>
-    </div>
-  </div>
-  <!-- /V7 NEWS PLAN VIEW -->
+  
 
 </body>
 </html>
