@@ -1,0 +1,133 @@
+{
+  "updated": "2026-12-08T19:00:00Z",
+  "source": "ForexFactory (Auto-Sync)",
+  "weekLabel": "Dec 7 \u2013 11, 2026",
+  "events": [
+    {
+      "date": "2026-12-08",
+      "timeET": "10:00",
+      "currency": "USD",
+      "impact": "High",
+      "title": "JOLTS Job Openings",
+      "forecast": "7.51M",
+      "previous": "7.44M"
+    },
+    {
+      "date": "2026-12-09",
+      "timeET": "10:30",
+      "currency": "USD",
+      "impact": "Low",
+      "title": "Crude Oil Inventories",
+      "forecast": "-1.2M",
+      "previous": "-1.8M"
+    },
+    {
+      "date": "2026-12-09",
+      "timeET": "14:00",
+      "currency": "USD",
+      "impact": "High",
+      "title": "Federal Funds Rate",
+      "forecast": "4.25%",
+      "previous": "4.00%"
+    },
+    {
+      "date": "2026-12-09",
+      "timeET": "14:00",
+      "currency": "USD",
+      "impact": "High",
+      "title": "FOMC Economic Projections",
+      "forecast": "",
+      "previous": ""
+    },
+    {
+      "date": "2026-12-09",
+      "timeET": "14:00",
+      "currency": "USD",
+      "impact": "High",
+      "title": "FOMC Statement",
+      "forecast": "",
+      "previous": ""
+    },
+    {
+      "date": "2026-12-09",
+      "timeET": "14:30",
+      "currency": "USD",
+      "impact": "High",
+      "title": "FOMC Press Conference",
+      "forecast": "",
+      "previous": ""
+    },
+    {
+      "date": "2026-12-10",
+      "timeET": "08:30",
+      "currency": "USD",
+      "impact": "High",
+      "title": "Core CPI m/m",
+      "forecast": "0.2%",
+      "previous": "0.3%"
+    },
+    {
+      "date": "2026-12-10",
+      "timeET": "08:30",
+      "currency": "USD",
+      "impact": "High",
+      "title": "Core CPI y/y",
+      "forecast": "2.9%",
+      "previous": "3.0%"
+    },
+    {
+      "date": "2026-12-10",
+      "timeET": "08:30",
+      "currency": "USD",
+      "impact": "High",
+      "title": "CPI m/m",
+      "forecast": "0.2%",
+      "previous": "0.4%"
+    },
+    {
+      "date": "2026-12-10",
+      "timeET": "08:30",
+      "currency": "USD",
+      "impact": "High",
+      "title": "CPI y/y",
+      "forecast": "2.7%",
+      "previous": "2.6%"
+    },
+    {
+      "date": "2026-12-10",
+      "timeET": "08:30",
+      "currency": "USD",
+      "impact": "Medium",
+      "title": "Unemployment Claims",
+      "forecast": "220K",
+      "previous": "224K"
+    },
+    {
+      "date": "2026-12-11",
+      "timeET": "08:30",
+      "currency": "USD",
+      "impact": "High",
+      "title": "Core PPI m/m",
+      "forecast": "0.2%",
+      "previous": "0.3%"
+    },
+    {
+      "date": "2026-12-11",
+      "timeET": "10:00",
+      "currency": "USD",
+      "impact": "Medium",
+      "title": "Prelim UoM Consumer Sentiment",
+      "forecast": "73.1",
+      "previous": "71.8"
+    },
+    {
+      "date": "2026-12-11",
+      "timeET": "14:00",
+      "currency": "USD",
+      "impact": "Medium",
+      "title": "FOMC Member Waller Speaks",
+      "forecast": "",
+      "previous": ""
+    }
+  ]
+}

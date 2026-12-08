@@ -1,0 +1,96 @@
+name: Sync ForexFactory News
+
+on:
+  schedule:
+    - cron: '10 0 * * *'
+    - cron: '15 22 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch ForexFactory Weekly JSON
+        run: |
+          python3 - << 'EOF'
+          import json, urllib.request, datetime
+          from zoneinfo import ZoneInfo
+
+          urls = [
+              "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+              "https://nfs.faireconomy.media/ff_calendar_nextweek.json"
+          ]
+          headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
+          ny = ZoneInfo("America/New_York")
+
+          def fetch_list(url):
+              try:
+                  req = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(req, timeout=20) as r:
+                      return json.loads(r.read().decode("utf-8"))
+              except Exception as e:
+                  print("Fetch warn:", url, e)
+                  return []
+
+          now_ny = datetime.datetime.now(ny)
+          # On Saturday or Sunday, prefer nextweek if populated
+          raw = fetch_list(urls[1]) if now_ny.weekday() >= 5 else fetch_list(urls[0])
+          if not raw:
+              raw = fetch_list(urls[0]) or fetch_list(urls[1])
+
+          if not raw:
+              print("No fresh data fetched; keeping existing news.json")
+              raise SystemExit(0)
+
+          events = []
+          for item in raw:
+              dt_str = item.get("date", "")
+              if not dt_str:
+                  continue
+              try:
+                  dt = datetime.datetime.fromisoformat(dt_str).astimezone(ny)
+              except Exception:
+                  continue
+              imp = item.get("impact", "Low")
+              if imp not in ("High", "Medium", "Low"):
+                  continue
+              events.append({
+                  "date": dt.strftime("%Y-%m-%d"),
+                  "timeET": dt.strftime("%H:%M"),
+                  "currency": item.get("country", "USD"),
+                  "impact": imp,
+                  "title": item.get("title", ""),
+                  "forecast": item.get("forecast", ""),
+                  "previous": item.get("previous", "")
+              })
+
+          if not events:
+              print("Parsed 0 events; keeping existing news.json")
+              raise SystemExit(0)
+
+          events.sort(key=lambda x: (x["date"], x["timeET"], x["title"]))
+          dates = sorted({e["date"] for e in events})
+          d0 = datetime.date.fromisoformat(dates[0])
+          d1 = datetime.date.fromisoformat(dates[-1])
+          wlabel = f"{d0.strftime('%b')} {d0.day} – {d1.day}, {d1.year}" if d0.month == d1.month else f"{d0.strftime('%b')} {d0.day} – {d1.strftime('%b')} {d1.day}, {d1.year}"
+
+          out = {
+              "updated": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "source": "ForexFactory (Auto-Sync)",
+              "weekLabel": wlabel,
+              "events": events
+          }
+          with open("news.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, indent=2)
+          print(f"Saved {len(events)} events ({wlabel})")
+          EOF
+      - name: Commit updated news.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add news.json
+          git diff --cached --quiet || (git commit -m "Auto-update weekly ForexFactory news" && git push)

@@ -1084,6 +1084,315 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 18px var(--gold-bg);
     }
 
+  
+    /* === V7 NEWS PLAN === */
+    .pill-btn.news-nav-btn {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+      font-weight: 600;
+    }
+    .pill-btn.news-nav-btn:hover { filter: brightness(1.18); }
+
+    #newsPlanOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: #08090b;
+      color: #eceef2;
+      overflow-y: auto;
+      padding: 24px 18px 64px;
+    }
+    #newsPlanOverlay.open { display: block; }
+
+    .np-wrap { max-width: 980px; margin: 0 auto; }
+
+    .np-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 20px;
+    }
+    .np-title-block h2 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+    .np-title-block h2 span { color: #00ff9d; }
+    .np-sub {
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: #8b92a1;
+    }
+    .np-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .np-counters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .np-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .np-cnt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+    }
+    .np-cnt.c-blue  { background: rgba(41, 98, 255, 0.22); color: #60a5fa; border-color: rgba(59, 130, 246, 0.45); }
+    .np-cnt.c-red   { background: rgba(239, 68, 68, 0.20); color: #f87171; border-color: rgba(239, 68, 68, 0.45); }
+    .np-cnt.c-green { background: rgba(0, 255, 157, 0.16); color: #00ff9d; border-color: rgba(0, 255, 157, 0.45); }
+    .np-cnt.dim     { opacity: 0.4; }
+
+    .np-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .np-fbtn {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #9aa0ac;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .np-fbtn.active {
+      background: rgba(0, 255, 157, 0.14);
+      border-color: rgba(0, 255, 157, 0.55);
+      color: #00ff9d;
+      font-weight: 600;
+    }
+
+    /* Quick Custom Time Tester */
+    .np-tester {
+      background: #101216;
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .np-tester label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #00ff9d;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+    .np-inp {
+      background: #08090b;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #f4f5f7;
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+    .np-tester-res {
+      width: 100%;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255,255,255,0.09);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      color: #b4bac6;
+    }
+
+    /* Day Group */
+    .np-day {
+      margin-bottom: 18px;
+      background: #0d0f13;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .np-day-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: rgba(255,255,255,0.025);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+    }
+    .np-day-name { color: #fbbf24; font-weight: 700; }
+    .np-day-wk   { color: #7c828f; }
+
+    /* Compact Row */
+    .np-row {
+      display: grid;
+      grid-template-columns: 64px 20px 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.045);
+    }
+    .np-row:last-child { border-bottom: none; }
+    .np-time { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: #f4f5f7; }
+    .np-dot  { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .np-dot.High   { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.65); }
+    .np-dot.Medium { background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.55); }
+    .np-dot.Low    { background: #6b7280; }
+    .np-ev-title   { font-size: 13.5px; font-weight: 500; color: #eceef2; }
+    .np-ev-cur     { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #7c828f; margin-right: 6px; }
+    .np-seq5       { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9aa0ac; letter-spacing: 0.08em; }
+
+    .np-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-align: center;
+      min-width: 64px;
+    }
+    .np-badge.red   { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.55); }
+    .np-badge.green { background: rgba(0,255,157,0.16); color: #00ff9d; border: 1px solid rgba(0,255,157,0.55); }
+    .np-badge.blue  { background: rgba(41,98,255,0.24); color: #93c5fd; border: 1px solid rgba(59,130,246,0.55); }
+    .np-badge.neutral { background: rgba(255,255,255,0.06); color: #9aa0ac; border: 1px solid rgba(255,255,255,0.12); }
+
+    /* Deep 12-Tier Card */
+    .np-card {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 14px;
+      position: relative;
+    }
+    .np-card:last-child { border-bottom: none; }
+    .np-card.fam-red   { background: linear-gradient(90deg, rgba(239,68,68,0.11), rgba(13,15,19,0.2) 55%); }
+    .np-card.fam-green { background: linear-gradient(90deg, rgba(0,255,157,0.09), rgba(13,15,19,0.2) 55%); }
+    .np-card.fam-blue  { background: linear-gradient(90deg, rgba(41,98,255,0.11), rgba(13,15,19,0.2) 55%); }
+
+    .np-card-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      padding-top: 2px;
+    }
+    .np-card-loc {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #7c828f;
+      margin-top: 3px;
+    }
+    .np-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .np-imp-bar {
+      width: 10px; height: 14px; border-radius: 2px; display: inline-block;
+    }
+    .np-imp-bar.High   { background: #ef4444; }
+    .np-imp-bar.Medium { background: #f59e0b; }
+    .np-imp-bar.Low    { background: #6b7280; }
+    .np-card-title { font-size: 15px; font-weight: 600; color: #f4f5f7; }
+
+    .np-tiers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+    .np-tier {
+      color: #6b7280;
+      padding-bottom: 3px;
+      border-bottom: 2px solid transparent;
+    }
+    .np-tier b { color: #b4bac6; font-weight: 600; margin-left: 3px; }
+    .np-tier.al-red   { color: #fca5a5; border-bottom-color: #ef4444; }
+    .np-tier.al-red b { color: #ffffff; }
+    .np-tier.al-green { color: #6ee7b7; border-bottom-color: #00ff9d; }
+    .np-tier.al-green b { color: #ffffff; }
+    .np-tier.al-blue  { color: #93c5fd; border-bottom-color: #3b82f6; }
+    .np-tier.al-blue b { color: #ffffff; }
+
+    .np-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #7c828f;
+      margin-bottom: 9px;
+      display: flex;
+      gap: 14px;
+    }
+    .np-meta span b { color: #d1d5db; }
+
+    .np-deep-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .np-deep-pill.red   { background: #dc2626; color: #ffffff; }
+    .np-deep-pill.green { background: #10b981; color: #052e1c; }
+    .np-deep-pill.blue  { background: #2563eb; color: #ffffff; }
+    .np-deep-pill.neutral { background: rgba(255,255,255,0.1); color: #d1d5db; }
+    .np-deep-pill small { font-weight: 500; opacity: 0.9; font-size: 10.5px; }
+
+    .np-del-btn {
+      margin-left: auto;
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .np-del-btn:hover { color: #ef4444; }
+
+    .np-foot {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #6b7280;
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 640px) {
+      .np-row { grid-template-columns: 52px 14px 1fr auto; }
+      .np-seq5 { display: none; }
+      .np-card { grid-template-columns: 1fr; gap: 6px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1142,6 +1451,7 @@
         <option value="pure">Pure Only (Strict)</option>
       </select>
 
+      <button id="btnNewsPlan" class="pill-btn news-nav-btn" title="Open QT News Plan & 12-Tier Fractal Sequence">📰 NEWS PLAN</button>
       <button id="btnShare" class="pill-btn share-btn" title="Export 16:9 Dark-Mode Forecast Card (PNG)">⤓ SHARE PNG</button>
       <button id="btnAlert" class="pill-btn" title="Sound Alert 5m Before & At Top Window Start">🔕 ALERT</button>
       <button id="btnTheme" class="pill-btn theme-btn">☀ LIGHT</button>
@@ -2607,8 +2917,591 @@
       });
     }
     // === V6 ENGINE END ===
+    // === V7 NEWS ENGINE START ===
+    const NP_TIER_NAMES = ['4Y','YR','QT','MO','WK','DY','90','MC','NA','PC','FM','AT'];
+    const NP_DAY_FULL = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    const NP_MON_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    let npState = {
+      mode: 'deep',       // 'compact' | 'deep'
+      impFilter: 'ALL',   // 'ALL' | 'High' | 'Medium'
+      usdOnly: true,
+      famFilter: 'ALL',   // 'ALL' | '414141' | '222' | '333'
+      weekLabel: 'Dec 7 – 11, 2026',
+      events: [],
+      customEvents: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('youssefqtt_custom_news') || '[]');
+      if (Array.isArray(saved)) npState.customEvents = saved;
+    } catch (e) {}
+
+    function calcNews12Tiers(dateStr, timeET) {
+      const [y0, m0, d0] = dateStr.split('-').map(Number);
+      const [hh, mm] = timeET.split(':').map(Number);
+
+      // Trading day shifts at 18:00 NY
+      const tDate = new Date(Date.UTC(y0, m0 - 1, d0));
+      if (hh >= 18) tDate.setUTCDate(tDate.getUTCDate() + 1);
+      const ty = tDate.getUTCFullYear();
+      const tm = tDate.getUTCMonth() + 1;
+      const td = tDate.getUTCDate();
+      const dow = tDate.getUTCDay(); // 0=Sun..6=Sat
+
+      // 4Y Cycle (2023=Q1, 2024=Q2, 2025=Q3, 2026=Q4)
+      const q4Y = (((ty - 2023) % 4) + 4) % 4 + 1;
+
+      // YR Quarter (Jan-Mar Q1 .. Oct-Dec Q4)
+      const qYR = Math.floor((tm - 1) / 3) + 1;
+
+      // QT Quarter inside the 3-month quarter
+      const qStartM = (qYR - 1) * 3;
+      const qStartMs = Date.UTC(ty, qStartM, 1);
+      const qEndMs   = Date.UTC(ty, qStartM + 3, 1);
+      const curMs    = Date.UTC(ty, tm - 1, td);
+      const qQT = Math.min(4, Math.floor(((curMs - qStartMs) / (qEndMs - qStartMs)) * 4) + 1);
+
+      // MO Quarter aligned to 1st/2nd Monday (TMO = 2nd Monday)
+      const firstDow = new Date(Date.UTC(ty, tm - 1, 1)).getUTCDay();
+      const firstMon = firstDow === 1 ? 1 : ((8 - firstDow) % 7) + 1;
+      const qMO = td < firstMon ? 4 : Math.min(4, Math.floor((td - firstMon) / 7) + 1);
+
+      // WK Quarter (Mon=1..Thu=4, Fri/Wknd=null)
+      const qWK = (dow >= 1 && dow <= 4) ? dow : null;
+
+      // Intraday shifted seconds (18:00 NY = 0)
+      const shSec = ((hh - 18 + 24) % 24) * 3600 + mm * 60;
+      const qDY = Math.min(4, Math.floor(shSec / 21600) + 1);
+      const q90 = Math.min(4, Math.floor((shSec % 21600) / 5400) + 1);
+
+      // Base-4 fractal subdivision: MC, NA, PC, FM, AT
+      let frac = (shSec % 5400) / 5400;
+      const eps = 1e-9;
+      const sub = [];
+      for (let i = 0; i < 5; i++) {
+        const v = frac * 4;
+        const fl = Math.floor(v + eps);
+        sub.push(Math.min(4, fl + 1));
+        frac = Math.max(0, v - fl);
+      }
+
+      const qs = [q4Y, qYR, qQT, qMO, qWK, qDY, q90, sub[0], sub[1], sub[2], sub[3], sub[4]];
+      const tiers = NP_TIER_NAMES.map((name, idx) => ({ name, q: qs[idx], idx }));
+
+      // Classify fractal tail alignment
+      const lastQ = qs[11];
+      let runStart = 11;
+      while (runStart > 0 && qs[runStart - 1] === lastQ) runStart--;
+      const runLen = 12 - runStart;
+
+      let family = 'other';
+      let color = 'neutral';
+      let compactBadge = `${sub[0]}${sub[1]}${sub[2]}`;
+      let deepCode = sub.join('');
+      let alignedIdx = [];
+
+      if (lastQ === 2 && runLen >= 3) {
+        family = '222';
+        color = 'red';
+        compactBadge = '222';
+        deepCode = '2'.repeat(runLen);
+        for (let i = runStart; i < 12; i++) alignedIdx.push(i);
+      } else if (lastQ === 3 && runLen >= 3) {
+        family = '333';
+        color = 'green';
+        compactBadge = '333';
+        deepCode = '3'.repeat(runLen);
+        for (let i = runStart; i < 12; i++) alignedIdx.push(i);
+      } else if (lastQ === 1 && runLen >= 2) {
+        family = '414141';
+        color = 'blue';
+        compactBadge = '414141';
+        deepCode = '414141';
+        let st = runStart;
+        if (st > 0 && qs[st - 1] === 4) st--;
+        for (let i = st; i < 12; i++) alignedIdx.push(i);
+      }
+
+      const alignedNames = alignedIdx.map(i => NP_TIER_NAMES[i]).join('·');
+      const seq5 = `${qDY}·${q90}·${sub[0]}·${sub[1]}·${sub[2]}`;
+
+      return {
+        tiers, family, color, compactBadge, deepCode, alignedIdx, alignedNames, seq5,
+        qWK, dow, dateLabel: `${NP_DAY_FULL[new Date(Date.UTC(y0, m0 - 1, d0)).getUTCDay()]} ${d0} ${NP_MON_SHORT[m0 - 1].toUpperCase()}`,
+        shSec, y0, m0, d0
+      };
+    }
+
+    function getFilteredNews() {
+      const all = [
+        ...npState.events.map((e, i) => ({ ...e, _custom: false, _idx: i })),
+        ...npState.customEvents.map((e, i) => ({ ...e, _custom: true, _idx: i }))
+      ];
+      const base = all.filter(ev => {
+        if (npState.usdOnly && ev.currency && ev.currency.toUpperCase() !== 'USD') return false;
+        if (npState.impFilter === 'High' && ev.impact !== 'High') return false;
+        if (npState.impFilter === 'Medium' && ev.impact === 'Low') return false;
+        return true;
+      }).map(ev => ({ ...ev, qt: calcNews12Tiers(ev.date, ev.timeET) }));
+
+      base.sort((a, b) => (a.date + a.timeET).localeCompare(b.date + b.timeET));
+      return base;
+    }
+
+    function renderNewsPlan() {
+      const base = getFilteredNews();
+      const cnt41 = base.filter(e => e.qt.family === '414141').length;
+      const cnt22 = base.filter(e => e.qt.family === '222').length;
+      const cnt33 = base.filter(e => e.qt.family === '333').length;
+
+      const cWrap = document.getElementById('npCounters');
+      cWrap.innerHTML = `
+        <span class="np-cnt c-blue ${npState.famFilter !== 'ALL' && npState.famFilter !== '414141' ? 'dim' : ''}" data-fam="414141">414141 × ${cnt41}</span>
+        <span class="np-cnt c-red ${npState.famFilter !== 'ALL' && npState.famFilter !== '222' ? 'dim' : ''}" data-fam="222">222 × ${cnt22}</span>
+        <span class="np-cnt c-green ${npState.famFilter !== 'ALL' && npState.famFilter !== '333' ? 'dim' : ''}" data-fam="333">333 × ${cnt33}</span>
+      `;
+      cWrap.querySelectorAll('.np-cnt').forEach(el => {
+        el.onclick = () => {
+          const f = el.dataset.fam;
+          npState.famFilter = (npState.famFilter === f) ? 'ALL' : f;
+          renderNewsPlan();
+        };
+      });
+
+      const items = npState.famFilter === 'ALL' ? base : base.filter(e => e.qt.family === npState.famFilter);
+      document.getElementById('npWeekSubtitle').textContent =
+        `Week of ${npState.weekLabel} · New York Time (ET) · ${items.length} events shown`;
+
+      const listEl = document.getElementById('npList');
+      if (!items.length) {
+        listEl.innerHTML = '<div class="np-day"><div class="np-row" style="grid-template-columns:1fr;color:#7c828f;text-align:center;">No events match current filter.</div></div>';
+        return;
+      }
+
+      // Group by date
+      const groups = new Map();
+      items.forEach(ev => {
+        if (!groups.has(ev.date)) groups.set(ev.date, []);
+        groups.get(ev.date).push(ev);
+      });
+
+      let htmlOut = '';
+      groups.forEach((evs, dateKey) => {
+        const firstQT = evs[0].qt;
+        const wkTag = firstQT.qWK ? `WK Q${firstQT.qWK}` : 'WK —';
+        htmlOut += `<div class="np-day">
+          <div class="np-day-hdr">
+            <span class="np-day-name">${firstQT.dateLabel}</span>
+            <span class="np-day-wk">${wkTag}</span>
+          </div>`;
+
+        evs.forEach(ev => {
+          const qt = ev.qt;
+          const delBtn = ev._custom ? `<button class="np-del-btn" data-del="${ev._idx}" title="Remove custom event">✕</button>` : '';
+          if (npState.mode === 'compact') {
+            htmlOut += `<div class="np-row">
+              <span class="np-time">${ev.timeET}</span>
+              <span class="np-dot ${ev.impact}"></span>
+              <span class="np-ev-title"><span class="np-ev-cur">${ev.currency || 'USD'}</span>${ev.title} ${delBtn}</span>
+              <span class="np-seq5">${qt.seq5}</span>
+              <span class="np-badge ${qt.color}">${qt.compactBadge}</span>
+            </div>`;
+          } else {
+            const locTime = (typeof formatLocalTime === 'function')
+              ? formatLocalTime(qt.y0, qt.m0, qt.d0, qt.shSec)
+              : '';
+            const tiersHtml = qt.tiers.map(t => {
+              const isAl = qt.alignedIdx.includes(t.idx);
+              const cls = isAl ? `np-tier al-${qt.color}` : 'np-tier';
+              const val = t.q ? `Q${t.q}` : '—';
+              return `<span class="${cls}">${t.name}<b>${val}</b></span>`;
+            }).join('');
+            const fpHtml = (ev.forecast || ev.previous)
+              ? `<div class="np-meta"><span>F <b>${ev.forecast || '—'}</b></span><span>P <b>${ev.previous || '—'}</b></span></div>`
+              : '';
+            htmlOut += `<div class="np-card fam-${qt.color}">
+              <div>
+                <div class="np-card-time">${ev.timeET}</div>
+                ${locTime ? `<div class="np-card-loc">Loc ${locTime}</div>` : ''}
+              </div>
+              <div>
+                <div class="np-card-head">
+                  <span class="np-imp-bar ${ev.impact}"></span>
+                  <span class="np-ev-cur">${ev.currency || 'USD'}</span>
+                  <span class="np-card-title">${ev.title}</span>
+                  ${delBtn}
+                </div>
+                <div class="np-tiers">${tiersHtml}</div>
+                ${fpHtml}
+                <span class="np-deep-pill ${qt.color}">${qt.deepCode} ${qt.alignedNames ? `<small>· ${qt.alignedNames}</small>` : ''}</span>
+              </div>
+            </div>`;
+          }
+        });
+        htmlOut += '</div>';
+      });
+
+      listEl.innerHTML = htmlOut;
+      listEl.querySelectorAll('.np-del-btn').forEach(btn => {
+        btn.onclick = () => {
+          npState.customEvents.splice(Number(btn.dataset.del), 1);
+          localStorage.setItem('youssefqtt_custom_news', JSON.stringify(npState.customEvents));
+          renderNewsPlan();
+        };
+      });
+    }
+
+    function updateTesterPreview() {
+      const d = document.getElementById('npTestDate').value;
+      const t = document.getElementById('npTestTime').value;
+      const prevEl = document.getElementById('npTesterPreview');
+      if (!d || !t) return;
+      const qt = calcNews12Tiers(d, t);
+      const tStr = qt.tiers.map(x => `${x.name}:Q${x.q || '—'}`).join(' · ');
+      prevEl.innerHTML = `<span class="np-badge ${qt.color}">${qt.deepCode}</span><span>${qt.alignedNames || qt.seq5}</span><span style="color:#7c828f;font-size:10.5px;">${tStr}</span>`;
+    }
+
+    function exportNewsCardPNG() {
+      const base = getFilteredNews();
+      const items = (npState.famFilter === 'ALL' ? base : base.filter(e => e.qt.family === npState.famFilter)).slice(0, 14);
+      if (!items.length) { showToast('No news events to export', true); return; }
+
+      const isDeep = npState.mode === 'deep';
+      const W = 1080;
+      const rowH = isDeep ? 150 : 62;
+      const groups = new Map();
+      items.forEach(ev => {
+        if (!groups.has(ev.date)) groups.set(ev.date, []);
+        groups.get(ev.date).push(ev);
+      });
+      const H = Math.max(820, 250 + groups.size * 52 + items.length * rowH + 80);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      function rrect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // Background + neon ambient glow
+      ctx.fillStyle = '#08090b';
+      ctx.fillRect(0, 0, W, H);
+      const g1 = ctx.createRadialGradient(180, 120, 20, 180, 120, 520);
+      g1.addColorStop(0, 'rgba(0, 255, 157, 0.14)');
+      g1.addColorStop(1, 'rgba(0, 255, 157, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, W, H);
+
+      // Header
+      ctx.fillStyle = '#00ff9d';
+      ctx.font = '700 14px monospace';
+      ctx.fillText('YOUSSEFQTT  ·  DECODING MARKET MAKER TIME', 54, 62);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#7c828f';
+      ctx.font = '600 13px monospace';
+      ctx.fillText('NEW YORK TIME (ET)', W - 54, 62);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 50px sans-serif';
+      ctx.fillText(isDeep ? 'News Plan' : "The week's news", 54, 128);
+
+      ctx.fillStyle = '#8b92a1';
+      ctx.font = '500 16px monospace';
+      ctx.fillText(`Week of ${npState.weekLabel}  ·  ${isDeep ? '12-Tier QT Fractal Alignment' : 'DAY · 90M · MICRO · NANO · PICO'}`, 54, 160);
+
+      // Counter Pills
+      const cnt41 = base.filter(e => e.qt.family === '414141').length;
+      const cnt22 = base.filter(e => e.qt.family === '222').length;
+      const cnt33 = base.filter(e => e.qt.family === '333').length;
+      const pills = [
+        { t: `414141 × ${cnt41}`, bg: '#2563eb', fg: '#ffffff' },
+        { t: `222 × ${cnt22}`,    bg: '#dc2626', fg: '#ffffff' },
+        { t: `333 × ${cnt33}`,    bg: '#10b981', fg: '#052e1c' }
+      ];
+      let px = 54;
+      pills.forEach(pl => {
+        ctx.font = '700 14px monospace';
+        const pw = ctx.measureText(pl.t).width + 28;
+        rrect(px, 180, pw, 32, 16);
+        ctx.fillStyle = pl.bg; ctx.fill();
+        ctx.fillStyle = pl.fg; ctx.textAlign = 'center';
+        ctx.fillText(pl.t, px + pw / 2, 201);
+        px += pw + 12;
+      });
+      ctx.textAlign = 'left';
+
+      const famHex = { red: '#ef4444', green: '#00ff9d', blue: '#3b82f6', neutral: '#6b7280' };
+      const impHex = { High: '#ef4444', Medium: '#f59e0b', Low: '#6b7280' };
+
+      let y = 238;
+      groups.forEach((evs) => {
+        const firstQT = evs[0].qt;
+        const wkTag = firstQT.qWK ? `WK Q${firstQT.qWK}` : 'WK —';
+        const gH = 42 + evs.length * rowH;
+
+        rrect(54, y, W - 108, gH, 14);
+        ctx.fillStyle = '#0e1015'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+        // Day Header
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '700 13px monospace';
+        ctx.fillText(firstQT.dateLabel, 76, y + 27);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#7c828f';
+        ctx.fillText(wkTag, W - 76, y + 27);
+        ctx.textAlign = 'left';
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.beginPath(); ctx.moveTo(54, y + 40); ctx.lineTo(W - 54, y + 40); ctx.stroke();
+
+        let ry = y + 42;
+        evs.forEach((ev, idx) => {
+          const qt = ev.qt;
+          const col = famHex[qt.color] || '#6b7280';
+
+          if (!isDeep) {
+            ctx.fillStyle = '#f4f5f7';
+            ctx.font = '600 16px monospace';
+            ctx.fillText(ev.timeET, 76, ry + 36);
+
+            ctx.fillStyle = impHex[ev.impact] || '#6b7280';
+            ctx.beginPath(); ctx.arc(154, ry + 31, 5, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = '#eceef2';
+            ctx.font = '500 17px sans-serif';
+            ctx.fillText(`${ev.currency || 'USD'} ${ev.title}`.slice(0, 44), 174, ry + 36);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#9aa0ac';
+            ctx.font = '500 15px monospace';
+            ctx.fillText(qt.seq5, W - 186, ry + 36);
+
+            rrect(W - 168, ry + 16, 92, 30, 7);
+            ctx.fillStyle = col + '33'; ctx.fill();
+            ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 13px monospace';
+            ctx.fillText(qt.compactBadge, W - 122, ry + 36);
+            ctx.textAlign = 'left';
+          } else {
+            // Subtle tinted row bg
+            const rg = ctx.createLinearGradient(54, ry, W - 54, ry);
+            rg.addColorStop(0, col + '22');
+            rg.addColorStop(0.6, 'rgba(14,16,21,0)');
+            ctx.fillStyle = rg;
+            ctx.fillRect(55, ry, W - 110, rowH);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 22px monospace';
+            ctx.fillText(ev.timeET, 76, ry + 36);
+
+            ctx.fillStyle = impHex[ev.impact] || '#6b7280';
+            rrect(176, ry + 17, 12, 18, 3); ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '600 19px sans-serif';
+            ctx.fillText(`${ev.currency || 'USD'}  ${ev.title}`.slice(0, 48), 200, ry + 34);
+
+            // 12 tiers row 1 (0..6) & row 2 (7..11)
+            let tx = 200, ty = ry + 66;
+            qt.tiers.forEach((t, ti) => {
+              if (ti === 7) { tx = 200; ty = ry + 94; }
+              const isAl = qt.alignedIdx.includes(ti);
+              const txt = `${t.name} ${t.q ? 'Q' + t.q : '—'}`;
+              ctx.font = isAl ? '700 14px monospace' : '500 14px monospace';
+              ctx.fillStyle = isAl ? '#ffffff' : '#7c828f';
+              ctx.fillText(txt, tx, ty);
+              const tw = ctx.measureText(txt).width;
+              if (isAl) {
+                ctx.fillStyle = col;
+                ctx.fillRect(tx, ty + 5, tw, 2.5);
+              }
+              tx += tw + 22;
+            });
+
+            // Sequence pill
+            const pillTxt = `${qt.deepCode}${qt.alignedNames ? ' · ' + qt.alignedNames : ''}`;
+            ctx.font = '700 13px monospace';
+            const pw = ctx.measureText(pillTxt).width + 26;
+            rrect(200, ry + 110, pw, 26, 13);
+            ctx.fillStyle = col; ctx.fill();
+            ctx.fillStyle = qt.color === 'green' ? '#052e1c' : '#ffffff';
+            ctx.fillText(pillTxt, 213, ry + 128);
+          }
+
+          if (idx < evs.length - 1) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.beginPath(); ctx.moveTo(54, ry + rowH); ctx.lineTo(W - 54, ry + rowH); ctx.stroke();
+          }
+          ry += rowH;
+        });
+
+        y += gH + 16;
+      });
+
+      // Footer
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '500 12px monospace';
+      ctx.fillText('TIMES NEW YORK (ET) · CALENDAR FOREXFACTORY', 54, H - 30);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#00ff9d';
+      ctx.font = '700 13px monospace';
+      ctx.fillText('YOUSSEFQTT · MAP THE QUARTER', W - 54, H - 30);
+
+      const link = document.createElement('a');
+      link.download = `Youssefqtt-NewsPlan-${isDeep ? 'Deep' : 'Compact'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(`✓ Exported ${link.download}`);
+    }
+
+    async function loadNewsJson() {
+      try {
+        const res = await fetch(`./news.json?t=${Date.now()}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.events)) {
+            npState.events = data.events;
+            npState.weekLabel = data.weekLabel || npState.weekLabel;
+          }
+        }
+      } catch (e) {}
+      renderNewsPlan();
+    }
+
+    // Wire UI Controls
+    const npOverlay = document.getElementById('newsPlanOverlay');
+    document.getElementById('btnNewsPlan').addEventListener('click', () => {
+      npOverlay.classList.add('open');
+      npOverlay.setAttribute('aria-hidden', 'false');
+      if (!npState.events.length) loadNewsJson();
+      else renderNewsPlan();
+    });
+    document.getElementById('npClose').addEventListener('click', () => {
+      npOverlay.classList.remove('open');
+      npOverlay.setAttribute('aria-hidden', 'true');
+    });
+    document.getElementById('npModeCompact').addEventListener('click', () => {
+      npState.mode = 'compact';
+      document.getElementById('npModeCompact').classList.add('active');
+      document.getElementById('npModeDeep').classList.remove('active');
+      renderNewsPlan();
+    });
+    document.getElementById('npModeDeep').addEventListener('click', () => {
+      npState.mode = 'deep';
+      document.getElementById('npModeDeep').classList.add('active');
+      document.getElementById('npModeCompact').classList.remove('active');
+      renderNewsPlan();
+    });
+    document.querySelectorAll('[data-imp]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        npState.impFilter = btn.dataset.imp;
+        document.querySelectorAll('[data-imp]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderNewsPlan();
+      });
+    });
+    document.getElementById('npUsdToggle').addEventListener('click', (e) => {
+      npState.usdOnly = !npState.usdOnly;
+      e.target.classList.toggle('active', npState.usdOnly);
+      e.target.textContent = npState.usdOnly ? 'USD ONLY' : 'ALL CURRENCIES';
+      renderNewsPlan();
+    });
+    document.getElementById('npSharePng').addEventListener('click', exportNewsCardPNG);
+
+    // Init tester date to today
+    const nowLive = (typeof computeLiveNow === 'function') ? computeLiveNow() : null;
+    if (nowLive) {
+      document.getElementById('npTestDate').value = `${nowLive.year}-${pad2(nowLive.month)}-${pad2(nowLive.dom)}`;
+    } else {
+      document.getElementById('npTestDate').value = new Date().toISOString().slice(0, 10);
+    }
+    document.getElementById('npTestDate').addEventListener('change', updateTesterPreview);
+    document.getElementById('npTestTime').addEventListener('input', updateTesterPreview);
+    document.getElementById('npAddBtn').addEventListener('click', () => {
+      const date = document.getElementById('npTestDate').value;
+      const timeET = document.getElementById('npTestTime').value;
+      const title = document.getElementById('npTestTitle').value.trim() || 'Custom NY Event';
+      const impact = document.getElementById('npTestImp').value;
+      if (!date || !timeET) return;
+      npState.customEvents.push({ date, timeET, currency: 'USD', impact, title, forecast: '', previous: '' });
+      localStorage.setItem('youssefqtt_custom_news', JSON.stringify(npState.customEvents));
+      document.getElementById('npTestTitle').value = '';
+      renderNewsPlan();
+      showToast(`+ Added ${title} (${timeET} ET)`);
+    });
+    updateTesterPreview();
+    // === V7 NEWS ENGINE END ===
+
 
   </script>
   <div id="qtToast" role="status" aria-live="polite"></div>
+
+  <!-- V7 NEWS PLAN VIEW -->
+  <div id="newsPlanOverlay" aria-hidden="true">
+    <div class="np-wrap">
+      <div class="np-top">
+        <div class="np-title-block">
+          <h2>YOUSSEFQTT <span>News Plan</span></h2>
+          <div class="np-sub" id="npWeekSubtitle">Loading ForexFactory weekly schedule... · New York Time (ET)</div>
+        </div>
+        <div class="np-actions">
+          <button id="npModeCompact" class="np-fbtn">COMPACT</button>
+          <button id="npModeDeep" class="np-fbtn active">DEEP 12-TIER</button>
+          <button id="npSharePng" class="pill-btn share-btn">⤓ SHARE NEWS PNG</button>
+          <button id="npClose" class="pill-btn">← BACK TO RADAR</button>
+        </div>
+      </div>
+
+      <div class="np-counters">
+        <div class="np-pills" id="npCounters">
+          <span class="np-cnt c-blue"  data-fam="414141">414141 × 0</span>
+          <span class="np-cnt c-red"   data-fam="222">222 × 0</span>
+          <span class="np-cnt c-green" data-fam="333">333 × 0</span>
+        </div>
+        <div class="np-filters">
+          <button class="np-fbtn active" data-imp="ALL">ALL IMPACT</button>
+          <button class="np-fbtn" data-imp="High">HIGH</button>
+          <button class="np-fbtn" data-imp="Medium">MED+</button>
+          <button class="np-fbtn active" id="npUsdToggle">USD ONLY</button>
+        </div>
+      </div>
+
+      <div class="np-tester">
+        <label>TEST / ADD NY TIME</label>
+        <input id="npTestDate" type="date" class="np-inp" />
+        <input id="npTestTime" type="time" class="np-inp" value="14:00" />
+        <input id="npTestTitle" type="text" class="np-inp" placeholder="Event name (e.g. CPI / FOMC)" style="flex:1; min-width:160px;" />
+        <select id="npTestImp" class="np-inp">
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <button id="npAddBtn" class="np-fbtn active">+ ADD</button>
+        <div class="np-tester-res" id="npTesterPreview">Select date &amp; NY time to preview exact 12-tier QT sequence.</div>
+      </div>
+
+      <div id="npList"></div>
+
+      <div class="np-foot">
+        <span>SEQUENCE = 4Y · YR · QT · MO · WK · DY · 90 · MC · NA · PC · FM · AT</span>
+        <span>TIMES NEW YORK (ET) · FOREXFACTORY AUTO-SYNC · YOUSSEFQTT</span>
+      </div>
+    </div>
+  </div>
+  <!-- /V7 NEWS PLAN VIEW -->
+
 </body>
 </html>
