@@ -1393,6 +1393,53 @@
       .np-card { grid-template-columns: 1fr; gap: 6px; }
     }
 
+  
+    /* === V7.4 NQ BIAS === */
+    .np-nq-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .np-nq-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+    }
+    .np-nq-pill.bull { background: rgba(0, 255, 157, 0.16); color: #00ff9d; border: 1px solid rgba(0, 255, 157, 0.5); }
+    .np-nq-pill.bear { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+    .np-nq-pill.neut { background: rgba(251, 191, 36, 0.13); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.38); }
+    .np-nq-pill.mini { padding: 2px 6px; font-size: 9.5px; margin-left: 6px; vertical-align: middle; }
+    .np-nq-rule { color: #8b92a1; font-size: 10.5px; }
+    .np-act-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #00ff9d;
+      font-weight: 600;
+    }
+    .np-act-inp {
+      width: 68px;
+      background: #08090b;
+      border: 1px solid rgba(0, 255, 157, 0.35);
+      color: #ffffff;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      outline: none;
+    }
+    .np-act-inp:focus { border-color: #00ff9d; box-shadow: 0 0 8px rgba(0,255,157,0.25); }
+    /* === /V7.4 NQ BIAS === */
+
   </style>
 </head>
 <body>
@@ -2990,6 +3037,100 @@
       return NQ_INCLUDE_RE.test(title) || ev.impact === 'High';
     }
 
+    
+    // === V7.4 NQ BIAS START ===
+    let npActuals = {};
+    try {
+      const sa = JSON.parse(localStorage.getItem('youssefqtt_news_actuals') || '{}');
+      if (sa && typeof sa === 'object') npActuals = sa;
+    } catch (e) {}
+
+    function getEventKey(ev) {
+      return `${ev.date}|${ev.timeET}|${ev.title}`;
+    }
+
+    function parseMacroNum(s) {
+      if (s === undefined || s === null) return NaN;
+      const clean = String(s).trim().replace(/,/g, '');
+      const m = clean.match(/-?\d+(\.\d+)?/);
+      if (!m) return NaN;
+      let val = parseFloat(m[0]);
+      if (/K\b|K$/i.test(clean)) val *= 1e3;
+      else if (/M\b|M$/i.test(clean)) val *= 1e6;
+      else if (/B\b|B$/i.test(clean)) val *= 1e9;
+      return val;
+    }
+
+    function calcNqImpact(ev) {
+      const t = (ev.title || '').toLowerCase();
+      const key = getEventKey(ev);
+      const actRaw = (npActuals[key] !== undefined && npActuals[key] !== '') ? npActuals[key] : (ev.actual || '');
+
+      let mode = 'speech'; // 'inverse' | 'direct' | 'claims' | 'labor_inv' | 'speech'
+      let rule = 'DOVISH = 🟢 NQ · HAWKISH = 🔴 NQ';
+
+      if (/\b(fomc statement|press conference|projections|minutes|powell|waller|speaks|speech|testif|beige book|fed chair)\b/i.test(t)) {
+        mode = 'speech';
+        rule = 'DOVISH = 🟢 NQ · HAWKISH = 🔴 NQ';
+      } else if (/\b(cpi|ppi|pce|inflation|federal funds|interest rate|employment cost|average hourly|ahe|wage|bond auction|10-y|30-y)\b/i.test(t)) {
+        mode = 'inverse';
+        rule = '< F = 🟢 NQ · > F = 🔴 NQ';
+      } else if (/\b(unemployment|jobless|initial claims)\b/i.test(t)) {
+        mode = 'claims';
+        rule = '> F = 🟢 NQ (Dovish) · < F = 🔴 NQ';
+      } else if (/\b(non-farm|nonfarm|nfp|payroll|jolts|adp)\b/i.test(t)) {
+        mode = 'labor_inv';
+        rule = '< F = 🟢 NQ (Dovish) · > F = 🔴 NQ (Hawkish)';
+      } else if (/\b(gdp|retail sales|ism|pmi|durable goods|consumer confidence|consumer sentiment|uom|umich|michigan|philly fed|empire state|industrial)\b/i.test(t)) {
+        mode = 'direct';
+        rule = '> F = 🟢 NQ · < F = 🔴 NQ';
+      }
+
+      const fVal = parseMacroNum(ev.forecast);
+      const pVal = parseMacroNum(ev.previous);
+      const aVal = parseMacroNum(actRaw);
+      const isNumeric = mode !== 'speech';
+
+      const isHigherBull = (mode === 'direct' || mode === 'claims');
+
+      // 1) Actual vs Forecast (Live Confirmed)
+      if (isNumeric && !isNaN(aVal) && !isNaN(fVal)) {
+        if (Math.abs(aVal - fVal) < 1e-9) {
+          return { cls: 'neut', label: 'ACTUAL: ⚪ IN-LINE NQ', short: '⚪ NQ', rule, isNumeric, actRaw };
+        }
+        const bull = isHigherBull ? (aVal > fVal) : (aVal < fVal);
+        return {
+          cls: bull ? 'bull' : 'bear',
+          label: bull ? 'ACTUAL: 🟢 BULLISH NQ' : 'ACTUAL: 🔴 BEARISH NQ',
+          short: bull ? '🟢 +NQ' : '🔴 -NQ',
+          rule, isNumeric, actRaw
+        };
+      }
+
+      // 2) Pre-release Expectation (Forecast vs Previous)
+      if (isNumeric && !isNaN(fVal) && !isNaN(pVal)) {
+        if (Math.abs(fVal - pVal) < 1e-9) {
+          return { cls: 'neut', label: 'EXP: ⚪ FLAT NQ', short: '⚪ FLAT', rule, isNumeric, actRaw };
+        }
+        const bull = isHigherBull ? (fVal > pVal) : (fVal < pVal);
+        return {
+          cls: bull ? 'bull' : 'bear',
+          label: bull ? 'EXP: 🟢 +NQ (BULLISH)' : 'EXP: 🔴 -NQ (BEARISH)',
+          short: bull ? '🟢 +NQ' : '🔴 -NQ',
+          rule, isNumeric, actRaw
+        };
+      }
+
+      // 3) Qualitative / Speech / No Forecast
+      return {
+        cls: 'neut',
+        label: mode === 'speech' ? '⚡ TONE DRIVEN (NQ)' : '⏳ WAIT ACTUAL (NQ)',
+        short: mode === 'speech' ? '⚡ TONE' : '⏳ WAIT',
+        rule, isNumeric, actRaw
+      };
+    }
+    // === V7.4 NQ BIAS END ===
+
     let npState = {
       mode: 'deep',       // 'compact' | 'deep'
       impFilter: 'ALL',   // 'ALL' | 'High' | 'Medium'
@@ -3148,7 +3289,6 @@
         return;
       }
 
-      // Group by date
       const groups = new Map();
       items.forEach(ev => {
         if (!groups.has(ev.date)) groups.set(ev.date, []);
@@ -3156,7 +3296,7 @@
       });
 
       let htmlOut = '';
-      groups.forEach((evs, dateKey) => {
+      groups.forEach((evs) => {
         const firstQT = evs[0].qt;
         const wkTag = firstQT.qWK ? `WK Q${firstQT.qWK}` : 'WK —';
         htmlOut += `<div class="np-day">
@@ -3167,12 +3307,15 @@
 
         evs.forEach(ev => {
           const qt = ev.qt;
+          const nq = calcNqImpact(ev);
+          const aKey = encodeURIComponent(getEventKey(ev));
           const delBtn = ev._custom ? `<button class="np-del-btn" data-del="${ev._idx}" title="Remove custom event">✕</button>` : '';
+
           if (npState.mode === 'compact') {
             htmlOut += `<div class="np-row">
               <span class="np-time">${ev.timeET}</span>
               <span class="np-dot ${ev.impact}"></span>
-              <span class="np-ev-title"><span class="np-ev-cur">${ev.currency || 'USD'}</span>${ev.title} ${delBtn}</span>
+              <span class="np-ev-title"><span class="np-ev-cur">${ev.currency || 'USD'}</span>${ev.title}<span class="np-nq-pill mini ${nq.cls}" title="${nq.rule}">${nq.short}</span> ${delBtn}</span>
               <span class="np-seq5">${qt.seq5}</span>
               <span class="np-badge ${qt.color}">${qt.compactBadge}</span>
             </div>`;
@@ -3186,9 +3329,14 @@
               const val = t.q ? `Q${t.q}` : '—';
               return `<span class="${cls}">${t.name}<b>${val}</b></span>`;
             }).join('');
-            const fpHtml = (ev.forecast || ev.previous)
-              ? `<div class="np-meta"><span>F <b>${ev.forecast || '—'}</b></span><span>P <b>${ev.previous || '—'}</b></span></div>`
+
+            const actInputHtml = (nq.isNumeric && ev.forecast)
+              ? `<span class="np-act-wrap">A <input type="text" class="np-act-inp" data-akey="${aKey}" value="${(nq.actRaw || '').replace(/"/g, '&quot;')}" placeholder="actual" /></span>`
               : '';
+            const fpHtml = (ev.forecast || ev.previous || actInputHtml)
+              ? `<div class="np-meta"><span>F <b>${ev.forecast || '—'}</b></span><span>P <b>${ev.previous || '—'}</b></span>${actInputHtml}</div>`
+              : '';
+
             htmlOut += `<div class="np-card fam-${qt.color}">
               <div>
                 <div class="np-card-time">${ev.timeET}</div>
@@ -3203,6 +3351,10 @@
                 </div>
                 <div class="np-tiers">${tiersHtml}</div>
                 ${fpHtml}
+                <div class="np-nq-bar">
+                  <span class="np-nq-pill ${nq.cls}" data-nqpill="${aKey}">${nq.label}</span>
+                  <span class="np-nq-rule">${nq.rule}</span>
+                </div>
                 <span class="np-deep-pill ${qt.color}">${qt.deepCode} ${qt.alignedNames ? `<small>· ${qt.alignedNames}</small>` : ''}</span>
               </div>
             </div>`;
@@ -3212,12 +3364,32 @@
       });
 
       listEl.innerHTML = htmlOut;
+
+      // Delete custom events
       listEl.querySelectorAll('.np-del-btn').forEach(btn => {
         btn.onclick = () => {
           npState.customEvents.splice(Number(btn.dataset.del), 1);
           localStorage.setItem('youssefqtt_custom_news', JSON.stringify(npState.customEvents));
           renderNewsPlan();
         };
+      });
+
+      // Live Actual input handler (updates NQ pill immediately without losing focus)
+      const evMap = new Map(items.map(ev => [encodeURIComponent(getEventKey(ev)), ev]));
+      listEl.querySelectorAll('.np-act-inp').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const encKey = inp.dataset.akey;
+          const rawKey = decodeURIComponent(encKey);
+          npActuals[rawKey] = inp.value.trim();
+          localStorage.setItem('youssefqtt_news_actuals', JSON.stringify(npActuals));
+          const ev = evMap.get(encKey);
+          const pill = listEl.querySelector(`[data-nqpill="${encKey}"]`);
+          if (ev && pill) {
+            const nq = calcNqImpact(ev);
+            pill.className = `np-nq-pill ${nq.cls}`;
+            pill.textContent = nq.label;
+          }
+        });
       });
     }
 
@@ -3382,6 +3554,18 @@
             ctx.fillStyle = '#ffffff';
             ctx.font = '600 19px sans-serif';
             ctx.fillText(`${ev.currency || 'USD'}  ${ev.title}`.slice(0, 48), 200, ry + 34);
+            const nqPng = calcNqImpact(ev);
+            const nqCol = nqPng.cls === 'bull' ? '#00ff9d' : nqPng.cls === 'bear' ? '#ef4444' : '#fbbf24';
+            ctx.font = '700 12px monospace';
+            const nqTxt = nqPng.label.replace(/[🟢🔴⚪⚡⏳]/g, '').trim();
+            const nqW = ctx.measureText(nqTxt).width + 20;
+            rrect(W - 76 - nqW, ry + 15, nqW, 24, 6);
+            ctx.fillStyle = nqCol + '26'; ctx.fill();
+            ctx.strokeStyle = nqCol; ctx.lineWidth = 1; ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = nqCol;
+            ctx.fillText(nqTxt, W - 76 - nqW / 2, ry + 31);
+            ctx.textAlign = 'left';
 
             // 12 tiers row 1 (0..6) & row 2 (7..11)
             let tx = 200, ty = ry + 66;
