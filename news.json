@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-08 15:42 ET",
-  "source": "ForexFactory (NY ET Live)",
-  "weekLabel": "Dec 6 - 11, 2026",
+  "updated": "2026-12-09T11:06:40Z",
+  "source": "ForexFactory (Auto-Sync)",
+  "weekLabel": "Dec 6 \u2013 11, 2026",
   "events": [
     {
       "date": "2026-12-06",
@@ -747,7 +747,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Natural Gas Storage",
-      "forecast": "",
+      "forecast": "-27B",
       "previous": "-24B"
     },
     {
