@@ -1784,6 +1784,49 @@
     }
     /* === /V8.2 CLEAN NEWS === */
 
+  
+    /* === V8.3 MA CLOCK & NAV TAB === */
+    .v83-clock-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+    .v83-ma-clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: #00ff9d;
+      letter-spacing: 0.03em;
+      opacity: 0.92;
+    }
+    .np-card-ma {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #00ff9d;
+      margin-top: 3px;
+    }
+    .np-ma-sub {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #00ff9d;
+      margin-top: 2px;
+    }
+    #newsPlanOverlay.v83-inline {
+      position: static;
+      inset: auto;
+      z-index: auto;
+      background: transparent;
+      overflow: visible;
+      padding: 16px 18px 64px;
+    }
+    #newsPlanOverlay.v83-inline .np-wrap {
+      max-width: 1120px;
+    }
+    /* === /V8.3 MA CLOCK & NAV TAB === */
+
   </style>
 </head>
 <body>
@@ -3466,6 +3509,17 @@
       return guess + (guess - nyAsUtc);
     }
 
+    
+    function npFmtMaTime(dateStr, timeET) {
+      try {
+        const ms = npNyToUtcMs(dateStr, timeET);
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Africa/Casablanca',
+          hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(new Date(ms));
+      } catch (e) { return ''; }
+    }
+
     function npTodayNy() {
       return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
     }
@@ -3907,7 +3961,7 @@
             const cCls = nq.hasAct ? nq.actCls : nq.preCls;
             const cTxt = nq.hasAct ? `ACT ${nq.short}` : `PRE ${nq.preShort}`;
             htmlOut += `<div class="np-row">
-              <span class="np-time">${ev.timeET}</span>
+              <span class="np-time">${ev.timeET}<small class="np-ma-sub">MA ${npFmtMaTime(ev.date, ev.timeET)}</small></span>
               <span class="np-dot ${ev.impact}"></span>
               <span class="np-ev-title"><span class="np-ev-cur">${ev.currency || 'USD'}</span>${ev.title}<span class="np-bi-pill mini ${cCls}">${cTxt}</span> ${delBtn}</span>
               <span class="np-seq5">${qt.seq5}</span>
@@ -3932,6 +3986,7 @@
               <div>
                 <div class="np-card-time">${ev.timeET}</div>
                 <div class="np-card-loc">NY (ET)</div>
+                <div class="np-card-ma">MA ${npFmtMaTime(ev.date, ev.timeET)}</div>
               </div>
               <div>
                 <div class="np-card-head">
@@ -4769,6 +4824,137 @@
     v8Tick();
     setInterval(v8Tick, 1000);
     // === V8 ENGINE END ===
+    // === V8.3 START ===
+    (function initV83() {
+      // --- A) Live Morocco Clock right below "Now: HH:MM:SS ET" ---
+      function mountAndTickMaClock() {
+        let maEl = document.getElementById('v83MaClock');
+        if (!maEl) {
+          const nodes = document.querySelectorAll('div, span, p');
+          let nyEl = null;
+          for (const el of nodes) {
+            if (el.children.length === 0 && /^Now:\s*\d{1,2}:\d{2}:\d{2}\s*ET/i.test((el.textContent || '').trim())) {
+              nyEl = el;
+              break;
+            }
+          }
+          if (nyEl && nyEl.parentNode) {
+            const wrap = document.createElement('div');
+            wrap.className = 'v83-clock-stack';
+            nyEl.parentNode.insertBefore(wrap, nyEl);
+            wrap.appendChild(nyEl);
+            maEl = document.createElement('div');
+            maEl.id = 'v83MaClock';
+            maEl.className = 'v83-ma-clock';
+            wrap.appendChild(maEl);
+          }
+        }
+        if (maEl) {
+          const maStr = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Africa/Casablanca',
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+          }).format(new Date());
+          maEl.textContent = `Maroc: ${maStr} MA`;
+        }
+      }
+      mountAndTickMaClock();
+      setInterval(mountAndTickMaClock, 1000);
+
+      // --- B) Move NEWS PLAN tab next to DAILY RADAR & WEEKLY HEATMAP ---
+      const allBtns = Array.from(document.querySelectorAll('button'));
+      const radarBtn = allBtns.find(b => /DAILY\s+RADAR/i.test(b.textContent || ''));
+      const hmBtn    = allBtns.find(b => /WEEKLY\s+HEATMAP/i.test(b.textContent || ''));
+      const oldNewsBtn = document.getElementById('btnNewsPlan');
+      const overlay = document.getElementById('newsPlanOverlay');
+
+      if (!radarBtn || !hmBtn || !oldNewsBtn || !overlay) return;
+
+      const navGroup = hmBtn.parentElement;
+      const newsTab = document.createElement('button');
+      newsTab.id = 'btnNewsPlan';
+      newsTab.type = 'button';
+      newsTab.title = 'Open QT News Plan';
+      newsTab.className = (hmBtn.className || '').replace(/\bactive\b/g, '').trim() + ' v83-news-tab';
+      newsTab.innerHTML = '📰 NEWS PLAN';
+
+      // Replace old lower-row button & place inside top nav switcher next to Weekly Heatmap
+      oldNewsBtn.remove();
+      navGroup.appendChild(newsTab);
+
+      // Mount News Plan inline right under the top header & countdown banner
+      const hdr = document.querySelector('header, .topbar, .nav, .header');
+      const banner = document.getElementById('v8NewsBanner');
+      const host = (hdr && hdr.parentNode) ? hdr.parentNode : document.body;
+      overlay.classList.add('v83-inline');
+      if (banner && banner.parentNode === host) {
+        host.insertBefore(overlay, banner.nextSibling);
+      } else if (hdr && hdr.parentNode === host) {
+        host.insertBefore(overlay, hdr.nextSibling);
+      }
+
+      let v83NewsOpen = false;
+      let v83HiddenEls = [];
+
+      function v83OpenNewsTab() {
+        if (!v83NewsOpen) {
+          v83HiddenEls = [];
+          Array.from(host.children).forEach(el => {
+            if (el === hdr || el === banner || el === overlay) return;
+            if (el.id === 'v8ChecklistOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
+            if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
+            if (getComputedStyle(el).position === 'fixed') return;
+            el.dataset.v83PrevDisp = el.style.display;
+            el.style.display = 'none';
+            v83HiddenEls.push(el);
+          });
+          v83NewsOpen = true;
+        }
+        radarBtn.classList.remove('active');
+        hmBtn.classList.remove('active');
+        newsTab.classList.add('active');
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        renderNewsPlan();
+        loadNewsJson();
+      }
+
+      function v83CloseNewsTab() {
+        if (!v83NewsOpen) return;
+        v83HiddenEls.forEach(el => {
+          el.style.display = el.dataset.v83PrevDisp || '';
+        });
+        v83HiddenEls = [];
+        v83NewsOpen = false;
+        newsTab.classList.remove('active');
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+
+      newsTab.addEventListener('click', v83OpenNewsTab);
+      radarBtn.addEventListener('click', () => {
+        v83CloseNewsTab();
+        radarBtn.classList.add('active');
+      });
+      hmBtn.addEventListener('click', () => {
+        v83CloseNewsTab();
+        hmBtn.classList.add('active');
+      });
+
+      // Re-wire "← RADAR" button inside News Plan to return cleanly to Daily Radar
+      const oldClose = document.getElementById('npClose');
+      if (oldClose) {
+        const newClose = oldClose.cloneNode(true);
+        oldClose.parentNode.replaceChild(newClose, oldClose);
+        newClose.addEventListener('click', () => radarBtn.click());
+      }
+
+      // Escape returns cleanly to Daily Radar
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && v83NewsOpen) radarBtn.click();
+      });
+    })();
+    // === V8.3 END ===
+
 
 
 
