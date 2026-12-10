@@ -2503,6 +2503,13 @@
       padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
+    
+    .s90-chart-box.s97-bw-dark iframe {
+      filter: grayscale(100%) contrast(1.25) brightness(1.1);
+    }
+    .s90-chart-box.s97-bw-light iframe {
+      filter: grayscale(100%) contrast(1.38) brightness(0.98);
+    }
     /* === /V9.0 SMT CHARTS === */
 
   </style>
@@ -2939,6 +2946,7 @@
       <div class="s90-grp">
         <button type="button" class="np-fbtn active" data-s90lay="grid">3-COL</button>
         <button type="button" class="np-fbtn" data-s90lay="stack">STACK</button>
+        <button type="button" class="np-fbtn" id="s97BwBtn" title="Toggle Black & White ICT Mode">◐ B&amp;W</button>
         <button type="button" class="np-fbtn" id="s96SettingsBtn">⚙️ SETTINGS</button>
         <button type="button" class="np-fbtn" id="s96QuickSaveBtn" style="border-color:rgba(0,255,157,0.45);color:#00ff9d;">💾 SAVE</button>
         <button type="button" class="np-fbtn" id="s90FsBtn">⛶ FULLSCREEN</button>
@@ -3015,6 +3023,8 @@
               <option value="black">Pure Black (#000000)</option>
               <option value="tv">TradingView Dark (#131722)</option>
               <option value="light">Light Mode (#ffffff)</option>
+              <option value="bw_dark">B&amp;W Dark (Pure Black · ICT)</option>
+              <option value="bw_light">B&amp;W Light (White BG · ICT)</option>
             </select>
           </div>
           <div class="v87-field">
@@ -7560,10 +7570,12 @@
       };
 
       const BG_PRESETS = {
-        obsidian: { theme: 'dark',  bg: 'rgba(14, 16, 21, 1)',   grid: 'rgba(255, 255, 255, 0.04)' },
-        black:    { theme: 'dark',  bg: 'rgba(0, 0, 0, 1)',      grid: 'rgba(255, 255, 255, 0.05)' },
-        tv:       { theme: 'dark',  bg: 'rgba(19, 23, 34, 1)',   grid: 'rgba(255, 255, 255, 0.06)' },
-        light:    { theme: 'light', bg: 'rgba(255, 255, 255, 1)', grid: 'rgba(15, 23, 42, 0.07)' }
+        obsidian: { theme: 'dark',  bg: 'rgba(14, 16, 21, 1)',   grid: 'rgba(255, 255, 255, 0.04)', bw: '' },
+        black:    { theme: 'dark',  bg: 'rgba(0, 0, 0, 1)',      grid: 'rgba(255, 255, 255, 0.05)', bw: '' },
+        tv:       { theme: 'dark',  bg: 'rgba(19, 23, 34, 1)',   grid: 'rgba(255, 255, 255, 0.06)', bw: '' },
+        light:    { theme: 'light', bg: 'rgba(255, 255, 255, 1)', grid: 'rgba(15, 23, 42, 0.07)',    bw: '' },
+        bw_dark:  { theme: 'dark',  bg: 'rgba(0, 0, 0, 1)',      grid: 'rgba(255, 255, 255, 0.05)', bw: 'dark' },
+        bw_light: { theme: 'light', bg: 'rgba(255, 255, 255, 1)', grid: 'rgba(15, 23, 42, 0.07)',    bw: 'light' }
       };
 
       const SMT_KEY = 'youssefqtt_smt_settings_v96';
@@ -7616,18 +7628,22 @@
         if (!box) return;
         box.innerHTML = '';
         const bgP = BG_PRESETS[cfg.bg] || BG_PRESETS.obsidian;
+        box.classList.toggle('s97-bw-dark', bgP.bw === 'dark');
+        box.classList.toggle('s97-bw-light', bgP.bw === 'light');
+
         const wrap = document.createElement('div');
         wrap.className = 'tradingview-widget-container';
         const inner = document.createElement('div');
         inner.className = 'tradingview-widget-container__widget';
 
+        const effectiveStyle = (bgP.bw && String(cfg.style || '1') === '1') ? '9' : String(cfg.style || '1');
         const tvCfg = {
           autosize: true,
           symbol: tvSym,
           interval: cfg.tf,
           timezone: cfg.tz,
           theme: bgP.theme,
-          style: String(cfg.style || '1'),
+          style: effectiveStyle,
           locale: 'en',
           backgroundColor: bgP.bg,
           gridColor: cfg.showGrid ? bgP.grid : 'rgba(0, 0, 0, 0)',
@@ -7640,6 +7656,17 @@
           calendar: false,
           support_host: 'https://www.tradingview.com'
         };
+        if (bgP.bw) {
+          const isDk = bgP.bw === 'dark';
+          tvCfg.overrides = {
+            'mainSeriesProperties.candleStyle.upColor': isDk ? '#ffffff' : '#ffffff',
+            'mainSeriesProperties.candleStyle.downColor': isDk ? '#52525b' : '#111111',
+            'mainSeriesProperties.candleStyle.borderUpColor': isDk ? '#ffffff' : '#111111',
+            'mainSeriesProperties.candleStyle.borderDownColor': isDk ? '#71717a' : '#111111',
+            'mainSeriesProperties.candleStyle.wickUpColor': isDk ? '#e4e4e7' : '#111111',
+            'mainSeriesProperties.candleStyle.wickDownColor': isDk ? '#71717a' : '#111111'
+          };
+        }
         if (cfg.studies && cfg.studies.length) {
           tvCfg.studies = cfg.studies.slice();
         }
@@ -7854,6 +7881,39 @@
           applyLayout();
         };
       });
+
+      // === V9.7 BW START ===
+      const bwBtn = document.getElementById('s97BwBtn');
+      function syncBwBtn() {
+        if (!bwBtn) return;
+        const isBw = cfg.bg === 'bw_dark' || cfg.bg === 'bw_light';
+        bwBtn.classList.toggle('active', isBw);
+        bwBtn.textContent = cfg.bg === 'bw_light' ? '◐ B&W LIGHT' : cfg.bg === 'bw_dark' ? '◐ B&W DARK' : '◐ B&W';
+      }
+      if (bwBtn) {
+        bwBtn.onclick = () => {
+          cfg.bg = cfg.bg === 'bw_dark' ? 'bw_light' : cfg.bg === 'bw_light' ? 'obsidian' : 'bw_dark';
+          if (cfg.bg === 'bw_dark' || cfg.bg === 'bw_light') cfg.showVolume = false;
+          saveCfg(true);
+          syncBwBtn();
+          renderSmtCharts();
+        };
+      }
+      const bgSel = document.getElementById('s96Bg');
+      if (bgSel) {
+        bgSel.addEventListener('change', () => {
+          if (bgSel.value === 'bw_dark' || bgSel.value === 'bw_light') {
+            document.getElementById('s96Style').value = '9';
+            document.getElementById('s96Volume').checked = false;
+          }
+        });
+      }
+      const origSaveClick = document.getElementById('s96SaveApplyBtn').onclick;
+      document.getElementById('s96SaveApplyBtn').onclick = () => { origSaveClick(); syncBwBtn(); };
+      const origResetClick = document.getElementById('s96ResetBtn').onclick;
+      document.getElementById('s96ResetBtn').onclick = () => { origResetClick(); syncBwBtn(); };
+      syncBwBtn();
+      // === V9.7 BW END ===
     })();
     // === V9.0 SMT END ===
 
