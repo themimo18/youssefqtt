@@ -2441,6 +2441,68 @@
       background: rgba(14, 16, 21, 0.86);
       z-index: 6;
     }
+    
+    #s96SettingsOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10010;
+      background: rgba(4, 5, 8, 0.78);
+      backdrop-filter: blur(7px);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    #s96SettingsOverlay.open { display: flex; }
+    .s96-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0b0d12;
+      border: 1px solid rgba(0, 255, 157, 0.32);
+      border-radius: 15px;
+      padding: 18px 20px;
+      color: #eceef2;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .s96-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .s96-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 560px) { .s96-grid2, .s96-grid3 { grid-template-columns: 1fr; } }
+    .s96-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .s96-chk {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #080a0d;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 11px;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .s96-chk input { accent-color: #00ff9d; width: 15px; height: 15px; cursor: pointer; }
+    .s96-sec-lbl {
+      font-size: 10px;
+      color: #8b92a1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .s96-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
     /* === /V9.0 SMT CHARTS === */
 
   </style>
@@ -2855,7 +2917,7 @@
     <div class="s90-top">
       <div>
         <h2>SMT <span>CFD CHARTS</span></h2>
-        <div class="s90-sub" id="s90Sub">SYNC CFD · NAS100 + US500 + US30 · Scroll &amp; Zoom Linked · Live Pepperstone · NY (ET)</div>
+        <div class="s90-sub" id="s90Sub">NAS100 · US500 · US30 · Live CFD (Pepperstone) · NY Time (ET)</div>
       </div>
       <button id="s90BackRadar" class="pill-btn">← RADAR</button>
     </div>
@@ -2870,32 +2932,32 @@
         <button type="button" class="np-fbtn" data-s90tf="240">4H</button>
       </div>
       <div class="s90-grp">
-        <span class="s90-lbl">MODE</span>
-        <button type="button" class="np-fbtn active" data-s90mode="sync">🔗 SYNC CFD (3-IN-1)</button>
-        <button type="button" class="np-fbtn" data-s90mode="split">⚡ 3-COL CFD</button>
+        <span class="s90-lbl">CFD</span>
+        <button type="button" class="np-fbtn active" data-s90broker="pepper">⚡ PEPPERSTONE</button>
+        <button type="button" class="np-fbtn" data-s90broker="oanda">OANDA</button>
       </div>
       <div class="s90-grp">
-        <span class="s90-lbl">CFD</span>
-        <button type="button" class="np-fbtn active" data-s90broker="pepper">PEPPERSTONE</button>
-        <button type="button" class="np-fbtn" data-s90broker="oanda">OANDA</button>
-        <button type="button" class="np-fbtn" id="s90LayBtn" style="display:none;">STACK</button>
+        <button type="button" class="np-fbtn active" data-s90lay="grid">3-COL</button>
+        <button type="button" class="np-fbtn" data-s90lay="stack">STACK</button>
+        <button type="button" class="np-fbtn" id="s96SettingsBtn">⚙️ SETTINGS</button>
+        <button type="button" class="np-fbtn" id="s96QuickSaveBtn" style="border-color:rgba(0,255,157,0.45);color:#00ff9d;">💾 SAVE</button>
         <button type="button" class="np-fbtn" id="s90FsBtn">⛶ FULLSCREEN</button>
       </div>
     </div>
 
-    <div class="s90-grid focus-mode" id="s90Grid">
+    <div class="s90-grid" id="s90Grid">
       <div class="s90-pane" data-s90pane="0">
         <div class="s90-pane-hdr">
           <div class="s90-pane-title">
-            <span id="s90Name0">NAS100 + US500 + US30</span>
-            <span class="s90-pane-tag" id="s90Tag0">SYNC LIVE CFD</span>
+            <span id="s90Name0">NAS100</span>
+            <span class="s90-pane-tag" id="s90Tag0">LIVE CFD</span>
           </div>
           <button type="button" class="v8-mini-btn" data-s90focus="0" title="Expand / Restore">⛶</button>
         </div>
         <div class="s90-chart-box" id="s90Box0"></div>
       </div>
 
-      <div class="s90-pane hidden-pane" data-s90pane="1">
+      <div class="s90-pane" data-s90pane="1">
         <div class="s90-pane-hdr">
           <div class="s90-pane-title">
             <span id="s90Name1">US500</span>
@@ -2906,7 +2968,7 @@
         <div class="s90-chart-box" id="s90Box1"></div>
       </div>
 
-      <div class="s90-pane hidden-pane" data-s90pane="2">
+      <div class="s90-pane" data-s90pane="2">
         <div class="s90-pane-hdr">
           <div class="s90-pane-title">
             <span id="s90Name2">US30</span>
@@ -2915,6 +2977,98 @@
           <button type="button" class="v8-mini-btn" data-s90focus="2" title="Expand / Restore">⛶</button>
         </div>
         <div class="s90-chart-box" id="s90Box2"></div>
+      </div>
+    </div>
+
+    <!-- Chart Settings Modal -->
+    <div id="s96SettingsOverlay" aria-hidden="true">
+      <div class="s96-modal" role="dialog" aria-label="Chart Settings">
+        <div class="v8-dr-hdr">
+          <h3>CHART <span>SETTINGS</span></h3>
+          <button type="button" id="s96CloseBtn" class="v8-mini-btn">✕ CLOSE</button>
+        </div>
+
+        <div class="s96-grid2">
+          <div class="v87-field">
+            <label>CANDLE STYLE</label>
+            <select id="s96Style">
+              <option value="1">Candles (Default)</option>
+              <option value="9">Hollow Candles</option>
+              <option value="8">Heikin Ashi</option>
+              <option value="0">Bars</option>
+              <option value="2">Line</option>
+            </select>
+          </div>
+          <div class="v87-field">
+            <label>TIMEZONE</label>
+            <select id="s96Tz">
+              <option value="America/New_York">New York (ET)</option>
+              <option value="Africa/Casablanca">Casablanca (MA)</option>
+              <option value="Europe/London">London (GMT/BST)</option>
+              <option value="Etc/UTC">UTC</option>
+            </select>
+          </div>
+          <div class="v87-field">
+            <label>BACKGROUND THEME</label>
+            <select id="s96Bg">
+              <option value="obsidian">Dark Obsidian (#0e1015)</option>
+              <option value="black">Pure Black (#000000)</option>
+              <option value="tv">TradingView Dark (#131722)</option>
+              <option value="light">Light Mode (#ffffff)</option>
+            </select>
+          </div>
+          <div class="v87-field">
+            <label>DEFAULT BROKER</label>
+            <select id="s96BrokerSel">
+              <option value="pepper">Pepperstone CFD</option>
+              <option value="oanda">OANDA CFD</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="s96-sec-lbl">CHART DISPLAY OPTIONS</div>
+          <div class="s96-toggles">
+            <label class="s96-chk"><input type="checkbox" id="s96SideTools" /> Drawing Toolbar (Left)</label>
+            <label class="s96-chk"><input type="checkbox" id="s96TopTools" /> Top Toolbar</label>
+            <label class="s96-chk"><input type="checkbox" id="s96Volume" /> Show Volume Bars</label>
+            <label class="s96-chk"><input type="checkbox" id="s96Grid" /> Show Grid Lines</label>
+            <label class="s96-chk"><input type="checkbox" id="s96Legend" /> Show OHLC Legend</label>
+          </div>
+        </div>
+
+        <div>
+          <div class="s96-sec-lbl">INDICATORS (APPLIED TO ALL 3 CHARTS)</div>
+          <div class="s96-toggles">
+            <label class="s96-chk"><input type="checkbox" data-s96study="STD;VWAP" /> VWAP</label>
+            <label class="s96-chk"><input type="checkbox" data-s96study="STD;EMA" /> EMA</label>
+            <label class="s96-chk"><input type="checkbox" data-s96study="STD;RSI" /> RSI</label>
+            <label class="s96-chk"><input type="checkbox" data-s96study="STD;Bollinger_Bands" /> Bollinger Bands</label>
+          </div>
+        </div>
+
+        <div>
+          <div class="s96-sec-lbl">CUSTOM SYMBOLS (OPTIONAL — LEAVE EMPTY FOR BROKER DEFAULT)</div>
+          <div class="s96-grid3">
+            <div class="v87-field">
+              <label>CHART 1</label>
+              <input id="s96Sym0" type="text" placeholder="PEPPERSTONE:NAS100" />
+            </div>
+            <div class="v87-field">
+              <label>CHART 2</label>
+              <input id="s96Sym1" type="text" placeholder="PEPPERSTONE:US500" />
+            </div>
+            <div class="v87-field">
+              <label>CHART 3</label>
+              <input id="s96Sym2" type="text" placeholder="PEPPERSTONE:US30" />
+            </div>
+          </div>
+        </div>
+
+        <div class="s96-actions">
+          <button type="button" id="s96ResetBtn" class="v8-mini-btn">↺ RESET DEFAULTS</button>
+          <button type="button" id="s96SaveApplyBtn" class="pill-btn share-btn">💾 SAVE &amp; APPLY</button>
+        </div>
       </div>
     </div>
   </div>
@@ -7405,54 +7559,96 @@
         }
       };
 
-      const SMT_KEY = 'youssefqtt_smt_v95';
-      let st = { open: false, loaded: false, tf: '5', mode: 'sync', broker: 'pepper', stack: false, focusIdx: -1, hiddenEls: [] };
+      const BG_PRESETS = {
+        obsidian: { theme: 'dark',  bg: 'rgba(14, 16, 21, 1)',   grid: 'rgba(255, 255, 255, 0.04)' },
+        black:    { theme: 'dark',  bg: 'rgba(0, 0, 0, 1)',      grid: 'rgba(255, 255, 255, 0.05)' },
+        tv:       { theme: 'dark',  bg: 'rgba(19, 23, 34, 1)',   grid: 'rgba(255, 255, 255, 0.06)' },
+        light:    { theme: 'light', bg: 'rgba(255, 255, 255, 1)', grid: 'rgba(15, 23, 42, 0.07)' }
+      };
+
+      const SMT_KEY = 'youssefqtt_smt_settings_v96';
+      const DEFAULTS = {
+        tf: '5',
+        broker: 'pepper',
+        lay: 'grid',
+        style: '1',
+        tz: 'America/New_York',
+        bg: 'obsidian',
+        showSideTools: false,
+        showTopTools: true,
+        showVolume: false,
+        showGrid: true,
+        showLegend: true,
+        studies: [],
+        customSyms: ['', '', '']
+      };
+
+      let cfg = Object.assign({}, DEFAULTS, { studies: [], customSyms: ['', '', ''] });
       try {
-        const s = JSON.parse(localStorage.getItem(SMT_KEY) || '{}');
-        if (s.tf) st.tf = s.tf;
-        if (s.mode === 'sync' || s.mode === 'split') st.mode = s.mode;
-        if (s.broker && BROKERS[s.broker]) st.broker = s.broker;
-        if (typeof s.stack === 'boolean') st.stack = s.stack;
+        const saved = JSON.parse(localStorage.getItem(SMT_KEY) || '{}');
+        if (saved && typeof saved === 'object') {
+          cfg = Object.assign({}, DEFAULTS, saved);
+          if (!BROKERS[cfg.broker]) cfg.broker = 'pepper';
+          if (!BG_PRESETS[cfg.bg]) cfg.bg = 'obsidian';
+          if (!Array.isArray(cfg.studies)) cfg.studies = [];
+          if (!Array.isArray(cfg.customSyms) || cfg.customSyms.length !== 3) cfg.customSyms = ['', '', ''];
+        }
       } catch (e) {}
 
-      function saveSt() {
-        localStorage.setItem(SMT_KEY, JSON.stringify({ tf: st.tf, mode: st.mode, broker: st.broker, stack: st.stack }));
+      let ui = { open: false, loaded: false, focusIdx: -1, hiddenEls: [] };
+
+      function saveCfg(notify) {
+        try {
+          localStorage.setItem(SMT_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+        if (notify) {
+          const sb = document.getElementById('s96QuickSaveBtn');
+          if (sb) {
+            sb.textContent = '✓ SAVED';
+            setTimeout(() => { sb.textContent = '💾 SAVE'; }, 1600);
+          }
+          if (typeof showToast === 'function') showToast('✓ Chart settings saved!');
+        }
       }
 
-      function mountTvChart(boxId, tvSym, interval, compareList, showSideTools) {
+      function mountTvChart(boxId, tvSym) {
         const box = document.getElementById(boxId);
         if (!box) return;
         box.innerHTML = '';
+        const bgP = BG_PRESETS[cfg.bg] || BG_PRESETS.obsidian;
         const wrap = document.createElement('div');
         wrap.className = 'tradingview-widget-container';
         const inner = document.createElement('div');
         inner.className = 'tradingview-widget-container__widget';
-        const cfg = {
+
+        const tvCfg = {
           autosize: true,
           symbol: tvSym,
-          interval: interval,
-          timezone: 'America/New_York',
-          theme: 'dark',
-          style: '1',
+          interval: cfg.tf,
+          timezone: cfg.tz,
+          theme: bgP.theme,
+          style: String(cfg.style || '1'),
           locale: 'en',
-          backgroundColor: 'rgba(14, 16, 21, 1)',
-          gridColor: 'rgba(255, 255, 255, 0.04)',
-          hide_top_toolbar: false,
-          hide_side_toolbar: !showSideTools,
-          hide_legend: false,
+          backgroundColor: bgP.bg,
+          gridColor: cfg.showGrid ? bgP.grid : 'rgba(0, 0, 0, 0)',
+          hide_top_toolbar: !cfg.showTopTools,
+          hide_side_toolbar: !cfg.showSideTools,
+          hide_legend: !cfg.showLegend,
+          hide_volume: !cfg.showVolume,
           allow_symbol_change: true,
           save_image: false,
           calendar: false,
           support_host: 'https://www.tradingview.com'
         };
-        if (compareList && compareList.length) {
-          cfg.compareSymbols = compareList.map(sym => ({ symbol: sym, position: 'SameScale' }));
+        if (cfg.studies && cfg.studies.length) {
+          tvCfg.studies = cfg.studies.slice();
         }
+
         const sc = document.createElement('script');
         sc.type = 'text/javascript';
         sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
         sc.async = true;
-        sc.text = JSON.stringify(cfg);
+        sc.text = JSON.stringify(tvCfg);
         wrap.appendChild(inner);
         wrap.appendChild(sc);
         box.appendChild(wrap);
@@ -7460,62 +7656,105 @@
 
       function applyLayout() {
         const grid = document.getElementById('s90Grid');
-        const layBtn = document.getElementById('s90LayBtn');
-        const isSync = st.mode === 'sync';
-        const isFocus = isSync || st.focusIdx >= 0;
-
+        const isFocus = ui.focusIdx >= 0;
+        grid.classList.toggle('stack', cfg.lay === 'stack' && !isFocus);
         grid.classList.toggle('focus-mode', isFocus);
-        grid.classList.toggle('stack', !isSync && st.stack && st.focusIdx < 0);
-
-        if (layBtn) {
-          layBtn.style.display = isSync ? 'none' : '';
-          layBtn.classList.toggle('active', st.stack);
-          layBtn.textContent = st.stack ? '3-COL' : 'STACK';
-        }
-
+        document.querySelectorAll('[data-s90lay]').forEach(b => b.classList.toggle('active', b.dataset.s90lay === cfg.lay));
         document.querySelectorAll('[data-s90pane]').forEach(pane => {
           const idx = Number(pane.dataset.s90pane);
-          if (isSync) pane.classList.toggle('hidden-pane', idx !== 0);
-          else pane.classList.toggle('hidden-pane', st.focusIdx >= 0 && idx !== st.focusIdx);
+          pane.classList.toggle('hidden-pane', isFocus && idx !== ui.focusIdx);
         });
-
         document.querySelectorAll('[data-s90focus]').forEach(btn => {
           const idx = Number(btn.dataset.s90focus);
-          btn.style.display = isSync ? 'none' : '';
-          btn.textContent = (st.focusIdx === idx) ? '⤢ ALL 3' : '⛶';
+          btn.textContent = (ui.focusIdx === idx) ? '⤢ ALL 3' : '⛶';
         });
       }
 
       function renderSmtCharts() {
-        const br = BROKERS[st.broker] || BROKERS.pepper;
-        const isSync = st.mode === 'sync';
+        const br = BROKERS[cfg.broker] || BROKERS.pepper;
+        document.querySelectorAll('[data-s90tf]').forEach(b => b.classList.toggle('active', b.dataset.s90tf === cfg.tf));
+        document.querySelectorAll('[data-s90broker]').forEach(b => b.classList.toggle('active', b.dataset.s90broker === cfg.broker));
 
-        document.querySelectorAll('[data-s90tf]').forEach(b => b.classList.toggle('active', b.dataset.s90tf === st.tf));
-        document.querySelectorAll('[data-s90mode]').forEach(b => b.classList.toggle('active', b.dataset.s90mode === st.mode));
-        document.querySelectorAll('[data-s90broker]').forEach(b => b.classList.toggle('active', b.dataset.s90broker === st.broker));
+        const tzShort = cfg.tz === 'America/New_York' ? 'NY (ET)'
+          : cfg.tz === 'Africa/Casablanca' ? 'MA'
+          : cfg.tz === 'Europe/London' ? 'London' : 'UTC';
+        document.getElementById('s90Sub').textContent =
+          'NAS100 · US500 · US30 · Live CFD (' + br.name + ') · ' + tzShort;
 
-        document.getElementById('s90Sub').textContent = isSync
-          ? ('SYNC CFD · NAS100 + US500 + US30 · Scroll & Zoom 100% Linked · Live ' + br.name + ' · NY (ET)')
-          : ('3-COL CFD · NAS100 | US500 | US30 · Live ' + br.name + ' · NY (ET)');
-
-        st.loaded = true;
+        ui.loaded = true;
         applyLayout();
 
-        if (isSync) {
-          document.getElementById('s90Name0').textContent = 'NAS100 + US500 + US30';
-          document.getElementById('s90Tag0').textContent  = 'SYNC LIVE CFD';
-          document.getElementById('s90Box1').innerHTML = '';
-          document.getElementById('s90Box2').innerHTML = '';
-          mountTvChart('s90Box0', br.syms[0].tv, st.tf, [br.syms[1].tv, br.syms[2].tv], true);
-        } else {
-          br.syms.forEach((sym, i) => {
-            document.getElementById('s90Name' + i).textContent = sym.label;
-            document.getElementById('s90Tag' + i).textContent  = 'LIVE CFD';
-            mountTvChart('s90Box' + i, sym.tv, st.tf, null, false);
-          });
-        }
+        br.syms.forEach((sym, i) => {
+          const custom = (cfg.customSyms[i] || '').trim();
+          const finalTv = custom || sym.tv;
+          const displayLabel = custom ? custom.split(':').pop() : sym.label;
+          document.getElementById('s90Name' + i).textContent = displayLabel;
+          document.getElementById('s90Tag' + i).textContent  = custom ? 'CUSTOM' : 'LIVE CFD';
+          mountTvChart('s90Box' + i, finalTv);
+        });
       }
 
+      // === SETTINGS MODAL LOGIC ===
+      const setOv = document.getElementById('s96SettingsOverlay');
+      function openSettingsModal() {
+        const br = BROKERS[cfg.broker] || BROKERS.pepper;
+        document.getElementById('s96Style').value       = cfg.style;
+        document.getElementById('s96Tz').value          = cfg.tz;
+        document.getElementById('s96Bg').value          = cfg.bg;
+        document.getElementById('s96BrokerSel').value   = cfg.broker;
+        document.getElementById('s96SideTools').checked = !!cfg.showSideTools;
+        document.getElementById('s96TopTools').checked  = !!cfg.showTopTools;
+        document.getElementById('s96Volume').checked    = !!cfg.showVolume;
+        document.getElementById('s96Grid').checked      = !!cfg.showGrid;
+        document.getElementById('s96Legend').checked    = !!cfg.showLegend;
+        document.querySelectorAll('[data-s96study]').forEach(cb => {
+          cb.checked = cfg.studies.includes(cb.dataset.s96study);
+        });
+        [0, 1, 2].forEach(i => {
+          const inp = document.getElementById('s96Sym' + i);
+          inp.value = cfg.customSyms[i] || '';
+          inp.placeholder = br.syms[i].tv;
+        });
+        setOv.classList.add('open');
+        setOv.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeSettingsModal() {
+        setOv.classList.remove('open');
+        setOv.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('s96SettingsBtn').onclick = openSettingsModal;
+      document.getElementById('s96CloseBtn').onclick = closeSettingsModal;
+      setOv.addEventListener('click', (e) => { if (e.target === setOv) closeSettingsModal(); });
+
+      document.getElementById('s96SaveApplyBtn').onclick = () => {
+        cfg.style         = document.getElementById('s96Style').value;
+        cfg.tz            = document.getElementById('s96Tz').value;
+        cfg.bg            = document.getElementById('s96Bg').value;
+        cfg.broker        = document.getElementById('s96BrokerSel').value;
+        cfg.showSideTools = document.getElementById('s96SideTools').checked;
+        cfg.showTopTools  = document.getElementById('s96TopTools').checked;
+        cfg.showVolume    = document.getElementById('s96Volume').checked;
+        cfg.showGrid      = document.getElementById('s96Grid').checked;
+        cfg.showLegend    = document.getElementById('s96Legend').checked;
+        cfg.studies       = Array.from(document.querySelectorAll('[data-s96study]:checked')).map(cb => cb.dataset.s96study);
+        cfg.customSyms    = [0, 1, 2].map(i => document.getElementById('s96Sym' + i).value.trim().toUpperCase());
+        saveCfg(true);
+        closeSettingsModal();
+        renderSmtCharts();
+      };
+
+      document.getElementById('s96ResetBtn').onclick = () => {
+        cfg = Object.assign({}, DEFAULTS, { studies: [], customSyms: ['', '', ''] });
+        saveCfg(true);
+        closeSettingsModal();
+        renderSmtCharts();
+      };
+
+      document.getElementById('s96QuickSaveBtn').onclick = () => saveCfg(true);
+
+      // === TAB NAVIGATION ===
       function closeOtherTabs() {
         [[newsOverlay, newsTab], [calcView, calcTab], [liveView, liveTab], [arView, arTab]].forEach(pair => {
           const vw = pair[0], tb = pair[1];
@@ -7529,28 +7768,28 @@
 
       function smtOpen() {
         closeOtherTabs();
-        if (!st.open) {
+        if (!ui.open) {
           Array.from(host.children).forEach(el => {
             if (el === hdr || el === banner || el === macro || el === smtView || el === newsOverlay || el === calcView || el === liveView || el === arView) return;
             if (el.id === 'v8ChecklistOverlay' || el.id === 'v87GameplanOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
             if (el.style.display !== 'none') {
-              if (!st.hiddenEls.includes(el)) {
+              if (!ui.hiddenEls.includes(el)) {
                 el.dataset.v90PrevDisp = el.style.display;
-                st.hiddenEls.push(el);
+                ui.hiddenEls.push(el);
               }
               el.style.display = 'none';
             }
           });
-          st.open = true;
+          ui.open = true;
         }
         radarBtn.classList.remove('active');
         hmBtn.classList.remove('active');
         smtTab.classList.add('active');
         smtView.classList.add('open');
         smtView.setAttribute('aria-hidden', 'false');
-        if (!st.loaded) renderSmtCharts();
+        if (!ui.loaded) renderSmtCharts();
         else applyLayout();
       }
 
@@ -7565,11 +7804,12 @@
       }
 
       function smtClose(restoreMain) {
-        if (restoreMain && st.hiddenEls.length) {
-          st.hiddenEls.forEach(el => { el.style.display = el.dataset.v90PrevDisp || ''; });
-          st.hiddenEls = [];
+        closeSettingsModal();
+        if (restoreMain && ui.hiddenEls.length) {
+          ui.hiddenEls.forEach(el => { el.style.display = el.dataset.v90PrevDisp || ''; });
+          ui.hiddenEls = [];
         }
-        st.open = false;
+        ui.open = false;
         setSmtFs(false);
         smtTab.classList.remove('active');
         smtView.classList.remove('open');
@@ -7586,34 +7826,31 @@
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (smtView.classList.contains('s90-fs')) {
+          if (setOv.classList.contains('open')) {
+            e.stopImmediatePropagation();
+            closeSettingsModal();
+          } else if (smtView.classList.contains('s90-fs')) {
             e.stopImmediatePropagation();
             setSmtFs(false);
-          } else if (st.open) {
+          } else if (ui.open) {
             radarBtn.click();
           }
         }
       }, true);
 
       document.querySelectorAll('[data-s90tf]').forEach(b => {
-        b.onclick = () => { st.tf = b.dataset.s90tf; saveSt(); renderSmtCharts(); };
-      });
-      document.querySelectorAll('[data-s90mode]').forEach(b => {
-        b.onclick = () => { st.mode = b.dataset.s90mode; st.focusIdx = -1; saveSt(); renderSmtCharts(); };
+        b.onclick = () => { cfg.tf = b.dataset.s90tf; saveCfg(false); renderSmtCharts(); };
       });
       document.querySelectorAll('[data-s90broker]').forEach(b => {
-        b.onclick = () => { st.broker = b.dataset.s90broker; saveSt(); renderSmtCharts(); };
+        b.onclick = () => { cfg.broker = b.dataset.s90broker; saveCfg(false); renderSmtCharts(); };
       });
-      document.getElementById('s90LayBtn').onclick = () => {
-        st.stack = !st.stack;
-        st.focusIdx = -1;
-        saveSt();
-        applyLayout();
-      };
+      document.querySelectorAll('[data-s90lay]').forEach(b => {
+        b.onclick = () => { cfg.lay = b.dataset.s90lay; ui.focusIdx = -1; saveCfg(false); applyLayout(); };
+      });
       document.querySelectorAll('[data-s90focus]').forEach(b => {
         b.onclick = () => {
           const idx = Number(b.dataset.s90focus);
-          st.focusIdx = (st.focusIdx === idx) ? -1 : idx;
+          ui.focusIdx = (ui.focusIdx === idx) ? -1 : idx;
           applyLayout();
         };
       });
