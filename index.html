@@ -1827,6 +1827,140 @@
     }
     /* === /V8.3 MA CLOCK & NAV TAB === */
 
+  
+    /* === V8.4 LIVE FEED === */
+    #v84LiveFeed {
+      display: none;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 18px 64px;
+      color: #eceef2;
+    }
+    #v84LiveFeed.open { display: block; }
+    .lf-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .lf-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lf-title h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .lf-title h2 span { color: #ef4444; }
+    .lf-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #8b92a1;
+      margin-top: 2px;
+    }
+    .lf-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .lf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lf-card {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: #0e1015;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid #334155;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+    .lf-card:hover {
+      background: #13161e;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .lf-card.urgent {
+      border-left-color: #ef4444;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.12), rgba(14, 16, 21, 0.96) 45%);
+    }
+    .lf-card.bull {
+      border-left-color: #00ff9d;
+    }
+    .lf-time-col {
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lf-t-ny { font-size: 13px; font-weight: 700; color: #ffffff; }
+    .lf-t-ma { font-size: 10.5px; font-weight: 600; color: #00ff9d; }
+    .lf-t-ago { font-size: 9.5px; color: #64748b; margin-top: 2px; }
+    .lf-body {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .lf-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+    }
+    .lf-src {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .lf-tag-red {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      font-weight: 700;
+    }
+    .lf-tag-nq {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(0, 255, 157, 0.14);
+      color: #00ff9d;
+      border: 1px solid rgba(0, 255, 157, 0.35);
+      font-weight: 700;
+    }
+    .lf-headline {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #f3f4f6;
+    }
+    .lf-card.urgent .lf-headline { color: #ffffff; }
+    #lfFjBox {
+      display: none;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: #0e1015;
+      min-height: 620px;
+    }
+    #lfFjBox.open { display: block; }
+    /* === /V8.4 LIVE FEED === */
+
   </style>
 </head>
 <body>
@@ -2100,6 +2234,28 @@
     </div>
   </div>
   <!-- /V7 NEWS PLAN VIEW -->
+  <!-- V8.4 LIVE FEED VIEW -->
+  <div id="v84LiveFeed" aria-hidden="true">
+    <div class="lf-top">
+      <div class="lf-title">
+        <span class="v8-live-dot"></span>
+        <div>
+          <h2>LIVE <span>BREAKING FEED</span></h2>
+          <div class="lf-sub" id="lfStatus">Connecting to FinancialJuice &amp; InvestingLive...</div>
+        </div>
+      </div>
+      <div class="lf-controls">
+        <button id="lfFilterNq" class="np-fbtn active">🎯 NQ / MACRO</button>
+        <button id="lfSoundBtn" class="np-fbtn">🔕 SOUND OFF</button>
+        <button id="lfFjToggle" class="np-fbtn">⚡ FJ WIDGET</button>
+        <button id="lfRefreshBtn" class="np-fbtn">↻ REFRESH</button>
+      </div>
+    </div>
+    <div id="lfFjBox"><div id="financialjuice-news-widget-container"></div></div>
+    <div id="lfList" class="lf-list"></div>
+  </div>
+  <!-- /V8.4 LIVE FEED VIEW -->
+
 
   
   <!-- V8 CHECKLIST DRAWER -->
@@ -4954,6 +5110,285 @@
       });
     })();
     // === V8.3 END ===
+    // === V8.4 LIVE FEED START ===
+    (function initV84LiveFeed() {
+      const allBtns  = Array.from(document.querySelectorAll('button'));
+      const radarBtn = allBtns.find(b => /DAILY\s+RADAR/i.test(b.textContent || ''));
+      const hmBtn    = allBtns.find(b => /WEEKLY\s+HEATMAP/i.test(b.textContent || ''));
+      const newsTab  = document.getElementById('btnNewsPlan');
+      const liveView = document.getElementById('v84LiveFeed');
+      const newsOverlay = document.getElementById('newsPlanOverlay');
+
+      if (!radarBtn || !hmBtn || !newsTab || !liveView) return;
+
+      // Add "🔴 LIVE FEED" tab right next to NEWS PLAN
+      const liveTab = document.createElement('button');
+      liveTab.id = 'btnLiveFeed';
+      liveTab.type = 'button';
+      liveTab.title = 'Real-Time Breaking Market News (Discord Squawk Style)';
+      liveTab.className = (hmBtn.className || '').replace(/\bactive\b/g, '').trim() + ' v84-live-tab';
+      liveTab.innerHTML = '🔴 LIVE FEED';
+      newsTab.parentElement.appendChild(liveTab);
+
+      // Mount inline right under top header & countdown banner
+      const hdr = document.querySelector('header, .topbar, .nav, .header');
+      const banner = document.getElementById('v8NewsBanner');
+      const host = (hdr && hdr.parentNode) ? hdr.parentNode : document.body;
+      if (newsOverlay && newsOverlay.parentNode === host) {
+        host.insertBefore(liveView, newsOverlay.nextSibling);
+      } else if (banner && banner.parentNode === host) {
+        host.insertBefore(liveView, banner.nextSibling);
+      }
+
+      const LF_URGENT_RE = /\b(fed\b|fomc|powell|warsh|waller|cpi|ppi|pce|nfp|payroll|rate\s+(cut|hike|decision)|tariff|trump|breaking|urgent|alert|recession|emergency|inflation|gdp|jobless|unemployment|nasdaq|nq\b|nvidia|nvda|apple|aapl|msft|meta|tesla|broadcom|avgo|semiconductor|yield|treasury|10-year|10y|s&p|sp500|wall street|white house|china|iran|oil surge)\b/i;
+      const LF_RED_RE = /\b(breaking|urgent|fed\b|fomc|powell|warsh|cpi|ppi|pce|nfp|rate\s+(cut|hike)|tariff|trump|emergency|iran|war)\b/i;
+
+      let lfState = {
+        open: false,
+        nqOnly: true,
+        sound: localStorage.getItem('youssefqtt_lf_sound') === '1',
+        fjMode: false,
+        fjLoaded: false,
+        items: [],
+        seenIds: new Set(),
+        hiddenEls: []
+      };
+
+      const soundBtn = document.getElementById('lfSoundBtn');
+      const updateSoundUI = () => {
+        soundBtn.classList.toggle('active', lfState.sound);
+        soundBtn.textContent = lfState.sound ? '🔔 SOUND ON' : '🔕 SOUND OFF';
+      };
+      updateSoundUI();
+
+      function lfOpen() {
+        // Close News Plan if open
+        if (newsOverlay && newsOverlay.classList.contains('open')) {
+          newsOverlay.classList.remove('open');
+          newsOverlay.setAttribute('aria-hidden', 'true');
+          newsTab.classList.remove('active');
+        }
+        if (!lfState.open) {
+          lfState.hiddenEls = [];
+          Array.from(host.children).forEach(el => {
+            if (el === hdr || el === banner || el === liveView || el === newsOverlay) return;
+            if (el.id === 'v8ChecklistOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
+            if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
+            if (getComputedStyle(el).position === 'fixed') return;
+            if (el.style.display !== 'none') {
+              el.dataset.v84PrevDisp = el.style.display;
+              el.style.display = 'none';
+              lfState.hiddenEls.push(el);
+            }
+          });
+          lfState.open = true;
+        }
+        radarBtn.classList.remove('active');
+        hmBtn.classList.remove('active');
+        newsTab.classList.remove('active');
+        liveTab.classList.add('active');
+        liveView.classList.add('open');
+        liveView.setAttribute('aria-hidden', 'false');
+        fetchLiveFeeds(true);
+      }
+
+      function lfClose() {
+        if (!lfState.open) return;
+        lfState.hiddenEls.forEach(el => {
+          el.style.display = el.dataset.v84PrevDisp || '';
+        });
+        lfState.hiddenEls = [];
+        lfState.open = false;
+        liveTab.classList.remove('active');
+        liveView.classList.remove('open');
+        liveView.setAttribute('aria-hidden', 'true');
+      }
+
+      liveTab.addEventListener('click', lfOpen);
+      radarBtn.addEventListener('click', lfClose);
+      hmBtn.addEventListener('click', lfClose);
+      newsTab.addEventListener('click', () => {
+        if (lfState.open) {
+          lfState.open = false;
+          liveTab.classList.remove('active');
+          liveView.classList.remove('open');
+          liveView.setAttribute('aria-hidden', 'true');
+        }
+      });
+
+      async function fetchRssSource(rssUrl, srcName) {
+        // 1) Try rss2json (fast JSON)
+        try {
+          const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
+          if (r.ok) {
+            const j = await r.json();
+            if (j.status === 'ok' && Array.isArray(j.items)) {
+              return j.items.map(it => ({
+                id: it.guid || it.link || it.title,
+                title: (it.title || '').replace(/^FinancialJuice:\s*/i, '').trim(),
+                link: it.link || '#',
+                ts: new Date((it.pubDate || '').replace(' ', 'T') + (String(it.pubDate || '').includes('T') ? '' : 'Z')).getTime() || Date.now(),
+                source: srcName
+              }));
+            }
+          }
+        } catch (e) {}
+
+        // 2) Fallback: allorigins raw XML
+        try {
+          const r2 = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`);
+          if (r2.ok) {
+            const txt = await r2.text();
+            const doc = new DOMParser().parseFromString(txt, 'text/xml');
+            return Array.from(doc.querySelectorAll('item')).slice(0, 25).map(it => {
+              const title = (it.querySelector('title')?.textContent || '').replace(/^FinancialJuice:\s*/i, '').trim();
+              const link  = it.querySelector('link')?.textContent || '#';
+              const pub   = it.querySelector('pubDate')?.textContent || '';
+              return {
+                id: link || title,
+                title,
+                link,
+                ts: Date.parse(pub) || Date.now(),
+                source: srcName
+              };
+            });
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function fmtAgo(ms) {
+        const s = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+        if (s < 60) return `${s}s ago`;
+        const m = Math.floor(s / 60);
+        if (m < 60) return `${m}m ago`;
+        const h = Math.floor(m / 60);
+        return h < 24 ? `${h}h ago` : `${Math.floor(h / 24)}d ago`;
+      }
+
+      function fmtTz(ms, tz) {
+        try {
+          return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+        } catch (e) { return '--:--'; }
+      }
+
+      function renderLiveFeed() {
+        const listEl = document.getElementById('lfList');
+        const filtered = lfState.nqOnly
+          ? lfState.items.filter(it => LF_URGENT_RE.test(it.title))
+          : lfState.items;
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="np-day"><div class="np-row" style="grid-template-columns:1fr;color:#7c828f;text-align:center;">No matching live headlines right now. Click 🎯 NQ / MACRO to see all feeds.</div></div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.slice(0, 45).map(it => {
+          const isRed = LF_RED_RE.test(it.title);
+          const isNq  = LF_URGENT_RE.test(it.title);
+          const cls   = isRed ? 'urgent' : isNq ? 'bull' : '';
+          const nyT   = fmtTz(it.ts, 'America/New_York');
+          const maT   = fmtTz(it.ts, 'Africa/Casablanca');
+          return `<a class="lf-card ${cls}" href="${it.link}" target="_blank" rel="noopener">
+            <div class="lf-time-col">
+              <span class="lf-t-ny">${nyT} NY</span>
+              <span class="lf-t-ma">${maT} MA</span>
+              <span class="lf-t-ago">${fmtAgo(it.ts)}</span>
+            </div>
+            <div class="lf-body">
+              <div class="lf-meta">
+                <span class="lf-src">${it.source}</span>
+                ${isRed ? '<span class="lf-tag-red">🔴 BREAKING</span>' : isNq ? '<span class="lf-tag-nq">NQ / MACRO</span>' : ''}
+              </div>
+              <div class="lf-headline">${it.title.replace(/</g, '&lt;')}</div>
+            </div>
+          </a>`;
+        }).join('');
+      }
+
+      async function fetchLiveFeeds(isInitial = false) {
+        if (!lfState.open && !lfState.sound) return;
+        const stEl = document.getElementById('lfStatus');
+        if (isInitial && stEl) stEl.textContent = 'Fetching live headlines...';
+
+        const [fj, il] = await Promise.all([
+          fetchRssSource('https://www.financialjuice.com/feed.ashx?xy=rss', 'FinancialJuice'),
+          fetchRssSource('https://investinglive.com/feed/news', 'InvestingLive')
+        ]);
+
+        const merged = [...fj, ...il].filter(x => x.title);
+        // Deduplicate by normalized title prefix
+        const map = new Map();
+        merged.forEach(it => {
+          const k = it.title.toLowerCase().slice(0, 55);
+          if (!map.has(k) || it.ts > map.get(k).ts) map.set(k, it);
+        });
+        const sorted = Array.from(map.values()).sort((a, b) => b.ts - a.ts);
+
+        // Ping sound if a brand-new NQ/Breaking headline arrived
+        if (lfState.seenIds.size > 0 && sorted.length) {
+          const fresh = sorted.find(it => !lfState.seenIds.has(it.id) && (!lfState.nqOnly || LF_URGENT_RE.test(it.title)));
+          if (fresh && lfState.sound && typeof v8PlayChime === 'function') {
+            v8PlayChime(LF_RED_RE.test(fresh.title));
+          }
+        }
+        sorted.forEach(it => lfState.seenIds.add(it.id));
+
+        if (sorted.length) lfState.items = sorted;
+        if (stEl) {
+          const nowMa = fmtTz(Date.now(), 'Africa/Casablanca');
+          stEl.textContent = `Live · FinancialJuice + InvestingLive · Auto-refresh 30s · Updated ${nowMa} MA`;
+        }
+        renderLiveFeed();
+      }
+
+      // Wire Live Feed controls
+      document.getElementById('lfFilterNq').addEventListener('click', (e) => {
+        lfState.nqOnly = !lfState.nqOnly;
+        e.target.classList.toggle('active', lfState.nqOnly);
+        e.target.textContent = lfState.nqOnly ? '🎯 NQ / MACRO' : 'ALL NEWS';
+        renderLiveFeed();
+      });
+
+      soundBtn.addEventListener('click', () => {
+        lfState.sound = !lfState.sound;
+        localStorage.setItem('youssefqtt_lf_sound', lfState.sound ? '1' : '0');
+        updateSoundUI();
+        if (lfState.sound && typeof v8PlayChime === 'function') v8PlayChime(false);
+      });
+
+      document.getElementById('lfRefreshBtn').addEventListener('click', () => fetchLiveFeeds(true));
+
+      document.getElementById('lfFjToggle').addEventListener('click', (e) => {
+        lfState.fjMode = !lfState.fjMode;
+        e.target.classList.toggle('active', lfState.fjMode);
+        document.getElementById('lfFjBox').classList.toggle('open', lfState.fjMode);
+        document.getElementById('lfList').style.display = lfState.fjMode ? 'none' : 'flex';
+        if (lfState.fjMode && !lfState.fjLoaded) {
+          lfState.fjLoaded = true;
+          const s = document.createElement('script');
+          s.src = 'https://feed.financialjuice.com/widgets/widgets.js?r=' + Math.random();
+          s.onload = () => {
+            if (typeof FJWidgets !== 'undefined') {
+              new FJWidgets.createWidget({
+                container: 'financialjuice-news-widget-container',
+                mode: 'Dark',
+                width: '100%',
+                height: '620px',
+                backColor: '0e1015',
+                fontColor: 'eceef2',
+                widgetType: 'NEWS'
+              });
+            }
+          };
+          document.head.appendChild(s);
+        }
+      });
+
+      setInterval(() => fetchLiveFeeds(false), 30000);
+    })();
+    // === V8.4 LIVE FEED END ===
+
 
 
 
