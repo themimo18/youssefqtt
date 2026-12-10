@@ -2257,6 +2257,53 @@
     .v87-gp-auto b { color: #00ff9d; }
     /* === /V8.7 UPGRADE === */
 
+  
+    /* === V8.9 BIG CALCULATOR === */
+    #v89CalcView { display:none; max-width:1120px; margin:0 auto; padding:16px 18px 64px; color:#eceef2; }
+    #v89CalcView.open { display:block; }
+    .c89-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .c89-top h2 { margin:0; font-size:22px; font-weight:700; color:#fff; }
+    .c89-top h2 span { color:#00ff9d; }
+    .c89-sub { font-family:'JetBrains Mono',monospace; font-size:11px; color:#8b92a1; margin-top:3px; }
+    .c89-sym-bar { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:16px; padding:10px 12px; background:#0e1015; border:1px solid rgba(255,255,255,0.08); border-radius:12px; }
+    .c89-sym-btn { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.11); color:#cbd5e1; border-radius:8px; padding:7px 12px; font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700; cursor:pointer; }
+    .c89-sym-btn small { font-weight:500; color:#8b92a1; margin-left:4px; font-size:10px; }
+    .c89-sym-btn:hover { border-color:rgba(0,255,157,0.5); color:#fff; }
+    .c89-sym-btn.active { background:rgba(0,255,157,0.16); border-color:#00ff9d; color:#00ff9d; }
+    .c89-sym-btn.active small { color:#a7f3d0; }
+    .c89-grid { display:grid; grid-template-columns:1.05fr 0.95fr; gap:16px; align-items:start; }
+    @media (max-width:840px) { .c89-grid { grid-template-columns:1fr; } }
+    .c89-card { background:#0e1015; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:14px; }
+    .c89-hdr { display:flex; align-items:center; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:11px; color:#8b92a1; letter-spacing:0.08em; text-transform:uppercase; padding-bottom:9px; border-bottom:1px solid rgba(255,255,255,0.06); }
+    .c89-mode-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .c89-mode-btn { padding:9px 10px; border-radius:9px; background:#080a0d; border:1px solid rgba(255,255,255,0.11); color:#94a3b8; font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700; cursor:pointer; }
+    .c89-mode-btn.active { background:rgba(0,255,157,0.15); border-color:#00ff9d; color:#00ff9d; }
+    .c89-mode-btn.short.active { background:rgba(239,68,68,0.18); border-color:#ef4444; color:#fca5a5; }
+    .c89-inputs-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .c89-chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .c89-chip { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); color:#cbd5e1; border-radius:7px; padding:4px 10px; font-family:'JetBrains Mono',monospace; font-size:10.5px; cursor:pointer; }
+    .c89-chip:hover { border-color:#00ff9d; color:#00ff9d; }
+    .c89-hero { background:linear-gradient(135deg,rgba(0,255,157,0.15),rgba(8,10,14,0.96)); border:1px solid rgba(0,255,157,0.45); border-radius:13px; padding:20px 16px; text-align:center; font-family:'JetBrains Mono',monospace; }
+    .c89-hero small { display:block; font-size:10.5px; color:#94a3b8; letter-spacing:0.1em; }
+    .c89-hero .c89-big { font-size:40px; font-weight:800; color:#00ff9d; margin:6px 0; line-height:1.05; }
+    .c89-hero .c89-subline { font-size:12px; color:#d1d5db; }
+    .c89-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    @media (max-width:560px) { .c89-kpis { grid-template-columns:repeat(2,1fr); } }
+    .c89-kpi { background:#080a0d; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px 8px; text-align:center; font-family:'JetBrains Mono',monospace; }
+    .c89-kpi small { display:block; font-size:9.5px; color:#7c828f; margin-bottom:4px; }
+    .c89-kpi b { font-size:14px; color:#fff; display:block; }
+    .c89-kpi b.pos { color:#00ff9d; }
+    .c89-kpi span { font-size:10px; color:#94a3b8; display:block; margin-top:2px; }
+    .c89-levels { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:#080a0d; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px; font-family:'JetBrains Mono',monospace; text-align:center; }
+    .c89-levels small { display:block; font-size:9.5px; color:#8b92a1; margin-bottom:3px; }
+    .c89-levels b { font-size:13px; }
+    .c89-matrix { width:100%; border-collapse:collapse; font-family:'JetBrains Mono',monospace; font-size:11.5px; }
+    .c89-matrix th, .c89-matrix td { padding:7px 9px; border-bottom:1px solid rgba(255,255,255,0.06); text-align:left; }
+    .c89-matrix th { color:#7c828f; font-size:10px; letter-spacing:0.06em; }
+    .c89-matrix tr.cur td { background:rgba(0,255,157,0.09); color:#00ff9d; font-weight:700; }
+    .c89-matrix tr:last-child td { border-bottom:none; }
+    /* === /V8.9 BIG CALCULATOR === */
+
   </style>
 </head>
 <body>
@@ -2576,6 +2623,95 @@
     <div id="arLfList" class="lf-list"></div>
   </div>
   <!-- /V8.5 AR LIVE FEED VIEW -->
+  <!-- V8.9 CALC VIEW -->
+  <div id="v89CalcView" aria-hidden="true">
+    <div class="c89-top">
+      <div>
+        <h2>RISK &amp; LOT <span>CALCULATOR</span></h2>
+        <div class="c89-sub">NAS100 CFD ($20/pt · 0.01 step) · MNQ / NQ · GOLD · CL · ES</div>
+      </div>
+      <button id="c89BackRadar" class="pill-btn">← RADAR</button>
+    </div>
+    <div class="c89-sym-bar" id="c89SymBar"></div>
+    <div class="c89-grid">
+      <div class="c89-card">
+        <div class="c89-hdr"><span>PARAMETERS</span><span id="c89SpecTag" style="color:#00ff9d;">$20/pt</span></div>
+        <div class="c89-mode-row">
+          <button type="button" class="c89-mode-btn active" data-c89mode="usd">FIXED $ RISK</button>
+          <button type="button" class="c89-mode-btn" data-c89mode="pct">% OF ACCOUNT</button>
+        </div>
+        <div id="c89UsdBlock">
+          <div class="v87-field">
+            <label>MAX RISK PER TRADE ($)</label>
+            <input id="c89Usd" type="number" step="10" min="1" />
+          </div>
+          <div class="c89-chips" style="margin-top:8px;">
+            <span style="font-size:10px;color:#64748b;">QUICK:</span>
+            <button type="button" class="c89-chip" data-c89usd="50">$50</button>
+            <button type="button" class="c89-chip" data-c89usd="100">$100</button>
+            <button type="button" class="c89-chip" data-c89usd="250">$250</button>
+            <button type="button" class="c89-chip" data-c89usd="500">$500</button>
+            <button type="button" class="c89-chip" data-c89usd="1000">$1,000</button>
+          </div>
+        </div>
+        <div id="c89PctBlock" style="display:none;">
+          <div class="c89-inputs-2">
+            <div class="v87-field"><label>ACCOUNT BALANCE ($)</label><input id="c89Acct" type="number" step="1000" min="50" /></div>
+            <div class="v87-field"><label>RISK (%)</label><input id="c89Pct" type="number" step="0.1" min="0.05" max="10" /></div>
+          </div>
+          <div class="c89-chips" style="margin-top:8px;">
+            <span style="font-size:10px;color:#64748b;">RISK %:</span>
+            <button type="button" class="c89-chip" data-c89pct="0.25">0.25%</button>
+            <button type="button" class="c89-chip" data-c89pct="0.5">0.5%</button>
+            <button type="button" class="c89-chip" data-c89pct="1">1%</button>
+            <button type="button" class="c89-chip" data-c89pct="2">2%</button>
+          </div>
+        </div>
+        <div>
+          <div class="v87-field"><label>STOP LOSS (POINTS)</label><input id="c89Sl" type="number" step="0.25" min="0.05" /></div>
+          <div class="c89-chips" id="c89SlPresets" style="margin-top:8px;"></div>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:12px;">
+          <div class="c89-inputs-2" style="align-items:end;">
+            <div class="v87-field"><label>ENTRY PRICE (OPTIONAL)</label><input id="c89Entry" type="number" step="0.25" placeholder="e.g. 26650" /></div>
+            <div class="c89-mode-row">
+              <button type="button" class="c89-mode-btn active" data-c89dir="long">🟢 LONG</button>
+              <button type="button" class="c89-mode-btn short" data-c89dir="short">🔴 SHORT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="c89-card">
+        <div class="c89-hdr"><span>EXECUTION SIZE</span><span id="c89InstrName" style="color:#cbd5e1;">NAS100 CFD</span></div>
+        <div class="c89-hero">
+          <small>POSITION SIZE</small>
+          <div class="c89-big" id="c89Lots">—</div>
+          <div class="c89-subline" id="c89ActualRisk">—</div>
+          <div class="v87-rc-warn" id="c89Warn" style="display:none;"></div>
+        </div>
+        <div class="c89-kpis">
+          <div class="c89-kpi"><small id="c89UnitLbl">RISK / 0.01</small><b id="c89PerUnit">—</b><span id="c89PerPt">—</span></div>
+          <div class="c89-kpi"><small>1:2 TARGET</small><b class="pos" id="c89Tp2">—</b><span id="c89Tp2Pts">—</span></div>
+          <div class="c89-kpi"><small>1:3 TARGET</small><b class="pos" id="c89Tp3">—</b><span id="c89Tp3Pts">—</span></div>
+          <div class="c89-kpi"><small>1:4 TARGET</small><b class="pos" id="c89Tp4">—</b><span id="c89Tp4Pts">—</span></div>
+        </div>
+        <div class="c89-levels" id="c89LevelsBox" style="display:none;">
+          <div><small>SL PRICE</small><b id="c89SlPx" style="color:#f87171;">—</b></div>
+          <div><small>TP 1:2 PRICE</small><b id="c89Tp2Px" style="color:#00ff9d;">—</b></div>
+          <div><small>TP 1:3 PRICE</small><b id="c89Tp3Px" style="color:#00ff9d;">—</b></div>
+        </div>
+        <div>
+          <div class="c89-hdr" style="margin-bottom:6px;"><span>QUICK SL SIZE MATRIX</span><span>FOR CURRENT BUDGET</span></div>
+          <table class="c89-matrix">
+            <thead><tr><th>SL POINTS</th><th>SIZE</th><th>EXACT RISK</th><th>1:2 PROFIT</th></tr></thead>
+            <tbody id="c89MatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- /V8.9 CALC VIEW -->
+
 
 
 
@@ -5377,7 +5513,7 @@
         if (!v83NewsOpen) {
           v83HiddenEls = [];
           Array.from(host.children).forEach(el => {
-            if (el === hdr || (el === banner || el.id === 'v87MacroStrip') || el === overlay) return;
+            if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView') || el === overlay) return;
             if (el.id === 'v8ChecklistOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
@@ -5588,7 +5724,7 @@
         if (!lfState.open) {
           lfState.hiddenEls = [];
           Array.from(host.children).forEach(el => {
-            if (el === hdr || (el === banner || el.id === 'v87MacroStrip') || el === liveView || el === newsOverlay) return;
+            if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView') || el === liveView || el === newsOverlay) return;
             if (el.id === 'v8ChecklistOverlay' || el.id === 'v85ArFeed' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
@@ -5892,7 +6028,7 @@
         if (!arState.open) {
           arState.hiddenEls = [];
           Array.from(host.children).forEach(el => {
-            if (el === hdr || (el === banner || el.id === 'v87MacroStrip') || el === arView || el === newsOverlay || el === liveView) return;
+            if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView') || el === arView || el === newsOverlay || el === liveView) return;
             if (el.id === 'v8ChecklistOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
@@ -6437,9 +6573,7 @@
       }
 
       function openRiskCalcTab() {
-        const btn = document.getElementById('btnChecklist');
-        if (btn) btn.click();
-        if (typeof window.v87SetDrawerTab === 'function') window.v87SetDrawerTab('risk');
+        if (typeof window.v89OpenCalc === "function") window.v89OpenCalc();
       }
 
       // drawer calc moved to top tab
@@ -6742,6 +6876,252 @@
       mountGameplan();
     })();
     // === V8.7 ENGINE END ===
+    // === V8.9 CALC START ===
+    (function initV89Calc() {
+      const allBtns     = Array.from(document.querySelectorAll('button'));
+      const radarBtn    = allBtns.find(b => /DAILY\s+RADAR/i.test(b.textContent || ''));
+      const hmBtn       = allBtns.find(b => /WEEKLY\s+HEATMAP/i.test(b.textContent || ''));
+      const newsTab     = document.getElementById('btnNewsPlan');
+      const liveTab     = document.getElementById('btnLiveFeed');
+      const arTab       = document.getElementById('btnArFeed');
+      const newsOverlay = document.getElementById('newsPlanOverlay');
+      const liveView    = document.getElementById('v84LiveFeed');
+      const arView      = document.getElementById('v85ArFeed');
+      const calcView    = document.getElementById('v89CalcView');
+      if (!radarBtn || !hmBtn || !newsTab || !calcView) return;
+
+      const calcTab = document.createElement('button');
+      calcTab.id = 'btnCalcTab';
+      calcTab.type = 'button';
+      calcTab.title = 'NAS100 CFD & Futures Risk / Lot Calculator';
+      calcTab.className = (hmBtn.className || '').replace(/\bactive\b/g, '').trim() + ' v89-calc-tab';
+      calcTab.innerHTML = '⚖️ CALCULATOR';
+      newsTab.insertAdjacentElement('afterend', calcTab);
+
+      const hdr    = document.querySelector('header, .topbar, .nav, .header');
+      const banner = document.getElementById('v8NewsBanner');
+      const macro  = document.getElementById('v87MacroStrip');
+      const host   = (hdr && hdr.parentNode) ? hdr.parentNode : document.body;
+      if (arView && arView.parentNode === host) host.insertBefore(calcView, arView.nextSibling);
+      else if (macro && macro.parentNode === host) host.insertBefore(calcView, macro.nextSibling);
+      else if (banner && banner.parentNode === host) host.insertBefore(calcView, banner.nextSibling);
+
+      let calcState = { open: false, hiddenEls: [] };
+
+      function closeOtherViews() {
+        [[newsOverlay, newsTab], [liveView, liveTab], [arView, arTab]].forEach(pair => {
+          const vw = pair[0], tb = pair[1];
+          if (vw && vw.classList.contains('open')) {
+            vw.classList.remove('open');
+            vw.setAttribute('aria-hidden', 'true');
+          }
+          if (tb) tb.classList.remove('active');
+        });
+      }
+
+      function calcOpen() {
+        closeOtherViews();
+        if (!calcState.open) {
+          Array.from(host.children).forEach(el => {
+            if (el === hdr || el === banner || el === macro || el === calcView || el === newsOverlay || el === liveView || el === arView) return;
+            if (el.id === 'v8ChecklistOverlay' || el.id === 'v87GameplanOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
+            if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
+            if (getComputedStyle(el).position === 'fixed') return;
+            if (el.style.display !== 'none') {
+              if (!calcState.hiddenEls.includes(el)) {
+                el.dataset.v89PrevDisp = el.style.display;
+                calcState.hiddenEls.push(el);
+              }
+              el.style.display = 'none';
+            }
+          });
+          calcState.open = true;
+        }
+        radarBtn.classList.remove('active');
+        hmBtn.classList.remove('active');
+        calcTab.classList.add('active');
+        calcView.classList.add('open');
+        calcView.setAttribute('aria-hidden', 'false');
+        renderCalc();
+      }
+
+      function calcClose(restoreMain) {
+        if (restoreMain && calcState.hiddenEls.length) {
+          calcState.hiddenEls.forEach(el => { el.style.display = el.dataset.v89PrevDisp || ''; });
+          calcState.hiddenEls = [];
+        }
+        calcState.open = false;
+        calcTab.classList.remove('active');
+        calcView.classList.remove('open');
+        calcView.setAttribute('aria-hidden', 'true');
+      }
+
+      window.v89OpenCalc = calcOpen;
+      calcTab.addEventListener('click', calcOpen);
+      radarBtn.addEventListener('click', () => calcClose(true));
+      hmBtn.addEventListener('click', () => calcClose(true));
+      document.getElementById('c89BackRadar').addEventListener('click', () => radarBtn.click());
+      [newsTab, liveTab, arTab].forEach(tb => { if (tb) tb.addEventListener('click', () => calcClose(false)); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && calcState.open) radarBtn.click(); });
+
+      const RC_KEY = 'youssefqtt_riskcalc_v87';
+      const SPECS = {
+        NAS100: { name: 'NAS100 CFD',         tag: 'CFD · $20/pt', pt: 20,   step: 0.01, cfd: true,  dec: 1, presets: [10, 15, 20, 25, 35, 50], micro: null },
+        MNQ:    { name: 'Micro Nasdaq (MNQ)', tag: '$2/pt',        pt: 2,    step: 1,    cfd: false, dec: 2, presets: [10, 15, 20, 25, 35, 50], micro: null },
+        NQ:     { name: 'E-Mini Nasdaq (NQ)', tag: '$20/pt',       pt: 20,   step: 1,    cfd: false, dec: 2, presets: [10, 15, 20, 25, 35, 50], micro: 'MNQ' },
+        MGC:    { name: 'Micro Gold (MGC)',   tag: '$10/pt',       pt: 10,   step: 1,    cfd: false, dec: 1, presets: [2, 3, 5, 7, 10, 15],     micro: null },
+        GC:     { name: 'Gold Futures (GC)',  tag: '$100/pt',      pt: 100,  step: 1,    cfd: false, dec: 1, presets: [2, 3, 5, 7, 10, 15],     micro: 'MGC' },
+        MCL:    { name: 'Micro Crude (MCL)',  tag: '$100/pt',      pt: 100,  step: 1,    cfd: false, dec: 2, presets: [0.2, 0.3, 0.5, 0.75, 1.0, 1.5], micro: null },
+        CL:     { name: 'Crude Oil (CL)',     tag: '$1000/pt',     pt: 1000, step: 1,    cfd: false, dec: 2, presets: [0.2, 0.3, 0.5, 0.75, 1.0, 1.5], micro: 'MCL' },
+        MES:    { name: 'Micro S&P (MES)',    tag: '$5/pt',        pt: 5,    step: 1,    cfd: false, dec: 2, presets: [4, 6, 8, 10, 15, 20],    micro: null },
+        ES:     { name: 'E-Mini S&P (ES)',    tag: '$50/pt',       pt: 50,   step: 1,    cfd: false, dec: 2, presets: [4, 6, 8, 10, 15, 20],    micro: 'MES' }
+      };
+
+      let st = { sym: 'NAS100', mode: 'usd', acct: 50000, pct: 0.5, usd: 250, sl: 15, dir: 'long', entry: '' };
+      try {
+        const s = JSON.parse(localStorage.getItem(RC_KEY) || '{}');
+        if (s && typeof s === 'object') st = Object.assign(st, s);
+        if (!SPECS[st.sym]) st.sym = 'NAS100';
+      } catch (e) {}
+
+      const symBar = document.getElementById('c89SymBar');
+      symBar.innerHTML = Object.keys(SPECS).map(k =>
+        '<button type="button" class="c89-sym-btn ' + (st.sym === k ? 'active' : '') + '" data-c89sym="' + k + '">' + k + '<small>' + SPECS[k].tag + '</small></button>'
+      ).join('');
+
+      document.getElementById('c89Usd').value   = st.usd;
+      document.getElementById('c89Acct').value  = st.acct;
+      document.getElementById('c89Pct').value   = st.pct;
+      document.getElementById('c89Sl').value    = st.sl;
+      document.getElementById('c89Entry').value = st.entry || '';
+
+      function fmtM(v) {
+        return v < 100 ? v.toFixed(2) : v.toLocaleString('en-US', { maximumFractionDigits: 0 });
+      }
+
+      function renderSlPresets() {
+        const sp = SPECS[st.sym];
+        const wrap = document.getElementById('c89SlPresets');
+        wrap.innerHTML = '<span style="font-size:10px;color:#64748b;">SL PTS:</span>' +
+          sp.presets.map(v => '<button type="button" class="c89-chip" data-c89slp="' + v + '">' + v + ' pts</button>').join('');
+        wrap.querySelectorAll('[data-c89slp]').forEach(b => {
+          b.onclick = () => { st.sl = Number(b.dataset.c89slp); document.getElementById('c89Sl').value = st.sl; renderCalc(); };
+        });
+      }
+
+      function calcForSl(sp, budget, slPts) {
+        const riskPerLot = slPts * sp.pt;
+        const lots = riskPerLot > 0
+          ? (sp.cfd ? Math.floor((budget / riskPerLot) * 100 + 1e-9) / 100 : Math.floor(budget / riskPerLot + 1e-9))
+          : 0;
+        return { lots: lots, riskPerLot: riskPerLot, actualRisk: lots * riskPerLot };
+      }
+
+      function renderCalc() {
+        st.usd   = Math.max(0.5, parseFloat(document.getElementById('c89Usd').value) || 0);
+        st.acct  = Math.max(50,  parseFloat(document.getElementById('c89Acct').value) || 0);
+        st.pct   = Math.max(0.05, parseFloat(document.getElementById('c89Pct').value) || 0);
+        st.sl    = Math.max(0.01, parseFloat(document.getElementById('c89Sl').value) || 0);
+        st.entry = document.getElementById('c89Entry').value.trim();
+        localStorage.setItem(RC_KEY, JSON.stringify(st));
+
+        const sp = SPECS[st.sym];
+        const isPct = st.mode === 'pct';
+
+        document.querySelectorAll('[data-c89sym]').forEach(b => b.classList.toggle('active', b.dataset.c89sym === st.sym));
+        document.querySelectorAll('[data-c89mode]').forEach(b => b.classList.toggle('active', b.dataset.c89mode === st.mode));
+        document.querySelectorAll('[data-c89dir]').forEach(b => b.classList.toggle('active', b.dataset.c89dir === st.dir));
+        document.getElementById('c89UsdBlock').style.display = isPct ? 'none' : 'block';
+        document.getElementById('c89PctBlock').style.display = isPct ? 'block' : 'none';
+
+        document.getElementById('c89InstrName').textContent = sp.name;
+        document.getElementById('c89SpecTag').textContent   = sp.cfd
+          ? '$' + sp.pt + '/pt (0.01 = $' + (sp.pt * 0.01).toFixed(2) + '/pt)'
+          : '$' + sp.pt + ' / pt';
+
+        const budget = isPct ? (st.acct * (st.pct / 100)) : st.usd;
+        const res = calcForSl(sp, budget, st.sl);
+        const lots = res.lots, riskPerLot = res.riskPerLot, actualRisk = res.actualRisk;
+        const minRisk = riskPerLot * sp.step;
+
+        document.getElementById('c89Lots').textContent = sp.cfd ? (lots.toFixed(2) + ' LOT') : (lots + ' ' + st.sym);
+        document.getElementById('c89ActualRisk').textContent = lots > 0
+          ? ('Exact Risk: $' + fmtM(actualRisk) + ' / $' + fmtM(budget) + ' · SL ' + st.sl + ' pts')
+          : ('Budget $' + fmtM(budget) + ' < min ' + (sp.cfd ? '0.01 lot' : '1 ' + st.sym) + ' ($' + fmtM(minRisk) + ')');
+
+        const warnEl = document.getElementById('c89Warn');
+        if (lots === 0 && sp.micro) {
+          const m = calcForSl(SPECS[sp.micro], budget, st.sl);
+          warnEl.style.display = 'block';
+          warnEl.textContent = m.lots > 0
+            ? ('💡 Switch to ' + m.lots + ' ' + sp.micro + ' ($' + fmtM(m.actualRisk) + ' exact risk)')
+            : '⚠️ Reduce SL or raise risk budget';
+        } else if (lots === 0 && sp.cfd) {
+          warnEl.style.display = 'block';
+          warnEl.textContent = '⚠️ Min 0.01 lot needs $' + minRisk.toFixed(2) + ' risk (reduce SL or raise budget)';
+        } else {
+          warnEl.style.display = 'none';
+        }
+
+        const pDec = (sp.dec === 2 && st.sl < 2) ? 2 : 1;
+        document.getElementById('c89UnitLbl').textContent = sp.cfd ? 'RISK / 0.01' : 'RISK / LOT';
+        document.getElementById('c89PerUnit').textContent = sp.cfd ? ('$' + (riskPerLot * 0.01).toFixed(2)) : ('$' + fmtM(riskPerLot));
+        document.getElementById('c89PerPt').textContent   = sp.cfd ? ('$' + (lots * sp.pt).toFixed(2) + '/pt') : ('$' + (lots * sp.pt).toFixed(0) + '/pt');
+        document.getElementById('c89Tp2').textContent     = lots > 0 ? ('+$' + fmtM(actualRisk * 2)) : '—';
+        document.getElementById('c89Tp2Pts').textContent  = '+' + (st.sl * 2).toFixed(pDec) + ' pts';
+        document.getElementById('c89Tp3').textContent     = lots > 0 ? ('+$' + fmtM(actualRisk * 3)) : '—';
+        document.getElementById('c89Tp3Pts').textContent  = '+' + (st.sl * 3).toFixed(pDec) + ' pts';
+        document.getElementById('c89Tp4').textContent     = lots > 0 ? ('+$' + fmtM(actualRisk * 4)) : '—';
+        document.getElementById('c89Tp4Pts').textContent  = '+' + (st.sl * 4).toFixed(pDec) + ' pts';
+
+        const ep = parseFloat(st.entry);
+        const lvBox = document.getElementById('c89LevelsBox');
+        if (!isNaN(ep) && ep > 0) {
+          const sign = st.dir === 'long' ? 1 : -1;
+          lvBox.style.display = 'grid';
+          document.getElementById('c89SlPx').textContent  = (ep - sign * st.sl).toFixed(sp.dec);
+          document.getElementById('c89Tp2Px').textContent = (ep + sign * st.sl * 2).toFixed(sp.dec);
+          document.getElementById('c89Tp3Px').textContent = (ep + sign * st.sl * 3).toFixed(sp.dec);
+        } else {
+          lvBox.style.display = 'none';
+        }
+
+        const mb = document.getElementById('c89MatrixBody');
+        mb.innerHTML = sp.presets.map(slv => {
+          const r = calcForSl(sp, budget, slv);
+          const sz = sp.cfd ? (r.lots.toFixed(2) + ' lot') : (r.lots + ' ' + st.sym);
+          const isCur = Math.abs(slv - st.sl) < 1e-6;
+          return '<tr class="' + (isCur ? 'cur' : '') + '" data-c89row="' + slv + '" style="cursor:pointer;">' +
+            '<td>' + slv + ' pts</td><td>' + sz + '</td><td>$' + fmtM(r.actualRisk) + '</td>' +
+            '<td style="color:#00ff9d;">+$' + fmtM(r.actualRisk * 2) + '</td></tr>';
+        }).join('');
+        mb.querySelectorAll('[data-c89row]').forEach(tr => {
+          tr.onclick = () => { st.sl = Number(tr.dataset.c89row); document.getElementById('c89Sl').value = st.sl; renderCalc(); };
+        });
+      }
+
+      symBar.querySelectorAll('[data-c89sym]').forEach(b => {
+        b.onclick = () => {
+          st.sym = b.dataset.c89sym;
+          st.sl = SPECS[st.sym].presets[1];
+          document.getElementById('c89Sl').value = st.sl;
+          renderSlPresets();
+          renderCalc();
+        };
+      });
+      document.querySelectorAll('[data-c89mode]').forEach(b => { b.onclick = () => { st.mode = b.dataset.c89mode; renderCalc(); }; });
+      document.querySelectorAll('[data-c89dir]').forEach(b => { b.onclick = () => { st.dir = b.dataset.c89dir; renderCalc(); }; });
+      document.querySelectorAll('[data-c89usd]').forEach(b => { b.onclick = () => { st.usd = Number(b.dataset.c89usd); document.getElementById('c89Usd').value = st.usd; renderCalc(); }; });
+      document.querySelectorAll('[data-c89pct]').forEach(b => { b.onclick = () => { st.pct = Number(b.dataset.c89pct); document.getElementById('c89Pct').value = st.pct; renderCalc(); }; });
+      ['c89Usd', 'c89Acct', 'c89Pct', 'c89Sl', 'c89Entry'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderCalc);
+      });
+
+      renderSlPresets();
+      renderCalc();
+    })();
+    // === V8.9 CALC END ===
+
 
 
 
