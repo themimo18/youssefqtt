@@ -2408,6 +2408,39 @@
     .s90-grid.focus-mode .s90-chart-box { height: calc(100vh - 175px); min-height: 660px; }
     .s90-chart-box .tradingview-widget-container,
     .s90-chart-box .tradingview-widget-container__widget { width: 100%; height: 100%; }
+    
+    .s90-chart-box { position: relative; }
+    .s90-lwc-host { width: 100%; height: 100%; }
+    .s90-qt-cv {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .s90-ohlc {
+      font-size: 10.5px;
+      color: #94a3b8;
+      margin-left: 8px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .s90-ohlc b { color: #e2e8f0; font-weight: 700; }
+    .s90-ohlc .up { color: #00ff9d; }
+    .s90-ohlc .dn { color: #f87171; }
+    .s90-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #94a3b8;
+      background: rgba(14, 16, 21, 0.86);
+      z-index: 6;
+    }
     /* === /V9.0 SMT CHARTS === */
 
   </style>
@@ -2822,7 +2855,7 @@
     <div class="s90-top">
       <div>
         <h2>SMT <span>MULTI-CHART</span></h2>
-        <div class="s90-sub" id="s90Sub">NAS100 · US500 · US30 · Live CFD (Pepperstone) · NY Time (ET)</div>
+        <div class="s90-sub" id="s90Sub">SYNC MODE · NQ · ES · YM · Pan + Zoom + Crosshair Synced · NY Time (ET)</div>
       </div>
       <button id="s90BackRadar" class="pill-btn">← RADAR</button>
     </div>
@@ -2830,20 +2863,22 @@
     <div class="s90-bar">
       <div class="s90-grp">
         <span class="s90-lbl">TF SYNC</span>
-        <button type="button" class="np-fbtn active" data-s90tf="1">1m</button>
-        <button type="button" class="np-fbtn" data-s90tf="5">5m</button>
+        <button type="button" class="np-fbtn" data-s90tf="1">1m</button>
+        <button type="button" class="np-fbtn active" data-s90tf="5">5m</button>
         <button type="button" class="np-fbtn" data-s90tf="15">15m</button>
         <button type="button" class="np-fbtn" data-s90tf="60">1H</button>
         <button type="button" class="np-fbtn" data-s90tf="240">4H</button>
       </div>
       <div class="s90-grp">
         <span class="s90-lbl">FEED</span>
-        <button type="button" class="np-fbtn active" data-s90feed="pepper">⚡ PEPPERSTONE CFD</button>
+        <button type="button" class="np-fbtn active" data-s90feed="sync">🔗 SYNC MODE</button>
+        <button type="button" class="np-fbtn" data-s90feed="pepper">⚡ PEPPERSTONE CFD</button>
         <button type="button" class="np-fbtn" data-s90feed="oanda">OANDA CFD</button>
-        <button type="button" class="np-fbtn" data-s90feed="futures">CME FUTURES (10m)</button>
+        <button type="button" class="np-fbtn" data-s90feed="futures">CME (10m)</button>
       </div>
       <div class="s90-grp">
-        <span class="s90-lbl">VIEW</span>
+        <button type="button" class="np-fbtn active" id="s90QtToggle" title="Show 6H & 90m Quarterly Theory lines (Sync Mode)">QT 90M</button>
+        <button type="button" class="np-fbtn" id="s90RefreshSync" title="Refresh Synced Charts">↻</button>
         <button type="button" class="np-fbtn active" data-s90lay="grid">3-COL</button>
         <button type="button" class="np-fbtn" data-s90lay="stack">STACK</button>
         <button type="button" class="np-fbtn" id="s90FsBtn">⛶ FULLSCREEN</button>
@@ -2853,7 +2888,11 @@
     <div class="s90-grid" id="s90Grid">
       <div class="s90-pane" data-s90pane="0">
         <div class="s90-pane-hdr">
-          <div class="s90-pane-title"><span id="s90Name0">NAS100</span><span class="s90-pane-tag" id="s90Tag0">LIVE CFD</span></div>
+          <div class="s90-pane-title">
+            <span id="s90Name0">NQ</span>
+            <span class="s90-pane-tag" id="s90Tag0">SYNCED</span>
+            <span class="s90-ohlc" id="s90Ohlc0"></span>
+          </div>
           <button type="button" class="v8-mini-btn" data-s90focus="0" title="Expand / Restore">⛶</button>
         </div>
         <div class="s90-chart-box" id="s90Box0"></div>
@@ -2861,7 +2900,11 @@
 
       <div class="s90-pane" data-s90pane="1">
         <div class="s90-pane-hdr">
-          <div class="s90-pane-title"><span id="s90Name1">US500</span><span class="s90-pane-tag" id="s90Tag1">LIVE CFD</span></div>
+          <div class="s90-pane-title">
+            <span id="s90Name1">ES</span>
+            <span class="s90-pane-tag" id="s90Tag1">SYNCED</span>
+            <span class="s90-ohlc" id="s90Ohlc1"></span>
+          </div>
           <button type="button" class="v8-mini-btn" data-s90focus="1" title="Expand / Restore">⛶</button>
         </div>
         <div class="s90-chart-box" id="s90Box1"></div>
@@ -2869,7 +2912,11 @@
 
       <div class="s90-pane" data-s90pane="2">
         <div class="s90-pane-hdr">
-          <div class="s90-pane-title"><span id="s90Name2">US30</span><span class="s90-pane-tag" id="s90Tag2">LIVE CFD</span></div>
+          <div class="s90-pane-title">
+            <span id="s90Name2">YM</span>
+            <span class="s90-pane-tag" id="s90Tag2">SYNCED</span>
+            <span class="s90-ohlc" id="s90Ohlc2"></span>
+          </div>
           <button type="button" class="v8-mini-btn" data-s90focus="2" title="Expand / Restore">⛶</button>
         </div>
         <div class="s90-chart-box" id="s90Box2"></div>
@@ -7307,7 +7354,7 @@
       const smtTab = document.createElement('button');
       smtTab.id = 'btnSmtTab';
       smtTab.type = 'button';
-      smtTab.title = 'SMT Multi-Chart: NAS100 · US500 · US30';
+      smtTab.title = 'SMT Multi-Chart: NQ / ES / YM Synced + Live CFD';
       smtTab.className = (hmBtn.className || '').replace(/\bactive\b/g, '').trim() + ' v90-smt-tab';
       smtTab.innerHTML = '📊 SMT CHARTS';
       if (calcTab) calcTab.insertAdjacentElement('afterend', smtTab);
@@ -7323,6 +7370,16 @@
       else if (banner && banner.parentNode === host) host.insertBefore(smtView, banner.nextSibling);
 
       const FEEDS = {
+        sync: {
+          sub: 'SYNC MODE · NQ · ES · YM · Pan + Zoom + Crosshair Linked · 6H & 90m QT Lines · NY (ET)',
+          tag: 'SYNCED',
+          delay: false,
+          syms: [
+            { label: 'NQ (Nasdaq)', yf: 'NQ=F', dec: 2 },
+            { label: 'ES (S&P 500)', yf: 'ES=F', dec: 2 },
+            { label: 'YM (Dow 30)', yf: 'YM=F', dec: 0 }
+          ]
+        },
         pepper: {
           sub: 'NAS100 · US500 · US30 · Live CFD (Pepperstone) · NY Time (ET)',
           tag: 'LIVE CFD',
@@ -7355,17 +7412,447 @@
         }
       };
 
-      const SMT_KEY = 'youssefqtt_smt_v90';
-      let st = { open: false, loaded: false, tf: '1', feed: 'pepper', lay: 'grid', focusIdx: -1, hiddenEls: [] };
+      const SMT_KEY = 'youssefqtt_smt_v92';
+      let st = { open: false, loaded: false, tf: '5', feed: 'sync', lay: 'grid', qtLines: true, focusIdx: -1, hiddenEls: [] };
       try {
         const s = JSON.parse(localStorage.getItem(SMT_KEY) || '{}');
         if (s.tf) st.tf = s.tf;
         if (s.feed && FEEDS[s.feed]) st.feed = s.feed;
         if (s.lay) st.lay = s.lay;
+        if (typeof s.qtLines === 'boolean') st.qtLines = s.qtLines;
       } catch (e) {}
 
       function saveSt() {
-        localStorage.setItem(SMT_KEY, JSON.stringify({ tf: st.tf, feed: st.feed, lay: st.lay }));
+        localStorage.setItem(SMT_KEY, JSON.stringify({ tf: st.tf, feed: st.feed, lay: st.lay, qtLines: st.qtLines }));
+      }
+
+      // === LIGHTWEIGHT CHARTS SYNC ENGINE ===
+      let lwcPromise = null;
+      function loadLwcLib() {
+        if (window.LightweightCharts) return Promise.resolve(window.LightweightCharts);
+        if (lwcPromise) return lwcPromise;
+        const urls = [
+          'https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js',
+          'https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js'
+        ];
+        lwcPromise = new Promise((resolve, reject) => {
+          let i = 0;
+          function tryNext() {
+            if (i >= urls.length) { lwcPromise = null; return reject(new Error('LWC CDN failed')); }
+            const sc = document.createElement('script');
+            sc.src = urls[i++];
+            sc.onload = () => window.LightweightCharts ? resolve(window.LightweightCharts) : tryNext();
+            sc.onerror = tryNext;
+            document.head.appendChild(sc);
+          }
+          tryNext();
+        });
+        return lwcPromise;
+      }
+
+      // Convert UTC epoch seconds -> NY wall-clock epoch seconds (DST-accurate, cached per 6h block)
+      const nyFmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      });
+      const nyOffCache = new Map();
+      function utcSecToNyWall(utcSec) {
+        const bucket = Math.floor(utcSec / 21600);
+        let off = nyOffCache.get(bucket);
+        if (off === undefined) {
+          const pts = Object.fromEntries(nyFmt.formatToParts(new Date(utcSec * 1000)).map(x => [x.type, x.value]));
+          const hh = pts.hour === '24' ? 0 : Number(pts.hour);
+          const wallMs = Date.UTC(Number(pts.year), Number(pts.month) - 1, Number(pts.day), hh, Number(pts.minute), Number(pts.second));
+          off = Math.round(wallMs / 1000) - utcSec;
+          nyOffCache.set(bucket, off);
+        }
+        return utcSec + off;
+      }
+
+      function tfToYahoo(tf) {
+        if (tf === '1')   return { iv: '1m',  rng: '2d',  agg4h: false };
+        if (tf === '5')   return { iv: '5m',  rng: '5d',  agg4h: false };
+        if (tf === '15')  return { iv: '15m', rng: '1mo', agg4h: false };
+        if (tf === '60')  return { iv: '60m', rng: '2mo', agg4h: false };
+        return { iv: '60m', rng: '3mo', agg4h: true };
+      }
+
+      async function fetchWithTimeout(url, ms) {
+        const ac = new AbortController();
+        const tid = setTimeout(() => ac.abort(), ms);
+        try {
+          const r = await fetch(url, { signal: ac.signal });
+          clearTimeout(tid);
+          return r;
+        } catch (e) {
+          clearTimeout(tid);
+          throw e;
+        }
+      }
+
+      async function fetchYahooBars(yfSym, tf) {
+        const cfg = tfToYahoo(tf);
+        const target = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(yfSym) + '?interval=' + cfg.iv + '&range=' + cfg.rng + '&includePrePost=true';
+        const proxies = [
+          'https://corsproxy.io/?url=' + encodeURIComponent(target),
+          'https://api.allorigins.win/raw?url=' + encodeURIComponent(target) + '&_t=' + Date.now(),
+          'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(target)
+        ];
+        for (const u of proxies) {
+          try {
+            const r = await fetchWithTimeout(u, 7000);
+            if (!r.ok) continue;
+            const j = await r.json();
+            const res = j && j.chart && j.chart.result && j.chart.result[0];
+            if (!res || !Array.isArray(res.timestamp)) continue;
+            const ts = res.timestamp;
+            const q = res.indicators && res.indicators.quote && res.indicators.quote[0];
+            if (!q) continue;
+            const bars = [];
+            for (let i = 0; i < ts.length; i++) {
+              const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i];
+              if (o == null || h == null || l == null || c == null) continue;
+              bars.push({ time: utcSecToNyWall(ts[i]), open: o, high: h, low: l, close: c });
+            }
+            if (!bars.length) continue;
+            if (!cfg.agg4h) return bars;
+            // Aggregate 1H bars into 4H candles aligned to NY 4H blocks
+            const agg = [];
+            let cur = null, curB = -1;
+            for (const b of bars) {
+              const bk = Math.floor(b.time / 14400);
+              if (bk !== curB) {
+                if (cur) agg.push(cur);
+                curB = bk;
+                cur = { time: bk * 14400, open: b.open, high: b.high, low: b.low, close: b.close };
+              } else {
+                cur.high = Math.max(cur.high, b.high);
+                cur.low  = Math.min(cur.low, b.low);
+                cur.close = b.close;
+              }
+            }
+            if (cur) agg.push(cur);
+            return agg;
+          } catch (e) {}
+        }
+        return [];
+      }
+
+      let syncInsts = [null, null, null];
+      let syncTimer = null;
+      let syncLock = false;
+      let crossLock = false;
+      let syncReqId = 0;
+
+      function destroySyncCharts() {
+        if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+        syncInsts.forEach((inst, i) => {
+          if (inst) {
+            if (inst.ro) try { inst.ro.disconnect(); } catch (e) {}
+            if (inst.chart) try { inst.chart.remove(); } catch (e) {}
+          }
+          syncInsts[i] = null;
+          const oh = document.getElementById('s90Ohlc' + i);
+          if (oh) oh.innerHTML = '';
+        });
+      }
+
+      function updateOhlcHud(idx, bar, dec) {
+        const el = document.getElementById('s90Ohlc' + idx);
+        if (!el || !bar || bar.close == null) return;
+        const up = bar.close >= bar.open;
+        const d = dec != null ? dec : (FEEDS.sync.syms[idx].dec || 2);
+        el.innerHTML = 'O<b>' + bar.open.toFixed(d) + '</b> H<b>' + bar.high.toFixed(d) + '</b> L<b>' + bar.low.toFixed(d) + '</b> C<b class="' + (up ? 'up' : 'dn') + '">' + bar.close.toFixed(d) + '</b>';
+      }
+
+      function buildQtMarkers(times) {
+        const lines = [];
+        let prev6h = -1, prev90 = -1;
+        const labels6h = { 0: 'LDN 00:00', 1: 'NY AM 06:00', 2: 'NY PM 12:00', 3: 'ASIA 18:00' };
+        for (let i = 0; i < times.length; i++) {
+          const t = times[i];
+          const b6 = Math.floor(t / 21600);
+          const b9 = Math.floor(t / 5400);
+          if (i > 0) {
+            if (b6 !== prev6h) {
+              const qIdx = ((b6 % 4) + 4) % 4;
+              lines.push({ time: t, major: true, label: labels6h[qIdx] || '6H' });
+            } else if (b9 !== prev90) {
+              lines.push({ time: t, major: false, label: '90m' });
+            }
+          }
+          prev6h = b6;
+          prev90 = b9;
+        }
+        return lines;
+      }
+
+      function drawQtOverlay(inst) {
+        if (!inst || !inst.cv || !inst.chart) return;
+        const cv = inst.cv;
+        const w = inst.box.clientWidth || 0;
+        const h = inst.box.clientHeight || 0;
+        if (!w || !h) return;
+        const dpr = window.devicePixelRatio || 1;
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+          cv.width = Math.round(w * dpr);
+          cv.height = Math.round(h * dpr);
+          cv.style.width = w + 'px';
+          cv.style.height = h + 'px';
+        }
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        if (!st.qtLines || !inst.qtMarks || !inst.qtMarks.length) return;
+
+        const ts = inst.chart.timeScale();
+        const plotW = ts.width ? ts.width() : (w - 64);
+        const plotH = Math.max(0, h - 26);
+        const showMinor = Number(st.tf) <= 15;
+        let lastLblX = -999;
+
+        for (const m of inst.qtMarks) {
+          if (!m.major && !showMinor) continue;
+          const x = ts.timeToCoordinate(m.time);
+          if (x === null || x < 2 || x > plotW - 2) continue;
+          ctx.save();
+          ctx.beginPath();
+          if (m.major) {
+            ctx.strokeStyle = 'rgba(0, 255, 157, 0.34)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 3]);
+          } else {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([2, 4]);
+          }
+          ctx.moveTo(Math.round(x) + 0.5, 0);
+          ctx.lineTo(Math.round(x) + 0.5, plotH);
+          ctx.stroke();
+
+          if (m.major && x - lastLblX > 58) {
+            ctx.setLineDash([]);
+            ctx.font = '700 9.5px "JetBrains Mono", monospace';
+            const tw = ctx.measureText(m.label).width + 8;
+            ctx.fillStyle = 'rgba(0, 255, 157, 0.16)';
+            ctx.fillRect(x + 3, 6, tw, 15);
+            ctx.fillStyle = '#00ff9d';
+            ctx.fillText(m.label, x + 7, 17);
+            lastLblX = x;
+          }
+          ctx.restore();
+        }
+      }
+
+      async function renderSyncMode(isRefresh) {
+        const reqId = ++syncReqId;
+        const f = FEEDS.sync;
+        if (!isRefresh) {
+          destroySyncCharts();
+          f.syms.forEach((sym, i) => {
+            const box = document.getElementById('s90Box' + i);
+            if (box) box.innerHTML = '<div class="s90-loading">Loading ' + sym.label + ' (' + st.tf + 'm)...</div>';
+          });
+        }
+
+        let LWC;
+        try {
+          LWC = await loadLwcLib();
+        } catch (e) {
+          if (reqId !== syncReqId) return;
+          f.syms.forEach((_, i) => {
+            const box = document.getElementById('s90Box' + i);
+            if (box) box.innerHTML = '<div class="s90-loading" style="color:#fca5a5;">Chart library failed to load. Switch to Pepperstone CFD.</div>';
+          });
+          return;
+        }
+
+        const rawSets = await Promise.all(f.syms.map(sym => fetchYahooBars(sym.yf, st.tf)));
+        if (reqId !== syncReqId || st.feed !== 'sync') return;
+
+        // Build unified sorted timeline across all 3 instruments for 1:1 logical alignment
+        const tSet = new Set();
+        rawSets.forEach(arr => arr.forEach(b => tSet.add(b.time)));
+        const allTimes = Array.from(tSet).sort((a, b) => a - b);
+
+        if (!allTimes.length) {
+          if (!isRefresh) {
+            f.syms.forEach((_, i) => {
+              const box = document.getElementById('s90Box' + i);
+              if (box) box.innerHTML = '<div class="s90-loading" style="color:#fca5a5;">Live feed busy — click ↻ or switch to Pepperstone CFD</div>';
+            });
+          }
+          return;
+        }
+
+        const qtMarks = buildQtMarkers(allTimes);
+
+        const alignedSets = rawSets.map((bars) => {
+          const mp = new Map();
+          bars.forEach(b => mp.set(b.time, b));
+          const aligned = allTimes.map(t => mp.get(t) || { time: t });
+          const lastBar = bars.length ? bars[bars.length - 1] : null;
+          return { aligned, mp, lastBar };
+        });
+
+        // If already mounted and this is a 12s refresh, update data without losing zoom/pan
+        if (isRefresh && syncInsts[0] && syncInsts[1] && syncInsts[2]) {
+          const savedRange = syncInsts[0].chart.timeScale().getVisibleLogicalRange();
+          const prevLen = syncInsts[0].len || allTimes.length;
+          const delta = allTimes.length - prevLen;
+          syncLock = true;
+          syncInsts.forEach((inst, i) => {
+            const ds = alignedSets[i];
+            inst.barMap = ds.mp;
+            inst.lastBar = ds.lastBar;
+            inst.qtMarks = qtMarks;
+            inst.len = allTimes.length;
+            inst.series.setData(ds.aligned);
+            if (savedRange) {
+              const atEdge = savedRange.to >= prevLen - 2;
+              try {
+                inst.chart.timeScale().setVisibleLogicalRange({
+                  from: savedRange.from + (atEdge ? delta : 0),
+                  to: savedRange.to + (atEdge ? delta : 0)
+                });
+              } catch (e) {}
+            }
+            if (ds.lastBar) updateOhlcHud(i, ds.lastBar, f.syms[i].dec);
+            drawQtOverlay(inst);
+          });
+          syncLock = false;
+          return;
+        }
+
+        destroySyncCharts();
+
+        f.syms.forEach((sym, i) => {
+          const box = document.getElementById('s90Box' + i);
+          if (!box) return;
+          box.innerHTML = '<div class="s90-lwc-host"></div><canvas class="s90-qt-cv"></canvas>';
+          const hostEl = box.querySelector('.s90-lwc-host');
+          const cv = box.querySelector('.s90-qt-cv');
+
+          const chart = LWC.createChart(hostEl, {
+            width: box.clientWidth || 420,
+            height: box.clientHeight || 580,
+            layout: {
+              background: { type: 'solid', color: '#0e1015' },
+              textColor: '#94a3b8',
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: 11
+            },
+            grid: {
+              vertLines: { color: 'rgba(255, 255, 255, 0.04)' },
+              horzLines: { color: 'rgba(255, 255, 255, 0.04)' }
+            },
+            crosshair: {
+              mode: LWC.CrosshairMode.Normal,
+              vertLine: { color: 'rgba(0, 255, 157, 0.6)', width: 1, style: 2, labelBackgroundColor: '#1e293b' },
+              horzLine: { color: 'rgba(148, 163, 184, 0.4)', width: 1, style: 2, labelBackgroundColor: '#1e293b' }
+            },
+            rightPriceScale: {
+              borderColor: 'rgba(255, 255, 255, 0.08)',
+              scaleMargins: { top: 0.08, bottom: 0.08 }
+            },
+            timeScale: {
+              borderColor: 'rgba(255, 255, 255, 0.08)',
+              timeVisible: true,
+              secondsVisible: false,
+              rightOffset: 6
+            }
+          });
+
+          const series = chart.addCandlestickSeries({
+            upColor: '#00ff9d',
+            downColor: '#ef4444',
+            borderUpColor: '#00ff9d',
+            borderDownColor: '#ef4444',
+            wickUpColor: '#00ff9d',
+            wickDownColor: '#ef4444',
+            priceFormat: { type: 'price', precision: sym.dec, minMove: sym.dec === 0 ? 1 : 0.25 }
+          });
+
+          const ds = alignedSets[i];
+          series.setData(ds.aligned);
+          if (ds.lastBar) updateOhlcHud(i, ds.lastBar, sym.dec);
+
+          const inst = {
+            box, cv, chart, series,
+            barMap: ds.mp,
+            lastBar: ds.lastBar,
+            qtMarks,
+            len: allTimes.length,
+            ro: null
+          };
+          syncInsts[i] = inst;
+
+          // Pan & Zoom 1:1 Sync across all 3 charts
+          chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+            if (!range || syncLock) return;
+            syncLock = true;
+            syncInsts.forEach((other, j) => {
+              if (j !== i && other && other.chart) {
+                try { other.chart.timeScale().setVisibleLogicalRange(range); } catch (e) {}
+              }
+            });
+            syncInsts.forEach(other => { if (other) drawQtOverlay(other); });
+            syncLock = false;
+          });
+
+          // Crosshair Sync across all 3 charts
+          chart.subscribeCrosshairMove((param) => {
+            if (crossLock) return;
+            crossLock = true;
+            const t = param && param.time;
+            syncInsts.forEach((other, j) => {
+              if (!other || !other.chart) return;
+              const d = f.syms[j].dec;
+              if (t !== undefined && t !== null) {
+                const bar = other.barMap.get(t);
+                if (bar) {
+                  updateOhlcHud(j, bar, d);
+                  if (j !== i) {
+                    try { other.chart.setCrosshairPosition(bar.close, t, other.series); } catch (e) {}
+                  }
+                }
+              } else {
+                if (other.lastBar) updateOhlcHud(j, other.lastBar, d);
+                if (j !== i) {
+                  try { other.chart.clearCrosshairPosition(); } catch (e) {}
+                }
+              }
+            });
+            crossLock = false;
+          });
+
+          // Responsive resize observer
+          const ro = new ResizeObserver(() => {
+            if (box.clientWidth > 0 && box.clientHeight > 0) {
+              chart.applyOptions({ width: box.clientWidth, height: box.clientHeight });
+              drawQtOverlay(inst);
+            }
+          });
+          ro.observe(box);
+          inst.ro = ro;
+        });
+
+        // Initial clean zoom (last ~85 candles)
+        const total = allTimes.length;
+        const initRange = { from: Math.max(0, total - 85), to: total + 5 };
+        syncLock = true;
+        syncInsts.forEach(inst => {
+          if (!inst) return;
+          try { inst.chart.timeScale().setVisibleLogicalRange(initRange); } catch (e) {}
+          drawQtOverlay(inst);
+        });
+        syncLock = false;
+
+        // Auto-refresh candles every 12 seconds while open in Sync Mode
+        syncTimer = setInterval(() => {
+          if (st.open && st.feed === 'sync') renderSyncMode(true);
+        }, 12000);
       }
 
       function mountTvChart(boxId, tvSym, interval) {
@@ -7404,21 +7891,36 @@
       }
 
       function renderSmtCharts() {
-        const f = FEEDS[st.feed] || FEEDS.pepper;
+        const f = FEEDS[st.feed] || FEEDS.sync;
         document.getElementById('s90Sub').textContent = f.sub;
         document.querySelectorAll('[data-s90tf]').forEach(b => b.classList.toggle('active', b.dataset.s90tf === st.tf));
         document.querySelectorAll('[data-s90feed]').forEach(b => b.classList.toggle('active', b.dataset.s90feed === st.feed));
         document.querySelectorAll('[data-s90lay]').forEach(b => b.classList.toggle('active', b.dataset.s90lay === st.lay));
+
+        const qtBtn = document.getElementById('s90QtToggle');
+        const refBtn = document.getElementById('s90RefreshSync');
+        if (qtBtn) {
+          qtBtn.style.display = st.feed === 'sync' ? '' : 'none';
+          qtBtn.classList.toggle('active', st.qtLines);
+        }
+        if (refBtn) refBtn.style.display = st.feed === 'sync' ? '' : 'none';
 
         f.syms.forEach((sym, i) => {
           document.getElementById('s90Name' + i).textContent = sym.label;
           const tg = document.getElementById('s90Tag' + i);
           tg.textContent = f.tag;
           tg.className = 's90-pane-tag' + (f.delay ? ' delay' : '');
-          mountTvChart('s90Box' + i, sym.tv, st.tf);
         });
+
         st.loaded = true;
         applyLayout();
+
+        if (st.feed === 'sync') {
+          renderSyncMode(false);
+        } else {
+          destroySyncCharts();
+          f.syms.forEach((sym, i) => mountTvChart('s90Box' + i, sym.tv, st.tf));
+        }
       }
 
       function applyLayout() {
@@ -7433,6 +7935,14 @@
         document.querySelectorAll('[data-s90focus]').forEach(b => {
           const idx = Number(b.dataset.s90focus);
           b.textContent = (st.focusIdx === idx) ? '⤢ ALL 3' : '⛶';
+        });
+        requestAnimationFrame(() => {
+          syncInsts.forEach(inst => {
+            if (inst && inst.box && inst.box.clientWidth > 0) {
+              inst.chart.applyOptions({ width: inst.box.clientWidth, height: inst.box.clientHeight });
+              drawQtOverlay(inst);
+            }
+          });
         });
       }
 
@@ -7480,10 +7990,23 @@
           st.hiddenEls = [];
         }
         st.open = false;
+        setSmtFs(false);
         smtTab.classList.remove('active');
         smtView.classList.remove('open');
         smtView.setAttribute('aria-hidden', 'true');
       }
+
+      const fsBtn = document.getElementById('s90FsBtn');
+      function setSmtFs(on) {
+        smtView.classList.toggle('s90-fs', on);
+        if (fsBtn) {
+          fsBtn.classList.toggle('active', on);
+          fsBtn.textContent = on ? '✕ EXIT FULL' : '⛶ FULLSCREEN';
+        }
+        document.body.style.overflow = on ? 'hidden' : '';
+        requestAnimationFrame(() => applyLayout());
+      }
+      if (fsBtn) fsBtn.onclick = () => setSmtFs(!smtView.classList.contains('s90-fs'));
 
       smtTab.addEventListener('click', smtOpen);
       radarBtn.addEventListener('click', () => smtClose(true));
@@ -7492,9 +8015,16 @@
       [newsTab, calcTab, liveTab, arTab].forEach(tb => {
         if (tb) tb.addEventListener('click', () => smtClose(false));
       });
-      document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && st.open) radarBtn.click();
-      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (smtView.classList.contains('s90-fs')) {
+            e.stopImmediatePropagation();
+            setSmtFs(false);
+          } else if (st.open) {
+            radarBtn.click();
+          }
+        }
+      }, true);
 
       document.querySelectorAll('[data-s90tf]').forEach(b => {
         b.onclick = () => { st.tf = b.dataset.s90tf; saveSt(); renderSmtCharts(); };
@@ -7512,27 +8042,15 @@
           applyLayout();
         };
       });
-
-      // === V9.1 FS START ===
-      const fsBtn = document.getElementById('s90FsBtn');
-      function setSmtFs(on) {
-        smtView.classList.toggle('s90-fs', on);
-        if (fsBtn) {
-          fsBtn.classList.toggle('active', on);
-          fsBtn.textContent = on ? '✕ EXIT FULL' : '⛶ FULLSCREEN';
-        }
-        document.body.style.overflow = on ? 'hidden' : '';
-      }
-      if (fsBtn) {
-        fsBtn.onclick = () => setSmtFs(!smtView.classList.contains('s90-fs'));
-      }
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && smtView.classList.contains('s90-fs')) {
-          e.stopImmediatePropagation();
-          setSmtFs(false);
-        }
-      }, true);
-      // === V9.1 FS END ===
+      document.getElementById('s90QtToggle').onclick = (e) => {
+        st.qtLines = !st.qtLines;
+        e.target.classList.toggle('active', st.qtLines);
+        saveSt();
+        syncInsts.forEach(inst => { if (inst) drawQtOverlay(inst); });
+      };
+      document.getElementById('s90RefreshSync').onclick = () => {
+        if (st.feed === 'sync') renderSyncMode(true);
+      };
     })();
     // === V9.0 SMT END ===
 
