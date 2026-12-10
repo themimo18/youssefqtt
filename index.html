@@ -2854,15 +2854,15 @@
   <div id="v90SmtView" aria-hidden="true">
     <div class="s90-top">
       <div>
-        <h2>SMT <span>MULTI-CHART</span></h2>
-        <div class="s90-sub" id="s90Sub">SYNC MODE · NQ · ES · YM · Pan + Zoom + Crosshair Synced · NY Time (ET)</div>
+        <h2>SMT <span>CFD CHARTS</span></h2>
+        <div class="s90-sub" id="s90Sub">SYNC CFD · NAS100 + US500 + US30 · Scroll &amp; Zoom Linked · Live Pepperstone · NY (ET)</div>
       </div>
       <button id="s90BackRadar" class="pill-btn">← RADAR</button>
     </div>
 
     <div class="s90-bar">
       <div class="s90-grp">
-        <span class="s90-lbl">TF SYNC</span>
+        <span class="s90-lbl">TF</span>
         <button type="button" class="np-fbtn" data-s90tf="1">1m</button>
         <button type="button" class="np-fbtn active" data-s90tf="5">5m</button>
         <button type="button" class="np-fbtn" data-s90tf="15">15m</button>
@@ -2870,52 +2870,47 @@
         <button type="button" class="np-fbtn" data-s90tf="240">4H</button>
       </div>
       <div class="s90-grp">
-        <span class="s90-lbl">FEED</span>
-        <button type="button" class="np-fbtn active" data-s90feed="sync">🔗 SYNC MODE</button>
-        <button type="button" class="np-fbtn" data-s90feed="pepper">⚡ PEPPERSTONE CFD</button>
-        <button type="button" class="np-fbtn" data-s90feed="oanda">OANDA CFD</button>
-        <button type="button" class="np-fbtn" data-s90feed="futures">CME (10m)</button>
+        <span class="s90-lbl">MODE</span>
+        <button type="button" class="np-fbtn active" data-s90mode="sync">🔗 SYNC CFD (3-IN-1)</button>
+        <button type="button" class="np-fbtn" data-s90mode="split">⚡ 3-COL CFD</button>
       </div>
       <div class="s90-grp">
-        <button type="button" class="np-fbtn active" id="s90QtToggle" title="Show 6H & 90m Quarterly Theory lines (Sync Mode)">QT 90M</button>
-        <button type="button" class="np-fbtn" id="s90RefreshSync" title="Refresh Synced Charts">↻</button>
-        <button type="button" class="np-fbtn active" data-s90lay="grid">3-COL</button>
-        <button type="button" class="np-fbtn" data-s90lay="stack">STACK</button>
+        <span class="s90-lbl">CFD</span>
+        <button type="button" class="np-fbtn active" data-s90broker="pepper">PEPPERSTONE</button>
+        <button type="button" class="np-fbtn" data-s90broker="oanda">OANDA</button>
+        <button type="button" class="np-fbtn" id="s90LayBtn" style="display:none;">STACK</button>
         <button type="button" class="np-fbtn" id="s90FsBtn">⛶ FULLSCREEN</button>
       </div>
     </div>
 
-    <div class="s90-grid" id="s90Grid">
+    <div class="s90-grid focus-mode" id="s90Grid">
       <div class="s90-pane" data-s90pane="0">
         <div class="s90-pane-hdr">
           <div class="s90-pane-title">
-            <span id="s90Name0">NQ</span>
-            <span class="s90-pane-tag" id="s90Tag0">SYNCED</span>
-            <span class="s90-ohlc" id="s90Ohlc0"></span>
+            <span id="s90Name0">NAS100 + US500 + US30</span>
+            <span class="s90-pane-tag" id="s90Tag0">SYNC LIVE CFD</span>
           </div>
           <button type="button" class="v8-mini-btn" data-s90focus="0" title="Expand / Restore">⛶</button>
         </div>
         <div class="s90-chart-box" id="s90Box0"></div>
       </div>
 
-      <div class="s90-pane" data-s90pane="1">
+      <div class="s90-pane hidden-pane" data-s90pane="1">
         <div class="s90-pane-hdr">
           <div class="s90-pane-title">
-            <span id="s90Name1">ES</span>
-            <span class="s90-pane-tag" id="s90Tag1">SYNCED</span>
-            <span class="s90-ohlc" id="s90Ohlc1"></span>
+            <span id="s90Name1">US500</span>
+            <span class="s90-pane-tag" id="s90Tag1">LIVE CFD</span>
           </div>
           <button type="button" class="v8-mini-btn" data-s90focus="1" title="Expand / Restore">⛶</button>
         </div>
         <div class="s90-chart-box" id="s90Box1"></div>
       </div>
 
-      <div class="s90-pane" data-s90pane="2">
+      <div class="s90-pane hidden-pane" data-s90pane="2">
         <div class="s90-pane-hdr">
           <div class="s90-pane-title">
-            <span id="s90Name2">YM</span>
-            <span class="s90-pane-tag" id="s90Tag2">SYNCED</span>
-            <span class="s90-ohlc" id="s90Ohlc2"></span>
+            <span id="s90Name2">US30</span>
+            <span class="s90-pane-tag" id="s90Tag2">LIVE CFD</span>
           </div>
           <button type="button" class="v8-mini-btn" data-s90focus="2" title="Expand / Restore">⛶</button>
         </div>
@@ -7376,7 +7371,7 @@
       const smtTab = document.createElement('button');
       smtTab.id = 'btnSmtTab';
       smtTab.type = 'button';
-      smtTab.title = 'SMT Multi-Chart: NQ / ES / YM Synced + Live CFD';
+      smtTab.title = 'SMT Live CFD Charts: NAS100 · US500 · US30';
       smtTab.className = (hmBtn.className || '').replace(/\bactive\b/g, '').trim() + ' v90-smt-tab';
       smtTab.innerHTML = '📊 SMT CHARTS';
       if (calcTab) calcTab.insertAdjacentElement('afterend', smtTab);
@@ -7391,24 +7386,9 @@
       else if (macro && macro.parentNode === host) host.insertBefore(smtView, macro.nextSibling);
       else if (banner && banner.parentNode === host) host.insertBefore(smtView, banner.nextSibling);
 
-      const PROXIES = [{"name": "allorigins-r", "prefix": "https://api.allorigins.win/raw?url=", "wrap": false}, {"name": "cors.lol", "prefix": "https://api.cors.lol/?url=", "wrap": false}, {"name": "killcors", "prefix": "https://proxy.killcors.com/?url=", "wrap": false}, {"name": "allorigins-g", "prefix": "https://api.allorigins.win/get?url=", "wrap": true}, {"name": "codetabs", "prefix": "https://api.codetabs.com/v1/proxy?quest=", "wrap": false}];
-      let bestProxyIdx = 0;
-
-      const FEEDS = {
-        sync: {
-          sub: 'SYNC MODE · NQ · ES · YM Futures · Pan + Zoom + Crosshair Linked · 6H & 90m QT Lines · NY (ET)',
-          tag: 'SYNC LIVE',
-          delay: false,
-          syms: [
-            { label: 'NQ (Nasdaq)',  yf: 'NQ=F', dec: 2 },
-            { label: 'ES (S&P 500)', yf: 'ES=F', dec: 2 },
-            { label: 'YM (Dow 30)',  yf: 'YM=F', dec: 0 }
-          ]
-        },
+      const BROKERS = {
         pepper: {
-          sub: 'NAS100 · US500 · US30 · Live CFD (Pepperstone) · NY Time (ET)',
-          tag: 'LIVE CFD',
-          delay: false,
+          name: 'Pepperstone',
           syms: [
             { label: 'NAS100', tv: 'PEPPERSTONE:NAS100' },
             { label: 'US500',  tv: 'PEPPERSTONE:US500'  },
@@ -7416,495 +7396,30 @@
           ]
         },
         oanda: {
-          sub: 'NAS100 · US500 · US30 · Live CFD (OANDA) · NY Time (ET)',
-          tag: 'LIVE CFD',
-          delay: false,
+          name: 'OANDA',
           syms: [
             { label: 'NAS100', tv: 'OANDA:NAS100USD' },
             { label: 'US500',  tv: 'OANDA:SPX500USD' },
             { label: 'US30',   tv: 'OANDA:US30USD'   }
           ]
-        },
-        futures: {
-          sub: 'NQ1! · ES1! · YM1! · CME Continuous Futures (10m Delayed) · NY Time (ET)',
-          tag: '10M DELAY',
-          delay: true,
-          syms: [
-            { label: 'NQ1! (CME)',  tv: 'CME_MINI:NQ1!'  },
-            { label: 'ES1! (CME)',  tv: 'CME_MINI:ES1!'  },
-            { label: 'YM1! (CBOT)', tv: 'CBOT_MINI:YM1!' }
-          ]
         }
       };
 
-      const SMT_KEY = 'youssefqtt_smt_v92';
-      let st = { open: false, loaded: false, tf: '5', feed: 'sync', lay: 'grid', qtLines: true, focusIdx: -1, hiddenEls: [] };
+      const SMT_KEY = 'youssefqtt_smt_v95';
+      let st = { open: false, loaded: false, tf: '5', mode: 'sync', broker: 'pepper', stack: false, focusIdx: -1, hiddenEls: [] };
       try {
         const s = JSON.parse(localStorage.getItem(SMT_KEY) || '{}');
         if (s.tf) st.tf = s.tf;
-        if (s.feed && FEEDS[s.feed]) st.feed = s.feed;
-        if (s.lay) st.lay = s.lay;
-        if (typeof s.qtLines === 'boolean') st.qtLines = s.qtLines;
+        if (s.mode === 'sync' || s.mode === 'split') st.mode = s.mode;
+        if (s.broker && BROKERS[s.broker]) st.broker = s.broker;
+        if (typeof s.stack === 'boolean') st.stack = s.stack;
       } catch (e) {}
 
       function saveSt() {
-        localStorage.setItem(SMT_KEY, JSON.stringify({ tf: st.tf, feed: st.feed, lay: st.lay, qtLines: st.qtLines }));
+        localStorage.setItem(SMT_KEY, JSON.stringify({ tf: st.tf, mode: st.mode, broker: st.broker, stack: st.stack }));
       }
 
-      let lwcPromise = null;
-      function loadLwcLib() {
-        if (window.LightweightCharts) return Promise.resolve(window.LightweightCharts);
-        if (lwcPromise) return lwcPromise;
-        const urls = [
-          'https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js',
-          'https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js'
-        ];
-        lwcPromise = new Promise((resolve, reject) => {
-          let i = 0;
-          function tryNext() {
-            if (i >= urls.length) { lwcPromise = null; return reject(new Error('LWC CDN failed')); }
-            const sc = document.createElement('script');
-            sc.src = urls[i++];
-            sc.onload = () => window.LightweightCharts ? resolve(window.LightweightCharts) : tryNext();
-            sc.onerror = tryNext;
-            document.head.appendChild(sc);
-          }
-          tryNext();
-        });
-        return lwcPromise;
-      }
-
-      const nyFmt = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York',
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-      });
-      const nyOffCache = new Map();
-      function utcSecToNyWall(utcSec) {
-        const bucket = Math.floor(utcSec / 21600);
-        let off = nyOffCache.get(bucket);
-        if (off === undefined) {
-          const pts = Object.fromEntries(nyFmt.formatToParts(new Date(utcSec * 1000)).map(x => [x.type, x.value]));
-          const hh = pts.hour === '24' ? 0 : Number(pts.hour);
-          const wallMs = Date.UTC(Number(pts.year), Number(pts.month) - 1, Number(pts.day), hh, Number(pts.minute), Number(pts.second));
-          off = Math.round(wallMs / 1000) - utcSec;
-          nyOffCache.set(bucket, off);
-        }
-        return utcSec + off;
-      }
-
-      function cleanSortBars(bars) {
-        const mp = new Map();
-        for (const b of bars) {
-          if (b && b.time != null && b.open != null && b.high != null && b.low != null && b.close != null) {
-            mp.set(b.time, b);
-          }
-        }
-        return Array.from(mp.values()).sort((a, b) => a.time - b.time);
-      }
-
-      function tfToYahoo(tf) {
-        if (tf === '1')   return { iv: '1m',  rng: '1d',  agg4h: false };
-        if (tf === '5')   return { iv: '5m',  rng: '5d',  agg4h: false };
-        if (tf === '15')  return { iv: '15m', rng: '1mo', agg4h: false };
-        if (tf === '60')  return { iv: '60m', rng: '2mo', agg4h: false };
-        return { iv: '60m', rng: '3mo', agg4h: true };
-      }
-
-      async function fetchWithTimeout(url, ms) {
-        const ac = new AbortController();
-        const tid = setTimeout(() => ac.abort(), ms);
-        try {
-          const r = await fetch(url, { signal: ac.signal });
-          clearTimeout(tid);
-          return r;
-        } catch (e) {
-          clearTimeout(tid);
-          throw e;
-        }
-      }
-
-      async function fetchYahooBars(yfSym, tf, slotIdx) {
-        const cfg = tfToYahoo(tf);
-        const order = [];
-        for (let k = 0; k < PROXIES.length; k++) {
-          order.push((bestProxyIdx + k) % PROXIES.length);
-        }
-        for (const pIdx of order) {
-          const pr = PROXIES[pIdx];
-          const yHost = ((slotIdx + pIdx) % 2 === 0) ? 'query2.finance.yahoo.com' : 'query1.finance.yahoo.com';
-          const target = 'https://' + yHost + '/v8/finance/chart/' + encodeURIComponent(yfSym) + '?interval=' + cfg.iv + '&range=' + cfg.rng + '&includePrePost=true';
-          try {
-            const r = await fetchWithTimeout(pr.prefix + encodeURIComponent(target), 11000);
-            if (!r.ok) continue;
-            let j = await r.json();
-            if (pr.wrap && j && j.contents) j = JSON.parse(j.contents);
-            const res = j && j.chart && j.chart.result && j.chart.result[0];
-            if (!res || !Array.isArray(res.timestamp)) continue;
-            const ts = res.timestamp;
-            const q = res.indicators && res.indicators.quote && res.indicators.quote[0];
-            if (!q) continue;
-            const bars = [];
-            for (let i = 0; i < ts.length; i++) {
-              const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i];
-              if (o == null || h == null || l == null || c == null) continue;
-              bars.push({ time: utcSecToNyWall(ts[i]), open: o, high: h, low: l, close: c });
-            }
-            const clean = cleanSortBars(bars);
-            if (!clean.length) continue;
-            bestProxyIdx = pIdx;
-            if (!cfg.agg4h) return clean;
-            const agg = [];
-            let cur = null, curB = -1;
-            for (const b of clean) {
-              const bk = Math.floor(b.time / 14400);
-              if (bk !== curB) {
-                if (cur) agg.push(cur);
-                curB = bk;
-                cur = { time: bk * 14400, open: b.open, high: b.high, low: b.low, close: b.close };
-              } else {
-                cur.high = Math.max(cur.high, b.high);
-                cur.low  = Math.min(cur.low, b.low);
-                cur.close = b.close;
-              }
-            }
-            if (cur) agg.push(cur);
-            return agg;
-          } catch (e) {}
-        }
-        return [];
-      }
-
-      let syncInsts = [null, null, null];
-      let syncTimer = null;
-      let syncLock = false;
-      let crossLock = false;
-      let syncReqId = 0;
-
-      function destroySyncCharts() {
-        if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
-        syncInsts.forEach((inst, i) => {
-          if (inst) {
-            if (inst.ro) try { inst.ro.disconnect(); } catch (e) {}
-            if (inst.chart) try { inst.chart.remove(); } catch (e) {}
-          }
-          syncInsts[i] = null;
-          const oh = document.getElementById('s90Ohlc' + i);
-          if (oh) oh.innerHTML = '';
-        });
-      }
-
-      function updateOhlcHud(idx, bar, dec) {
-        const el = document.getElementById('s90Ohlc' + idx);
-        if (!el || !bar || bar.close == null) return;
-        const up = bar.close >= bar.open;
-        const d = dec != null ? dec : (FEEDS.sync.syms[idx].dec || 2);
-        el.innerHTML = 'O<b>' + bar.open.toFixed(d) + '</b> H<b>' + bar.high.toFixed(d) + '</b> L<b>' + bar.low.toFixed(d) + '</b> C<b class="' + (up ? 'up' : 'dn') + '">' + bar.close.toFixed(d) + '</b>';
-      }
-
-      function buildQtMarkers(times) {
-        const lines = [];
-        let prev6h = -1, prev90 = -1;
-        const labels6h = { 0: 'LDN 00:00', 1: 'NY AM 06:00', 2: 'NY PM 12:00', 3: 'ASIA 18:00' };
-        for (let i = 0; i < times.length; i++) {
-          const t = times[i];
-          const b6 = Math.floor(t / 21600);
-          const b9 = Math.floor(t / 5400);
-          if (i > 0) {
-            if (b6 !== prev6h) {
-              const qIdx = ((b6 % 4) + 4) % 4;
-              lines.push({ time: t, major: true, label: labels6h[qIdx] || '6H' });
-            } else if (b9 !== prev90) {
-              lines.push({ time: t, major: false, label: '90m' });
-            }
-          }
-          prev6h = b6;
-          prev90 = b9;
-        }
-        return lines;
-      }
-
-      function drawQtOverlay(inst) {
-        if (!inst || !inst.cv || !inst.chart) return;
-        const cv = inst.cv;
-        const w = inst.box.clientWidth || 0;
-        const h = inst.box.clientHeight || 0;
-        if (!w || !h) return;
-        const dpr = window.devicePixelRatio || 1;
-        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-          cv.width = Math.round(w * dpr);
-          cv.height = Math.round(h * dpr);
-          cv.style.width = w + 'px';
-          cv.style.height = h + 'px';
-        }
-        const ctx = cv.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
-        if (!st.qtLines || !inst.qtMarks || !inst.qtMarks.length) return;
-
-        const ts = inst.chart.timeScale();
-        const plotW = ts.width ? ts.width() : (w - 64);
-        const plotH = Math.max(0, h - 26);
-        const showMinor = Number(st.tf) <= 15;
-        let lastLblX = -999;
-
-        for (const m of inst.qtMarks) {
-          if (!m.major && !showMinor) continue;
-          const x = ts.timeToCoordinate(m.time);
-          if (x === null || x < 2 || x > plotW - 2) continue;
-          ctx.save();
-          ctx.beginPath();
-          if (m.major) {
-            ctx.strokeStyle = 'rgba(0, 255, 157, 0.34)';
-            ctx.lineWidth = 1;
-            ctx.setLineDash([4, 3]);
-          } else {
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-            ctx.lineWidth = 1;
-            ctx.setLineDash([2, 4]);
-          }
-          ctx.moveTo(Math.round(x) + 0.5, 0);
-          ctx.lineTo(Math.round(x) + 0.5, plotH);
-          ctx.stroke();
-
-          if (m.major && x - lastLblX > 58) {
-            ctx.setLineDash([]);
-            ctx.font = '700 9.5px "JetBrains Mono", monospace';
-            const tw = ctx.measureText(m.label).width + 8;
-            ctx.fillStyle = 'rgba(0, 255, 157, 0.16)';
-            ctx.fillRect(x + 3, 6, tw, 15);
-            ctx.fillStyle = '#00ff9d';
-            ctx.fillText(m.label, x + 7, 17);
-            lastLblX = x;
-          }
-          ctx.restore();
-        }
-      }
-
-      async function renderSyncMode(isRefresh) {
-        const reqId = ++syncReqId;
-        const f = FEEDS.sync;
-        const sleep = ms => new Promise(r => setTimeout(r, ms));
-        if (!isRefresh) {
-          destroySyncCharts();
-          f.syms.forEach((sym, i) => {
-            const box = document.getElementById('s90Box' + i);
-            if (box) box.innerHTML = '<div class="s90-loading">Loading ' + sym.label + ' (' + st.tf + 'm)...</div>';
-          });
-        }
-
-        let LWC;
-        try {
-          LWC = await loadLwcLib();
-        } catch (e) {
-          if (reqId !== syncReqId) return;
-          f.syms.forEach((_, i) => {
-            const box = document.getElementById('s90Box' + i);
-            if (box) box.innerHTML = '<div class="s90-loading" style="color:#fca5a5;">Chart library failed to load. Switch to Pepperstone CFD.</div>';
-          });
-          return;
-        }
-
-        // Staggered fetch to prevent free CORS proxy 429 bursts
-        const rawSets = [[], [], []];
-        for (let i = 0; i < f.syms.length; i++) {
-          if (reqId !== syncReqId || st.feed !== 'sync') return;
-          rawSets[i] = await fetchYahooBars(f.syms[i].yf, st.tf, i);
-          if (i + 1 < f.syms.length) await sleep(350);
-        }
-        // Single retry for any symbol that missed
-        for (let i = 0; i < f.syms.length; i++) {
-          if (!rawSets[i].length) {
-            if (reqId !== syncReqId || st.feed !== 'sync') return;
-            await sleep(500);
-            rawSets[i] = await fetchYahooBars(f.syms[i].yf, st.tf, i + 1);
-          }
-        }
-        if (reqId !== syncReqId || st.feed !== 'sync') return;
-
-        const tSet = new Set();
-        rawSets.forEach(arr => arr.forEach(b => tSet.add(b.time)));
-        const allTimes = Array.from(tSet).sort((a, b) => a - b);
-
-        if (!allTimes.length) {
-          if (!isRefresh) {
-            f.syms.forEach((_, i) => {
-              const box = document.getElementById('s90Box' + i);
-              if (box) box.innerHTML = '<div class="s90-loading" style="color:#fca5a5;">Feed busy — click ↻ or switch to Pepperstone CFD</div>';
-            });
-          }
-          return;
-        }
-
-        const qtMarks = buildQtMarkers(allTimes);
-
-        const alignedSets = rawSets.map((bars) => {
-          const mp = new Map();
-          bars.forEach(b => mp.set(b.time, b));
-          const aligned = allTimes.map(t => mp.get(t) || { time: t });
-          const lastBar = bars.length ? bars[bars.length - 1] : null;
-          return { aligned, mp, lastBar, hasData: bars.length > 0 };
-        });
-
-        if (isRefresh && syncInsts[0] && syncInsts[1] && syncInsts[2]) {
-          const savedRange = syncInsts[0].chart.timeScale().getVisibleLogicalRange();
-          const prevLen = syncInsts[0].len || allTimes.length;
-          const delta = allTimes.length - prevLen;
-          syncLock = true;
-          syncInsts.forEach((inst, i) => {
-            const ds = alignedSets[i];
-            if (!ds.hasData) return;
-            inst.barMap = ds.mp;
-            inst.lastBar = ds.lastBar;
-            inst.qtMarks = qtMarks;
-            inst.len = allTimes.length;
-            inst.series.setData(ds.aligned);
-            if (savedRange) {
-              const atEdge = savedRange.to >= prevLen - 2;
-              try {
-                inst.chart.timeScale().setVisibleLogicalRange({
-                  from: savedRange.from + (atEdge ? delta : 0),
-                  to: savedRange.to + (atEdge ? delta : 0)
-                });
-              } catch (e) {}
-            }
-            if (ds.lastBar) updateOhlcHud(i, ds.lastBar, f.syms[i].dec);
-            drawQtOverlay(inst);
-          });
-          syncLock = false;
-          return;
-        }
-
-        destroySyncCharts();
-
-        f.syms.forEach((sym, i) => {
-          const box = document.getElementById('s90Box' + i);
-          if (!box) return;
-          const ds = alignedSets[i];
-          if (!ds.hasData) {
-            box.innerHTML = '<div class="s90-loading" style="color:#fcd34d;">' + sym.label + ' busy — click ↻ to retry</div>';
-            return;
-          }
-          box.innerHTML = '<div class="s90-lwc-host"></div><canvas class="s90-qt-cv"></canvas>';
-          const hostEl = box.querySelector('.s90-lwc-host');
-          const cv = box.querySelector('.s90-qt-cv');
-
-          const chart = LWC.createChart(hostEl, {
-            width: box.clientWidth || 420,
-            height: box.clientHeight || 580,
-            layout: {
-              background: { type: 'solid', color: '#0e1015' },
-              textColor: '#94a3b8',
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: 11
-            },
-            grid: {
-              vertLines: { color: 'rgba(255, 255, 255, 0.04)' },
-              horzLines: { color: 'rgba(255, 255, 255, 0.04)' }
-            },
-            crosshair: {
-              mode: LWC.CrosshairMode.Normal,
-              vertLine: { color: 'rgba(0, 255, 157, 0.6)', width: 1, style: 2, labelBackgroundColor: '#1e293b' },
-              horzLine: { color: 'rgba(148, 163, 184, 0.4)', width: 1, style: 2, labelBackgroundColor: '#1e293b' }
-            },
-            rightPriceScale: {
-              borderColor: 'rgba(255, 255, 255, 0.08)',
-              scaleMargins: { top: 0.08, bottom: 0.08 }
-            },
-            timeScale: {
-              borderColor: 'rgba(255, 255, 255, 0.08)',
-              timeVisible: true,
-              secondsVisible: false,
-              rightOffset: 6
-            }
-          });
-
-          const series = chart.addCandlestickSeries({
-            upColor: '#00ff9d',
-            downColor: '#ef4444',
-            borderUpColor: '#00ff9d',
-            borderDownColor: '#ef4444',
-            wickUpColor: '#00ff9d',
-            wickDownColor: '#ef4444',
-            priceFormat: { type: 'price', precision: sym.dec, minMove: sym.dec === 0 ? 1 : 0.25 }
-          });
-
-          series.setData(ds.aligned);
-          if (ds.lastBar) updateOhlcHud(i, ds.lastBar, sym.dec);
-
-          const inst = {
-            box, cv, chart, series,
-            barMap: ds.mp,
-            lastBar: ds.lastBar,
-            qtMarks,
-            len: allTimes.length,
-            ro: null
-          };
-          syncInsts[i] = inst;
-
-          chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
-            if (!range || syncLock) return;
-            syncLock = true;
-            syncInsts.forEach((other, j) => {
-              if (j !== i && other && other.chart) {
-                try { other.chart.timeScale().setVisibleLogicalRange(range); } catch (e) {}
-              }
-            });
-            syncInsts.forEach(other => { if (other) drawQtOverlay(other); });
-            syncLock = false;
-          });
-
-          chart.subscribeCrosshairMove((param) => {
-            if (crossLock) return;
-            crossLock = true;
-            const t = param && param.time;
-            syncInsts.forEach((other, j) => {
-              if (!other || !other.chart) return;
-              const d = f.syms[j].dec;
-              if (t !== undefined && t !== null) {
-                const bar = other.barMap.get(t);
-                if (bar) {
-                  updateOhlcHud(j, bar, d);
-                  if (j !== i) {
-                    try { other.chart.setCrosshairPosition(bar.close, t, other.series); } catch (e) {}
-                  }
-                }
-              } else {
-                if (other.lastBar) updateOhlcHud(j, other.lastBar, d);
-                if (j !== i) {
-                  try { other.chart.clearCrosshairPosition(); } catch (e) {}
-                }
-              }
-            });
-            crossLock = false;
-          });
-
-          const ro = new ResizeObserver(() => {
-            if (box.clientWidth > 0 && box.clientHeight > 0) {
-              chart.applyOptions({ width: box.clientWidth, height: box.clientHeight });
-              drawQtOverlay(inst);
-            }
-          });
-          ro.observe(box);
-          inst.ro = ro;
-        });
-
-        const total = allTimes.length;
-        const initRange = { from: Math.max(0, total - 85), to: total + 5 };
-        syncLock = true;
-        syncInsts.forEach(inst => {
-          if (!inst) return;
-          try { inst.chart.timeScale().setVisibleLogicalRange(initRange); } catch (e) {}
-          drawQtOverlay(inst);
-        });
-        syncLock = false;
-
-        syncTimer = setInterval(() => {
-          if (st.open && st.feed === 'sync') renderSyncMode(true);
-        }, 15000);
-      }
-
-      function mountTvChart(boxId, tvSym, interval) {
+      function mountTvChart(boxId, tvSym, interval, compareList, showSideTools) {
         const box = document.getElementById(boxId);
         if (!box) return;
         box.innerHTML = '';
@@ -7912,11 +7427,7 @@
         wrap.className = 'tradingview-widget-container';
         const inner = document.createElement('div');
         inner.className = 'tradingview-widget-container__widget';
-        const sc = document.createElement('script');
-        sc.type = 'text/javascript';
-        sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-        sc.async = true;
-        sc.text = JSON.stringify({
+        const cfg = {
           autosize: true,
           symbol: tvSym,
           interval: interval,
@@ -7927,72 +7438,82 @@
           backgroundColor: 'rgba(14, 16, 21, 1)',
           gridColor: 'rgba(255, 255, 255, 0.04)',
           hide_top_toolbar: false,
-          hide_side_toolbar: true,
+          hide_side_toolbar: !showSideTools,
           hide_legend: false,
           allow_symbol_change: true,
           save_image: false,
           calendar: false,
           support_host: 'https://www.tradingview.com'
-        });
+        };
+        if (compareList && compareList.length) {
+          cfg.compareSymbols = compareList.map(sym => ({ symbol: sym, position: 'SameScale' }));
+        }
+        const sc = document.createElement('script');
+        sc.type = 'text/javascript';
+        sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+        sc.async = true;
+        sc.text = JSON.stringify(cfg);
         wrap.appendChild(inner);
         wrap.appendChild(sc);
         box.appendChild(wrap);
       }
 
-      function renderSmtCharts() {
-        const f = FEEDS[st.feed] || FEEDS.sync;
-        document.getElementById('s90Sub').textContent = f.sub;
-        document.querySelectorAll('[data-s90tf]').forEach(b => b.classList.toggle('active', b.dataset.s90tf === st.tf));
-        document.querySelectorAll('[data-s90feed]').forEach(b => b.classList.toggle('active', b.dataset.s90feed === st.feed));
-        document.querySelectorAll('[data-s90lay]').forEach(b => b.classList.toggle('active', b.dataset.s90lay === st.lay));
+      function applyLayout() {
+        const grid = document.getElementById('s90Grid');
+        const layBtn = document.getElementById('s90LayBtn');
+        const isSync = st.mode === 'sync';
+        const isFocus = isSync || st.focusIdx >= 0;
 
-        const qtBtn = document.getElementById('s90QtToggle');
-        const refBtn = document.getElementById('s90RefreshSync');
-        if (qtBtn) {
-          qtBtn.style.display = st.feed === 'sync' ? '' : 'none';
-          qtBtn.classList.toggle('active', st.qtLines);
+        grid.classList.toggle('focus-mode', isFocus);
+        grid.classList.toggle('stack', !isSync && st.stack && st.focusIdx < 0);
+
+        if (layBtn) {
+          layBtn.style.display = isSync ? 'none' : '';
+          layBtn.classList.toggle('active', st.stack);
+          layBtn.textContent = st.stack ? '3-COL' : 'STACK';
         }
-        if (refBtn) refBtn.style.display = st.feed === 'sync' ? '' : 'none';
 
-        f.syms.forEach((sym, i) => {
-          document.getElementById('s90Name' + i).textContent = sym.label;
-          const tg = document.getElementById('s90Tag' + i);
-          tg.textContent = f.tag;
-          tg.className = 's90-pane-tag' + (f.delay ? ' delay' : '');
+        document.querySelectorAll('[data-s90pane]').forEach(pane => {
+          const idx = Number(pane.dataset.s90pane);
+          if (isSync) pane.classList.toggle('hidden-pane', idx !== 0);
+          else pane.classList.toggle('hidden-pane', st.focusIdx >= 0 && idx !== st.focusIdx);
         });
+
+        document.querySelectorAll('[data-s90focus]').forEach(btn => {
+          const idx = Number(btn.dataset.s90focus);
+          btn.style.display = isSync ? 'none' : '';
+          btn.textContent = (st.focusIdx === idx) ? '⤢ ALL 3' : '⛶';
+        });
+      }
+
+      function renderSmtCharts() {
+        const br = BROKERS[st.broker] || BROKERS.pepper;
+        const isSync = st.mode === 'sync';
+
+        document.querySelectorAll('[data-s90tf]').forEach(b => b.classList.toggle('active', b.dataset.s90tf === st.tf));
+        document.querySelectorAll('[data-s90mode]').forEach(b => b.classList.toggle('active', b.dataset.s90mode === st.mode));
+        document.querySelectorAll('[data-s90broker]').forEach(b => b.classList.toggle('active', b.dataset.s90broker === st.broker));
+
+        document.getElementById('s90Sub').textContent = isSync
+          ? ('SYNC CFD · NAS100 + US500 + US30 · Scroll & Zoom 100% Linked · Live ' + br.name + ' · NY (ET)')
+          : ('3-COL CFD · NAS100 | US500 | US30 · Live ' + br.name + ' · NY (ET)');
 
         st.loaded = true;
         applyLayout();
 
-        if (st.feed === 'sync') {
-          renderSyncMode(false);
+        if (isSync) {
+          document.getElementById('s90Name0').textContent = 'NAS100 + US500 + US30';
+          document.getElementById('s90Tag0').textContent  = 'SYNC LIVE CFD';
+          document.getElementById('s90Box1').innerHTML = '';
+          document.getElementById('s90Box2').innerHTML = '';
+          mountTvChart('s90Box0', br.syms[0].tv, st.tf, [br.syms[1].tv, br.syms[2].tv], true);
         } else {
-          destroySyncCharts();
-          f.syms.forEach((sym, i) => mountTvChart('s90Box' + i, sym.tv, st.tf));
-        }
-      }
-
-      function applyLayout() {
-        const grid = document.getElementById('s90Grid');
-        const isFocus = st.focusIdx >= 0;
-        grid.classList.toggle('stack', st.lay === 'stack' && !isFocus);
-        grid.classList.toggle('focus-mode', isFocus);
-        document.querySelectorAll('[data-s90pane]').forEach(p => {
-          const idx = Number(p.dataset.s90pane);
-          p.classList.toggle('hidden-pane', isFocus && idx !== st.focusIdx);
-        });
-        document.querySelectorAll('[data-s90focus]').forEach(b => {
-          const idx = Number(b.dataset.s90focus);
-          b.textContent = (st.focusIdx === idx) ? '⤢ ALL 3' : '⛶';
-        });
-        requestAnimationFrame(() => {
-          syncInsts.forEach(inst => {
-            if (inst && inst.box && inst.box.clientWidth > 0) {
-              inst.chart.applyOptions({ width: inst.box.clientWidth, height: inst.box.clientHeight });
-              drawQtOverlay(inst);
-            }
+          br.syms.forEach((sym, i) => {
+            document.getElementById('s90Name' + i).textContent = sym.label;
+            document.getElementById('s90Tag' + i).textContent  = 'LIVE CFD';
+            mountTvChart('s90Box' + i, sym.tv, st.tf, null, false);
           });
-        });
+        }
       }
 
       function closeOtherTabs() {
@@ -8033,6 +7554,16 @@
         else applyLayout();
       }
 
+      const fsBtn = document.getElementById('s90FsBtn');
+      function setSmtFs(on) {
+        smtView.classList.toggle('s90-fs', on);
+        if (fsBtn) {
+          fsBtn.classList.toggle('active', on);
+          fsBtn.textContent = on ? '✕ EXIT FULL' : '⛶ FULLSCREEN';
+        }
+        document.body.style.overflow = on ? 'hidden' : '';
+      }
+
       function smtClose(restoreMain) {
         if (restoreMain && st.hiddenEls.length) {
           st.hiddenEls.forEach(el => { el.style.display = el.dataset.v90PrevDisp || ''; });
@@ -8045,18 +7576,7 @@
         smtView.setAttribute('aria-hidden', 'true');
       }
 
-      const fsBtn = document.getElementById('s90FsBtn');
-      function setSmtFs(on) {
-        smtView.classList.toggle('s90-fs', on);
-        if (fsBtn) {
-          fsBtn.classList.toggle('active', on);
-          fsBtn.textContent = on ? '✕ EXIT FULL' : '⛶ FULLSCREEN';
-        }
-        document.body.style.overflow = on ? 'hidden' : '';
-        requestAnimationFrame(() => applyLayout());
-      }
       if (fsBtn) fsBtn.onclick = () => setSmtFs(!smtView.classList.contains('s90-fs'));
-
       smtTab.addEventListener('click', smtOpen);
       radarBtn.addEventListener('click', () => smtClose(true));
       hmBtn.addEventListener('click', () => smtClose(true));
@@ -8078,12 +7598,18 @@
       document.querySelectorAll('[data-s90tf]').forEach(b => {
         b.onclick = () => { st.tf = b.dataset.s90tf; saveSt(); renderSmtCharts(); };
       });
-      document.querySelectorAll('[data-s90feed]').forEach(b => {
-        b.onclick = () => { st.feed = b.dataset.s90feed; saveSt(); renderSmtCharts(); };
+      document.querySelectorAll('[data-s90mode]').forEach(b => {
+        b.onclick = () => { st.mode = b.dataset.s90mode; st.focusIdx = -1; saveSt(); renderSmtCharts(); };
       });
-      document.querySelectorAll('[data-s90lay]').forEach(b => {
-        b.onclick = () => { st.lay = b.dataset.s90lay; st.focusIdx = -1; saveSt(); applyLayout(); };
+      document.querySelectorAll('[data-s90broker]').forEach(b => {
+        b.onclick = () => { st.broker = b.dataset.s90broker; saveSt(); renderSmtCharts(); };
       });
+      document.getElementById('s90LayBtn').onclick = () => {
+        st.stack = !st.stack;
+        st.focusIdx = -1;
+        saveSt();
+        applyLayout();
+      };
       document.querySelectorAll('[data-s90focus]').forEach(b => {
         b.onclick = () => {
           const idx = Number(b.dataset.s90focus);
@@ -8091,15 +7617,6 @@
           applyLayout();
         };
       });
-      document.getElementById('s90QtToggle').onclick = (e) => {
-        st.qtLines = !st.qtLines;
-        e.target.classList.toggle('active', st.qtLines);
-        saveSt();
-        syncInsts.forEach(inst => { if (inst) drawQtOverlay(inst); });
-      };
-      document.getElementById('s90RefreshSync').onclick = () => {
-        if (st.feed === 'sync') renderSyncMode(false);
-      };
     })();
     // === V9.0 SMT END ===
 
