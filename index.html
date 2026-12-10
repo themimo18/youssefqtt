@@ -2304,6 +2304,131 @@
     .c89-matrix tr:last-child td { border-bottom:none; }
     /* === /V8.9 BIG CALCULATOR === */
 
+  
+    /* === V9.0 SMT CHARTS === */
+    #v90SmtView {
+      display: none;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 16px 56px;
+      color: #eceef2;
+    }
+    #v90SmtView.open { display: block; }
+    .s90-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .s90-top h2 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .s90-top h2 span { color: #00ff9d; }
+    .s90-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #8b92a1;
+      margin-top: 2px;
+    }
+    .s90-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      background: #0e1015;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+    }
+    .s90-grp {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .s90-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #64748b;
+      margin-right: 3px;
+      letter-spacing: 0.06em;
+    }
+    .s90-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .s90-grid.stack {
+      grid-template-columns: 1fr;
+    }
+    .s90-grid.focus-mode {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 1020px) {
+      .s90-grid { grid-template-columns: 1fr; }
+    }
+    .s90-pane {
+      background: #0e1015;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .s90-pane.hidden-pane { display: none; }
+    .s90-pane-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #0b0d12;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .s90-pane-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .s90-pane-tag {
+      font-size: 9.5px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(0, 255, 157, 0.14);
+      color: #00ff9d;
+      border: 1px solid rgba(0, 255, 157, 0.35);
+    }
+    .s90-pane-tag.delay {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .s90-chart-box {
+      width: 100%;
+      height: 580px;
+      background: #0e1015;
+    }
+    .s90-grid.stack .s90-chart-box,
+    .s90-grid.focus-mode .s90-chart-box {
+      height: 640px;
+    }
+    .s90-chart-box .tradingview-widget-container,
+    .s90-chart-box .tradingview-widget-container__widget {
+      width: 100%;
+      height: 100%;
+    }
+    /* === /V9.0 SMT CHARTS === */
+
   </style>
 </head>
 <body>
@@ -2711,6 +2836,66 @@
     </div>
   </div>
   <!-- /V8.9 CALC VIEW -->
+  <!-- V9.0 SMT VIEW -->
+  <div id="v90SmtView" aria-hidden="true">
+    <div class="s90-top">
+      <div>
+        <h2>SMT <span>MULTI-CHART</span></h2>
+        <div class="s90-sub" id="s90Sub">NAS100 · US500 · US30 · Live CFD (Pepperstone) · NY Time (ET)</div>
+      </div>
+      <button id="s90BackRadar" class="pill-btn">← RADAR</button>
+    </div>
+
+    <div class="s90-bar">
+      <div class="s90-grp">
+        <span class="s90-lbl">TF SYNC</span>
+        <button type="button" class="np-fbtn active" data-s90tf="1">1m</button>
+        <button type="button" class="np-fbtn" data-s90tf="5">5m</button>
+        <button type="button" class="np-fbtn" data-s90tf="15">15m</button>
+        <button type="button" class="np-fbtn" data-s90tf="60">1H</button>
+        <button type="button" class="np-fbtn" data-s90tf="240">4H</button>
+      </div>
+      <div class="s90-grp">
+        <span class="s90-lbl">FEED</span>
+        <button type="button" class="np-fbtn active" data-s90feed="pepper">⚡ PEPPERSTONE CFD</button>
+        <button type="button" class="np-fbtn" data-s90feed="oanda">OANDA CFD</button>
+        <button type="button" class="np-fbtn" data-s90feed="futures">CME FUTURES (10m)</button>
+      </div>
+      <div class="s90-grp">
+        <span class="s90-lbl">VIEW</span>
+        <button type="button" class="np-fbtn active" data-s90lay="grid">3-COL</button>
+        <button type="button" class="np-fbtn" data-s90lay="stack">STACK</button>
+      </div>
+    </div>
+
+    <div class="s90-grid" id="s90Grid">
+      <div class="s90-pane" data-s90pane="0">
+        <div class="s90-pane-hdr">
+          <div class="s90-pane-title"><span id="s90Name0">NAS100</span><span class="s90-pane-tag" id="s90Tag0">LIVE CFD</span></div>
+          <button type="button" class="v8-mini-btn" data-s90focus="0" title="Expand / Restore">⛶</button>
+        </div>
+        <div class="s90-chart-box" id="s90Box0"></div>
+      </div>
+
+      <div class="s90-pane" data-s90pane="1">
+        <div class="s90-pane-hdr">
+          <div class="s90-pane-title"><span id="s90Name1">US500</span><span class="s90-pane-tag" id="s90Tag1">LIVE CFD</span></div>
+          <button type="button" class="v8-mini-btn" data-s90focus="1" title="Expand / Restore">⛶</button>
+        </div>
+        <div class="s90-chart-box" id="s90Box1"></div>
+      </div>
+
+      <div class="s90-pane" data-s90pane="2">
+        <div class="s90-pane-hdr">
+          <div class="s90-pane-title"><span id="s90Name2">US30</span><span class="s90-pane-tag" id="s90Tag2">LIVE CFD</span></div>
+          <button type="button" class="v8-mini-btn" data-s90focus="2" title="Expand / Restore">⛶</button>
+        </div>
+        <div class="s90-chart-box" id="s90Box2"></div>
+      </div>
+    </div>
+  </div>
+  <!-- /V9.0 SMT VIEW -->
+
 
 
 
@@ -5513,7 +5698,7 @@
         if (!v83NewsOpen) {
           v83HiddenEls = [];
           Array.from(host.children).forEach(el => {
-            if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView') || el === overlay) return;
+            if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView' || el.id === 'v90SmtView') || el === overlay) return;
             if (el.id === 'v8ChecklistOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
@@ -5724,7 +5909,7 @@
         if (!lfState.open) {
           lfState.hiddenEls = [];
           Array.from(host.children).forEach(el => {
-            if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView') || el === liveView || el === newsOverlay) return;
+            if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView' || el.id === 'v90SmtView') || el === liveView || el === newsOverlay) return;
             if (el.id === 'v8ChecklistOverlay' || el.id === 'v85ArFeed' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
@@ -6028,7 +6213,7 @@
         if (!arState.open) {
           arState.hiddenEls = [];
           Array.from(host.children).forEach(el => {
-            if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView') || el === arView || el === newsOverlay || el === liveView) return;
+            if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView' || el.id === 'v90SmtView') || el === arView || el === newsOverlay || el === liveView) return;
             if (el.id === 'v8ChecklistOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
@@ -6923,7 +7108,7 @@
         closeOtherViews();
         if (!calcState.open) {
           Array.from(host.children).forEach(el => {
-            if (el === hdr || el === banner || el === macro || el === calcView || el === newsOverlay || el === liveView || el === arView) return;
+            if (el === hdr || el === banner || el === macro || el === calcView || el === newsOverlay || el === liveView || el === arView || el.id === 'v90SmtView') return;
             if (el.id === 'v8ChecklistOverlay' || el.id === 'v87GameplanOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
@@ -7121,6 +7306,233 @@
       renderCalc();
     })();
     // === V8.9 CALC END ===
+    // === V9.0 SMT START ===
+    (function initV90Smt() {
+      const allBtns     = Array.from(document.querySelectorAll('button'));
+      const radarBtn    = allBtns.find(b => /DAILY\s+RADAR/i.test(b.textContent || ''));
+      const hmBtn       = allBtns.find(b => /WEEKLY\s+HEATMAP/i.test(b.textContent || ''));
+      const newsTab     = document.getElementById('btnNewsPlan');
+      const calcTab     = document.getElementById('btnCalcTab');
+      const liveTab     = document.getElementById('btnLiveFeed');
+      const arTab       = document.getElementById('btnArFeed');
+      const newsOverlay = document.getElementById('newsPlanOverlay');
+      const calcView    = document.getElementById('v89CalcView');
+      const liveView    = document.getElementById('v84LiveFeed');
+      const arView      = document.getElementById('v85ArFeed');
+      const smtView     = document.getElementById('v90SmtView');
+      if (!radarBtn || !hmBtn || !smtView) return;
+
+      const smtTab = document.createElement('button');
+      smtTab.id = 'btnSmtTab';
+      smtTab.type = 'button';
+      smtTab.title = 'SMT Multi-Chart: NAS100 · US500 · US30';
+      smtTab.className = (hmBtn.className || '').replace(/\bactive\b/g, '').trim() + ' v90-smt-tab';
+      smtTab.innerHTML = '📊 SMT CHARTS';
+      if (calcTab) calcTab.insertAdjacentElement('afterend', smtTab);
+      else if (newsTab) newsTab.insertAdjacentElement('afterend', smtTab);
+      else hmBtn.parentElement.appendChild(smtTab);
+
+      const hdr    = document.querySelector('header, .topbar, .nav, .header');
+      const banner = document.getElementById('v8NewsBanner');
+      const macro  = document.getElementById('v87MacroStrip');
+      const host   = (hdr && hdr.parentNode) ? hdr.parentNode : document.body;
+      if (calcView && calcView.parentNode === host) host.insertBefore(smtView, calcView.nextSibling);
+      else if (macro && macro.parentNode === host) host.insertBefore(smtView, macro.nextSibling);
+      else if (banner && banner.parentNode === host) host.insertBefore(smtView, banner.nextSibling);
+
+      const FEEDS = {
+        pepper: {
+          sub: 'NAS100 · US500 · US30 · Live CFD (Pepperstone) · NY Time (ET)',
+          tag: 'LIVE CFD',
+          delay: false,
+          syms: [
+            { label: 'NAS100', tv: 'PEPPERSTONE:NAS100' },
+            { label: 'US500',  tv: 'PEPPERSTONE:US500'  },
+            { label: 'US30',   tv: 'PEPPERSTONE:US30'   }
+          ]
+        },
+        oanda: {
+          sub: 'NAS100 · US500 · US30 · Live CFD (OANDA) · NY Time (ET)',
+          tag: 'LIVE CFD',
+          delay: false,
+          syms: [
+            { label: 'NAS100', tv: 'OANDA:NAS100USD' },
+            { label: 'US500',  tv: 'OANDA:SPX500USD' },
+            { label: 'US30',   tv: 'OANDA:US30USD'   }
+          ]
+        },
+        futures: {
+          sub: 'NQ1! · ES1! · YM1! · CME Continuous Futures (10m Delayed) · NY Time (ET)',
+          tag: '10M DELAY',
+          delay: true,
+          syms: [
+            { label: 'NQ1! (CME)',  tv: 'CME_MINI:NQ1!'  },
+            { label: 'ES1! (CME)',  tv: 'CME_MINI:ES1!'  },
+            { label: 'YM1! (CBOT)', tv: 'CBOT_MINI:YM1!' }
+          ]
+        }
+      };
+
+      const SMT_KEY = 'youssefqtt_smt_v90';
+      let st = { open: false, loaded: false, tf: '1', feed: 'pepper', lay: 'grid', focusIdx: -1, hiddenEls: [] };
+      try {
+        const s = JSON.parse(localStorage.getItem(SMT_KEY) || '{}');
+        if (s.tf) st.tf = s.tf;
+        if (s.feed && FEEDS[s.feed]) st.feed = s.feed;
+        if (s.lay) st.lay = s.lay;
+      } catch (e) {}
+
+      function saveSt() {
+        localStorage.setItem(SMT_KEY, JSON.stringify({ tf: st.tf, feed: st.feed, lay: st.lay }));
+      }
+
+      function mountTvChart(boxId, tvSym, interval) {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        box.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'tradingview-widget-container';
+        const inner = document.createElement('div');
+        inner.className = 'tradingview-widget-container__widget';
+        const sc = document.createElement('script');
+        sc.type = 'text/javascript';
+        sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+        sc.async = true;
+        sc.text = JSON.stringify({
+          autosize: true,
+          symbol: tvSym,
+          interval: interval,
+          timezone: 'America/New_York',
+          theme: 'dark',
+          style: '1',
+          locale: 'en',
+          backgroundColor: 'rgba(14, 16, 21, 1)',
+          gridColor: 'rgba(255, 255, 255, 0.04)',
+          hide_top_toolbar: false,
+          hide_side_toolbar: true,
+          hide_legend: false,
+          allow_symbol_change: true,
+          save_image: false,
+          calendar: false,
+          support_host: 'https://www.tradingview.com'
+        });
+        wrap.appendChild(inner);
+        wrap.appendChild(sc);
+        box.appendChild(wrap);
+      }
+
+      function renderSmtCharts() {
+        const f = FEEDS[st.feed] || FEEDS.pepper;
+        document.getElementById('s90Sub').textContent = f.sub;
+        document.querySelectorAll('[data-s90tf]').forEach(b => b.classList.toggle('active', b.dataset.s90tf === st.tf));
+        document.querySelectorAll('[data-s90feed]').forEach(b => b.classList.toggle('active', b.dataset.s90feed === st.feed));
+        document.querySelectorAll('[data-s90lay]').forEach(b => b.classList.toggle('active', b.dataset.s90lay === st.lay));
+
+        f.syms.forEach((sym, i) => {
+          document.getElementById('s90Name' + i).textContent = sym.label;
+          const tg = document.getElementById('s90Tag' + i);
+          tg.textContent = f.tag;
+          tg.className = 's90-pane-tag' + (f.delay ? ' delay' : '');
+          mountTvChart('s90Box' + i, sym.tv, st.tf);
+        });
+        st.loaded = true;
+        applyLayout();
+      }
+
+      function applyLayout() {
+        const grid = document.getElementById('s90Grid');
+        const isFocus = st.focusIdx >= 0;
+        grid.classList.toggle('stack', st.lay === 'stack' && !isFocus);
+        grid.classList.toggle('focus-mode', isFocus);
+        document.querySelectorAll('[data-s90pane]').forEach(p => {
+          const idx = Number(p.dataset.s90pane);
+          p.classList.toggle('hidden-pane', isFocus && idx !== st.focusIdx);
+        });
+        document.querySelectorAll('[data-s90focus]').forEach(b => {
+          const idx = Number(b.dataset.s90focus);
+          b.textContent = (st.focusIdx === idx) ? '⤢ ALL 3' : '⛶';
+        });
+      }
+
+      function closeOtherTabs() {
+        [[newsOverlay, newsTab], [calcView, calcTab], [liveView, liveTab], [arView, arTab]].forEach(pair => {
+          const vw = pair[0], tb = pair[1];
+          if (vw && vw.classList.contains('open')) {
+            vw.classList.remove('open');
+            vw.setAttribute('aria-hidden', 'true');
+          }
+          if (tb) tb.classList.remove('active');
+        });
+      }
+
+      function smtOpen() {
+        closeOtherTabs();
+        if (!st.open) {
+          Array.from(host.children).forEach(el => {
+            if (el === hdr || el === banner || el === macro || el === smtView || el === newsOverlay || el === calcView || el === liveView || el === arView) return;
+            if (el.id === 'v8ChecklistOverlay' || el.id === 'v87GameplanOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
+            if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
+            if (getComputedStyle(el).position === 'fixed') return;
+            if (el.style.display !== 'none') {
+              if (!st.hiddenEls.includes(el)) {
+                el.dataset.v90PrevDisp = el.style.display;
+                st.hiddenEls.push(el);
+              }
+              el.style.display = 'none';
+            }
+          });
+          st.open = true;
+        }
+        radarBtn.classList.remove('active');
+        hmBtn.classList.remove('active');
+        smtTab.classList.add('active');
+        smtView.classList.add('open');
+        smtView.setAttribute('aria-hidden', 'false');
+        if (!st.loaded) renderSmtCharts();
+        else applyLayout();
+      }
+
+      function smtClose(restoreMain) {
+        if (restoreMain && st.hiddenEls.length) {
+          st.hiddenEls.forEach(el => { el.style.display = el.dataset.v90PrevDisp || ''; });
+          st.hiddenEls = [];
+        }
+        st.open = false;
+        smtTab.classList.remove('active');
+        smtView.classList.remove('open');
+        smtView.setAttribute('aria-hidden', 'true');
+      }
+
+      smtTab.addEventListener('click', smtOpen);
+      radarBtn.addEventListener('click', () => smtClose(true));
+      hmBtn.addEventListener('click', () => smtClose(true));
+      document.getElementById('s90BackRadar').addEventListener('click', () => radarBtn.click());
+      [newsTab, calcTab, liveTab, arTab].forEach(tb => {
+        if (tb) tb.addEventListener('click', () => smtClose(false));
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && st.open) radarBtn.click();
+      });
+
+      document.querySelectorAll('[data-s90tf]').forEach(b => {
+        b.onclick = () => { st.tf = b.dataset.s90tf; saveSt(); renderSmtCharts(); };
+      });
+      document.querySelectorAll('[data-s90feed]').forEach(b => {
+        b.onclick = () => { st.feed = b.dataset.s90feed; saveSt(); renderSmtCharts(); };
+      });
+      document.querySelectorAll('[data-s90lay]').forEach(b => {
+        b.onclick = () => { st.lay = b.dataset.s90lay; st.focusIdx = -1; saveSt(); applyLayout(); };
+      });
+      document.querySelectorAll('[data-s90focus]').forEach(b => {
+        b.onclick = () => {
+          const idx = Number(b.dataset.s90focus);
+          st.focusIdx = (st.focusIdx === idx) ? -1 : idx;
+          applyLayout();
+        };
+      });
+    })();
+    // === V9.0 SMT END ===
+
 
 
 
