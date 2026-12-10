@@ -1718,6 +1718,39 @@
     .v8-tr-res.BE { color: #94a3b8; font-weight: 700; }
     /* === /V8 UPGRADE === */
 
+  
+    /* === V8.1 PRE/POST NQ === */
+    .np-nq-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .np-nq-pill.clickable { cursor: pointer; user-select: none; }
+    .np-nq-pill.clickable:hover { filter: brightness(1.18); }
+    .np-tone-btns {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .np-tone-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #9ca3af;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .np-tone-btn.bull.on { background: rgba(0,255,157,0.22); color: #00ff9d; border-color: #00ff9d; }
+    .np-tone-btn.bear.on { background: rgba(239,68,68,0.22); color: #fca5a5; border-color: #ef4444; }
+    /* === /V8.1 PRE/POST NQ === */
+
   </style>
 </head>
 <body>
@@ -3375,9 +3408,12 @@
     
     // === V7.4 NQ BIAS START ===
     let npActuals = {};
+    let npManualBias = {}; // { key: { pre: 'bull'|'bear'|'neut', act: 'bull'|'bear'|'' } }
     try {
       const sa = JSON.parse(localStorage.getItem('youssefqtt_news_actuals') || '{}');
       if (sa && typeof sa === 'object') npActuals = sa;
+      const sm = JSON.parse(localStorage.getItem('youssefqtt_news_manual_v81') || '{}');
+      if (sm && typeof sm === 'object') npManualBias = sm;
     } catch (e) {}
 
     function getEventKey(ev) {
@@ -3400,68 +3436,98 @@
       const t = (ev.title || '').toLowerCase();
       const key = getEventKey(ev);
       const actRaw = (npActuals[key] !== undefined && npActuals[key] !== '') ? npActuals[key] : (ev.actual || '');
+      const man = npManualBias[key] || {};
 
-      let mode = 'speech'; // 'inverse' | 'direct' | 'claims' | 'labor_inv' | 'speech'
-      let rule = 'DOVISH = 🟢 NQ · HAWKISH = 🔴 NQ';
+      let mode = 'speech';
+      let rule = 'DOVISH = 🟢 POSITIVE NQ · HAWKISH = 🔴 NEGATIVE NQ';
 
       if (/\b(fomc statement|press conference|projections|minutes|powell|waller|speaks|speech|testif|beige book|fed chair)\b/i.test(t)) {
         mode = 'speech';
-        rule = 'DOVISH = 🟢 NQ · HAWKISH = 🔴 NQ';
+        rule = 'DOVISH = 🟢 POSITIVE NQ · HAWKISH = 🔴 NEGATIVE NQ';
       } else if (/\b(cpi|ppi|pce|inflation|federal funds|interest rate|employment cost|average hourly|ahe|wage|bond auction|10-y|30-y)\b/i.test(t)) {
         mode = 'inverse';
-        rule = '< F = 🟢 NQ · > F = 🔴 NQ';
+        rule = '< F = 🟢 POSITIVE NQ · > F = 🔴 NEGATIVE NQ';
       } else if (/\b(unemployment|jobless|initial claims)\b/i.test(t)) {
         mode = 'claims';
-        rule = '> F = 🟢 NQ (Dovish) · < F = 🔴 NQ';
+        rule = '> F = 🟢 POSITIVE NQ · < F = 🔴 NEGATIVE NQ';
       } else if (/\b(non-farm|nonfarm|nfp|payroll|jolts|adp)\b/i.test(t)) {
         mode = 'labor_inv';
-        rule = '< F = 🟢 NQ (Dovish) · > F = 🔴 NQ (Hawkish)';
+        rule = '< F = 🟢 POSITIVE NQ · > F = 🔴 NEGATIVE NQ';
       } else if (/\b(gdp|retail sales|ism|pmi|durable goods|consumer confidence|consumer sentiment|uom|umich|michigan|philly fed|empire state|industrial)\b/i.test(t)) {
         mode = 'direct';
-        rule = '> F = 🟢 NQ · < F = 🔴 NQ';
+        rule = '> F = 🟢 POSITIVE NQ · < F = 🔴 NEGATIVE NQ';
       }
 
       const fVal = parseMacroNum(ev.forecast);
       const pVal = parseMacroNum(ev.previous);
       const aVal = parseMacroNum(actRaw);
       const isNumeric = mode !== 'speech';
-
       const isHigherBull = (mode === 'direct' || mode === 'claims');
 
-      // 1) Actual vs Forecast (Live Confirmed)
-      if (isNumeric && !isNaN(aVal) && !isNaN(fVal)) {
-        if (Math.abs(aVal - fVal) < 1e-9) {
-          return { cls: 'neut', label: 'ACTUAL: ⚪ IN-LINE NQ', short: '⚪ NQ', rule, isNumeric, actRaw };
-        }
-        const bull = isHigherBull ? (aVal > fVal) : (aVal < fVal);
-        return {
-          cls: bull ? 'bull' : 'bear',
-          label: bull ? 'ACTUAL: 🟢 BULLISH NQ' : 'ACTUAL: 🔴 BEARISH NQ',
-          short: bull ? '🟢 +NQ' : '🔴 -NQ',
-          rule, isNumeric, actRaw
-        };
-      }
+      // --- 1) PRE-NEWS BIAS ---
+      let preCls = 'neut';
+      let preLabel = 'PRE-NEWS: ⚪ NEUTRAL NQ';
+      let preShort = 'PRE ⚪';
 
-      // 2) Pre-release Expectation (Forecast vs Previous)
-      if (isNumeric && !isNaN(fVal) && !isNaN(pVal)) {
+      if (man.pre === 'bull') {
+        preCls = 'bull'; preLabel = 'PRE-NEWS: 🟢 POSITIVE NQ'; preShort = 'PRE 🟢+';
+      } else if (man.pre === 'bear') {
+        preCls = 'bear'; preLabel = 'PRE-NEWS: 🔴 NEGATIVE NQ'; preShort = 'PRE 🔴-';
+      } else if (man.pre === 'neut') {
+        preCls = 'neut'; preLabel = 'PRE-NEWS: ⚪ NEUTRAL NQ'; preShort = 'PRE ⚪';
+      } else if (isNumeric && !isNaN(fVal) && !isNaN(pVal)) {
         if (Math.abs(fVal - pVal) < 1e-9) {
-          return { cls: 'neut', label: 'EXP: ⚪ FLAT NQ', short: '⚪ FLAT', rule, isNumeric, actRaw };
+          preCls = 'neut'; preLabel = 'PRE-NEWS: ⚪ NEUTRAL NQ'; preShort = 'PRE ⚪';
+        } else {
+          const bull = isHigherBull ? (fVal > pVal) : (fVal < pVal);
+          preCls = bull ? 'bull' : 'bear';
+          preLabel = bull ? 'PRE-NEWS: 🟢 POSITIVE NQ' : 'PRE-NEWS: 🔴 NEGATIVE NQ';
+          preShort = bull ? 'PRE 🟢+' : 'PRE 🔴-';
         }
-        const bull = isHigherBull ? (fVal > pVal) : (fVal < pVal);
-        return {
-          cls: bull ? 'bull' : 'bear',
-          label: bull ? 'EXP: 🟢 +NQ (BULLISH)' : 'EXP: 🔴 -NQ (BEARISH)',
-          short: bull ? '🟢 +NQ' : '🔴 -NQ',
-          rule, isNumeric, actRaw
-        };
+      } else if (mode === 'speech') {
+        // Inherit same-slot numeric event (e.g. Federal Funds Rate at 14:00) if available
+        const sibling = (npState.events || []).find(x => x.date === ev.date && x.timeET === ev.timeET && x.title !== ev.title && x.forecast && x.previous);
+        if (sibling) {
+          const sf = parseMacroNum(sibling.forecast);
+          const sp = parseMacroNum(sibling.previous);
+          if (!isNaN(sf) && !isNaN(sp) && Math.abs(sf - sp) >= 1e-9) {
+            const bull = sf < sp; // Fed Rate / Macro inverse
+            preCls = bull ? 'bull' : 'bear';
+            preLabel = bull ? 'PRE-NEWS: 🟢 POSITIVE NQ' : 'PRE-NEWS: 🔴 NEGATIVE NQ';
+            preShort = bull ? 'PRE 🟢+' : 'PRE 🔴-';
+          }
+        }
       }
 
-      // 3) Qualitative / Speech / No Forecast
+      // --- 2) ACTUAL / POST-NEWS BIAS ---
+      let actCls = 'neut';
+      let actLabel = 'NEWS: ⏳ WAIT ACTUAL';
+      let actShort = '';
+      let hasAct = false;
+
+      if (man.act === 'bull') {
+        hasAct = true; actCls = 'bull'; actLabel = 'NEWS: 🟢 POSITIVE NQ'; actShort = '🟢 +NQ';
+      } else if (man.act === 'bear') {
+        hasAct = true; actCls = 'bear'; actLabel = 'NEWS: 🔴 NEGATIVE NQ'; actShort = '🔴 -NQ';
+      } else if (isNumeric && !isNaN(aVal) && !isNaN(fVal)) {
+        hasAct = true;
+        if (Math.abs(aVal - fVal) < 1e-9) {
+          actCls = 'neut'; actLabel = 'NEWS: ⚪ NEUTRAL NQ'; actShort = '⚪ NQ';
+        } else {
+          const bull = isHigherBull ? (aVal > fVal) : (aVal < fVal);
+          actCls = bull ? 'bull' : 'bear';
+          actLabel = bull ? 'NEWS: 🟢 POSITIVE NQ' : 'NEWS: 🔴 NEGATIVE NQ';
+          actShort = bull ? '🟢 +NQ' : '🔴 -NQ';
+        }
+      }
+
       return {
-        cls: 'neut',
-        label: mode === 'speech' ? '⚡ TONE DRIVEN (NQ)' : '⏳ WAIT ACTUAL (NQ)',
-        short: mode === 'speech' ? '⚡ TONE' : '⏳ WAIT',
-        rule, isNumeric, actRaw
+        cls: hasAct ? actCls : preCls,
+        label: hasAct ? actLabel : preLabel,
+        short: hasAct ? actShort : preShort,
+        preCls, preLabel, preShort,
+        actCls, actLabel, hasAct,
+        rule, isNumeric, actRaw, man
       };
     }
     // === V7.4 NQ BIAS END ===
@@ -3650,14 +3716,11 @@
             htmlOut += `<div class="np-row">
               <span class="np-time">${ev.timeET}</span>
               <span class="np-dot ${ev.impact}"></span>
-              <span class="np-ev-title"><span class="np-ev-cur">${ev.currency || 'USD'}</span>${ev.title}<span class="np-nq-pill mini ${nq.cls}" title="${nq.rule}">${nq.short}</span> ${delBtn}</span>
+              <span class="np-ev-title"><span class="np-ev-cur">${ev.currency || 'USD'}</span>${ev.title}<span class="np-nq-pill mini ${nq.cls}" title="${nq.preLabel} | ${nq.actLabel}">${nq.short}</span> ${delBtn}</span>
               <span class="np-seq5">${qt.seq5}</span>
               <span class="np-badge ${qt.color}">${qt.compactBadge}</span>
             </div>`;
           } else {
-            const locTime = (typeof formatLocalTime === 'function')
-              ? formatLocalTime(qt.y0, qt.m0, qt.d0, qt.shSec)
-              : '';
             const tiersHtml = qt.tiers.map(t => {
               const isAl = qt.alignedIdx.includes(t.idx);
               const cls = isAl ? `np-tier al-${qt.color}` : 'np-tier';
@@ -3670,6 +3733,13 @@
               : '';
             const fpHtml = (ev.forecast || ev.previous || actInputHtml)
               ? `<div class="np-meta"><span>F <b>${ev.forecast || '—'}</b></span><span>P <b>${ev.previous || '—'}</b></span>${actInputHtml}</div>`
+              : '';
+
+            const toneBtnsHtml = !nq.isNumeric
+              ? `<span class="np-tone-btns">
+                   <button class="np-tone-btn bull ${nq.man.act === 'bull' ? 'on' : ''}" data-tone="bull" data-akey="${aKey}" title="Mark Actual Positive for NQ">🟢 +NQ</button>
+                   <button class="np-tone-btn bear ${nq.man.act === 'bear' ? 'on' : ''}" data-tone="bear" data-akey="${aKey}" title="Mark Actual Negative for NQ">🔴 -NQ</button>
+                 </span>`
               : '';
 
             htmlOut += `<div class="np-card fam-${qt.color}">
@@ -3686,8 +3756,10 @@
                 </div>
                 <div class="np-tiers">${tiersHtml}</div>
                 ${fpHtml}
-                <div class="np-nq-bar">
-                  <span class="np-nq-pill ${nq.cls}" data-nqpill="${aKey}">${nq.label}</span>
+                <div class="np-nq-grid">
+                  <span class="np-nq-pill clickable ${nq.preCls}" data-prekey="${aKey}" title="Click to toggle Pre-News Positive / Negative NQ">${nq.preLabel}</span>
+                  <span class="np-nq-pill ${nq.actCls}" data-actpill="${aKey}">${nq.actLabel}</span>
+                  ${toneBtnsHtml}
                   <span class="np-nq-rule">${nq.rule}</span>
                 </div>
                 <span class="np-deep-pill ${qt.color}">${qt.deepCode} ${qt.alignedNames ? `<small>· ${qt.alignedNames}</small>` : ''}</span>
@@ -3709,7 +3781,31 @@
         };
       });
 
-      // Live Actual input handler (updates NQ pill immediately without losing focus)
+      // Click Pre-News pill to cycle Positive / Negative / Neutral
+      listEl.querySelectorAll('[data-prekey]').forEach(el => {
+        el.onclick = () => {
+          const rawKey = decodeURIComponent(el.dataset.prekey);
+          const cur = (npManualBias[rawKey] && npManualBias[rawKey].pre) || '';
+          const next = cur === 'bull' ? 'bear' : cur === 'bear' ? 'neut' : 'bull';
+          npManualBias[rawKey] = { ...(npManualBias[rawKey] || {}), pre: next };
+          localStorage.setItem('youssefqtt_news_manual_v81', JSON.stringify(npManualBias));
+          renderNewsPlan();
+        };
+      });
+
+      // Click Tone buttons (+NQ / -NQ) for FOMC / Speech actual result
+      listEl.querySelectorAll('[data-tone]').forEach(btn => {
+        btn.onclick = () => {
+          const rawKey = decodeURIComponent(btn.dataset.akey);
+          const val = btn.dataset.tone;
+          const cur = (npManualBias[rawKey] && npManualBias[rawKey].act) || '';
+          npManualBias[rawKey] = { ...(npManualBias[rawKey] || {}), act: cur === val ? '' : val };
+          localStorage.setItem('youssefqtt_news_manual_v81', JSON.stringify(npManualBias));
+          renderNewsPlan();
+        };
+      });
+
+      // Live Actual numeric input
       const evMap = new Map(items.map(ev => [encodeURIComponent(getEventKey(ev)), ev]));
       listEl.querySelectorAll('.np-act-inp').forEach(inp => {
         inp.addEventListener('input', () => {
@@ -3718,11 +3814,11 @@
           npActuals[rawKey] = inp.value.trim();
           localStorage.setItem('youssefqtt_news_actuals', JSON.stringify(npActuals));
           const ev = evMap.get(encKey);
-          const pill = listEl.querySelector(`[data-nqpill="${encKey}"]`);
+          const pill = listEl.querySelector(`[data-actpill="${encKey}"]`);
           if (ev && pill) {
             const nq = calcNqImpact(ev);
-            pill.className = `np-nq-pill ${nq.cls}`;
-            pill.textContent = nq.label;
+            pill.className = `np-nq-pill ${nq.actCls}`;
+            pill.textContent = nq.actLabel;
           }
         });
       });
