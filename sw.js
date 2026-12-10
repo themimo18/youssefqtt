@@ -1,4 +1,4 @@
-const CACHE_NAME = 'youssefqtt-v8-4';
+const CACHE_NAME = 'youssefqtt-v8-5';
 const ASSETS = ['./', './index.html', './manifest.json', './favicon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

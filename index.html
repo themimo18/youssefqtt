@@ -1961,6 +1961,40 @@
     #lfFjBox.open { display: block; }
     /* === /V8.4 LIVE FEED === */
 
+  
+    /* === V8.5 AR LIVE FEED === */
+    #v85ArFeed {
+      display: none;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 18px 64px;
+      color: #eceef2;
+    }
+    #v85ArFeed.open { display: block; }
+    .lf-card.ar-card {
+      direction: rtl;
+      text-align: right;
+      grid-template-columns: 82px 1fr;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      border-right: 3px solid #334155;
+    }
+    .lf-card.ar-card.urgent {
+      border-right-color: #ef4444;
+      background: linear-gradient(270deg, rgba(239, 68, 68, 0.12), rgba(14, 16, 21, 0.96) 45%);
+    }
+    .lf-card.ar-card.bull {
+      border-right-color: #00ff9d;
+    }
+    .lf-card.ar-card .lf-time-col {
+      direction: ltr;
+      text-align: left;
+    }
+    .lf-card.ar-card .lf-headline {
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+    /* === /V8.5 AR LIVE FEED === */
+
   </style>
 </head>
 <body>
@@ -2255,6 +2289,26 @@
     <div id="lfList" class="lf-list"></div>
   </div>
   <!-- /V8.4 LIVE FEED VIEW -->
+  <!-- V8.5 AR LIVE FEED VIEW -->
+  <div id="v85ArFeed" aria-hidden="true">
+    <div class="lf-top" dir="rtl">
+      <div class="lf-title">
+        <span class="v8-live-dot"></span>
+        <div>
+          <h2>أخبار <span>السوق مباشر</span></h2>
+          <div class="lf-sub" id="arLfStatus">جاري الاتصال بمصادر الأخبار الاقتصادية...</div>
+        </div>
+      </div>
+      <div class="lf-controls" dir="ltr">
+        <button id="arLfFilterNq" class="np-fbtn active">🎯 NQ / الفيدرالي</button>
+        <button id="arLfSoundBtn" class="np-fbtn">🔕 صوت OFF</button>
+        <button id="arLfRefreshBtn" class="np-fbtn">↻ تحديث</button>
+      </div>
+    </div>
+    <div id="arLfList" class="lf-list"></div>
+  </div>
+  <!-- /V8.5 AR LIVE FEED VIEW -->
+
 
 
   
@@ -5388,6 +5442,251 @@
       setInterval(() => fetchLiveFeeds(false), 30000);
     })();
     // === V8.4 LIVE FEED END ===
+    // === V8.5 AR LIVE FEED START ===
+    (function initV85ArFeed() {
+      const allBtns     = Array.from(document.querySelectorAll('button'));
+      const radarBtn    = allBtns.find(b => /DAILY\s+RADAR/i.test(b.textContent || ''));
+      const hmBtn       = allBtns.find(b => /WEEKLY\s+HEATMAP/i.test(b.textContent || ''));
+      const newsTab     = document.getElementById('btnNewsPlan');
+      const liveTab     = document.getElementById('btnLiveFeed');
+      const newsOverlay = document.getElementById('newsPlanOverlay');
+      const liveView    = document.getElementById('v84LiveFeed');
+      const arView      = document.getElementById('v85ArFeed');
+
+      if (!radarBtn || !hmBtn || !liveTab || !arView) return;
+
+      // Add "🔴 مباشر AR" tab right next to LIVE FEED
+      const arTab = document.createElement('button');
+      arTab.id = 'btnArFeed';
+      arTab.type = 'button';
+      arTab.title = 'أخبار السوق العاجلة بالعربية (مباشر)';
+      arTab.className = (hmBtn.className || '').replace(/\bactive\b/g, '').trim() + ' v85-ar-tab';
+      arTab.innerHTML = '🔴 مباشر AR';
+      liveTab.parentElement.appendChild(arTab);
+
+      // Mount inline right under Live Feed
+      const hdr    = document.querySelector('header, .topbar, .nav, .header');
+      const banner = document.getElementById('v8NewsBanner');
+      const host   = (hdr && hdr.parentNode) ? hdr.parentNode : document.body;
+      if (liveView && liveView.parentNode === host) {
+        host.insertBefore(arView, liveView.nextSibling);
+      } else if (banner && banner.parentNode === host) {
+        host.insertBefore(arView, banner.nextSibling);
+      }
+
+      const AR_NQ_RE  = /(الفيدرالي|الفائدة|التضخم|ناسداك|وول ستريت|الدولار|البطالة|الوظائف|ترامب|الرسوم|جمركية|إنفيديا|أبل|تسلا|مايكروسوفت|الأسهم الأمريكية|السندات|عوائد|باول|وارش|الركود|الناتج المحلي|مؤشر أسعار|المستهلكين|المنتجين|عاجل|اقتصاد أمريكا|النفط|الذهب|إيران|الصين)/i;
+      const AR_RED_RE = /(عاجل|الفيدرالي|الفائدة|التضخم|باول|وارش|الرسوم|ترامب|انهيار|قفزة|البطالة|الوظائف|حرب|إيران)/i;
+
+      let arState = {
+        open: false,
+        nqOnly: true,
+        sound: localStorage.getItem('youssefqtt_ar_sound') === '1',
+        items: [],
+        seenIds: new Set(),
+        hiddenEls: []
+      };
+
+      const soundBtn = document.getElementById('arLfSoundBtn');
+      const updateSoundUI = () => {
+        soundBtn.classList.toggle('active', arState.sound);
+        soundBtn.textContent = arState.sound ? '🔔 صوت ON' : '🔕 صوت OFF';
+      };
+      updateSoundUI();
+
+      function arOpen() {
+        // Close News Plan & EN Live Feed if open
+        if (newsOverlay && newsOverlay.classList.contains('open')) {
+          newsOverlay.classList.remove('open');
+          newsOverlay.setAttribute('aria-hidden', 'true');
+          if (newsTab) newsTab.classList.remove('active');
+        }
+        if (liveView && liveView.classList.contains('open')) {
+          liveView.classList.remove('open');
+          liveView.setAttribute('aria-hidden', 'true');
+          liveTab.classList.remove('active');
+        }
+        if (!arState.open) {
+          arState.hiddenEls = [];
+          Array.from(host.children).forEach(el => {
+            if (el === hdr || el === banner || el === arView || el === newsOverlay || el === liveView) return;
+            if (el.id === 'v8ChecklistOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
+            if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
+            if (getComputedStyle(el).position === 'fixed') return;
+            if (el.style.display !== 'none') {
+              el.dataset.v85PrevDisp = el.style.display;
+              el.style.display = 'none';
+              arState.hiddenEls.push(el);
+            }
+          });
+          arState.open = true;
+        }
+        radarBtn.classList.remove('active');
+        hmBtn.classList.remove('active');
+        if (newsTab) newsTab.classList.remove('active');
+        liveTab.classList.remove('active');
+        arTab.classList.add('active');
+        arView.classList.add('open');
+        arView.setAttribute('aria-hidden', 'false');
+        fetchArFeeds(true);
+      }
+
+      function arClose(restoreMain = true) {
+        if (!arState.open) return;
+        if (restoreMain) {
+          arState.hiddenEls.forEach(el => {
+            el.style.display = el.dataset.v85PrevDisp || '';
+          });
+          arState.hiddenEls = [];
+        }
+        arState.open = false;
+        arTab.classList.remove('active');
+        arView.classList.remove('open');
+        arView.setAttribute('aria-hidden', 'true');
+      }
+
+      arTab.addEventListener('click', arOpen);
+      radarBtn.addEventListener('click', () => arClose(true));
+      hmBtn.addEventListener('click', () => arClose(true));
+      if (newsTab) newsTab.addEventListener('click', () => arClose(false));
+      liveTab.addEventListener('click', () => arClose(false));
+
+      async function fetchArRss(rssUrl, srcName) {
+        try {
+          const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
+          if (r.ok) {
+            const j = await r.json();
+            if (j.status === 'ok' && Array.isArray(j.items)) {
+              return j.items.map(it => ({
+                id: it.guid || it.link || it.title,
+                title: (it.title || '').replace(/\s*-\s*[^-]+$/, '').trim(),
+                link: it.link || '#',
+                ts: new Date((it.pubDate || '').replace(' ', 'T') + (String(it.pubDate || '').includes('T') ? '' : 'Z')).getTime() || Date.now(),
+                source: srcName
+              }));
+            }
+          }
+        } catch (e) {}
+
+        try {
+          const r2 = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`);
+          if (r2.ok) {
+            const txt = await r2.text();
+            const doc = new DOMParser().parseFromString(txt, 'text/xml');
+            return Array.from(doc.querySelectorAll('item')).slice(0, 25).map(it => {
+              const title = (it.querySelector('title')?.textContent || '').replace(/\s*-\s*[^-]+$/, '').trim();
+              const link  = it.querySelector('link')?.textContent || '#';
+              const pub   = it.querySelector('pubDate')?.textContent || '';
+              return { id: link || title, title, link, ts: Date.parse(pub) || Date.now(), source: srcName };
+            });
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function fmtAgoAr(ms) {
+        const s = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+        if (s < 60) return `منذ ${s}ث`;
+        const m = Math.floor(s / 60);
+        if (m < 60) return `منذ ${m}د`;
+        const h = Math.floor(m / 60);
+        return h < 24 ? `منذ ${h}س` : `منذ ${Math.floor(h / 24)}ي`;
+      }
+
+      function fmtTzAr(ms, tz) {
+        try {
+          return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+        } catch (e) { return '--:--'; }
+      }
+
+      function renderArFeed() {
+        const listEl = document.getElementById('arLfList');
+        const filtered = arState.nqOnly
+          ? arState.items.filter(it => AR_NQ_RE.test(it.title))
+          : arState.items;
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="np-day"><div class="np-row" style="grid-template-columns:1fr;color:#7c828f;text-align:center;" dir="rtl">لا توجد أخبار مطابقة حالياً. اضغط على 🎯 NQ / الفيدرالي لعرض كل الأخبار.</div></div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.slice(0, 45).map(it => {
+          const isRed = AR_RED_RE.test(it.title);
+          const isNq  = AR_NQ_RE.test(it.title);
+          const cls   = isRed ? 'urgent' : isNq ? 'bull' : '';
+          const nyT   = fmtTzAr(it.ts, 'America/New_York');
+          const maT   = fmtTzAr(it.ts, 'Africa/Casablanca');
+          return `<a class="lf-card ar-card ${cls}" href="${it.link}" target="_blank" rel="noopener">
+            <div class="lf-time-col">
+              <span class="lf-t-ny">${nyT} NY</span>
+              <span class="lf-t-ma">${maT} MA</span>
+              <span class="lf-t-ago">${fmtAgoAr(it.ts)}</span>
+            </div>
+            <div class="lf-body">
+              <div class="lf-meta">
+                <span class="lf-src">${it.source}</span>
+                ${isRed ? '<span class="lf-tag-red">🔴 عاجل</span>' : isNq ? '<span class="lf-tag-nq">NQ / ماكرو</span>' : ''}
+              </div>
+              <div class="lf-headline">${it.title.replace(/</g, '&lt;')}</div>
+            </div>
+          </a>`;
+        }).join('');
+      }
+
+      async function fetchArFeeds(isInitial = false) {
+        if (!arState.open && !arState.sound) return;
+        const stEl = document.getElementById('arLfStatus');
+        if (isInitial && stEl) stEl.textContent = 'جاري جلب الأخبار العاجلة...';
+
+        const gNewsMarkets = 'https://news.google.com/rss/search?q=' + encodeURIComponent('الفيدرالي OR ناسداك OR التضخم OR وول ستريت OR الفائدة الأمريكية') + '&hl=ar&gl=SA&ceid=SA:ar';
+        const [inv, sky, gn] = await Promise.all([
+          fetchArRss('https://sa.investing.com/rss/news.rss', 'Investing العربية'),
+          fetchArRss('https://www.skynewsarabia.com/rss/business.xml', 'سكاي نيوز اقتصاد'),
+          fetchArRss(gNewsMarkets, 'أخبار الأسواق')
+        ]);
+
+        const merged = [...inv, ...sky, ...gn].filter(x => x.title);
+        const map = new Map();
+        merged.forEach(it => {
+          const k = it.title.slice(0, 45);
+          if (!map.has(k) || it.ts > map.get(k).ts) map.set(k, it);
+        });
+        const sorted = Array.from(map.values()).sort((a, b) => b.ts - a.ts);
+
+        if (arState.seenIds.size > 0 && sorted.length) {
+          const fresh = sorted.find(it => !arState.seenIds.has(it.id) && (!arState.nqOnly || AR_NQ_RE.test(it.title)));
+          if (fresh && arState.sound && typeof v8PlayChime === 'function') {
+            v8PlayChime(AR_RED_RE.test(fresh.title));
+          }
+        }
+        sorted.forEach(it => arState.seenIds.add(it.id));
+
+        if (sorted.length) arState.items = sorted;
+        if (stEl) {
+          const nowMa = fmtTzAr(Date.now(), 'Africa/Casablanca');
+          stEl.textContent = `مباشر · Investing + سكاي نيوز + أسواق · تحديث كل 30ث · ${nowMa} MA`;
+        }
+        renderArFeed();
+      }
+
+      document.getElementById('arLfFilterNq').addEventListener('click', (e) => {
+        arState.nqOnly = !arState.nqOnly;
+        e.target.classList.toggle('active', arState.nqOnly);
+        e.target.textContent = arState.nqOnly ? '🎯 NQ / الفيدرالي' : 'كل الأخبار';
+        renderArFeed();
+      });
+
+      soundBtn.addEventListener('click', () => {
+        arState.sound = !arState.sound;
+        localStorage.setItem('youssefqtt_ar_sound', arState.sound ? '1' : '0');
+        updateSoundUI();
+        if (arState.sound && typeof v8PlayChime === 'function') v8PlayChime(false);
+      });
+
+      document.getElementById('arLfRefreshBtn').addEventListener('click', () => fetchArFeeds(true));
+      setInterval(() => fetchArFeeds(false), 30000);
+    })();
+    // === V8.5 AR LIVE FEED END ===
+
 
 
 
