@@ -1995,6 +1995,268 @@
     }
     /* === /V8.5 AR LIVE FEED === */
 
+  
+    /* === V8.7 UPGRADE === */
+    /* Live Correlation & Macro Strip */
+    #v87MacroStrip {
+      max-width: 1260px;
+      margin: 6px auto 6px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      background: rgba(12, 14, 19, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .v87-tickers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .v87-tk {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .v87-tk-sym { color: #94a3b8; font-weight: 700; font-size: 10px; }
+    .v87-tk-px  { color: #f3f4f6; font-weight: 600; }
+    .v87-tk-pct { font-weight: 700; font-size: 10.5px; }
+    .v87-tk-pct.up { color: #00ff9d; }
+    .v87-tk-pct.dn { color: #f87171; }
+    .v87-tk-pct.fl { color: #94a3b8; }
+    .v87-macro-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .v87-smt-pill {
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(0, 255, 157, 0.1);
+      color: #00ff9d;
+      border: 1px solid rgba(0, 255, 157, 0.32);
+    }
+    .v87-smt-pill.div {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    /* Sentiment cards (EN & AR Live Feeds) */
+    .lf-card.sent-bull {
+      border-left-color: #00ff9d;
+      background: linear-gradient(90deg, rgba(0, 255, 157, 0.09), rgba(14, 16, 21, 0.96) 42%);
+    }
+    .lf-card.sent-bear {
+      border-left-color: #ef4444;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.11), rgba(14, 16, 21, 0.96) 42%);
+    }
+    .lf-card.sent-neut {
+      border-left-color: #475569;
+    }
+    .lf-card.ar-card.sent-bull {
+      border-left-color: rgba(255,255,255,0.08);
+      border-right-color: #00ff9d;
+      background: linear-gradient(270deg, rgba(0, 255, 157, 0.09), rgba(14, 16, 21, 0.96) 42%);
+    }
+    .lf-card.ar-card.sent-bear {
+      border-left-color: rgba(255,255,255,0.08);
+      border-right-color: #ef4444;
+      background: linear-gradient(270deg, rgba(239, 68, 68, 0.11), rgba(14, 16, 21, 0.96) 42%);
+    }
+    .lf-card.ar-card.sent-neut {
+      border-left-color: rgba(255,255,255,0.08);
+      border-right-color: #475569;
+    }
+    .lf-sent-pill {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.03em;
+    }
+    .lf-sent-pill.bull { background: rgba(0, 255, 157, 0.18); color: #00ff9d; border: 1px solid rgba(0, 255, 157, 0.45); }
+    .lf-sent-pill.bear { background: rgba(239, 68, 68, 0.20); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.50); }
+    .lf-sent-pill.neut { background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.28); }
+
+    /* Checklist / Risk Calc Tabs inside Drawer */
+    .v87-dtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #080a0d;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .v87-dtab {
+      padding: 7px 8px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .v87-dtab.active {
+      background: rgba(0, 255, 157, 0.15);
+      color: #00ff9d;
+      border: 1px solid rgba(0, 255, 157, 0.4);
+    }
+    .v87-rc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .v87-field label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: #8b92a1;
+      margin-bottom: 4px;
+      letter-spacing: 0.06em;
+    }
+    .v87-field input, .v87-field select, .v87-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      background: #080a0d;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      color: #f3f4f6;
+      padding: 7px 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+    .v87-field input:focus, .v87-field select:focus, .v87-field textarea:focus {
+      outline: none;
+      border-color: #00ff9d;
+    }
+    .v87-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 12px;
+    }
+    .v87-preset-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .v87-preset-btn:hover { border-color: #00ff9d; color: #00ff9d; }
+    .v87-rc-hero {
+      background: linear-gradient(135deg, rgba(0,255,157,0.14), rgba(8,10,13,0.95));
+      border: 1px solid rgba(0,255,157,0.42);
+      border-radius: 11px;
+      padding: 13px;
+      text-align: center;
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .v87-rc-hero small { display: block; color: #94a3b8; font-size: 10px; letter-spacing: 0.08em; }
+    .v87-rc-hero .big { font-size: 28px; font-weight: 800; color: #00ff9d; margin: 4px 0; }
+    .v87-rc-hero .sub { font-size: 11px; color: #cbd5e1; }
+    .v87-rc-warn {
+      margin-top: 7px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fcd34d;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    /* Gameplan Button & Modal */
+    .pill-btn.gp-nav-btn {
+      border-color: rgba(56, 189, 248, 0.48);
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.09);
+      font-weight: 600;
+    }
+    .pill-btn.gp-nav-btn:hover { filter: brightness(1.18); }
+
+    #v87GameplanOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 930;
+      background: rgba(4, 5, 8, 0.78);
+      backdrop-filter: blur(7px);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    #v87GameplanOverlay.open { display: flex; }
+    .v87-gp-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #0b0d12;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 20px;
+      color: #eceef2;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .v87-bias-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .v87-bias-btn {
+      padding: 9px 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #080a0d;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .v87-bias-btn.bull.active { background: rgba(0,255,157,0.18); color: #00ff9d; border-color: #00ff9d; }
+    .v87-bias-btn.bear.active { background: rgba(239,68,68,0.20); color: #fca5a5; border-color: #ef4444; }
+    .v87-bias-btn.rang.active { background: rgba(251,191,36,0.18); color: #fcd34d; border-color: #fbbf24; }
+    .v87-gp-auto {
+      background: #11141c;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .v87-gp-auto b { color: #00ff9d; }
+    /* === /V8.7 UPGRADE === */
+
   </style>
 </head>
 <body>
@@ -5115,7 +5377,7 @@
         if (!v83NewsOpen) {
           v83HiddenEls = [];
           Array.from(host.children).forEach(el => {
-            if (el === hdr || el === banner || el === overlay) return;
+            if (el === hdr || (el === banner || el.id === 'v87MacroStrip') || el === overlay) return;
             if (el.id === 'v8ChecklistOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
@@ -5170,6 +5432,102 @@
       });
     })();
     // === V8.3 END ===
+    // === V8.7 SENTIMENT START ===
+    function v87AnalyzeSentiment(title, cat, isAr) {
+      const t = (title || '').toLowerCase();
+      let pos = 0, neg = 0;
+
+      if (!isAr) {
+        if (cat === 'gold') {
+          const P = [
+            [/\b(gold|xau|bullion|silver)\b.{0,30}\b(rise|rises|rising|surge|surges|jump|jumps|rally|rallies|gain|gains|climb|climbs|soar|soars|rebound|record|high|hits high)\b/i, 3],
+            [/\b(safe[\s-]haven|central bank buying|rate cut|rate cuts|dovish|dollar weakens|dollar drops|dollar falls|yields fall|yields drop|inflation cools|inflation edges down|cpi fell|soft landing)\b/i, 2],
+            [/\b(escalat|geopolitical|tariff fears|trade war)\b/i, 1]
+          ];
+          const N = [
+            [/\b(gold|xau|bullion|silver)\b.{0,30}\b(drop|drops|fall|falls|fell|tumble|tumbles|slide|slides|slump|slumps|plunge|plunges|sink|sinks|decline|declines|pullback|retreat|lowest|weighs)\b/i, 3],
+            [/\b(raises rates|rate hike|more hikes|hawkish|higher for longer|fed outlook weighs|dollar surges|dollar strengthens|dollar jumps|yields surge|yields jump|yields rise|ceasefire|peace deal)\b/i, 2]
+          ];
+          P.forEach(([r, w]) => { if (r.test(t)) pos += w; });
+          N.forEach(([r, w]) => { if (r.test(t)) neg += w; });
+        } else if (cat === 'cl') {
+          const P = [
+            [/\b(oil|crude|wti|brent)\b.{0,30}\b(rise|rises|rising|surge|surges|jump|jumps|rally|rallies|gain|gains|climb|soar|rebound|higher)\b/i, 3],
+            [/\b(opec.*cut|output cut|supply cut|production cut|inventory draw|crude draw|supply disruption|hormuz|sanctions|refinery outage|strong demand|middle east tension|iran attack)\b/i, 2]
+          ];
+          const N = [
+            [/\b(oil|crude|wti|brent)\b.{0,30}\b(drop|drops|fall|falls|fell|tumble|tumbles|slide|slides|slump|slumps|plunge|plunges|sink|decline|lower|weighs)\b/i, 3],
+            [/\b(opec.*hike|output increase|raise output|supply glut|oversupply|surplus|inventory build|crude build|weak demand|demand fears|ceasefire|release reserves)\b/i, 2]
+          ];
+          P.forEach(([r, w]) => { if (r.test(t)) pos += w; });
+          N.forEach(([r, w]) => { if (r.test(t)) neg += w; });
+        } else {
+          // NQ / Nasdaq / US Macro
+          const P = [
+            [/\b(inflation edges down|inflation cools|inflation slows|inflation eases|inflation falls|cpi fell|cpi cools|cpi slows|below forecast|lower than expected|rate cut|rate cuts|dovish|fed pause|soft landing|tariff pause|tariff delay|trade deal|ceasefire)\b/i, 3],
+            [/\b(nasdaq|stocks|wall street|tech|nvidia|s&p|futures)\b.{0,28}\b(rise|rises|surge|surges|jump|jumps|rally|rallies|gain|gains|climb|rebound|record|higher)\b/i, 3],
+            [/\b(beats|beat estimates|strong earnings|capital win|yields fall|yields drop|easing|stimulus|ai boom|breakthrough)\b/i, 2]
+          ];
+          const N = [
+            [/\b(raises rates|rate hike|more hikes|signals more hikes|hawkish|higher for longer|well above|above target|inflation rises|inflation surges|hotter inflation|sticky inflation|inflation pressures|hurting the us economy|recession|stagflation)\b/i, 3],
+            [/\b(nasdaq|stocks|wall street|tech|nvidia|s&p|futures|gold)\b.{0,28}\b(drop|drops|fall|falls|fell|tumble|tumbles|slide|slides|slump|slumps|plunge|plunges|sink|selloff|crash|weighs)\b/i, 3],
+            [/\b(tariff|tariffs|trade war|retaliat|disrupt|sanctions|yields surge|yields jump|misses|missed estimates|layoffs|warns|warning|downgrade|shutdown|default|escalation|attack)\b/i, 2]
+          ];
+          P.forEach(([r, w]) => { if (r.test(t)) pos += w; });
+          N.forEach(([r, w]) => { if (r.test(t)) neg += w; });
+        }
+      } else {
+        // Arabic Asset-Aware Sentiment
+        if (cat === 'gold') {
+          const P = [
+            [/(ارتفاع الذهب|صعود الذهب|قفزة الذهب|الذهب يرتفع|الذهب يصعد|الذهب يقفز|مستوى قياسي|أعلى مستوى|ملاذ آمن|مكاسب الذهب)/i, 3],
+            [/(خفض الفائدة|تراجع الدولار|هبوط الدولار|تباطؤ التضخم|تراجع التضخم|توتر جيوسياسي|شراء البنوك المركزية)/i, 2]
+          ];
+          const N = [
+            [/(هبوط الذهب|تراجع الذهب|انخفاض الذهب|الذهب يهبط|الذهب يتراجع|الذهب ينخفض|خسائر الذهب|أدنى مستوى)/i, 3],
+            [/(رفع الفائدة|تشديد|صعود الدولار|ارتفاع الدولار|ارتفاع عوائد|تهدئة|هدنة)/i, 2]
+          ];
+          P.forEach(([r, w]) => { if (r.test(t)) pos += w; });
+          N.forEach(([r, w]) => { if (r.test(t)) neg += w; });
+        } else if (cat === 'cl') {
+          const P = [
+            [/(ارتفاع النفط|صعود النفط|قفزة النفط|النفط يرتفع|النفط يصعد|برنت يرتفع|مكاسب النفط)/i, 3],
+            [/(خفض الإنتاج|تخفيض الإنتاج|تراجع المخزونات|هبوط المخزونات|توترات|مضيق هرمز|عقوبات|انقطاع الإمدادات)/i, 2]
+          ];
+          const N = [
+            [/(هبوط النفط|تراجع النفط|انخفاض النفط|النفط يهبط|النفط يتراجع|خسائر النفط|برنت يتراجع)/i, 3],
+            [/(زيادة الإنتاج|ارتفاع المخزونات|فائض|ضعف الطلب|تباطؤ الطلب|تهدئة|هدنة)/i, 2]
+          ];
+          P.forEach(([r, w]) => { if (r.test(t)) pos += w; });
+          N.forEach(([r, w]) => { if (r.test(t)) neg += w; });
+        } else {
+          const P = [
+            [/(تباطؤ التضخم|انخفاض التضخم|تراجع التضخم|خفض الفائدة|تثبيت الفائدة|تيسير نقدي|اتفاق تجاري|تعليق الرسوم|هدنة)/i, 3],
+            [/(ارتفاع ناسداك|صعود ناسداك|ارتفاع الأسهم|صعود وول ستريت|مكاسب|انتعاش|تفوق التوقعات|تراجع عوائد|أرباح قوية)/i, 2]
+          ];
+          const N = [
+            [/(رفع الفائدة|مزيد من الرفع|تشديد نقدي|تسارع التضخم|ارتفاع التضخم|ضغوط تضخمية|أعلى من المتوقع|ركود|أزمة)/i, 3],
+            [/(هبوط ناسداك|تراجع ناسداك|هبوط الأسهم|تراجع وول ستريت|خسائر|انهيار|رسوم جمركية|حرب تجارية|تحذير|ارتفاع عوائد|تصعيد|حرب)/i, 2]
+          ];
+          P.forEach(([r, w]) => { if (r.test(t)) pos += w; });
+          N.forEach(([r, w]) => { if (r.test(t)) neg += w; });
+        }
+      }
+
+      const tag = cat === 'gold' ? (isAr ? 'الذهب' : 'GOLD')
+        : cat === 'cl' ? (isAr ? 'النفط' : 'CL')
+        : 'NQ';
+
+      if (pos > neg) {
+        return { dir: 'bull', cls: 'sent-bull', pillCls: 'bull', label: isAr ? `🟢 إيجابي ${tag}` : `🟢 POSITIVE ${tag}` };
+      }
+      if (neg > pos) {
+        return { dir: 'bear', cls: 'sent-bear', pillCls: 'bear', label: isAr ? `🔴 سلبي ${tag}` : `🔴 NEGATIVE ${tag}` };
+      }
+      return { dir: 'neut', cls: 'sent-neut', pillCls: 'neut', label: isAr ? `⚪ محايد` : `⚪ NEUTRAL` };
+    }
+    // === V8.7 SENTIMENT END ===
+
     // === V8.4 LIVE FEED START ===
     (function initV84LiveFeed() {
       const allBtns     = Array.from(document.querySelectorAll('button'));
@@ -5230,7 +5588,7 @@
         if (!lfState.open) {
           lfState.hiddenEls = [];
           Array.from(host.children).forEach(el => {
-            if (el === hdr || el === banner || el === liveView || el === newsOverlay) return;
+            if (el === hdr || (el === banner || el.id === 'v87MacroStrip') || el === liveView || el === newsOverlay) return;
             if (el.id === 'v8ChecklistOverlay' || el.id === 'v85ArFeed' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
@@ -5358,18 +5716,13 @@
         }
 
         listEl.innerHTML = filtered.slice(0, 50).map(it => {
-          const isRed  = RE_RED.test(it.title);
-          const isGold = /\b(gold|xau|bullion)\b/i.test(it.title);
-          const isCl   = /\b(oil|crude|wti|brent|opec|eia\b)\b/i.test(it.title);
-          const cls    = isRed ? 'urgent' : 'bull';
-          const nyT    = fmtTz(it.ts, 'America/New_York');
-          const maT    = fmtTz(it.ts, 'Africa/Casablanca');
-          const badge  = isRed ? '<span class="lf-tag-red">🔴 BREAKING</span>'
-            : isGold ? '<span class="lf-tag-nq" style="color:#fbbf24;border-color:rgba(251,191,36,0.45);background:rgba(251,191,36,0.14);">🥇 GOLD</span>'
-            : isCl   ? '<span class="lf-tag-nq" style="color:#38bdf8;border-color:rgba(56,189,248,0.45);background:rgba(56,189,248,0.14);">🛢️ CL / OIL</span>'
-            : '<span class="lf-tag-nq">NQ / MACRO</span>';
+          const sent  = v87AnalyzeSentiment(it.title, lfState.cat, false);
+          const isImp = RE_RED.test(it.title);
+          const nyT   = fmtTz(it.ts, 'America/New_York');
+          const maT   = fmtTz(it.ts, 'Africa/Casablanca');
+          const impTag = isImp ? '<span class="lf-src" style="color:#fcd34d;border:1px solid rgba(251,191,36,0.35);">⚡ HIGH</span>' : '';
 
-          return `<a class="lf-card ${cls}" href="${it.link}" target="_blank" rel="noopener">
+          return `<a class="lf-card ${sent.cls}" href="${it.link}" target="_blank" rel="noopener">
             <div class="lf-time-col">
               <span class="lf-t-ny">${nyT} NY</span>
               <span class="lf-t-ma">${maT} MA</span>
@@ -5378,7 +5731,8 @@
             <div class="lf-body">
               <div class="lf-meta">
                 <span class="lf-src">${it.source}</span>
-                ${badge}
+                <span class="lf-sent-pill ${sent.pillCls}">${sent.label}</span>
+                ${impTag}
               </div>
               <div class="lf-headline">${it.title.replace(/</g, '&lt;')}</div>
             </div>
@@ -5538,7 +5892,7 @@
         if (!arState.open) {
           arState.hiddenEls = [];
           Array.from(host.children).forEach(el => {
-            if (el === hdr || el === banner || el === arView || el === newsOverlay || el === liveView) return;
+            if (el === hdr || (el === banner || el.id === 'v87MacroStrip') || el === arView || el === newsOverlay || el === liveView) return;
             if (el.id === 'v8ChecklistOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
@@ -5660,18 +6014,13 @@
         }
 
         listEl.innerHTML = filtered.slice(0, 50).map(it => {
-          const isRed  = AR_RED_RE.test(it.title);
-          const isGold = /(الذهب|ذهب|الأونصة|المعدن الأصفر)/i.test(it.title);
-          const isCl   = /(النفط|نفط|الخام|برنت|أوبك)/i.test(it.title);
-          const cls    = isRed ? 'urgent' : 'bull';
-          const nyT    = fmtTzAr(it.ts, 'America/New_York');
-          const maT    = fmtTzAr(it.ts, 'Africa/Casablanca');
-          const badge  = isRed ? '<span class="lf-tag-red">🔴 عاجل</span>'
-            : isGold ? '<span class="lf-tag-nq" style="color:#fbbf24;border-color:rgba(251,191,36,0.45);background:rgba(251,191,36,0.14);">🥇 ذهب</span>'
-            : isCl   ? '<span class="lf-tag-nq" style="color:#38bdf8;border-color:rgba(56,189,248,0.45);background:rgba(56,189,248,0.14);">🛢️ نفط CL</span>'
-            : '<span class="lf-tag-nq">NQ / ماكرو</span>';
+          const sent  = v87AnalyzeSentiment(it.title, arState.cat, true);
+          const isImp = AR_RED_RE.test(it.title);
+          const nyT   = fmtTzAr(it.ts, 'America/New_York');
+          const maT   = fmtTzAr(it.ts, 'Africa/Casablanca');
+          const impTag = isImp ? '<span class="lf-src" style="color:#fcd34d;border:1px solid rgba(251,191,36,0.35);">⚡ عاجل</span>' : '';
 
-          return `<a class="lf-card ar-card ${cls}" href="${it.link}" target="_blank" rel="noopener">
+          return `<a class="lf-card ar-card ${sent.cls}" href="${it.link}" target="_blank" rel="noopener">
             <div class="lf-time-col">
               <span class="lf-t-ny">${nyT} NY</span>
               <span class="lf-t-ma">${maT} MA</span>
@@ -5680,7 +6029,8 @@
             <div class="lf-body">
               <div class="lf-meta">
                 <span class="lf-src">${it.source}</span>
-                ${badge}
+                <span class="lf-sent-pill ${sent.pillCls}">${sent.label}</span>
+                ${impTag}
               </div>
               <div class="lf-headline">${it.title.replace(/</g, '&lt;')}</div>
             </div>
@@ -5748,6 +6098,635 @@
       setInterval(() => fetchArFeeds(false), 30000);
     })();
     // === V8.5 AR LIVE FEED END ===
+    // === V8.7 ENGINE START ===
+    (function initV87() {
+      // ==========================================================
+      // A) LIVE CORRELATION & MACRO STRIP (NQ · ES · YM · DXY · GOLD · CL)
+      // ==========================================================
+      const MACRO_CACHE_KEY = 'youssefqtt_macro_cache_v87';
+      const SYMS = [
+        { key: 'NQ',   yf: 'NQ=F',     dec: 1 },
+        { key: 'ES',   yf: 'ES=F',     dec: 1 },
+        { key: 'YM',   yf: 'YM=F',     dec: 0 },
+        { key: 'DXY',  yf: 'DX-Y.NYB', dec: 2 },
+        { key: 'GOLD', yf: 'GC=F',     dec: 1 },
+        { key: 'CL',   yf: 'CL=F',     dec: 2 }
+      ];
+
+      let macroData = {};
+      try {
+        const mc = JSON.parse(localStorage.getItem(MACRO_CACHE_KEY) || '{}');
+        if (mc && typeof mc === 'object') macroData = mc;
+      } catch (e) {}
+
+      function mountMacroStrip() {
+        if (document.getElementById('v87MacroStrip')) return;
+        const strip = document.createElement('div');
+        strip.id = 'v87MacroStrip';
+        strip.innerHTML = `
+          <div class="v87-tickers" id="v87Tickers">
+            ${SYMS.map(s => `<span class="v87-tk" data-msym="${s.key}">
+              <span class="v87-tk-sym">${s.key}</span>
+              <span class="v87-tk-px">—</span>
+              <span class="v87-tk-pct fl">—</span>
+            </span>`).join('')}
+          </div>
+          <div class="v87-macro-right">
+            <span class="v87-smt-pill" id="v87SmtRank">SMT: Syncing...</span>
+            <button class="v8-mini-btn" id="v87QuickRisk" title="Open Futures Risk & Lot Calculator">⚖️ RISK</button>
+            <button class="v8-mini-btn" id="v87MacroRefresh" title="Refresh live quotes">↻</button>
+          </div>
+        `;
+        const banner = document.getElementById('v8NewsBanner');
+        if (banner && banner.parentNode) banner.parentNode.insertBefore(strip, banner.nextSibling);
+        else document.body.insertBefore(strip, document.body.firstChild);
+
+        document.getElementById('v87MacroRefresh').onclick = () => fetchMacroQuotes(true);
+        document.getElementById('v87QuickRisk').onclick = () => openRiskCalcTab();
+      }
+
+      function renderMacroStrip() {
+        SYMS.forEach(s => {
+          const el = document.querySelector(`[data-msym="${s.key}"]`);
+          const q = macroData[s.key];
+          if (!el || !q || isNaN(q.px)) return;
+          el.querySelector('.v87-tk-px').textContent = Number(q.px).toLocaleString('en-US', {
+            minimumFractionDigits: s.dec, maximumFractionDigits: s.dec
+          });
+          const pctEl = el.querySelector('.v87-tk-pct');
+          const p = Number(q.pct);
+          pctEl.textContent = (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+          pctEl.className = 'v87-tk-pct ' + (p > 0.01 ? 'up' : p < -0.01 ? 'dn' : 'fl');
+        });
+
+        // Compute SMT Leadership & Divergence across NQ / ES / YM
+        const trio = ['NQ', 'ES', 'YM'].map(k => ({ k, pct: macroData[k] ? Number(macroData[k].pct) : NaN })).filter(x => !isNaN(x.pct));
+        const smtEl = document.getElementById('v87SmtRank');
+        if (smtEl && trio.length === 3) {
+          const sorted = trio.slice().sort((a, b) => b.pct - a.pct);
+          const hasPos = trio.some(x => x.pct > 0.05);
+          const hasNeg = trio.some(x => x.pct < -0.05);
+          if (hasPos && hasNeg) {
+            smtEl.className = 'v87-smt-pill div';
+            smtEl.textContent = `⚡ SMT DIV: ${sorted[0].k} ${sorted[0].pct >= 0 ? '+' : ''}${sorted[0].pct.toFixed(2)}% vs ${sorted[2].k} ${sorted[2].pct.toFixed(2)}%`;
+          } else {
+            smtEl.className = 'v87-smt-pill';
+            smtEl.textContent = `SMT: ${sorted[0].k} > ${sorted[1].k} > ${sorted[2].k}`;
+          }
+        }
+      }
+
+      async function fetchYahooQuote(yfSym) {
+        const target = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yfSym)}?interval=5m&range=1d`;
+        const proxies = [
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}&_t=${Date.now()}`,
+          `https://corsproxy.io/?url=${encodeURIComponent(target)}`
+        ];
+        for (const u of proxies) {
+          try {
+            const r = await fetch(u);
+            if (!r.ok) continue;
+            const j = await r.json();
+            const meta = j?.chart?.result?.[0]?.meta;
+            if (meta && typeof meta.regularMarketPrice === 'number') {
+              const px = meta.regularMarketPrice;
+              const prev = meta.chartPreviousClose || meta.previousClose || px;
+              const pct = prev ? ((px - prev) / prev) * 100 : 0;
+              return { px, pct };
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      async function fetchMacroQuotes(manual = false) {
+        const btn = document.getElementById('v87MacroRefresh');
+        if (btn && manual) btn.textContent = '…';
+        const results = await Promise.all(SYMS.map(async s => ({ key: s.key, q: await fetchYahooQuote(s.yf) })));
+        let any = false;
+        results.forEach(r => {
+          if (r.q) { macroData[r.key] = r.q; any = true; }
+        });
+        if (any) {
+          localStorage.setItem(MACRO_CACHE_KEY, JSON.stringify(macroData));
+          renderMacroStrip();
+        }
+        if (btn && manual) btn.textContent = '↻';
+      }
+
+      mountMacroStrip();
+      renderMacroStrip();
+      fetchMacroQuotes(false);
+      setInterval(() => fetchMacroQuotes(false), 45000);
+
+      // Expose macro summary for Gameplan PNG
+      window.v87GetMacroSummary = () => SYMS.map(s => {
+        const q = macroData[s.key];
+        if (!q || isNaN(q.px)) return `${s.key} —`;
+        return `${s.key} ${q.pct >= 0 ? '+' : ''}${Number(q.pct).toFixed(2)}%`;
+      }).join('  ·  ');
+
+      // ==========================================================
+      // B) FUTURES RISK & LOT CALCULATOR (INSIDE CHECKLIST DRAWER)
+      // ==========================================================
+      const RC_KEY = 'youssefqtt_riskcalc_v87';
+      const SPECS = {
+        MNQ: { name: 'Micro Nasdaq (MNQ)', pt: 2,    presets: [10, 15, 20, 25, 35], micro: null },
+        NQ:  { name: 'E-Mini Nasdaq (NQ)', pt: 20,   presets: [10, 15, 20, 25, 35], micro: 'MNQ' },
+        MGC: { name: 'Micro Gold (MGC)',   pt: 10,   presets: [2, 3, 5, 7, 10],     micro: null },
+        GC:  { name: 'Gold Futures (GC)',  pt: 100,  presets: [2, 3, 5, 7, 10],     micro: 'MGC' },
+        MCL: { name: 'Micro Crude (MCL)',  pt: 100,  presets: [0.2, 0.3, 0.5, 0.75, 1.0], micro: null },
+        CL:  { name: 'Crude Oil (CL)',     pt: 1000, presets: [0.2, 0.3, 0.5, 0.75, 1.0], micro: 'MCL' },
+        MES: { name: 'Micro S&P (MES)',    pt: 5,    presets: [4, 6, 8, 10, 15],    micro: null },
+        ES:  { name: 'E-Mini S&P (ES)',    pt: 50,   presets: [4, 6, 8, 10, 15],    micro: 'MES' }
+      };
+
+      let rcState = { sym: 'MNQ', mode: 'usd', acct: 50000, pct: 0.5, usd: 250, sl: 15 };
+      try {
+        const saved = JSON.parse(localStorage.getItem(RC_KEY) || '{}');
+        if (saved && typeof saved === 'object') rcState = { ...rcState, ...saved };
+      } catch (e) {}
+
+      function mountRiskCalcInDrawer() {
+        const drawer = document.querySelector('#v8ChecklistOverlay .v8-drawer');
+        if (!drawer || document.getElementById('v87RiskTab')) return;
+        const hdr = drawer.querySelector('.v8-dr-hdr');
+        const existingSecs = Array.from(drawer.querySelectorAll(':scope > .v8-sec'));
+
+        // Tab switcher
+        const tabs = document.createElement('div');
+        tabs.className = 'v87-dtabs';
+        tabs.innerHTML = `
+          <button type="button" class="v87-dtab active" id="v87BtnTabChk">✓ CHECKLIST &amp; STATS</button>
+          <button type="button" class="v87-dtab" id="v87BtnTabRisk">⚖️ RISK &amp; LOT CALC</button>
+        `;
+        hdr.insertAdjacentElement('afterend', tabs);
+
+        // Wrap existing Checklist sections
+        const chkWrap = document.createElement('div');
+        chkWrap.id = 'v87ChkTab';
+        chkWrap.style.display = 'flex';
+        chkWrap.style.flexDirection = 'column';
+        chkWrap.style.gap = '16px';
+        existingSecs.forEach(s => chkWrap.appendChild(s));
+        tabs.insertAdjacentElement('afterend', chkWrap);
+
+        // Create Risk Calculator Tab
+        const riskWrap = document.createElement('div');
+        riskWrap.id = 'v87RiskTab';
+        riskWrap.style.display = 'none';
+        riskWrap.innerHTML = `
+          <div class="v8-sec">
+            <div class="v8-sec-title"><span>FUTURES POSITION SIZER</span><span id="v87RcPtVal">$2 / pt</span></div>
+            <div class="v87-rc-grid">
+              <div class="v87-field">
+                <label>INSTRUMENT</label>
+                <select id="v87RcSym">
+                  ${Object.keys(SPECS).map(k => `<option value="${k}">${k} · $${SPECS[k].pt}/pt</option>`).join('')}
+                </select>
+              </div>
+              <div class="v87-field">
+                <label>RISK MODE</label>
+                <select id="v87RcMode">
+                  <option value="usd">Fixed $ Risk</option>
+                  <option value="pct">% of Account</option>
+                </select>
+              </div>
+              <div class="v87-field" id="v87RcUsdBox">
+                <label>MAX RISK ($)</label>
+                <input id="v87RcUsd" type="number" step="10" min="1" />
+              </div>
+              <div class="v87-field" id="v87RcAcctBox" style="display:none;">
+                <label>ACCOUNT ($)</label>
+                <input id="v87RcAcct" type="number" step="1000" min="100" />
+              </div>
+              <div class="v87-field" id="v87RcPctBox" style="display:none;">
+                <label>RISK (%)</label>
+                <input id="v87RcPct" type="number" step="0.1" min="0.05" max="10" />
+              </div>
+              <div class="v87-field">
+                <label>STOP LOSS (POINTS)</label>
+                <input id="v87RcSl" type="number" step="0.25" min="0.05" />
+              </div>
+            </div>
+            <div class="v87-presets" id="v87RcPresets"></div>
+
+            <div class="v87-rc-hero">
+              <small>POSITION SIZE</small>
+              <div class="big" id="v87RcLots">—</div>
+              <div class="sub" id="v87RcActualRisk">—</div>
+              <div class="v87-rc-warn" id="v87RcWarn" style="display:none;"></div>
+            </div>
+
+            <div class="v8-stats-grid">
+              <div class="v8-kpi"><small>RISK / LOT</small><b id="v87RcPerLot">—</b></div>
+              <div class="v8-kpi"><small>1:2 TARGET</small><b class="pos" id="v87RcTp2">—</b></div>
+              <div class="v8-kpi"><small>1:3 TARGET</small><b class="pos" id="v87RcTp3">—</b></div>
+            </div>
+          </div>
+        `;
+        chkWrap.insertAdjacentElement('afterend', riskWrap);
+
+        // Init values
+        document.getElementById('v87RcSym').value  = rcState.sym;
+        document.getElementById('v87RcMode').value = rcState.mode;
+        document.getElementById('v87RcUsd').value  = rcState.usd;
+        document.getElementById('v87RcAcct').value = rcState.acct;
+        document.getElementById('v87RcPct').value  = rcState.pct;
+        document.getElementById('v87RcSl').value   = rcState.sl;
+
+        function setDrawerTab(which) {
+          const isRisk = which === 'risk';
+          document.getElementById('v87BtnTabChk').classList.toggle('active', !isRisk);
+          document.getElementById('v87BtnTabRisk').classList.toggle('active', isRisk);
+          chkWrap.style.display  = isRisk ? 'none' : 'flex';
+          riskWrap.style.display = isRisk ? 'block' : 'none';
+          if (isRisk) computeRisk();
+        }
+        document.getElementById('v87BtnTabChk').onclick  = () => setDrawerTab('chk');
+        document.getElementById('v87BtnTabRisk').onclick = () => setDrawerTab('risk');
+        window.v87SetDrawerTab = setDrawerTab;
+
+        function renderPresets() {
+          const sp = SPECS[rcState.sym] || SPECS.MNQ;
+          const wrap = document.getElementById('v87RcPresets');
+          wrap.innerHTML = '<span style="font-size:9.5px;color:#64748b;align-self:center;margin-right:3px;">SL:</span>' +
+            sp.presets.map(v => `<button type="button" class="v87-preset-btn" data-slp="${v}">${v} pts</button>`).join('');
+          wrap.querySelectorAll('[data-slp]').forEach(b => {
+            b.onclick = () => {
+              rcState.sl = Number(b.dataset.slp);
+              document.getElementById('v87RcSl').value = rcState.sl;
+              computeRisk();
+            };
+          });
+        }
+
+        function computeRisk() {
+          rcState.sym  = document.getElementById('v87RcSym').value;
+          rcState.mode = document.getElementById('v87RcMode').value;
+          rcState.usd  = Math.max(1, parseFloat(document.getElementById('v87RcUsd').value) || 0);
+          rcState.acct = Math.max(100, parseFloat(document.getElementById('v87RcAcct').value) || 0);
+          rcState.pct  = Math.max(0.05, parseFloat(document.getElementById('v87RcPct').value) || 0);
+          rcState.sl   = Math.max(0.01, parseFloat(document.getElementById('v87RcSl').value) || 0);
+          localStorage.setItem(RC_KEY, JSON.stringify(rcState));
+
+          const isPct = rcState.mode === 'pct';
+          document.getElementById('v87RcUsdBox').style.display  = isPct ? 'none' : 'block';
+          document.getElementById('v87RcAcctBox').style.display = isPct ? 'block' : 'none';
+          document.getElementById('v87RcPctBox').style.display  = isPct ? 'block' : 'none';
+
+          const sp = SPECS[rcState.sym] || SPECS.MNQ;
+          document.getElementById('v87RcPtVal').textContent = `$${sp.pt} / pt`;
+
+          const riskBudget = isPct ? (rcState.acct * (rcState.pct / 100)) : rcState.usd;
+          const riskPerLot = rcState.sl * sp.pt;
+          const lots = riskPerLot > 0 ? Math.floor(riskBudget / riskPerLot) : 0;
+          const actualRisk = lots * riskPerLot;
+
+          document.getElementById('v87RcLots').textContent = `${lots} ${rcState.sym}`;
+          document.getElementById('v87RcActualRisk').textContent = lots > 0
+            ? `Exact Risk: $${actualRisk.toFixed(0)} / $${riskBudget.toFixed(0)} · SL ${rcState.sl} pts`
+            : `Budget $${riskBudget.toFixed(0)} < 1 ${rcState.sym} ($${riskPerLot.toFixed(0)})`;
+
+          const warnEl = document.getElementById('v87RcWarn');
+          if (lots === 0 && sp.micro) {
+            const mSp = SPECS[sp.micro];
+            const mLots = Math.floor(riskBudget / (rcState.sl * mSp.pt));
+            warnEl.style.display = 'block';
+            warnEl.textContent = mLots > 0
+              ? `💡 Switch to ${mLots} ${sp.micro} ($${(mLots * rcState.sl * mSp.pt).toFixed(0)} risk)`
+              : `⚠️ Reduce SL or increase risk budget`;
+          } else {
+            warnEl.style.display = 'none';
+          }
+
+          document.getElementById('v87RcPerLot').textContent = `$${riskPerLot.toFixed(0)}`;
+          document.getElementById('v87RcTp2').textContent    = lots > 0 ? `+$${(actualRisk * 2).toFixed(0)}` : `+${(rcState.sl * 2).toFixed(1)}p`;
+          document.getElementById('v87RcTp3').textContent    = lots > 0 ? `+$${(actualRisk * 3).toFixed(0)}` : `+${(rcState.sl * 3).toFixed(1)}p`;
+        }
+
+        document.getElementById('v87RcSym').addEventListener('change', () => {
+          rcState.sym = document.getElementById('v87RcSym').value;
+          rcState.sl = SPECS[rcState.sym].presets[1];
+          document.getElementById('v87RcSl').value = rcState.sl;
+          renderPresets();
+          computeRisk();
+        });
+        ['v87RcMode', 'v87RcUsd', 'v87RcAcct', 'v87RcPct', 'v87RcSl'].forEach(id => {
+          document.getElementById(id).addEventListener('input', computeRisk);
+          document.getElementById(id).addEventListener('change', computeRisk);
+        });
+        renderPresets();
+        computeRisk();
+      }
+
+      function openRiskCalcTab() {
+        const btn = document.getElementById('btnChecklist');
+        if (btn) btn.click();
+        if (typeof window.v87SetDrawerTab === 'function') window.v87SetDrawerTab('risk');
+      }
+
+      mountRiskCalcInDrawer();
+
+      // ==========================================================
+      // C) MORNING GAMEPLAN CARD + SHARE PNG
+      // ==========================================================
+      const GP_KEY = 'youssefqtt_gameplan_v87';
+
+      function mountGameplan() {
+        const chkBtn = document.getElementById('btnChecklist');
+        if (!chkBtn || document.getElementById('btnGameplan')) return;
+
+        const gpBtn = document.createElement('button');
+        gpBtn.id = 'btnGameplan';
+        gpBtn.className = 'pill-btn gp-nav-btn';
+        gpBtn.title = 'Morning NQ Gameplan Card & Share PNG';
+        gpBtn.textContent = '📋 GAMEPLAN';
+        chkBtn.insertAdjacentElement('afterend', gpBtn);
+
+        const ov = document.createElement('div');
+        ov.id = 'v87GameplanOverlay';
+        ov.setAttribute('aria-hidden', 'true');
+        ov.innerHTML = `
+          <div class="v87-gp-modal" role="dialog" aria-label="Morning NQ Gameplan">
+            <div class="v8-dr-hdr">
+              <h3>MORNING <span>GAMEPLAN</span></h3>
+              <button id="v87GpClose" class="v8-mini-btn">✕ CLOSE</button>
+            </div>
+
+            <div class="v87-gp-auto" id="v87GpAutoBox"></div>
+
+            <div>
+              <div class="v8-sec-title" style="margin-bottom:6px;"><span>DAILY NQ BIAS</span><span id="v87GpDateTag"></span></div>
+              <div class="v87-bias-row">
+                <button type="button" class="v87-bias-btn bull active" data-gpbias="BULLISH">🟢 BULLISH</button>
+                <button type="button" class="v87-bias-btn bear" data-gpbias="BEARISH">🔴 BEARISH</button>
+                <button type="button" class="v87-bias-btn rang" data-gpbias="RANGE">⚪ RANGE</button>
+              </div>
+            </div>
+
+            <div class="v87-rc-grid">
+              <div class="v87-field">
+                <label>TARGET SESSION</label>
+                <select id="v87GpSess">
+                  <option value="NY AM (06:00 - 12:00 ET)">NY AM</option>
+                  <option value="LONDON (00:00 - 06:00 ET)">LONDON</option>
+                  <option value="NY PM (12:00 - 18:00 ET)">NY PM</option>
+                  <option value="ASIA (18:00 - 00:00 ET)">ASIA</option>
+                </select>
+              </div>
+              <div class="v87-field">
+                <label>DRAW ON LIQUIDITY (DOL)</label>
+                <input id="v87GpDol" type="text" placeholder="e.g. PDH 26,850 / Weekly High" />
+              </div>
+              <div class="v87-field">
+                <label>PDH (Prev Day High)</label>
+                <input id="v87GpPdh" type="text" placeholder="26,820" />
+              </div>
+              <div class="v87-field">
+                <label>PDL (Prev Day Low)</label>
+                <input id="v87GpPdl" type="text" placeholder="26,480" />
+              </div>
+              <div class="v87-field">
+                <label>ASIA H / L</label>
+                <input id="v87GpAsia" type="text" placeholder="26,710 / 26,590" />
+              </div>
+              <div class="v87-field">
+                <label>LONDON H / L</label>
+                <input id="v87GpLdn" type="text" placeholder="26,760 / 26,610" />
+              </div>
+            </div>
+
+            <div class="v87-field">
+              <label>EXECUTION PLAN &amp; INVALIDATION</label>
+              <textarea id="v87GpPlan" rows="3" placeholder="Wait for LTOP/NTOP sweep + 1H/90M+22 SSMT + 1m CISD. No trades 5m before red news."></textarea>
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+              <button type="button" id="v87GpReset" class="v8-mini-btn">↺ CLEAR</button>
+              <button type="button" id="v87GpPng" class="pill-btn share-btn">⤓ SHARE GAMEPLAN PNG</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(ov);
+
+        let gp = { bias: 'BULLISH', sess: 'NY AM (06:00 - 12:00 ET)', dol: '', pdh: '', pdl: '', asia: '', ldn: '', plan: '' };
+        try {
+          const s = JSON.parse(localStorage.getItem(GP_KEY) || '{}');
+          if (s && typeof s === 'object') gp = { ...gp, ...s };
+        } catch (e) {}
+
+        function saveGp() {
+          gp.sess = document.getElementById('v87GpSess').value;
+          gp.dol  = document.getElementById('v87GpDol').value.trim();
+          gp.pdh  = document.getElementById('v87GpPdh').value.trim();
+          gp.pdl  = document.getElementById('v87GpPdl').value.trim();
+          gp.asia = document.getElementById('v87GpAsia').value.trim();
+          gp.ldn  = document.getElementById('v87GpLdn').value.trim();
+          gp.plan = document.getElementById('v87GpPlan').value.trim();
+          localStorage.setItem(GP_KEY, JSON.stringify(gp));
+        }
+
+        function getAutoContext() {
+          const todayNy = typeof npTodayNy === 'function' ? npTodayNy() : new Date().toISOString().slice(0, 10);
+          const nextNewsTxt = (document.getElementById('v8NbTitle')?.textContent || 'Clean Tape').trim();
+          const nextSeqTxt  = (document.getElementById('v8NbSeq')?.textContent || '').trim();
+          const macroTxt    = typeof window.v87GetMacroSummary === 'function' ? window.v87GetMacroSummary() : '';
+          // Grab #1 High Probability window text from Radar if present
+          let topWin = 'Check Daily Radar #1 Neon Zone';
+          const hpNode = Array.from(document.querySelectorAll('div, span')).find(el => el.children.length === 0 && /ET\s*·\s*Local/i.test(el.textContent || ''));
+          if (hpNode) topWin = hpNode.textContent.trim();
+          return { todayNy, nextNewsTxt, nextSeqTxt, macroTxt, topWin };
+        }
+
+        function openGp() {
+          document.getElementById('v87GpSess').value = gp.sess;
+          document.getElementById('v87GpDol').value  = gp.dol;
+          document.getElementById('v87GpPdh').value  = gp.pdh;
+          document.getElementById('v87GpPdl').value  = gp.pdl;
+          document.getElementById('v87GpAsia').value = gp.asia;
+          document.getElementById('v87GpLdn').value  = gp.ldn;
+          document.getElementById('v87GpPlan').value = gp.plan;
+          document.querySelectorAll('[data-gpbias]').forEach(b => b.classList.toggle('active', b.dataset.gpbias === gp.bias));
+
+          const ctx = getAutoContext();
+          document.getElementById('v87GpDateTag').textContent = ctx.todayNy + ' · NY';
+          document.getElementById('v87GpAutoBox').innerHTML = `
+            <div>⚡ #1 QT WINDOW: <b>${ctx.topWin}</b></div>
+            <div>📰 NEXT NQ NEWS: <b style="color:#fcd34d;">${ctx.nextNewsTxt} ${ctx.nextSeqTxt ? `[${ctx.nextSeqTxt}]` : ''}</b></div>
+            <div>📊 MACRO: <span style="color:#94a3b8;">${ctx.macroTxt}</span></div>
+          `;
+          ov.classList.add('open');
+          ov.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeGp() {
+          saveGp();
+          ov.classList.remove('open');
+          ov.setAttribute('aria-hidden', 'true');
+        }
+
+        gpBtn.onclick = openGp;
+        document.getElementById('v87GpClose').onclick = closeGp;
+        ov.addEventListener('click', e => { if (e.target === ov) closeGp(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('open')) closeGp(); });
+
+        document.querySelectorAll('[data-gpbias]').forEach(b => {
+          b.onclick = () => {
+            gp.bias = b.dataset.gpbias;
+            document.querySelectorAll('[data-gpbias]').forEach(x => x.classList.toggle('active', x === b));
+            saveGp();
+          };
+        });
+        ['v87GpSess', 'v87GpDol', 'v87GpPdh', 'v87GpPdl', 'v87GpAsia', 'v87GpLdn', 'v87GpPlan'].forEach(id => {
+          document.getElementById(id).addEventListener('input', saveGp);
+          document.getElementById(id).addEventListener('change', saveGp);
+        });
+
+        document.getElementById('v87GpReset').onclick = () => {
+          gp = { bias: 'BULLISH', sess: 'NY AM (06:00 - 12:00 ET)', dol: '', pdh: '', pdl: '', asia: '', ldn: '', plan: '' };
+          localStorage.setItem(GP_KEY, JSON.stringify(gp));
+          openGp();
+        };
+
+        document.getElementById('v87GpPng').onclick = () => {
+          saveGp();
+          const info = getAutoContext();
+          const W = 1080, H = 1220;
+          const cv = document.createElement('canvas');
+          cv.width = W; cv.height = H;
+          const c = cv.getContext('2d');
+
+          function rr(x, y, w, h, r) {
+            c.beginPath();
+            c.moveTo(x + r, y);
+            c.arcTo(x + w, y, x + w, y + h, r);
+            c.arcTo(x + w, y + h, x, y + h, r);
+            c.arcTo(x, y + h, x, y, r);
+            c.arcTo(x, y, x + w, y, r);
+            c.closePath();
+          }
+
+          const biasCol = gp.bias === 'BULLISH' ? '#00ff9d' : gp.bias === 'BEARISH' ? '#ef4444' : '#fbbf24';
+
+          // Background + glow
+          c.fillStyle = '#08090c'; c.fillRect(0, 0, W, H);
+          const g = c.createRadialGradient(220, 140, 20, 220, 140, 560);
+          g.addColorStop(0, biasCol + '24'); g.addColorStop(1, 'rgba(8,9,12,0)');
+          c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+          // Top Brand Bar
+          c.fillStyle = '#00ff9d'; c.font = '700 15px monospace';
+          c.fillText('YOUSSEFQTT  ·  NQ MORNING GAMEPLAN', 56, 66);
+          c.textAlign = 'right'; c.fillStyle = '#94a3b8'; c.font = '600 14px monospace';
+          c.fillText(`${info.todayNy}  ·  NY (ET)`, W - 56, 66);
+          c.textAlign = 'left';
+
+          // Main Title & Bias Pill
+          c.fillStyle = '#ffffff'; c.font = '800 50px sans-serif';
+          c.fillText('Daily NQ Plan', 56, 134);
+
+          rr(W - 270, 88, 214, 52, 26);
+          c.fillStyle = biasCol + '24'; c.fill();
+          c.strokeStyle = biasCol; c.lineWidth = 2; c.stroke();
+          c.textAlign = 'center'; c.fillStyle = biasCol; c.font = '800 22px monospace';
+          c.fillText(gp.bias, W - 163, 122);
+          c.textAlign = 'left';
+
+          // Session & DOL card
+          rr(56, 174, W - 112, 136, 16);
+          c.fillStyle = '#0f1218'; c.fill();
+          c.strokeStyle = 'rgba(255,255,255,0.09)'; c.lineWidth = 1.4; c.stroke();
+
+          c.fillStyle = '#8b92a1'; c.font = '700 13px monospace';
+          c.fillText('TARGET SESSION', 82, 210);
+          c.fillStyle = '#ffffff'; c.font = '700 22px monospace';
+          c.fillText(gp.sess, 82, 244);
+
+          c.fillStyle = '#8b92a1'; c.font = '700 13px monospace';
+          c.fillText('DRAW ON LIQUIDITY (DOL)', 540, 210);
+          c.fillStyle = biasCol; c.font = '700 22px monospace';
+          c.fillText((gp.dol || 'Not set').slice(0, 28), 540, 244);
+
+          c.fillStyle = '#94a3b8'; c.font = '500 13px monospace';
+          c.fillText('MACRO: ' + info.macroTxt.slice(0, 74), 82, 288);
+
+          // 4 Liquidity Boxes (PDH, PDL, Asia, London)
+          const lvls = [
+            { k: 'PDH · PREV DAY HIGH', v: gp.pdh || '—', col: '#00ff9d' },
+            { k: 'PDL · PREV DAY LOW',  v: gp.pdl || '—', col: '#ef4444' },
+            { k: 'ASIA HIGH / LOW',     v: gp.asia || '—', col: '#38bdf8' },
+            { k: 'LONDON HIGH / LOW',   v: gp.ldn || '—', col: '#a78bfa' }
+          ];
+          const bw = (W - 112 - 20) / 2;
+          lvls.forEach((lv, i) => {
+            const x = 56 + (i % 2) * (bw + 20);
+            const y = 334 + Math.floor(i / 2) * 116;
+            rr(x, y, bw, 98, 14);
+            c.fillStyle = '#0f1218'; c.fill();
+            c.strokeStyle = 'rgba(255,255,255,0.08)'; c.stroke();
+            c.fillStyle = lv.col; c.fillRect(x, y + 18, 4, 62);
+            c.fillStyle = '#8b92a1'; c.font = '700 12.5px monospace';
+            c.fillText(lv.k, x + 22, y + 38);
+            c.fillStyle = '#ffffff'; c.font = '700 24px monospace';
+            c.fillText(lv.v.slice(0, 24), x + 22, y + 74);
+          });
+
+          // QT Window & NQ News Card
+          rr(56, 578, W - 112, 168, 16);
+          c.fillStyle = '#0f1218'; c.fill();
+          c.strokeStyle = 'rgba(0,255,157,0.28)'; c.stroke();
+
+          c.fillStyle = '#00ff9d'; c.font = '700 13px monospace';
+          c.fillText('#1 HIGH PROBABILITY QT WINDOW', 82, 616);
+          c.fillStyle = '#ffffff'; c.font = '700 20px monospace';
+          c.fillText(info.topWin.slice(0, 56), 82, 650);
+
+          c.fillStyle = '#fcd34d'; c.font = '700 13px monospace';
+          c.fillText('NEXT NQ CATALYST', 82, 694);
+          c.fillStyle = '#f3f4f6'; c.font = '600 19px monospace';
+          c.fillText(`${info.nextNewsTxt} ${info.nextSeqTxt ? '[' + info.nextSeqTxt + ']' : ''}`.slice(0, 62), 82, 726);
+
+          // Execution Plan & Rules Card
+          rr(56, 770, W - 112, 340, 16);
+          c.fillStyle = '#0f1218'; c.fill();
+          c.strokeStyle = 'rgba(255,255,255,0.09)'; c.stroke();
+          c.fillStyle = '#8b92a1'; c.font = '700 13px monospace';
+          c.fillText('EXECUTION PLAN & INVALIDATION RULES', 82, 810);
+
+          const rawText = gp.plan || '1. Wait for True Open sweep (TDO / LTOP / NTOP)\n2. Confirm 1H SSMT + 1m CISD or 90M + 22.5m SSMT\n3. Enter inside Discount / Premium (50% Fractal EQ)\n4. Respect 5-minute pre-news lock & max daily risk';
+          c.fillStyle = '#eceef2'; c.font = '500 21px sans-serif';
+          const lines = [];
+          rawText.split('\n').forEach(para => {
+            const words = para.split(' ');
+            let cur = '';
+            words.forEach(w => {
+              const test = cur ? cur + ' ' + w : w;
+              if (c.measureText(test).width > W - 170) { lines.push(cur); cur = w; }
+              else cur = test;
+            });
+            if (cur) lines.push(cur);
+          });
+          lines.slice(0, 8).forEach((ln, idx) => c.fillText(ln, 82, 856 + idx * 32));
+
+          // Footer
+          c.fillStyle = '#64748b'; c.font = '600 13px monospace';
+          c.fillText('QUARTERLY THEORY · 1H/90M+22 SSMT · 1M CISD', 56, H - 38);
+          c.textAlign = 'right'; c.fillStyle = '#00ff9d'; c.font = '700 14px monospace';
+          c.fillText('YOUSSEFQTT · DISCIPLINE OVER IMPULSE', W - 56, H - 38);
+
+          const a = document.createElement('a');
+          a.download = `Youssefqtt-Gameplan-${info.todayNy}.png`;
+          a.href = cv.toDataURL('image/png');
+          a.click();
+          if (typeof showToast === 'function') showToast(`✓ Exported ${a.download}`);
+        };
+      }
+
+      mountGameplan();
+    })();
+    // === V8.7 ENGINE END ===
+
 
 
 
