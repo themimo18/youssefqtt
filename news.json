@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-09T11:06:40Z",
+  "updated": "2026-12-10 05:01 ET",
   "source": "ForexFactory (Auto-Sync)",
-  "weekLabel": "Dec 6 \u2013 11, 2026",
+  "weekLabel": "Dec 6 – 11, 2026",
   "events": [
     {
       "date": "2026-12-06",
@@ -136,7 +136,8 @@
       "impact": "Low",
       "title": "Consumer Credit m/m",
       "forecast": "12.6B",
-      "previous": "27.8B"
+      "previous": "27.8B",
+      "actual": "6.15B"
     },
     {
       "date": "2026-12-07",
@@ -343,7 +344,8 @@
       "impact": "Low",
       "title": "Revised Nonfarm Productivity q/q",
       "forecast": "4.5%",
-      "previous": "3.6%"
+      "previous": "3.6%",
+      "actual": "4.9%"
     },
     {
       "date": "2026-12-08",
@@ -352,7 +354,8 @@
       "impact": "Low",
       "title": "Revised Unit Labor Costs q/q",
       "forecast": "-1.4%",
-      "previous": "-0.7%"
+      "previous": "-0.7%",
+      "actual": "-2%"
     },
     {
       "date": "2026-12-08",
@@ -361,7 +364,8 @@
       "impact": "Low",
       "title": "Trade Balance",
       "forecast": "4.9B",
-      "previous": "5.4B"
+      "previous": "5.4B",
+      "actual": "-120.267B"
     },
     {
       "date": "2026-12-08",
@@ -370,7 +374,8 @@
       "impact": "Low",
       "title": "Trade Balance",
       "forecast": "-119.3B",
-      "previous": "-105.0B"
+      "previous": "-105.0B",
+      "actual": "-120.267B"
     },
     {
       "date": "2026-12-08",
@@ -523,7 +528,8 @@
       "impact": "Low",
       "title": "Existing Home Sales",
       "forecast": "3.65B",
-      "previous": "3.75M"
+      "previous": "3.75M",
+      "actual": "3.49M"
     },
     {
       "date": "2026-12-09",
@@ -532,7 +538,8 @@
       "impact": "Low",
       "title": "Final Wholesale Inventories m/m",
       "forecast": "0.8%",
-      "previous": "0.9%"
+      "previous": "0.9%",
+      "actual": "1%"
     },
     {
       "date": "2026-12-09",
@@ -568,7 +575,8 @@
       "impact": "High",
       "title": "FOMC Economic Projections",
       "forecast": "",
-      "previous": ""
+      "previous": "",
+      "actualBias": "bear"
     },
     {
       "date": "2026-12-09",
@@ -577,7 +585,8 @@
       "impact": "High",
       "title": "FOMC Statement",
       "forecast": "",
-      "previous": ""
+      "previous": "",
+      "actualBias": "bear"
     },
     {
       "date": "2026-12-09",
@@ -586,7 +595,8 @@
       "impact": "High",
       "title": "Federal Funds Rate",
       "forecast": "4.25%",
-      "previous": "4.00%"
+      "previous": "4.00%",
+      "actual": "4.25%"
     },
     {
       "date": "2026-12-09",
@@ -595,7 +605,8 @@
       "impact": "High",
       "title": "FOMC Press Conference",
       "forecast": "",
-      "previous": ""
+      "previous": "",
+      "actualBias": "bear"
     },
     {
       "date": "2026-12-09",

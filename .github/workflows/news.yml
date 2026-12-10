@@ -1,7 +1,8 @@
-name: Sync ForexFactory News
+name: Sync NQ News & Live Actuals
 
 on:
   schedule:
+    - cron: '*/30 12-20 * * 1-5'
     - cron: '10 0 * * *'
     - cron: '15 22 * * 0'
   workflow_dispatch:
@@ -14,37 +15,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch ForexFactory Weekly JSON
+      - name: Fetch ForexFactory + biquote Actuals
         run: |
           python3 - << 'EOF'
-          import json, urllib.request, datetime
+          import json, re, urllib.request, datetime
           from zoneinfo import ZoneInfo
 
-          urls = [
-              "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
-              "https://nfs.faireconomy.media/ff_calendar_nextweek.json"
-          ]
-          headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
           ny = ZoneInfo("America/New_York")
+          headers = {"User-Agent": "Mozilla/5.0"}
 
-          def fetch_list(url):
+          def get_json(url):
               try:
                   req = urllib.request.Request(url, headers=headers)
                   with urllib.request.urlopen(req, timeout=20) as r:
                       return json.loads(r.read().decode("utf-8"))
               except Exception as e:
-                  print("Fetch warn:", url, e)
+                  print("Warn:", url, e)
                   return []
 
           now_ny = datetime.datetime.now(ny)
-          # On Saturday or Sunday, prefer nextweek if populated
-          raw = fetch_list(urls[1]) if now_ny.weekday() >= 5 else fetch_list(urls[0])
+          ff_urls = [
+              "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+              "https://nfs.faireconomy.media/ff_calendar_nextweek.json"
+          ]
+          raw = get_json(ff_urls[1]) if now_ny.weekday() >= 5 else get_json(ff_urls[0])
           if not raw:
-              raw = fetch_list(urls[0]) or fetch_list(urls[1])
+              raw = get_json(ff_urls[0]) or get_json(ff_urls[1])
 
-          if not raw:
-              print("No fresh data fetched; keeping existing news.json")
-              raise SystemExit(0)
+          existing = {}
+          try:
+              with open("news.json", "r", encoding="utf-8") as f:
+                  for e in json.load(f).get("events", []):
+                      existing[(e.get("date"), e.get("timeET"), e.get("title"))] = e
+          except Exception:
+              pass
 
           events = []
           for item in raw:
@@ -52,40 +56,100 @@ jobs:
               if not dt_str:
                   continue
               try:
-                  dt = datetime.datetime.fromisoformat(dt_str.replace("Z", "+00:00")); dt = dt.replace(tzinfo=ny) if dt.tzinfo is None else dt.astimezone(ny)
+                  dt = datetime.datetime.fromisoformat(dt_str.replace("Z", "+00:00"))
+                  dt = dt.replace(tzinfo=ny) if dt.tzinfo is None else dt.astimezone(ny)
               except Exception:
                   continue
               imp = item.get("impact", "Low")
               if imp not in ("High", "Medium", "Low"):
                   continue
-              events.append({
-                  "date": dt.strftime("%Y-%m-%d"),
-                  "timeET": dt.strftime("%H:%M"),
+              d_s, t_s, ttl = dt.strftime("%Y-%m-%d"), dt.strftime("%H:%M"), item.get("title", "")
+              prev_ev = existing.get((d_s, t_s, ttl), {})
+              ev = {
+                  "date": d_s,
+                  "timeET": t_s,
                   "currency": item.get("country", "USD"),
                   "impact": imp,
-                  "title": item.get("title", ""),
-                  "forecast": item.get("forecast", ""),
-                  "previous": item.get("previous", "")
-              })
+                  "title": ttl,
+                  "forecast": item.get("forecast", "") or prev_ev.get("forecast", ""),
+                  "previous": item.get("previous", "") or prev_ev.get("previous", ""),
+                  "actual": prev_ev.get("actual", "")
+              }
+              if prev_ev.get("actualBias"):
+                  ev["actualBias"] = prev_ev["actualBias"]
+              events.append(ev)
 
           if not events:
-              print("Parsed 0 events; keeping existing news.json")
+              print("No FF events; keeping existing news.json")
               raise SystemExit(0)
 
-          events.sort(key=lambda x: (x["date"], x["timeET"], x["title"]))
+          # Merge live actuals from biquote.io
           dates = sorted({e["date"] for e in events})
+          bq = get_json(f"https://biquote.io/api/calendar?countries=US&from={dates[0]}&to={dates[-1]}&limit=250")
+
+          def fmt_v(val, unit, mult):
+              if val is None or val == "":
+                  return ""
+              try:
+                  s = f"{float(val):g}"
+              except Exception:
+                  s = str(val)
+              if unit == "percent":
+                  return s + "%"
+              return s + {"thousands": "K", "millions": "M", "billions": "B"}.get((mult or "").lower(), "")
+
+          def ntoks(s):
+              return set(w for w in re.sub(r"[^a-z0-9\s]", " ", (s or "").lower()).split() if len(w) > 1)
+
+          bq_p = []
+          for it in (bq if isinstance(bq, list) else []):
+              ts = it.get("time") or ""
+              if not ts:
+                  continue
+              try:
+                  dt = datetime.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(ny)
+              except Exception:
+                  continue
+              bq_p.append({
+                  "date": dt.strftime("%Y-%m-%d"),
+                  "timeET": dt.strftime("%H:%M"),
+                  "toks": ntoks(it.get("name", "")),
+                  "actual": fmt_v(it.get("actual"), it.get("unit"), it.get("multiplier")),
+                  "forecast": fmt_v(it.get("forecast"), it.get("unit"), it.get("multiplier")),
+                  "previous": fmt_v(it.get("previous"), it.get("unit"), it.get("multiplier"))
+              })
+
+          for ev in events:
+              if ev["currency"] != "USD":
+                  continue
+              slot = [b for b in bq_p if b["date"] == ev["date"] and b["timeET"] == ev["timeET"]]
+              et = ntoks(ev["title"])
+              best, bsc = None, 0
+              for b in slot:
+                  sc = len(et & b["toks"])
+                  if "cpi" in et and ("inflation" in b["toks"] or "cpi" in b["toks"]): sc += 2
+                  if "federal" in et and "interest" in b["toks"]: sc += 2
+                  if "unemployment" in et and "jobless" in b["toks"]: sc += 2
+                  if sc > bsc:
+                      bsc, best = sc, b
+              if best and bsc >= 1:
+                  if best["actual"]: ev["actual"] = best["actual"]
+                  if not ev["forecast"] and best["forecast"]: ev["forecast"] = best["forecast"]
+                  if not ev["previous"] and best["previous"]: ev["previous"] = best["previous"]
+
+          events.sort(key=lambda x: (x["date"], x["timeET"], x["title"]))
           d0 = datetime.date.fromisoformat(dates[0])
           d1 = datetime.date.fromisoformat(dates[-1])
-          wlabel = f"{d0.strftime('%b')} {d0.day} – {d1.day}, {d1.year}" if d0.month == d1.month else f"{d0.strftime('%b')} {d0.day} – {d1.strftime('%b')} {d1.day}, {d1.year}"
+          wlabel = f"{d0.strftime('%b')} {d0.day} - {d1.day}, {d1.year}" if d0.month == d1.month else f"{d0.strftime('%b')} {d0.day} - {d1.strftime('%b')} {d1.day}, {d1.year}"
 
           out = {
-              "updated": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
-              "source": "ForexFactory (Auto-Sync)",
+              "updated": now_ny.strftime("%Y-%m-%d %H:%M ET"),
+              "source": "ForexFactory + biquote Live",
               "weekLabel": wlabel,
               "events": events
           }
           with open("news.json", "w", encoding="utf-8") as f:
-              json.dump(out, f, indent=2)
+              json.dump(out, f, indent=2, ensure_ascii=False)
           print(f"Saved {len(events)} events ({wlabel})")
           EOF
       - name: Commit updated news.json
@@ -93,4 +157,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add news.json
-          git diff --cached --quiet || (git commit -m "Auto-update weekly ForexFactory news" && git push)
+          git diff --cached --quiet || (git commit -m "Auto-update news & live actuals" && git push)
