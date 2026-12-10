@@ -2306,78 +2306,74 @@
 
   
     /* === V9.0 SMT CHARTS === */
+    body { overflow-x: hidden; }
     #v90SmtView {
       display: none;
-      max-width: 1480px;
-      margin: 0 auto;
-      padding: 14px 16px 56px;
+      width: calc(100vw - 24px);
+      max-width: none;
+      margin-left: calc(50% - 50vw + 12px);
+      margin-right: calc(50% - 50vw + 12px);
+      padding: 8px 0 28px;
+      box-sizing: border-box;
       color: #eceef2;
     }
     #v90SmtView.open { display: block; }
+    #v90SmtView.s90-fs {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 8px 10px 10px;
+      background: #08090c;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #v90SmtView.s90-fs .s90-top { display: none; }
+    #v90SmtView.s90-fs .s90-bar { margin-bottom: 8px; padding: 6px 10px; }
+    #v90SmtView.s90-fs .s90-grid { flex: 1; min-height: 0; }
+    #v90SmtView.s90-fs .s90-pane { height: 100%; }
+    #v90SmtView.s90-fs .s90-chart-box { flex: 1; height: auto; min-height: 0; }
+
     .s90-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
-    .s90-top h2 {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 700;
-      color: #ffffff;
-    }
+    .s90-top h2 { margin: 0; font-size: 19px; font-weight: 700; color: #ffffff; }
     .s90-top h2 span { color: #00ff9d; }
-    .s90-sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      color: #8b92a1;
-      margin-top: 2px;
-    }
+    .s90-sub { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8b92a1; margin-top: 2px; }
     .s90-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      margin-bottom: 12px;
+      gap: 8px;
+      padding: 7px 12px;
+      margin-bottom: 8px;
       background: #0e1015;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
+      border-radius: 10px;
     }
-    .s90-grp {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .s90-lbl {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      color: #64748b;
-      margin-right: 3px;
-      letter-spacing: 0.06em;
-    }
+    .s90-grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .s90-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #64748b; margin-right: 3px; letter-spacing: 0.06em; }
     .s90-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
     }
-    .s90-grid.stack {
-      grid-template-columns: 1fr;
-    }
-    .s90-grid.focus-mode {
-      grid-template-columns: 1fr;
-    }
-    @media (max-width: 1020px) {
-      .s90-grid { grid-template-columns: 1fr; }
-    }
+    .s90-grid.stack { grid-template-columns: 1fr; }
+    .s90-grid.focus-mode { grid-template-columns: 1fr; }
+    @media (max-width: 960px) { .s90-grid { grid-template-columns: 1fr; } }
     .s90-pane {
       background: #0e1015;
       border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -2387,46 +2383,31 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 12px;
+      padding: 5px 10px;
       background: #0b0d12;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
       font-family: 'JetBrains Mono', monospace;
     }
-    .s90-pane-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #ffffff;
-    }
+    .s90-pane-title { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; color: #ffffff; }
     .s90-pane-tag {
-      font-size: 9.5px;
-      padding: 2px 6px;
-      border-radius: 5px;
+      font-size: 9px;
+      padding: 1.5px 5px;
+      border-radius: 4px;
       background: rgba(0, 255, 157, 0.14);
       color: #00ff9d;
       border: 1px solid rgba(0, 255, 157, 0.35);
     }
-    .s90-pane-tag.delay {
-      background: rgba(251, 191, 36, 0.15);
-      color: #fcd34d;
-      border-color: rgba(251, 191, 36, 0.45);
-    }
+    .s90-pane-tag.delay { background: rgba(251, 191, 36, 0.15); color: #fcd34d; border-color: rgba(251, 191, 36, 0.45); }
     .s90-chart-box {
       width: 100%;
-      height: 580px;
+      height: calc(100vh - 175px);
+      min-height: 620px;
       background: #0e1015;
     }
-    .s90-grid.stack .s90-chart-box,
-    .s90-grid.focus-mode .s90-chart-box {
-      height: 640px;
-    }
+    .s90-grid.stack .s90-chart-box { height: 680px; }
+    .s90-grid.focus-mode .s90-chart-box { height: calc(100vh - 175px); min-height: 660px; }
     .s90-chart-box .tradingview-widget-container,
-    .s90-chart-box .tradingview-widget-container__widget {
-      width: 100%;
-      height: 100%;
-    }
+    .s90-chart-box .tradingview-widget-container__widget { width: 100%; height: 100%; }
     /* === /V9.0 SMT CHARTS === */
 
   </style>
@@ -2865,6 +2846,7 @@
         <span class="s90-lbl">VIEW</span>
         <button type="button" class="np-fbtn active" data-s90lay="grid">3-COL</button>
         <button type="button" class="np-fbtn" data-s90lay="stack">STACK</button>
+        <button type="button" class="np-fbtn" id="s90FsBtn">⛶ FULLSCREEN</button>
       </div>
     </div>
 
@@ -7530,6 +7512,27 @@
           applyLayout();
         };
       });
+
+      // === V9.1 FS START ===
+      const fsBtn = document.getElementById('s90FsBtn');
+      function setSmtFs(on) {
+        smtView.classList.toggle('s90-fs', on);
+        if (fsBtn) {
+          fsBtn.classList.toggle('active', on);
+          fsBtn.textContent = on ? '✕ EXIT FULL' : '⛶ FULLSCREEN';
+        }
+        document.body.style.overflow = on ? 'hidden' : '';
+      }
+      if (fsBtn) {
+        fsBtn.onclick = () => setSmtFs(!smtView.classList.contains('s90-fs'));
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && smtView.classList.contains('s90-fs')) {
+          e.stopImmediatePropagation();
+          setSmtFs(false);
+        }
+      }, true);
+      // === V9.1 FS END ===
     })();
     // === V9.0 SMT END ===
 
