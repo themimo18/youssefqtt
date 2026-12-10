@@ -6526,19 +6526,19 @@
         }
       }
 
-      async function fetchYahooQuote(yfSym) {
-        const target = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(yfSym) + '?interval=5m&range=1d';
-        const attempts = [
-          { url: 'https://api.cors.lol/?url=' + encodeURIComponent(target), wrap: false },
-          { url: 'https://proxy.killcors.com/?url=' + encodeURIComponent(target), wrap: false },
-          { url: 'https://api.allorigins.win/get?url=' + encodeURIComponent(target) + '&_t=' + Date.now(), wrap: true }
-        ];
-        for (const a of attempts) {
+      async function fetchYahooQuote(yfSym, hostIdx) {
+        const host = (hostIdx % 2 === 0) ? 'query1.finance.yahoo.com' : 'query2.finance.yahoo.com';
+        const target = 'https://' + host + '/v8/finance/chart/' + encodeURIComponent(yfSym) + '?interval=5m&range=1d&includePrePost=true';
+        const proxies = [{"name": "allorigins-r", "prefix": "https://api.allorigins.win/raw?url=", "wrap": false}, {"name": "cors.lol", "prefix": "https://api.cors.lol/?url=", "wrap": false}, {"name": "killcors", "prefix": "https://proxy.killcors.com/?url=", "wrap": false}, {"name": "allorigins-g", "prefix": "https://api.allorigins.win/get?url=", "wrap": true}, {"name": "codetabs", "prefix": "https://api.codetabs.com/v1/proxy?quest=", "wrap": false}];
+        for (const pr of proxies) {
           try {
-            const r = await fetch(a.url);
+            const ac = new AbortController();
+            const tid = setTimeout(() => ac.abort(), 8000);
+            const r = await fetch(pr.prefix + encodeURIComponent(target), { signal: ac.signal });
+            clearTimeout(tid);
             if (!r.ok) continue;
             let j = await r.json();
-            if (a.wrap && j && j.contents) j = JSON.parse(j.contents);
+            if (pr.wrap && j && j.contents) j = JSON.parse(j.contents);
             const meta = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
             if (meta && typeof meta.regularMarketPrice === 'number') {
               const px = meta.regularMarketPrice;
@@ -6554,14 +6554,34 @@
       async function fetchMacroQuotes(manual = false) {
         const btn = document.getElementById('v87MacroRefresh');
         if (btn && manual) btn.textContent = '…';
-        const results = await Promise.all(SYMS.map(async s => ({ key: s.key, q: await fetchYahooQuote(s.yf) })));
-        let any = false;
-        results.forEach(r => {
-          if (r.q) { macroData[r.key] = r.q; any = true; }
-        });
-        if (any) {
-          localStorage.setItem(MACRO_CACHE_KEY, JSON.stringify(macroData));
-          renderMacroStrip();
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+        const missed = [];
+        for (let i = 0; i < SYMS.length; i += 2) {
+          const batch = SYMS.slice(i, i + 2);
+          const res = await Promise.all(batch.map(async (s, bi) => ({ s, q: await fetchYahooQuote(s.yf, i + bi) })));
+          let updated = false;
+          res.forEach(item => {
+            if (item.q) { macroData[item.s.key] = item.q; updated = true; }
+            else missed.push(item.s);
+          });
+          if (updated) {
+            localStorage.setItem(MACRO_CACHE_KEY, JSON.stringify(macroData));
+            renderMacroStrip();
+          }
+          if (i + 2 < SYMS.length) await sleep(320);
+        }
+        if (missed.length) {
+          await sleep(900);
+          for (let j = 0; j < missed.length; j++) {
+            const s = missed[j];
+            const q = await fetchYahooQuote(s.yf, j + 1);
+            if (q) {
+              macroData[s.key] = q;
+              localStorage.setItem(MACRO_CACHE_KEY, JSON.stringify(macroData));
+              renderMacroStrip();
+            }
+            if (j + 1 < missed.length) await sleep(350);
+          }
         }
         if (btn && manual) btn.textContent = '↻';
       }
@@ -7356,7 +7376,7 @@
       const smtTab = document.createElement('button');
       smtTab.id = 'btnSmtTab';
       smtTab.type = 'button';
-      smtTab.title = 'SMT Multi-Chart: US100 / US500 / US30 Synced + Live CFD';
+      smtTab.title = 'SMT Multi-Chart: NQ / ES / YM Synced + Live CFD';
       smtTab.className = (hmBtn.className || '').replace(/\bactive\b/g, '').trim() + ' v90-smt-tab';
       smtTab.innerHTML = '📊 SMT CHARTS';
       if (calcTab) calcTab.insertAdjacentElement('afterend', smtTab);
@@ -7371,12 +7391,19 @@
       else if (macro && macro.parentNode === host) host.insertBefore(smtView, macro.nextSibling);
       else if (banner && banner.parentNode === host) host.insertBefore(smtView, banner.nextSibling);
 
+      const PROXIES = [{"name": "allorigins-r", "prefix": "https://api.allorigins.win/raw?url=", "wrap": false}, {"name": "cors.lol", "prefix": "https://api.cors.lol/?url=", "wrap": false}, {"name": "killcors", "prefix": "https://proxy.killcors.com/?url=", "wrap": false}, {"name": "allorigins-g", "prefix": "https://api.allorigins.win/get?url=", "wrap": true}, {"name": "codetabs", "prefix": "https://api.codetabs.com/v1/proxy?quest=", "wrap": false}];
+      let bestProxyIdx = 0;
+
       const FEEDS = {
         sync: {
-          sub: 'SYNC MODE · Direct Pyth Real-Time · Pan + Zoom + Crosshair Linked · 6H & 90m QT Lines · NY (ET)',
+          sub: 'SYNC MODE · NQ · ES · YM Futures · Pan + Zoom + Crosshair Linked · 6H & 90m QT Lines · NY (ET)',
           tag: 'SYNC LIVE',
           delay: false,
-          syms: [{"label": "QQQ (NQ Proxy)", "pyth": "Equity.US.QQQ/USD", "pythAlt": "Equity.US.QQQ/USD", "yf": "NQ=F", "dec": 2}, {"label": "SPY (ES Proxy)", "pyth": "Equity.US.SPY/USD", "pythAlt": "Equity.US.SPY/USD", "yf": "ES=F", "dec": 2}, {"label": "DIA (YM Proxy)", "pyth": "Equity.US.DIA/USD", "pythAlt": "Equity.US.DIA/USD", "yf": "YM=F", "dec": 1}]
+          syms: [
+            { label: 'NQ (Nasdaq)',  yf: 'NQ=F', dec: 2 },
+            { label: 'ES (S&P 500)', yf: 'ES=F', dec: 2 },
+            { label: 'YM (Dow 30)',  yf: 'YM=F', dec: 0 }
+          ]
         },
         pepper: {
           sub: 'NAS100 · US500 · US30 · Live CFD (Pepperstone) · NY Time (ET)',
@@ -7424,7 +7451,6 @@
         localStorage.setItem(SMT_KEY, JSON.stringify({ tf: st.tf, feed: st.feed, lay: st.lay, qtLines: st.qtLines }));
       }
 
-      // === LIGHTWEIGHT CHARTS LIBRARY LOADER ===
       let lwcPromise = null;
       function loadLwcLib() {
         if (window.LightweightCharts) return Promise.resolve(window.LightweightCharts);
@@ -7448,7 +7474,6 @@
         return lwcPromise;
       }
 
-      // Convert UTC epoch seconds -> NY wall-clock epoch seconds (DST-accurate)
       const nyFmt = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/New_York',
         year: 'numeric', month: '2-digit', day: '2-digit',
@@ -7478,6 +7503,14 @@
         return Array.from(mp.values()).sort((a, b) => a.time - b.time);
       }
 
+      function tfToYahoo(tf) {
+        if (tf === '1')   return { iv: '1m',  rng: '1d',  agg4h: false };
+        if (tf === '5')   return { iv: '5m',  rng: '5d',  agg4h: false };
+        if (tf === '15')  return { iv: '15m', rng: '1mo', agg4h: false };
+        if (tf === '60')  return { iv: '60m', rng: '2mo', agg4h: false };
+        return { iv: '60m', rng: '3mo', agg4h: true };
+      }
+
       async function fetchWithTimeout(url, ms) {
         const ac = new AbortController();
         const tid = setTimeout(() => ac.abort(), ms);
@@ -7491,59 +7524,21 @@
         }
       }
 
-      // 1) PRIMARY: Direct Pyth Benchmarks API (CORS open, zero proxy, real-time)
-      async function fetchPythBars(pythSym, tf) {
-        if (!pythSym) return [];
-        const lookback = tf === '1' ? 2 * 86400
-          : tf === '5' ? 6 * 86400
-          : tf === '15' ? 14 * 86400
-          : tf === '60' ? 45 * 86400
-          : 90 * 86400;
-        const toSec = Math.floor(Date.now() / 1000);
-        const fromSec = toSec - lookback;
-        const url = 'https://benchmarks.pyth.network/v1/shims/tradingview/history?symbol=' +
-          encodeURIComponent(pythSym) + '&resolution=' + encodeURIComponent(tf) +
-          '&from=' + fromSec + '&to=' + toSec;
-        try {
-          const r = await fetchWithTimeout(url, 8000);
-          if (!r.ok) return [];
-          const d = await r.json();
-          if (!d || d.s !== 'ok' || !Array.isArray(d.t) || !d.t.length) return [];
-          const out = [];
-          for (let i = 0; i < d.t.length; i++) {
-            const o = Number(d.o[i]), h = Number(d.h[i]), l = Number(d.l[i]), c = Number(d.c[i]);
-            if (isNaN(o) || isNaN(h) || isNaN(l) || isNaN(c)) continue;
-            out.push({ time: utcSecToNyWall(Number(d.t[i])), open: o, high: h, low: l, close: c });
-          }
-          return cleanSortBars(out);
-        } catch (e) {
-          return [];
-        }
-      }
-
-      // 2) FALLBACK: Yahoo Futures via working CORS proxies
-      function tfToYahoo(tf) {
-        if (tf === '1')   return { iv: '1m',  rng: '2d',  agg4h: false };
-        if (tf === '5')   return { iv: '5m',  rng: '5d',  agg4h: false };
-        if (tf === '15')  return { iv: '15m', rng: '1mo', agg4h: false };
-        if (tf === '60')  return { iv: '60m', rng: '2mo', agg4h: false };
-        return { iv: '60m', rng: '3mo', agg4h: true };
-      }
-
-      async function fetchYahooFallback(yfSym, tf) {
+      async function fetchYahooBars(yfSym, tf, slotIdx) {
         const cfg = tfToYahoo(tf);
-        const target = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(yfSym) + '?interval=' + cfg.iv + '&range=' + cfg.rng + '&includePrePost=true';
-        const attempts = [
-          { url: 'https://api.cors.lol/?url=' + encodeURIComponent(target), wrap: false },
-          { url: 'https://proxy.killcors.com/?url=' + encodeURIComponent(target), wrap: false },
-          { url: 'https://api.allorigins.win/get?url=' + encodeURIComponent(target) + '&_t=' + Date.now(), wrap: true }
-        ];
-        for (const a of attempts) {
+        const order = [];
+        for (let k = 0; k < PROXIES.length; k++) {
+          order.push((bestProxyIdx + k) % PROXIES.length);
+        }
+        for (const pIdx of order) {
+          const pr = PROXIES[pIdx];
+          const yHost = ((slotIdx + pIdx) % 2 === 0) ? 'query2.finance.yahoo.com' : 'query1.finance.yahoo.com';
+          const target = 'https://' + yHost + '/v8/finance/chart/' + encodeURIComponent(yfSym) + '?interval=' + cfg.iv + '&range=' + cfg.rng + '&includePrePost=true';
           try {
-            const r = await fetchWithTimeout(a.url, 7000);
+            const r = await fetchWithTimeout(pr.prefix + encodeURIComponent(target), 11000);
             if (!r.ok) continue;
             let j = await r.json();
-            if (a.wrap && j && j.contents) j = JSON.parse(j.contents);
+            if (pr.wrap && j && j.contents) j = JSON.parse(j.contents);
             const res = j && j.chart && j.chart.result && j.chart.result[0];
             if (!res || !Array.isArray(res.timestamp)) continue;
             const ts = res.timestamp;
@@ -7557,6 +7552,7 @@
             }
             const clean = cleanSortBars(bars);
             if (!clean.length) continue;
+            bestProxyIdx = pIdx;
             if (!cfg.agg4h) return clean;
             const agg = [];
             let cur = null, curB = -1;
@@ -7577,18 +7573,6 @@
           } catch (e) {}
         }
         return [];
-      }
-
-      async function fetchSyncBars(sym, tf) {
-        let bars = await fetchPythBars(sym.pyth, tf);
-        if (bars.length) return { bars, src: 'PYTH LIVE' };
-        if (sym.pythAlt && sym.pythAlt !== sym.pyth) {
-          bars = await fetchPythBars(sym.pythAlt, tf);
-          if (bars.length) return { bars, src: 'PYTH ETF' };
-        }
-        bars = await fetchYahooFallback(sym.yf, tf);
-        if (bars.length) return { bars, src: 'FUTURES' };
-        return { bars: [], src: '' };
       }
 
       let syncInsts = [null, null, null];
@@ -7700,6 +7684,7 @@
       async function renderSyncMode(isRefresh) {
         const reqId = ++syncReqId;
         const f = FEEDS.sync;
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
         if (!isRefresh) {
           destroySyncCharts();
           f.syms.forEach((sym, i) => {
@@ -7720,10 +7705,23 @@
           return;
         }
 
-        const fetched = await Promise.all(f.syms.map(sym => fetchSyncBars(sym, st.tf)));
+        // Staggered fetch to prevent free CORS proxy 429 bursts
+        const rawSets = [[], [], []];
+        for (let i = 0; i < f.syms.length; i++) {
+          if (reqId !== syncReqId || st.feed !== 'sync') return;
+          rawSets[i] = await fetchYahooBars(f.syms[i].yf, st.tf, i);
+          if (i + 1 < f.syms.length) await sleep(350);
+        }
+        // Single retry for any symbol that missed
+        for (let i = 0; i < f.syms.length; i++) {
+          if (!rawSets[i].length) {
+            if (reqId !== syncReqId || st.feed !== 'sync') return;
+            await sleep(500);
+            rawSets[i] = await fetchYahooBars(f.syms[i].yf, st.tf, i + 1);
+          }
+        }
         if (reqId !== syncReqId || st.feed !== 'sync') return;
 
-        const rawSets = fetched.map(x => x.bars);
         const tSet = new Set();
         rawSets.forEach(arr => arr.forEach(b => tSet.add(b.time)));
         const allTimes = Array.from(tSet).sort((a, b) => a - b);
@@ -7732,7 +7730,7 @@
           if (!isRefresh) {
             f.syms.forEach((_, i) => {
               const box = document.getElementById('s90Box' + i);
-              if (box) box.innerHTML = '<div class="s90-loading" style="color:#fca5a5;">Feed temporarily unavailable — click ↻ or switch to Pepperstone CFD</div>';
+              if (box) box.innerHTML = '<div class="s90-loading" style="color:#fca5a5;">Feed busy — click ↻ or switch to Pepperstone CFD</div>';
             });
           }
           return;
@@ -7740,16 +7738,12 @@
 
         const qtMarks = buildQtMarkers(allTimes);
 
-        const alignedSets = rawSets.map((bars, i) => {
+        const alignedSets = rawSets.map((bars) => {
           const mp = new Map();
           bars.forEach(b => mp.set(b.time, b));
           const aligned = allTimes.map(t => mp.get(t) || { time: t });
           const lastBar = bars.length ? bars[bars.length - 1] : null;
-          if (fetched[i].src) {
-            const tg = document.getElementById('s90Tag' + i);
-            if (tg) tg.textContent = fetched[i].src;
-          }
-          return { aligned, mp, lastBar };
+          return { aligned, mp, lastBar, hasData: bars.length > 0 };
         });
 
         if (isRefresh && syncInsts[0] && syncInsts[1] && syncInsts[2]) {
@@ -7759,6 +7753,7 @@
           syncLock = true;
           syncInsts.forEach((inst, i) => {
             const ds = alignedSets[i];
+            if (!ds.hasData) return;
             inst.barMap = ds.mp;
             inst.lastBar = ds.lastBar;
             inst.qtMarks = qtMarks;
@@ -7785,6 +7780,11 @@
         f.syms.forEach((sym, i) => {
           const box = document.getElementById('s90Box' + i);
           if (!box) return;
+          const ds = alignedSets[i];
+          if (!ds.hasData) {
+            box.innerHTML = '<div class="s90-loading" style="color:#fcd34d;">' + sym.label + ' busy — click ↻ to retry</div>';
+            return;
+          }
           box.innerHTML = '<div class="s90-lwc-host"></div><canvas class="s90-qt-cv"></canvas>';
           const hostEl = box.querySelector('.s90-lwc-host');
           const cv = box.querySelector('.s90-qt-cv');
@@ -7826,10 +7826,9 @@
             borderDownColor: '#ef4444',
             wickUpColor: '#00ff9d',
             wickDownColor: '#ef4444',
-            priceFormat: { type: 'price', precision: sym.dec, minMove: sym.dec === 1 ? 0.1 : 0.01 }
+            priceFormat: { type: 'price', precision: sym.dec, minMove: sym.dec === 0 ? 1 : 0.25 }
           });
 
-          const ds = alignedSets[i];
           series.setData(ds.aligned);
           if (ds.lastBar) updateOhlcHud(i, ds.lastBar, sym.dec);
 
@@ -7902,7 +7901,7 @@
 
         syncTimer = setInterval(() => {
           if (st.open && st.feed === 'sync') renderSyncMode(true);
-        }, 10000);
+        }, 15000);
       }
 
       function mountTvChart(boxId, tvSym, interval) {
@@ -8099,7 +8098,7 @@
         syncInsts.forEach(inst => { if (inst) drawQtOverlay(inst); });
       };
       document.getElementById('s90RefreshSync').onclick = () => {
-        if (st.feed === 'sync') renderSyncMode(true);
+        if (st.feed === 'sync') renderSyncMode(false);
       };
     })();
     // === V9.0 SMT END ===
