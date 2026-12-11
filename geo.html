@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEO-MACRO TERMINAL · Geopolitics & Market Impact</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=120" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05070a;
+      --panel: #0b0e14;
+      --panel-2: #0e121a;
+      --border: rgba(255, 255, 255, 0.09);
+      --neon: #00ff9d;
+      --cyan: #67e8f9;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --text: #eceef2;
+      --muted: #8b92a1;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% -10%, #0d1d18 0%, #05070a 48%, #030406 100%);
+      color: var(--text);
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Header */
+    .geo-hdr {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(6, 9, 13, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0, 255, 157, 0.22);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .geo-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .geo-logo {
+      width: 56px;
+      height: 37px;
+      border-radius: 8px;
+      filter: drop-shadow(0 0 10px rgba(0, 255, 157, 0.35));
+    }
+    .geo-title h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #fff;
+    }
+    .geo-title h1 span { color: var(--neon); text-shadow: 0 0 12px rgba(0, 255, 157, 0.45); }
+    .geo-title .sub {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      margin-top: 2px;
+    }
+    .geo-hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .geo-clock {
+      padding: 6px 11px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+    .geo-clock b { color: var(--cyan); }
+    .geo-regime {
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--amber);
+    }
+    .geo-regime.risk-off {
+      border-color: rgba(248, 113, 113, 0.6);
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--red);
+      box-shadow: 0 0 14px rgba(248, 113, 113, 0.25);
+    }
+    .geo-regime.risk-on {
+      border-color: rgba(0, 255, 157, 0.6);
+      background: rgba(0, 255, 157, 0.14);
+      color: var(--neon);
+      box-shadow: 0 0 14px rgba(0, 255, 157, 0.25);
+    }
+    .geo-back-btn {
+      padding: 8px 15px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(0, 255, 157, 0.18), rgba(8, 22, 18, 0.96));
+      border: 1.5px solid var(--neon);
+      color: var(--neon);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      transition: all 0.18s ease;
+      box-shadow: 0 0 14px rgba(0, 255, 157, 0.22);
+    }
+    .geo-back-btn:hover {
+      background: rgba(0, 255, 157, 0.28);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* Section Nav Bar */
+    .geo-subnav {
+      max-width: 1460px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .geo-nav-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px;
+      border-radius: 13px;
+      background: rgba(11, 14, 20, 0.94);
+      border: 1px solid rgba(0, 255, 157, 0.35);
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.1);
+    }
+    .geo-pill {
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .geo-pill:hover, .geo-pill.active {
+      color: var(--neon);
+      background: rgba(0, 255, 157, 0.14);
+      border-color: rgba(0, 255, 157, 0.55);
+    }
+
+    /* Ticker Tape */
+    .geo-ticker {
+      max-width: 1460px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+    }
+    .geo-ticker-inner {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #090c11;
+      min-height: 46px;
+    }
+
+    /* Main Container */
+    .geo-wrap {
+      max-width: 1460px;
+      margin: 14px auto 48px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .geo-card {
+      background: linear-gradient(180deg, rgba(13, 17, 24, 0.96), rgba(8, 10, 14, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 16px;
+    }
+    .geo-card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .geo-card-hdr h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .geo-card-hdr h2 span { color: var(--neon); }
+
+    /* Module 1: Map + Flashpoint Intel */
+    .geo-map-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 1040px) { .geo-map-grid { grid-template-columns: 1fr; } }
+    .geo-map-box {
+      position: relative;
+      background: radial-gradient(circle at 52% 46%, #0c1d19 0%, #06090e 72%);
+      border: 1px solid rgba(0, 255, 157, 0.22);
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .geo-map-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .geo-land {
+      fill: #101922;
+      stroke: rgba(0, 255, 157, 0.28);
+      stroke-width: 1.1;
+      transition: fill 0.2s ease;
+    }
+    .geo-grid-line {
+      stroke: rgba(0, 255, 157, 0.06);
+      stroke-width: 0.8;
+    }
+    .geo-hot { cursor: pointer; }
+    .geo-hot-ring {
+      fill: none;
+      stroke-width: 1.8;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: geoSonar 2.2s ease-out infinite;
+    }
+    @keyframes geoSonar {
+      0%   { transform: scale(0.75); opacity: 0.95; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+    .geo-hot-core {
+      transition: transform 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .geo-hot:hover .geo-hot-core,
+    .geo-hot.active .geo-hot-core { transform: scale(1.38); }
+    .geo-hot-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      fill: #e2e8f0;
+      paint-order: stroke;
+      stroke: #05070a;
+      stroke-width: 3.5px;
+      pointer-events: none;
+    }
+    .geo-map-legend {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      display: flex;
+      gap: 12px;
+      font-size: 10px;
+      color: var(--muted);
+      background: rgba(5, 7, 10, 0.82);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .geo-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .geo-intel {
+      background: #080b10;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .geo-intel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .geo-intel-region {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .geo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      white-space: nowrap;
+    }
+    .b-high { background: rgba(248, 113, 113, 0.16); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.5); }
+    .b-med  { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
+    .b-low  { background: rgba(0, 255, 157, 0.14); color: var(--neon); border: 1px solid rgba(0, 255, 157, 0.45); }
+    .b-cyan { background: rgba(103, 232, 249, 0.12); color: var(--cyan); border: 1px solid rgba(103, 232, 249, 0.4); }
+
+    .geo-intel-desc {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin: 0;
+    }
+    .geo-impact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .geo-imp-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+    }
+    .geo-imp-up   { color: var(--neon); font-weight: 800; }
+    .geo-imp-down { color: var(--red); font-weight: 800; }
+    .geo-imp-vol  { color: var(--amber); font-weight: 800; }
+    .geo-qt-tip {
+      background: rgba(0, 255, 157, 0.06);
+      border-left: 3px solid var(--neon);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 11px;
+      color: #d1fae5;
+      line-height: 1.5;
+    }
+    .geo-hot-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .geo-htab {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .geo-htab.active, .geo-htab:hover {
+      color: var(--neon);
+      border-color: rgba(0, 255, 157, 0.55);
+      background: rgba(0, 255, 157, 0.12);
+    }
+
+    /* Module 2: Live Geo News Engine */
+    .geo-news-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .geo-fbtn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #94a3b8;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .geo-fbtn.active, .geo-fbtn:hover {
+      color: var(--neon);
+      border-color: rgba(0, 255, 157, 0.6);
+      background: rgba(0, 255, 157, 0.12);
+    }
+    .geo-search {
+      background: #07090d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 11px;
+      padding: 6px 10px;
+      outline: none;
+      width: 190px;
+    }
+    .geo-search:focus { border-color: var(--neon); }
+    .geo-news-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    @media (max-width: 900px) { .geo-news-list { grid-template-columns: 1fr; } }
+    .geo-news-item {
+      background: #080b10;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .geo-news-item:hover {
+      border-color: rgba(0, 255, 157, 0.45);
+      transform: translateY(-1px);
+    }
+    .geo-news-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .geo-news-title {
+      font-size: 12.2px;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.45;
+    }
+    .geo-news-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Module 3: Dual Live Reaction Charts */
+    .geo-charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 1020px) { .geo-charts-grid { grid-template-columns: 1fr; } }
+    .geo-chart-pane {
+      background: #07090e;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .geo-chart-bar {
+      padding: 9px 12px;
+      background: rgba(13, 17, 24, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .geo-chart-box {
+      height: 410px;
+      width: 100%;
+    }
+
+    /* Module 4: Playbook + Personal Briefs */
+    .geo-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) { .geo-bottom-grid { grid-template-columns: 1fr; } }
+    .geo-table-wrap { overflow-x: auto; }
+    .geo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .geo-table th {
+      text-align: left;
+      font-size: 10px;
+      color: var(--muted);
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .geo-table td {
+      padding: 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    .geo-table tr:hover td { background: rgba(255, 255, 255, 0.025); }
+
+    /* Personal Brief Form */
+    .geo-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .geo-field label {
+      display: block;
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .geo-field input, .geo-field select, .geo-field textarea {
+      width: 100%;
+      background: #07090d;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 8px;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 11.5px;
+      padding: 7px 9px;
+      outline: none;
+    }
+    .geo-field input:focus, .geo-field select:focus, .geo-field textarea:focus {
+      border-color: var(--neon);
+    }
+    .geo-field textarea { min-height: 68px; resize: vertical; }
+    .geo-btn-primary {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(0, 255, 157, 0.2), rgba(8, 26, 20, 0.96));
+      border: 1.5px solid var(--neon);
+      color: var(--neon);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+    }
+    .geo-btn-primary:hover {
+      background: rgba(0, 255, 157, 0.3);
+      color: #fff;
+    }
+    .geo-briefs-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+    .geo-brief {
+      background: #080b10;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .geo-brief-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .geo-brief-title { font-size: 12px; font-weight: 800; color: #fff; }
+    .geo-brief-body { font-size: 11.5px; color: #cbd5e1; line-height: 1.5; white-space: pre-wrap; }
+    .geo-del-btn {
+      background: transparent;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: var(--red);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="geo-hdr">
+    <div class="geo-brand">
+      <a href="index.html" title="Back to QT Terminal">
+        <img class="geo-logo" src="logo.svg?v=120" alt="Fractal Logo" />
+      </a>
+      <div class="geo-title">
+        <h1>GEO-<span>MACRO</span> TERMINAL</h1>
+        <div class="sub">GEOPOLITICS INTELLIGENCE · CROSS-ASSET MARKET IMPACT</div>
+      </div>
+    </div>
+    <div class="geo-hdr-right">
+      <div class="geo-clock" id="geoClock">NY (ET): <b>--:--:--</b> · UTC: <b>--:--</b></div>
+      <div class="geo-regime" id="geoRegime">SCANNING GEO-RISK...</div>
+      <a href="index.html" class="geo-back-btn">← QT TERMINAL</a>
+    </div>
+  </header>
+
+  <!-- Quick Jump Nav -->
+  <div class="geo-subnav">
+    <div class="geo-nav-pills">
+      <a href="#secMap" class="geo-pill active">🗺️ FLASHPOINTS MAP</a>
+      <a href="#secNews" class="geo-pill">📡 LIVE GEO FEED</a>
+      <a href="#secCharts" class="geo-pill">⚡ MARKET REACTION</a>
+      <a href="#secPlaybook" class="geo-pill">🧠 PLAYBOOK &amp; BRIEFS</a>
+    </div>
+    <div style="font-size:10.5px;color:var(--muted);">
+      Tracked Proxies: <b style="color:var(--cyan);">VIX · DXY · GOLD · USOIL · US10Y · NAS100</b>
+    </div>
+  </div>
+
+  <!-- Live Macro Barometer Ticker Tape -->
+  <div class="geo-ticker">
+    <div class="geo-ticker-inner">
+      <div class="tradingview-widget-container">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+        {
+          "symbols": [
+            { "proName": "TVC:VIX", "title": "VIX FEAR" },
+            { "proName": "TVC:DXY", "title": "DXY DOLLAR" },
+            { "proName": "OANDA:XAUUSD", "title": "GOLD" },
+            { "proName": "TVC:USOIL", "title": "WTI OIL" },
+            { "proName": "TVC:US10Y", "title": "US 10Y YIELD" },
+            { "proName": "PEPPERSTONE:NAS100", "title": "NAS100" },
+            { "proName": "PEPPERSTONE:US500", "title": "US500" },
+            { "proName": "PEPPERSTONE:US30", "title": "US30" }
+          ],
+          "showSymbolLogo": false,
+          "isTransparent": true,
+          "displayMode": "regular",
+          "colorTheme": "dark",
+          "locale": "en"
+        }
+        </script>
+      </div>
+    </div>
+  </div>
+
+  <main class="geo-wrap">
+
+    <!-- MODULE 1: INTERACTIVE WORLD FLASHPOINTS MAP -->
+    <section class="geo-card" id="secMap">
+      <div class="geo-card-hdr">
+        <h2>🗺️ GLOBAL <span>FLASHPOINTS RADAR</span></h2>
+        <div class="geo-hot-tabs" id="geoHotTabs"></div>
+      </div>
+      <div class="geo-map-grid">
+        <div class="geo-map-box">
+          <svg class="geo-map-svg" viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" aria-label="World Geopolitical Flashpoints Map">
+            <!-- Radar Grid -->
+            <g class="geo-grid-line">
+              <line x1="0" y1="94" x2="1000" y2="94"/>
+              <line x1="0" y1="188" x2="1000" y2="188"/>
+              <line x1="0" y1="282" x2="1000" y2="282"/>
+              <line x1="0" y1="376" x2="1000" y2="376"/>
+              <line x1="166" y1="0" x2="166" y2="470"/>
+              <line x1="333" y1="0" x2="333" y2="470"/>
+              <line x1="500" y1="0" x2="500" y2="470"/>
+              <line x1="666" y1="0" x2="666" y2="470"/>
+              <line x1="833" y1="0" x2="833" y2="470"/>
+            </g>
+
+            <!-- Stylized Vector Continents -->
+            <g class="geo-land">
+              <!-- North America -->
+              <path d="M 65 78 L 155 55 L 258 62 L 308 102 L 280 155 L 240 198 L 208 228 L 198 258 L 178 242 L 156 205 L 122 175 L 92 135 Z"/>
+              <!-- Greenland -->
+              <path d="M 326 36 L 388 30 L 406 66 L 368 92 L 336 74 Z"/>
+              <!-- South America -->
+              <path d="M 222 262 L 278 265 L 332 308 L 312 372 L 266 436 L 242 426 L 234 358 L 210 302 Z"/>
+              <!-- Europe -->
+              <path d="M 442 152 L 456 108 L 496 72 L 564 68 L 598 92 L 584 148 L 542 162 L 495 166 L 460 162 Z"/>
+              <!-- Africa -->
+              <path d="M 446 184 L 516 176 L 574 198 L 604 252 L 584 328 L 542 396 L 506 392 L 486 318 L 444 264 L 432 218 Z"/>
+              <!-- Middle East / Arabian Peninsula -->
+              <path d="M 566 178 L 622 176 L 648 214 L 614 246 L 576 226 Z"/>
+              <!-- Russia & Asia -->
+              <path d="M 588 68 L 725 56 L 866 72 L 926 112 L 882 158 L 836 186 L 806 238 L 760 248 L 724 272 L 692 246 L 656 220 L 626 174 L 588 152 Z"/>
+              <!-- India / SE Asia / Japan / Taiwan -->
+              <path d="M 672 218 L 716 224 L 698 282 L 674 260 Z"/>
+              <path d="M 852 156 L 872 164 L 864 192 L 848 184 Z"/>
+              <path d="M 772 288 L 826 292 L 846 314 L 792 312 Z"/>
+              <!-- Australia -->
+              <path d="M 790 342 L 876 336 L 912 376 L 892 424 L 826 426 L 784 392 Z"/>
+            </g>
+
+            <!-- Interactive Flashpoint Hotspots (injected by JS) -->
+            <g id="geoHotspotsLayer"></g>
+          </svg>
+          <div class="geo-map-legend">
+            <span><i class="geo-dot" style="background:var(--red);"></i>HIGH RISK</span>
+            <span><i class="geo-dot" style="background:var(--amber);"></i>ELEVATED</span>
+            <span><i class="geo-dot" style="background:var(--cyan);"></i>STRUCTURAL / MACRO</span>
+          </div>
+        </div>
+
+        <!-- Flashpoint Intel Side Panel -->
+        <div class="geo-intel" id="geoIntelPanel"></div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: LIVE GEOPOLITICS NEWS ENGINE -->
+    <section class="geo-card" id="secNews">
+      <div class="geo-card-hdr">
+        <h2>📡 LIVE <span>GEOPOLITICS &amp; MACRO WIRE</span></h2>
+        <div class="geo-news-tools">
+          <button type="button" class="geo-fbtn active" data-geof="ALL">ALL</button>
+          <button type="button" class="geo-fbtn" data-geof="RISK-OFF">🔴 RISK-OFF</button>
+          <button type="button" class="geo-fbtn" data-geof="RISK-ON">🟢 RISK-ON</button>
+          <button type="button" class="geo-fbtn" data-geof="ENERGY">🛢️ OIL/ENERGY</button>
+          <button type="button" class="geo-fbtn" data-geof="POLICY">🏛️ TARIFFS/FED</button>
+          <input type="text" class="geo-search" id="geoNewsSearch" placeholder="Search Iran, Oil, Fed..." />
+          <button type="button" class="geo-fbtn" id="geoNewsRefresh">↻ REFRESH</button>
+        </div>
+      </div>
+      <div class="geo-news-list" id="geoNewsList">
+        <div style="color:var(--muted);font-size:12px;padding:18px;">Scanning live geopolitical news feeds...</div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: LIVE MARKET REACTION MONITOR -->
+    <section class="geo-card" id="secCharts">
+      <div class="geo-card-hdr">
+        <h2>⚡ MARKET <span>REACTION MONITOR (LIVE)</span></h2>
+        <span style="font-size:11px;color:var(--muted);">Compare Safe Havens / Fear Barometer vs US Indices in real time</span>
+      </div>
+      <div class="geo-charts-grid">
+        <!-- Left Pane: Geo Shock Assets -->
+        <div class="geo-chart-pane">
+          <div class="geo-chart-bar">
+            <span style="font-size:11px;font-weight:800;color:var(--cyan);">SHOCK BAROMETER</span>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;" id="geoLeftBtns">
+              <button type="button" class="geo-fbtn active" data-sym="OANDA:XAUUSD">GOLD</button>
+              <button type="button" class="geo-fbtn" data-sym="TVC:USOIL">USOIL</button>
+              <button type="button" class="geo-fbtn" data-sym="TVC:VIX">VIX</button>
+              <button type="button" class="geo-fbtn" data-sym="TVC:DXY">DXY</button>
+              <button type="button" class="geo-fbtn" data-sym="TVC:US10Y">US10Y</button>
+            </div>
+          </div>
+          <div class="geo-chart-box" id="geoTvLeft"></div>
+        </div>
+
+        <!-- Right Pane: US Indices -->
+        <div class="geo-chart-pane">
+          <div class="geo-chart-bar">
+            <span style="font-size:11px;font-weight:800;color:var(--neon);">US INDICES REACTION</span>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;" id="geoRightBtns">
+              <button type="button" class="geo-fbtn active" data-sym="PEPPERSTONE:NAS100">NAS100</button>
+              <button type="button" class="geo-fbtn" data-sym="PEPPERSTONE:US500">US500</button>
+              <button type="button" class="geo-fbtn" data-sym="PEPPERSTONE:US30">US30</button>
+            </div>
+          </div>
+          <div class="geo-chart-box" id="geoTvRight"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 4: PLAYBOOK + YOUR GEO-MACRO ANALYSIS BRIEFS -->
+    <section class="geo-bottom-grid" id="secPlaybook">
+      <!-- Playbook Table -->
+      <div class="geo-card">
+        <div class="geo-card-hdr">
+          <h2>🧠 GEOPOLITICS → <span>MARKET PLAYBOOK</span></h2>
+          <span class="geo-badge b-cyan">CROSS-ASSET CHEAT SHEET</span>
+        </div>
+        <div class="geo-table-wrap">
+          <table class="geo-table">
+            <thead>
+              <tr>
+                <th>SCENARIO / CATALYST</th>
+                <th>NAS100 / ES</th>
+                <th>GOLD</th>
+                <th>USOIL</th>
+                <th>DXY / VIX</th>
+                <th>QT EXECUTION RULE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Middle East / Hormuz Escalation</b><br/><span style="color:var(--muted);font-size:10px;">Strikes, tanker blockade, Strait risk</span></td>
+                <td><span class="geo-imp-down">▼ BEARISH</span></td>
+                <td><span class="geo-imp-up">▲ BULLISH</span></td>
+                <td><span class="geo-imp-up">▲ SPIKE</span></td>
+                <td><span class="geo-imp-up">▲ BOTH UP</span></td>
+                <td style="color:#cbd5e1;">Wait for Q2 initial headline sweep; look for NQ/ES bearish SSMT if Oil &amp; VIX hold highs.</td>
+              </tr>
+              <tr>
+                <td><b>Ceasefire / Diplomatic De-escalation</b><br/><span style="color:var(--muted);font-size:10px;">Peace talks, truce confirmed</span></td>
+                <td><span class="geo-imp-up">▲ RELIEF RALLY</span></td>
+                <td><span class="geo-imp-down">▼ PULLBACK</span></td>
+                <td><span class="geo-imp-down">▼ DUMP</span></td>
+                <td><span class="geo-imp-down">▼ VIX CRUSH</span></td>
+                <td style="color:#cbd5e1;">Risk-on expansion; avoid shorting NQ into NY AM True Open when VIX collapses.</td>
+              </tr>
+              <tr>
+                <td><b>US Tariff Shock / Trade War</b><br/><span style="color:var(--muted);font-size:10px;">New tariffs on China / EU / Tech</span></td>
+                <td><span class="geo-imp-down">▼ TECH HIT</span></td>
+                <td><span class="geo-imp-up">▲ HEDGE</span></td>
+                <td><span class="geo-imp-down">▼ DEMAND FEAR</span></td>
+                <td><span class="geo-imp-up">▲ DXY SURGE</span></td>
+                <td style="color:#cbd5e1;">NAS100 leads downside vs US30 (watch YM &gt; ES &gt; NQ divergence).</td>
+              </tr>
+              <tr>
+                <td><b>OPEC+ Surprise Supply Cut</b><br/><span style="color:var(--muted);font-size:10px;">Production quota tightened</span></td>
+                <td><span class="geo-imp-vol">⚡ INFLATION DRAG</span></td>
+                <td><span class="geo-imp-up">▲ BID</span></td>
+                <td><span class="geo-imp-up">▲ BREAKOUT</span></td>
+                <td><span class="geo-imp-up">▲ US10Y UP</span></td>
+                <td style="color:#cbd5e1;">Higher Oil lifts US10Y yields → pressures growth/tech (NQ).</td>
+              </tr>
+              <tr>
+                <td><b>Taiwan / Chip Supply Tension</b><br/><span style="color:var(--muted);font-size:10px;">Naval drills, semiconductor bans</span></td>
+                <td><span class="geo-imp-down">▼ SEMIS DUMP</span></td>
+                <td><span class="geo-imp-up">▲ SAFE HAVEN</span></td>
+                <td><span class="geo-imp-vol">⚡ MIXED</span></td>
+                <td><span class="geo-imp-up">▲ VIX SPIKE</span></td>
+                <td style="color:#cbd5e1;">Highest beta impact on NAS100 (NVDA/TSM); widen stops or cut size 50%.</td>
+              </tr>
+              <tr>
+                <td><b>Fed / Sovereign Debt Shock</b><br/><span style="color:var(--muted);font-size:10px;">Hawkish Fed, hot CPI, yield spike</span></td>
+                <td><span class="geo-imp-down">▼ LIQUIDITY HIT</span></td>
+                <td><span class="geo-imp-vol">⚡ WHIPSAW</span></td>
+                <td><span class="geo-imp-down">▼ STRONG USD</span></td>
+                <td><span class="geo-imp-up">▲ DXY + 10Y</span></td>
+                <td style="color:#cbd5e1;">Never trade first 5m candle; wait for 15m/90m True Open &amp; CISD confirmation.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Personal Geopolitics Analysis Briefs -->
+      <div class="geo-card">
+        <div class="geo-card-hdr">
+          <h2>✍️ YOUR <span>MACRO BRIEFS</span></h2>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="geo-fbtn" id="geoExportBriefs">⬇ EXPORT</button>
+            <button type="button" class="geo-fbtn" id="geoImportBriefsBtn">⬆ IMPORT</button>
+            <input type="file" id="geoImportBriefsFile" accept=".json" style="display:none;" />
+          </div>
+        </div>
+
+        <form id="geoBriefForm">
+          <div class="geo-field" style="margin-bottom:8px;">
+            <label>HEADLINE / THESIS TITLE</label>
+            <input type="text" id="gbTitle" placeholder="e.g. Middle East escalation → Gold bid & NQ Q2 manipulation" required />
+          </div>
+          <div class="geo-form-row">
+            <div class="geo-field">
+              <label>REGION</label>
+              <select id="gbRegion">
+                <option value="Middle East">Middle East / Red Sea</option>
+                <option value="US / Fed">US Tariffs / Fed</option>
+                <option value="Eastern Europe">Eastern Europe</option>
+                <option value="Taiwan / Asia">Taiwan / China</option>
+                <option value="OPEC+ / Energy">OPEC+ / Energy</option>
+                <option value="Global Macro">Global Macro</option>
+              </select>
+            </div>
+            <div class="geo-field">
+              <label>MARKET REGIME</label>
+              <select id="gbBias">
+                <option value="RISK-OFF">🔴 RISK-OFF (NQ ↓ / GOLD ↑)</option>
+                <option value="RISK-ON">🟢 RISK-ON (NQ ↑ / VIX ↓)</option>
+                <option value="NEUTRAL">🟡 WATCH / VOLATILITY</option>
+              </select>
+            </div>
+          </div>
+          <div class="geo-field" style="margin-bottom:9px;">
+            <label>ANALYSIS &amp; MARKET IMPACT (DARIJA / EN)</label>
+            <textarea id="gbBody" placeholder="Ktb t-ta7lil dyalk hna: chno waqe3, w chno ghadi y-dir NAS100 / GOLD / OIL..." required></textarea>
+          </div>
+          <button type="submit" class="geo-btn-primary">＋ PUBLISH BRIEF</button>
+        </form>
+
+        <div class="geo-briefs-list" id="geoBriefsList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://s3.tradingview.com/tv.js"></script>
+  <script>
+    (function initGeoMacroTerminal() {
+      // 1) Live NY (ET) + UTC Clock
+      function tickClock() {
+        const now = new Date();
+        const ny = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        }).format(now);
+        const utc = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(now);
+        const el = document.getElementById('geoClock');
+        if (el) el.innerHTML = 'NY (ET): <b>' + ny + '</b> · UTC: <b>' + utc + '</b>';
+      }
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      // 2) Interactive Flashpoints Radar Map
+      const FLASHPOINTS = [
+        {
+          id: 'mideast',
+          label: 'MIDDLE EAST',
+          region: 'Middle East · Strait of Hormuz & Red Sea',
+          x: 610, y: 205,
+          level: 'HIGH',
+          color: '#f87171',
+          catalyst: '~20% of global oil & LNG transits the Strait of Hormuz; Red Sea shipping disruptions directly reprice energy inflation and safe-haven bids.',
+          impacts: [
+            { asset: 'USOIL (WTI)', dir: '▲ SPIKE', cls: 'geo-imp-up' },
+            { asset: 'GOLD (XAU)',  dir: '▲ SAFE HAVEN', cls: 'geo-imp-up' },
+            { asset: 'NAS100 / ES', dir: '▼ RISK-OFF', cls: 'geo-imp-down' },
+            { asset: 'VIX / DXY',   dir: '▲ VOLATILITY', cls: 'geo-imp-up' }
+          ],
+          qtNote: 'QT Rule: Headline spikes often create fake Q2 wicks at NY Open. Confirm with USOIL & VIX holding breakout before shorting NAS100.'
+        },
+        {
+          id: 'usfed',
+          label: 'US TARIFFS / FED',
+          region: 'Washington D.C. · Tariffs, Sanctions & Fed Policy',
+          x: 238, y: 158,
+          level: 'HIGH',
+          color: '#f87171',
+          catalyst: 'Trade tariffs, export controls, Treasury issuance, and Federal Reserve rate expectations are the #1 liquidity driver for US indices and the Dollar.',
+          impacts: [
+            { asset: 'DXY DOLLAR',  dir: '▲ STRONG BID', cls: 'geo-imp-up' },
+            { asset: 'US10Y YIELD', dir: '▲ REPRICING', cls: 'geo-imp-vol' },
+            { asset: 'NAS100 (NQ)', dir: '▼ TECH SENSITIVE', cls: 'geo-imp-down' },
+            { asset: 'GOLD (XAU)',  dir: '⚡ DXY VS HEDGE', cls: 'geo-imp-vol' }
+          ],
+          qtNote: 'QT Rule: Watch US30 (YM) vs NAS100 (NQ) SSMT on tariff headlines — tariffs punish global tech (NQ) harder than domestic industrials.'
+        },
+        {
+          id: 'europe',
+          label: 'EAST EUROPE',
+          region: 'Eastern Europe · Black Sea & NATO Friction',
+          x: 560, y: 118,
+          level: 'ELEVATED',
+          color: '#fbbf24',
+          catalyst: 'Energy pipeline risks, European defense spending, and sanctions escalation weigh on Eurozone growth and trigger defensive USD/Gold flows.',
+          impacts: [
+            { asset: 'GOLD (XAU)',  dir: '▲ BULLISH', cls: 'geo-imp-up' },
+            { asset: 'USOIL / GAS', dir: '▲ SUPPLY RISK', cls: 'geo-imp-up' },
+            { asset: 'EUR / EU IDX',dir: '▼ PRESSURE', cls: 'geo-imp-down' },
+            { asset: 'DXY DOLLAR',  dir: '▲ HAVEN FLOW', cls: 'geo-imp-up' }
+          ],
+          qtNote: 'QT Rule: London Session (00:00–06:00 ET) absorbs European geopolitical shocks first — check London High/Low sweeps before NY AM.'
+        },
+        {
+          id: 'taiwan',
+          label: 'TAIWAN / CHIPS',
+          region: 'Taiwan Strait & South China Sea · Semiconductors',
+          x: 816, y: 214,
+          level: 'ELEVATED',
+          color: '#fbbf24',
+          catalyst: 'Over 60% of advanced global semiconductors (and 90%+ leading-edge AI chips) depend on Taiwan. Any naval blockade or chip ban hits Nasdaq directly.',
+          impacts: [
+            { asset: 'NAS100 / AI', dir: '▼ HIGH BETA HIT', cls: 'geo-imp-down' },
+            { asset: 'VIX FEAR',    dir: '▲ SHARP SPIKE', cls: 'geo-imp-up' },
+            { asset: 'GOLD (XAU)',  dir: '▲ SAFE HAVEN', cls: 'geo-imp-up' },
+            { asset: 'USD / CNH',   dir: '▲ USD UP', cls: 'geo-imp-up' }
+          ],
+          qtNote: 'QT Rule: Asia Session (18:00–00:00 ET) gaps on Taiwan/China news frequently trap late shorts — wait for 09:30 NY Open true direction.'
+        },
+        {
+          id: 'opec',
+          label: 'OPEC+',
+          region: 'OPEC+ Riyadh · Global Crude Supply Quotas',
+          x: 595, y: 236,
+          level: 'ELEVATED',
+          color: '#fbbf24',
+          catalyst: 'Surprise production cuts or quota disputes immediately move WTI/Brent, feeding directly into CPI inflation expectations and Fed rate path.',
+          impacts: [
+            { asset: 'USOIL (WTI)', dir: '▲ / ▼ DIRECT', cls: 'geo-imp-vol' },
+            { asset: 'US10Y YIELD', dir: '▲ IF CUT', cls: 'geo-imp-up' },
+            { asset: 'NAS100 (NQ)', dir: '▼ IF OIL SPIKES', cls: 'geo-imp-down' },
+            { asset: 'GOLD (XAU)',  dir: '▲ INFLATION BID', cls: 'geo-imp-up' }
+          ],
+          qtNote: 'QT Rule: Sustained USOIL breakout above weekly highs puts steady headwind on NQ rallies via higher bond yields.'
+        },
+        {
+          id: 'brics',
+          label: 'BRICS / GOLD',
+          region: 'BRICS & Central Banks · Sovereign Gold Accumulation',
+          x: 720, y: 175,
+          level: 'STRUCTURAL',
+          color: '#67e8f9',
+          catalyst: 'Central bank diversification away from USD reserves into physical gold creates a structural floor under XAUUSD during geopolitical stress.',
+          impacts: [
+            { asset: 'GOLD (XAU)',  dir: '▲ STRUCTURAL BID', cls: 'geo-imp-up' },
+            { asset: 'DXY (LT)',    dir: '▼ LONG-TERM DRAG', cls: 'geo-imp-down' },
+            { asset: 'COMMODITIES', dir: '▲ SUPPORTED', cls: 'geo-imp-up' },
+            { asset: 'US10Y',       dir: '▲ TERM PREMIUM', cls: 'geo-imp-vol' }
+          ],
+          qtNote: 'QT Rule: Look for bullish Gold dips during temporary DXY spikes — sovereign buyers defend weekly/monthly discount arrays.'
+        }
+      ];
+
+      let activeHotId = FLASHPOINTS[0].id;
+
+      function renderHotspots() {
+        const layer = document.getElementById('geoHotspotsLayer');
+        const tabs  = document.getElementById('geoHotTabs');
+        if (!layer || !tabs) return;
+
+        layer.innerHTML = FLASHPOINTS.map(fp => {
+          const isAct = fp.id === activeHotId;
+          return (
+            '<g class="geo-hot ' + (isAct ? 'active' : '') + '" data-fp="' + fp.id + '">' +
+              '<circle class="geo-hot-ring" cx="' + fp.x + '" cy="' + fp.y + '" r="' + (isAct ? 14 : 10) + '" stroke="' + fp.color + '"/>' +
+              '<circle class="geo-hot-core" cx="' + fp.x + '" cy="' + fp.y + '" r="' + (isAct ? 6.5 : 5) + '" fill="' + fp.color + '" stroke="#05070a" stroke-width="1.8"/>' +
+              '<text class="geo-hot-lbl" x="' + fp.x + '" y="' + (fp.y - 13) + '" text-anchor="middle">' + fp.label + '</text>' +
+            '</g>'
+          );
+        }).join('');
+
+        tabs.innerHTML = FLASHPOINTS.map(fp =>
+          '<button type="button" class="geo-htab ' + (fp.id === activeHotId ? 'active' : '') + '" data-fp="' + fp.id + '">' + fp.label + '</button>'
+        ).join('');
+
+        document.querySelectorAll('[data-fp]').forEach(el => {
+          el.addEventListener('click', () => {
+            activeHotId = el.dataset.fp;
+            renderHotspots();
+            renderIntelPanel();
+          });
+        });
+      }
+
+      function renderIntelPanel() {
+        const fp = FLASHPOINTS.find(x => x.id === activeHotId) || FLASHPOINTS[0];
+        const panel = document.getElementById('geoIntelPanel');
+        if (!panel) return;
+        const bCls = fp.level === 'HIGH' ? 'b-high' : fp.level === 'ELEVATED' ? 'b-med' : 'b-cyan';
+        panel.innerHTML =
+          '<div>' +
+            '<div class="geo-intel-top">' +
+              '<div class="geo-intel-region">' + fp.region + '</div>' +
+              '<span class="geo-badge ' + bCls + '">' + fp.level + ' RISK</span>' +
+            '</div>' +
+            '<p class="geo-intel-desc" style="margin-top:10px;">' + fp.catalyst + '</p>' +
+          '</div>' +
+          '<div>' +
+            '<div style="font-size:10px;color:var(--muted);letter-spacing:0.09em;margin-bottom:7px;">DIRECT MARKET TRANSMISSION</div>' +
+            '<div class="geo-impact-grid">' +
+              fp.impacts.map(im =>
+                '<div class="geo-imp-item"><span>' + im.asset + '</span><span class="' + im.cls + '">' + im.dir + '</span></div>'
+              ).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="geo-qt-tip">⚡ ' + fp.qtNote + '</div>';
+      }
+
+      renderHotspots();
+      renderIntelPanel();
+
+      // 3) Live Geopolitics News Engine (Multi-Source RSS + Auto Impact Scoring)
+      const RISK_OFF_RE = /\b(war|strike|strikes|missile|attack|attacks|escalation|sanction|sanctions|tariff|tariffs|blockade|hormuz|red sea|iran|israel|ukraine|russia|nato|taiwan|nuclear|conflict|troops|embargo|retaliat|crisis|threat|drone|explosion|shutdown|recession)\b/i;
+      const RISK_ON_RE  = /\b(ceasefire|truce|peace|de-escalat|agreement|deal reached|talks progress|rate cut|stimulus|easing|rebound|rally|resolution|lifts sanctions)\b/i;
+      const ENERGY_RE   = /\b(oil|opec|crude|brent|wti|gas|energy|hormuz|pipeline|refinery|tanker|lng|saudi|barrel)\b/i;
+      const POLICY_RE   = /\b(fed|powell|tariff|tariffs|trade war|treasury|yield|inflation|cpi|sanction|sanctions|central bank|ecb|boj|imf|china trade)\b/i;
+
+      let allNews = [];
+      let activeFilter = 'ALL';
+
+      function scoreHeadline(title) {
+        let regime = 'WATCH';
+        if (RISK_ON_RE.test(title) && !/\bfails?\b|\bcollapse/i.test(title)) regime = 'RISK-ON';
+        else if (RISK_OFF_RE.test(title)) regime = 'RISK-OFF';
+
+        const tags = [];
+        const cats = [];
+        if (ENERGY_RE.test(title)) {
+          cats.push('ENERGY');
+          tags.push(regime === 'RISK-ON' ? 'USOIL ↓' : 'USOIL ↑');
+        }
+        if (POLICY_RE.test(title)) {
+          cats.push('POLICY');
+          tags.push(regime === 'RISK-ON' ? 'NQ ↑' : 'DXY ↑ · NQ ↓');
+        }
+        if (regime === 'RISK-OFF' && !tags.length) tags.push('GOLD ↑ · VIX ↑ · NQ ↓');
+        if (regime === 'RISK-ON' && !tags.length)  tags.push('NQ ↑ · ES ↑ · VIX ↓');
+        if (!tags.length) tags.push('MACRO WATCH');
+        return { regime, cats, tags };
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function timeAgo(dateStr) {
+        const ts = Date.parse(dateStr);
+        if (isNaN(ts)) return 'LIVE';
+        const mins = Math.max(1, Math.round((Date.now() - ts) / 60000));
+        if (mins < 60) return mins + 'm ago';
+        const hrs = Math.round(mins / 60);
+        if (hrs < 48) return hrs + 'h ago';
+        return Math.round(hrs / 24) + 'd ago';
+      }
+
+      async function fetchFeed(url, sourceName) {
+        const api = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url);
+        try {
+          const r = await fetch(api);
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const j = await r.json();
+          if (j && j.status === 'ok' && Array.isArray(j.items)) {
+            return j.items.slice(0, 14).map(it => ({
+              title: (it.title || '').trim(),
+              link: it.link || '#',
+              pubDate: it.pubDate || '',
+              source: sourceName
+            }));
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function updateGlobalRegime() {
+        const el = document.getElementById('geoRegime');
+        if (!el || !allNews.length) return;
+        const offN = allNews.filter(x => x.regime === 'RISK-OFF').length;
+        const onN  = allNews.filter(x => x.regime === 'RISK-ON').length;
+        el.classList.remove('risk-off', 'risk-on');
+        if (offN >= Math.max(4, onN * 2)) {
+          el.classList.add('risk-off');
+          el.textContent = '🔴 GEO-RISK: ELEVATED RISK-OFF (' + offN + ' ALERTS)';
+        } else if (onN > offN) {
+          el.classList.add('risk-on');
+          el.textContent = '🟢 GEO-RISK: CALM / RISK-ON';
+        } else {
+          el.textContent = '🟡 GEO-RISK: MIXED / WATCH (' + offN + ' RISK-OFF)';
+        }
+      }
+
+      function renderNews() {
+        const box = document.getElementById('geoNewsList');
+        if (!box) return;
+        const q = (document.getElementById('geoNewsSearch').value || '').trim().toLowerCase();
+        const list = allNews.filter(item => {
+          if (activeFilter === 'RISK-OFF' && item.regime !== 'RISK-OFF') return false;
+          if (activeFilter === 'RISK-ON'  && item.regime !== 'RISK-ON')  return false;
+          if (activeFilter === 'ENERGY'   && !item.cats.includes('ENERGY')) return false;
+          if (activeFilter === 'POLICY'   && !item.cats.includes('POLICY')) return false;
+          if (q && !item.title.toLowerCase().includes(q) && !item.source.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (!list.length) {
+          box.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:18px;">No headlines match this filter right now. Try ALL or click REFRESH.</div>';
+          return;
+        }
+        box.innerHTML = list.slice(0, 30).map(item => {
+          const bCls = item.regime === 'RISK-OFF' ? 'b-high' : item.regime === 'RISK-ON' ? 'b-low' : 'b-med';
+          return (
+            '<a class="geo-news-item" href="' + esc(item.link) + '" target="_blank" rel="noopener noreferrer">' +
+              '<div class="geo-news-meta">' +
+                '<span style="color:var(--cyan);font-weight:700;">' + esc(item.source) + '</span>' +
+                '<span>' + esc(timeAgo(item.pubDate)) + '</span>' +
+              '</div>' +
+              '<div class="geo-news-title">' + esc(item.title) + '</div>' +
+              '<div class="geo-news-tags">' +
+                '<span class="geo-badge ' + bCls + '">' + esc(item.regime) + '</span>' +
+                item.tags.map(tg => '<span class="geo-badge b-cyan">' + esc(tg) + '</span>').join('') +
+              '</div>' +
+            '</a>'
+          );
+        }).join('');
+      }
+
+      async function loadAllGeoNews() {
+        const box = document.getElementById('geoNewsList');
+        if (box) box.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:18px;">Fetching live geopolitical feeds (BBC World · Al Jazeera · CNBC · OilPrice)...</div>';
+        const feeds = [
+          ['https://feeds.bbci.co.uk/news/world/rss.xml', 'BBC WORLD'],
+          ['https://www.aljazeera.com/xml/rss/all.xml', 'AL JAZEERA'],
+          ['https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362', 'CNBC WORLD'],
+          ['https://oilprice.com/rss/main', 'OILPRICE']
+        ];
+        const results = await Promise.all(feeds.map(([u, name]) => fetchFeed(u, name)));
+        const seen = new Set();
+        const merged = [];
+        results.flat().forEach(it => {
+          if (!it.title) return;
+          const k = it.title.toLowerCase().slice(0, 64);
+          if (seen.has(k)) return;
+          seen.add(k);
+          const sc = scoreHeadline(it.title);
+          merged.push(Object.assign({}, it, sc));
+        });
+        merged.sort((a, b) => (Date.parse(b.pubDate) || 0) - (Date.parse(a.pubDate) || 0));
+        allNews = merged;
+        updateGlobalRegime();
+        renderNews();
+      }
+
+      document.querySelectorAll('[data-geof]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.geof;
+          document.querySelectorAll('[data-geof]').forEach(b => b.classList.toggle('active', b.dataset.geof === activeFilter));
+          renderNews();
+        });
+      });
+      document.getElementById('geoNewsSearch').addEventListener('input', renderNews);
+      document.getElementById('geoNewsRefresh').addEventListener('click', loadAllGeoNews);
+      loadAllGeoNews();
+      setInterval(loadAllGeoNews, 180000);
+
+      // 4) Dual Live TradingView Market Reaction Charts
+      function mountTvChart(containerId, symbol) {
+        const host = document.getElementById(containerId);
+        if (!host) return;
+        host.innerHTML = '';
+        if (typeof TradingView === 'undefined') {
+          host.innerHTML = '<div style="padding:20px;color:var(--muted);font-size:12px;">Loading TradingView chart...</div>';
+          return;
+        }
+        new TradingView.widget({
+          autosize: true,
+          symbol: symbol,
+          interval: '15',
+          timezone: 'America/New_York',
+          theme: 'dark',
+          style: '1',
+          locale: 'en',
+          backgroundColor: '#07090e',
+          gridColor: 'rgba(255, 255, 255, 0.05)',
+          hide_top_toolbar: false,
+          hide_legend: false,
+          save_image: false,
+          container_id: containerId
+        });
+      }
+
+      function bindChartSwitcher(wrapId, containerId) {
+        const wrap = document.getElementById(wrapId);
+        if (!wrap) return;
+        wrap.querySelectorAll('button[data-sym]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            wrap.querySelectorAll('button[data-sym]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            mountTvChart(containerId, btn.dataset.sym);
+          });
+        });
+      }
+      bindChartSwitcher('geoLeftBtns', 'geoTvLeft');
+      bindChartSwitcher('geoRightBtns', 'geoTvRight');
+      window.addEventListener('load', () => {
+        mountTvChart('geoTvLeft', 'OANDA:XAUUSD');
+        mountTvChart('geoTvRight', 'PEPPERSTONE:NAS100');
+      });
+
+      // 5) Personal Geo-Macro Analysis Briefs (localStorage + JSON Export/Import)
+      const BRIEF_KEY = 'youssefqtt_geo_briefs_v12';
+      let briefs = [];
+      try {
+        const raw = JSON.parse(localStorage.getItem(BRIEF_KEY) || '[]');
+        if (Array.isArray(raw)) briefs = raw;
+      } catch (e) {}
+
+      function saveBriefs() {
+        try { localStorage.setItem(BRIEF_KEY, JSON.stringify(briefs)); } catch (e) {}
+      }
+
+      function renderBriefs() {
+        const box = document.getElementById('geoBriefsList');
+        if (!box) return;
+        if (!briefs.length) {
+          box.innerHTML = '<div style="font-size:11.5px;color:var(--muted);text-align:center;padding:16px;border:1px dashed rgba(255,255,255,0.1);border-radius:10px;">No macro briefs published yet — write your first geopolitics thesis above.</div>';
+          return;
+        }
+        box.innerHTML = briefs.map(b => {
+          const bCls = b.bias === 'RISK-OFF' ? 'b-high' : b.bias === 'RISK-ON' ? 'b-low' : 'b-med';
+          return (
+            '<div class="geo-brief">' +
+              '<div class="geo-brief-hdr">' +
+                '<span class="geo-brief-title">' + esc(b.title) + '</span>' +
+                '<button type="button" class="geo-del-btn" data-gbdel="' + esc(b.id) + '">✕</button>' +
+              '</div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center;">' +
+                '<span class="geo-badge ' + bCls + '">' + esc(b.bias) + '</span>' +
+                '<span class="geo-badge b-cyan">' + esc(b.region) + '</span>' +
+                '<span style="font-size:10px;color:var(--muted);">' + esc(b.date) + '</span>' +
+              '</div>' +
+              '<div class="geo-brief-body">' + esc(b.body) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('geoBriefForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title  = document.getElementById('gbTitle').value.trim();
+        const region = document.getElementById('gbRegion').value;
+        const bias   = document.getElementById('gbBias').value;
+        const body   = document.getElementById('gbBody').value.trim();
+        if (!title || !body) return;
+        const dt = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(new Date()) + ' ET';
+        briefs.unshift({ id: 'gb_' + Date.now(), title, region, bias, body, date: dt });
+        saveBriefs();
+        renderBriefs();
+        e.target.reset();
+      });
+
+      document.getElementById('geoBriefsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-gbdel]');
+        if (!btn) return;
+        if (!confirm('Delete this macro brief?')) return;
+        briefs = briefs.filter(x => x.id !== btn.dataset.gbdel);
+        saveBriefs();
+        renderBriefs();
+      });
+
+      document.getElementById('geoExportBriefs').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(briefs, null, 2)], { type: 'application/json' }));
+        a.download = 'youssefqtt-geo-briefs-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      });
+      document.getElementById('geoImportBriefsBtn').addEventListener('click', () => {
+        document.getElementById('geoImportBriefsFile').click();
+      });
+      document.getElementById('geoImportBriefsFile').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const arr = JSON.parse(r.result);
+            if (!Array.isArray(arr)) throw new Error('Invalid JSON');
+            const byId = new Map(briefs.map(x => [x.id, x]));
+            arr.forEach(x => { if (x && x.id) byId.set(x.id, x); });
+            briefs = Array.from(byId.values());
+            saveBriefs();
+            renderBriefs();
+          } catch (err) {
+            alert('Invalid JSON file.');
+          }
+        };
+        r.readAsText(f);
+        e.target.value = '';
+      });
+
+      renderBriefs();
+    })();
+  </script>
+</body>
+</html>

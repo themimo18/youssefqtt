@@ -3578,6 +3578,22 @@
     }
     /* === /V11.5 ST CONNECTORS === */
 
+  
+    /* === V12.0 GEO LINK === */
+    .v10-nav-secondary > #btnGeoMacro {
+      color: #67e8f9 !important;
+      background: rgba(103, 232, 249, 0.09) !important;
+      border: 1px solid rgba(103, 232, 249, 0.42) !important;
+      box-shadow: 0 0 10px rgba(103, 232, 249, 0.16) !important;
+    }
+    .v10-nav-secondary > #btnGeoMacro:hover {
+      color: #ffffff !important;
+      background: rgba(103, 232, 249, 0.22) !important;
+      border-color: #67e8f9 !important;
+      box-shadow: 0 0 16px rgba(103, 232, 249, 0.4) !important;
+    }
+    /* === /V12.0 GEO LINK === */
+
   </style>
 </head>
 <body>
@@ -10511,6 +10527,23 @@
       setTimeout(syncNqLogBadge, 900);
     })();
     // === V11.0 JOURNAL END ===
+    // === V12.0 GEO LINK ===
+    (function mountV12GeoLink() {
+      if (document.getElementById('btnGeoMacro')) return;
+      const subRow = document.querySelector('.v10-nav-secondary');
+      if (!subRow) return;
+      const geoBtn = document.createElement('button');
+      geoBtn.id = 'btnGeoMacro';
+      geoBtn.type = 'button';
+      geoBtn.title = 'Open Geopolitics & Market Impact Terminal';
+      geoBtn.innerHTML = '🌍 GEO-MACRO';
+      geoBtn.addEventListener('click', () => {
+        window.location.href = 'geo.html';
+      });
+      subRow.appendChild(geoBtn);
+    })();
+    // === /V12.0 GEO LINK ===
+
     // === V11.3 HIDE WORDMARK SSMT ===
     (function hideBrandWordmarkSsmt() {
       const icon = document.querySelector('.yq-site-icon-svg');
