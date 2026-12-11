@@ -4,11 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GEO-MACRO TERMINAL · Geopolitics & Market Impact</title>
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=122" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=123" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <style>
     :root {
       --bg: #030711;
@@ -252,16 +251,16 @@
       text-shadow: 0 0 10px rgba(0, 212, 255, 0.45);
     }
 
-    /* Module 1: Interactive Zoomable Leaflet Heatmap + Bubbles */
+    /* Module 1: 3D Globe + 2D Tactical Vector Map Controls */
     .geo-map-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .geo-mode-switch {
       display: inline-flex;
-      gap: 4px;
+      gap: 3px;
       padding: 3px;
       border-radius: 9px;
       background: rgba(3, 8, 18, 0.92);
@@ -279,6 +278,7 @@
       border-radius: 6px;
       cursor: pointer;
       transition: all 0.16s ease;
+      white-space: nowrap;
     }
     .geo-mode-btn:hover { color: #ffffff; }
     .geo-mode-btn.active {
@@ -290,7 +290,7 @@
 
     .geo-map-grid {
       display: grid;
-      grid-template-columns: 1.6fr 1fr;
+      grid-template-columns: 1.62fr 1fr;
       gap: 14px;
       align-items: stretch;
     }
@@ -298,39 +298,68 @@
 
     .geo-map-box {
       position: relative;
-      background: #030916;
+      background: radial-gradient(circle at 50% 48%, #071933 0%, #030a18 60%, #02050c 100%);
       border: 1px solid rgba(0, 212, 255, 0.38);
-      box-shadow: inset 0 0 42px rgba(0, 140, 255, 0.15);
+      box-shadow: inset 0 0 54px rgba(0, 140, 255, 0.16);
       border-radius: 13px;
       overflow: hidden;
-      height: 460px;
+      height: 500px;
+      user-select: none;
+      touch-action: none;
     }
-    #geoLeafletMap {
+    #geoEarthCanvas {
       width: 100%;
       height: 100%;
-      background: #030916;
-      z-index: 1;
+      display: block;
+      cursor: grab;
     }
-    /* Transform Carto Dark Matter tiles into Electric Blue Neon Tactical Radar */
-    #geoLeafletMap .leaflet-tile-pane {
-      filter: sepia(100%) hue-rotate(178deg) saturate(2.65) brightness(0.92) contrast(1.18);
+    #geoEarthCanvas.dragging { cursor: grabbing; }
+    #geoEarthCanvas.pointer  { cursor: pointer; }
+
+    /* Tactical Top-Left HUD Readout */
+    .geo-hud-top-left {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
     }
-    #geoLeafletMap .leaflet-control-attribution {
-      background: rgba(3, 8, 18, 0.72) !important;
-      color: #5b7396 !important;
-      font-size: 9px !important;
-      font-family: 'JetBrains Mono', monospace !important;
-      padding: 2px 6px !important;
-      border-top-left-radius: 6px;
+    .geo-zoom-readout {
+      background: rgba(3, 9, 21, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 212, 255, 0.36);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 10px;
+      color: #b7d5f8;
+      letter-spacing: 0.06em;
+      width: fit-content;
     }
-    #geoLeafletMap .leaflet-control-attribution a { color: #7dd3fc !important; }
+    .geo-zoom-readout b { color: var(--neon); }
+    .geo-hover-pill {
+      display: none;
+      background: rgba(3, 11, 26, 0.92);
+      border: 1px solid rgba(0, 212, 255, 0.65);
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.28);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #ffffff;
+      width: fit-content;
+    }
+    .geo-hover-pill.show { display: inline-flex; align-items: center; gap: 7px; }
+    .geo-hover-pill span { color: var(--neon); }
 
     /* Custom Blue Neon Zoom & Navigation HUD */
     .geo-zoom-hud {
       position: absolute;
       top: 12px;
       right: 12px;
-      z-index: 650;
+      z-index: 20;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -357,132 +386,27 @@
       justify-content: center;
       transition: all 0.15s ease;
     }
-    .geo-hud-btn:hover {
+    .geo-hud-btn:hover, .geo-hud-btn.active {
       background: rgba(0, 212, 255, 0.24);
       border-color: var(--neon);
       color: #ffffff;
       box-shadow: 0 0 12px rgba(0, 212, 255, 0.45);
     }
-    .geo-hud-btn.txt { font-size: 11px; }
-    .geo-zoom-readout {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      z-index: 650;
-      background: rgba(4, 10, 22, 0.86);
-      border: 1px solid rgba(0, 212, 255, 0.34);
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 10px;
-      color: #b7d5f8;
-      letter-spacing: 0.06em;
-      pointer-events: none;
-    }
-    .geo-zoom-readout b { color: var(--neon); }
-
-    /* Interactive Leaflet Bubble Markers */
-    .geo-lf-icon {
-      background: transparent !important;
-      border: none !important;
-      overflow: visible !important;
-    }
-    .geo-lf-wrap {
-      position: relative;
-      transform: translate(-50%, -50%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .geo-lf-sonar {
-      position: absolute;
-      border-radius: 50%;
-      border: 2px solid var(--c);
-      pointer-events: none;
-      animation: lfSonar 2.2s ease-out infinite;
-    }
-    @keyframes lfSonar {
-      0%   { transform: scale(0.9); opacity: 0.92; }
-      100% { transform: scale(2.15); opacity: 0; }
-    }
-    .geo-lf-orb {
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 800;
-      color: #ffffff;
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.92);
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
-    }
-    .geo-lf-wrap:hover .geo-lf-orb,
-    .geo-lf-wrap.active .geo-lf-orb {
-      transform: scale(1.16);
-    }
-    .geo-lf-lbl {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      white-space: nowrap;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      color: #eaf5ff;
-      background: rgba(3, 9, 20, 0.84);
-      border: 1px solid rgba(0, 212, 255, 0.35);
-      padding: 2px 6px;
-      border-radius: 5px;
-      pointer-events: none;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-    }
-    .geo-lf-wrap.active .geo-lf-lbl {
-      border-color: var(--neon);
-      color: var(--neon);
-      box-shadow: 0 0 12px rgba(0, 212, 255, 0.38);
-    }
-
-    /* Sub-Chokepoints (appear automatically when zoomed in >= 3.8) */
-    .geo-choke-pin {
-      transform: translate(-50%, -50%);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-    .geo-choke-dia {
-      width: 8px;
-      height: 8px;
-      background: var(--neon);
-      border: 1.5px solid #030711;
-      transform: rotate(45deg);
-      box-shadow: 0 0 10px rgba(0, 212, 255, 0.9);
-    }
-    .geo-choke-txt {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      font-weight: 700;
-      color: #bae6fd;
-      background: rgba(3, 9, 20, 0.82);
-      border: 1px solid rgba(0, 212, 255, 0.35);
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
+    .geo-hud-btn.txt { font-size: 12px; }
 
     .geo-map-legend {
       position: absolute;
       left: 12px;
       bottom: 10px;
-      z-index: 650;
+      z-index: 20;
       display: flex;
       gap: 12px;
       flex-wrap: wrap;
       align-items: center;
       font-size: 10px;
       color: #a9c1e3;
-      background: rgba(3, 8, 18, 0.88);
+      background: rgba(3, 8, 18, 0.86);
+      backdrop-filter: blur(6px);
       padding: 6px 11px;
       border-radius: 8px;
       border: 1px solid rgba(0, 212, 255, 0.28);
@@ -490,7 +414,7 @@
     }
     .geo-heat-scale {
       display: inline-block;
-      width: 72px;
+      width: 70px;
       height: 7px;
       border-radius: 99px;
       background: linear-gradient(90deg, #00d4ff 0%, #fbbf24 52%, #fb923c 76%, #ef4444 100%);
@@ -511,7 +435,7 @@
       background: #060d1b;
       border: 1px solid rgba(0, 212, 255, 0.22);
       border-radius: 13px;
-      padding: 14px 16px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -607,13 +531,14 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      margin-bottom: 10px;
     }
     .geo-htab {
       background: rgba(0, 212, 255, 0.04);
       border: 1px solid rgba(56, 189, 248, 0.18);
       color: #93accf;
       border-radius: 7px;
-      padding: 5px 9px;
+      padding: 5px 10px;
       font-family: inherit;
       font-size: 10.5px;
       font-weight: 700;
@@ -865,7 +790,7 @@
   <header class="geo-hdr">
     <div class="geo-brand">
       <a href="index.html" title="Back to QT Terminal">
-        <img class="geo-logo" src="logo.svg?v=122" alt="Fractal Logo" />
+        <img class="geo-logo" src="logo.svg?v=123" alt="Fractal Logo" />
       </a>
       <div class="geo-title">
         <h1>GEO-<span>MACRO</span> TERMINAL</h1>
@@ -882,7 +807,7 @@
   <!-- Quick Jump Nav -->
   <div class="geo-subnav">
     <div class="geo-nav-pills">
-      <a href="#secMap" class="geo-pill active">🗺️ HEATMAP &amp; BUBBLES</a>
+      <a href="#secMap" class="geo-pill active">🌐 3D WAR-ROOM EARTH</a>
       <a href="#secNews" class="geo-pill">📡 LIVE GEO FEED</a>
       <a href="#secCharts" class="geo-pill">⚡ MARKET REACTION</a>
       <a href="#secPlaybook" class="geo-pill">🧠 PLAYBOOK &amp; BRIEFS</a>
@@ -922,42 +847,54 @@
 
   <main class="geo-wrap">
 
-    <!-- MODULE 1: INTERACTIVE ZOOMABLE HEATMAP & BUBBLES RADAR -->
+    <!-- MODULE 1: 3D HOLOGRAPHIC EARTH + 2D TACTICAL VECTOR MAP -->
     <section class="geo-card" id="secMap">
       <div class="geo-card-hdr">
-        <h2>🗺️ GLOBAL <span>GEO-RISK HEATMAP &amp; BUBBLES</span></h2>
+        <h2>🌐 GLOBAL <span>GEO-RISK WAR ROOM</span></h2>
         <div class="geo-map-controls">
+          <div class="geo-mode-switch" id="geoProjSwitch">
+            <button type="button" class="geo-mode-btn active" data-proj="3d">🌐 3D GLOBE</button>
+            <button type="button" class="geo-mode-btn" data-proj="2d">🗺️ 2D MAP</button>
+          </div>
           <div class="geo-mode-switch" id="geoMapModeSwitch">
             <button type="button" class="geo-mode-btn active" data-mapmode="both">🔥 HEAT + BUBBLES</button>
             <button type="button" class="geo-mode-btn" data-mapmode="heat">🌡️ HEATMAP</button>
             <button type="button" class="geo-mode-btn" data-mapmode="bubbles">🫧 BUBBLES</button>
           </div>
-          <div class="geo-hot-tabs" id="geoHotTabs"></div>
         </div>
       </div>
 
-      <div class="geo-map-grid">
-        <div class="geo-map-box">
-          <div id="geoLeafletMap"></div>
+      <div class="geo-hot-tabs" id="geoHotTabs"></div>
 
-          <!-- Top-Left Zoom & Hint Readout -->
-          <div class="geo-zoom-readout" id="geoZoomReadout">
-            ZOOM: <b>2.0x</b> · SCROLL / PINCH TO ZOOM · DRAG TO PAN
+      <div class="geo-map-grid">
+        <div class="geo-map-box" id="geoMapBox">
+          <canvas id="geoEarthCanvas"></canvas>
+
+          <!-- Top-Left Live Tactical Readout -->
+          <div class="geo-hud-top-left">
+            <div class="geo-zoom-readout" id="geoZoomReadout">
+              MODE: <b>3D GLOBE</b> · ZOOM: <b>1.0x</b> · DRAG TO ROTATE · SCROLL TO ZOOM
+            </div>
+            <div class="geo-hover-pill" id="geoHoverPill">
+              <span id="geoHoverName">—</span>
+              <small id="geoHoverCoords" style="color:#8ea7c9;font-weight:600;"></small>
+            </div>
           </div>
 
-          <!-- Top-Right Tactical Zoom HUD -->
+          <!-- Top-Right Tactical Zoom & Spin HUD -->
           <div class="geo-zoom-hud">
             <button type="button" class="geo-hud-btn" id="geoZoomIn" title="Zoom In">+</button>
             <button type="button" class="geo-hud-btn" id="geoZoomOut" title="Zoom Out">−</button>
-            <button type="button" class="geo-hud-btn txt" id="geoZoomFocus" title="Fly to Selected Hotspot">🎯</button>
-            <button type="button" class="geo-hud-btn txt" id="geoZoomWorld" title="Reset World View">🌍</button>
+            <button type="button" class="geo-hud-btn txt" id="geoZoomFocus" title="Fly & Zoom to Active Hotspot">🎯</button>
+            <button type="button" class="geo-hud-btn txt" id="geoZoomWorld" title="Reset Earth View">🌍</button>
+            <button type="button" class="geo-hud-btn txt active" id="geoSpinToggle" title="Toggle 3D Auto-Rotate">⟳</button>
           </div>
 
           <!-- Bottom-Left Legend -->
           <div class="geo-map-legend">
-            <span>HEAT: <i class="geo-heat-scale"></i> CRITICAL</span>
-            <span><i class="geo-dot" style="background:var(--red);"></i>BUBBLE = RISK (0–100)</span>
-            <span><i class="geo-dot" style="background:var(--neon);"></i>ZOOM ≥ 3.8x = CHOKEPOINTS</span>
+            <span>RISK HEAT: <i class="geo-heat-scale"></i> CRITICAL</span>
+            <span><i class="geo-dot" style="background:var(--red);"></i>BUBBLE = SCORE (0–100)</span>
+            <span><i class="geo-dot" style="background:var(--neon);"></i>ZOOM ≥ 2.1x = CHOKEPOINTS</span>
           </div>
         </div>
 
@@ -1142,7 +1079,8 @@
 
   </main>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
     (function initGeoMacroTerminal() {
@@ -1161,23 +1099,24 @@
       tickClock();
       setInterval(tickClock, 1000);
 
-      // 2) Flashpoints + Real Geographic Coordinates (Lat/Lng)
-      const WALL_ST = [40.71, -74.01];
+      // 2) Flashpoints + Real Coordinates + Real Country ISO Codes (Choropleth Highlighting)
+      const WALL_ST = [-74.01, 40.71]; // [lng, lat]
       const FLASHPOINTS = [
         {
           id: 'mideast',
           label: 'MIDDLE EAST',
+          lblOffset: -1,
           region: 'Middle East · Levant, Red Sea & Hormuz',
-          lat: 31.4, lng: 39.0,
-          focusZoom: 4.5,
+          lng: 42.5, lat: 31.2,
+          focusZoom: 2.8,
           baseScore: 88,
           liveHits: 0,
+          isoCodes: ['364', '376', '275', '422', '760', '368', '887', '400'],
           kw: /\b(iran|israel|gaza|lebanon|syria|yemen|red sea|hormuz|houthi|middle east|iraq|gulf)\b/i,
-          heatPockets: [[31.8, 35.2, 1.0], [26.6, 56.2, 0.95], [15.5, 42.0, 0.8], [33.3, 44.4, 0.85]],
+          heatPockets: [[35.2, 31.8, 1.0], [56.2, 26.6, 0.95], [43.0, 14.5, 0.78], [44.4, 33.3, 0.86]],
           level: 'HIGH',
-          color: '#f87171',
-          orbBg: 'radial-gradient(circle at 35% 32%, #ff9eb0 0%, #ef4444 48%, rgba(127,29,29,0.55) 100%)',
-          heatRgb: [255, 52, 82],
+          color: '#ff4d6d',
+          rgb: [255, 58, 92],
           catalyst: '~20% of global oil & LNG transits the Strait of Hormuz; Red Sea shipping disruptions directly reprice energy inflation and safe-haven bids.',
           impacts: [
             { asset: 'USOIL (WTI)', dir: '▲ SPIKE', cls: 'geo-imp-up' },
@@ -1190,17 +1129,18 @@
         {
           id: 'usfed',
           label: 'US TARIFFS / FED',
+          lblOffset: -1,
           region: 'Washington D.C. · Tariffs, Sanctions & Fed Policy',
-          lat: 38.9, lng: -77.0,
-          focusZoom: 4.5,
+          lng: -82.0, lat: 39.0,
+          focusZoom: 2.5,
           baseScore: 84,
           liveHits: 0,
+          isoCodes: ['840'],
           kw: /\b(trump|fed|powell|tariff|tariffs|white house|washington|treasury|us economy|sanction|congress|dollar)\b/i,
-          heatPockets: [[38.9, -77.0, 1.0], [40.7, -74.0, 0.88], [37.4, -122.1, 0.65]],
+          heatPockets: [[-77.0, 38.9, 1.0], [-74.0, 40.7, 0.85], [-118.2, 35.0, 0.65]],
           level: 'HIGH',
-          color: '#f87171',
-          orbBg: 'radial-gradient(circle at 35% 32%, #ff9eb0 0%, #ef4444 48%, rgba(127,29,29,0.55) 100%)',
-          heatRgb: [255, 52, 82],
+          color: '#ff4d6d',
+          rgb: [255, 58, 92],
           catalyst: 'Trade tariffs, export controls, Treasury issuance, and Federal Reserve rate expectations are the #1 liquidity driver for US indices and the Dollar.',
           impacts: [
             { asset: 'DXY DOLLAR',  dir: '▲ STRONG BID', cls: 'geo-imp-up' },
@@ -1213,17 +1153,18 @@
         {
           id: 'europe',
           label: 'EAST EUROPE',
+          lblOffset: -1,
           region: 'Eastern Europe · Black Sea & NATO Friction',
-          lat: 49.5, lng: 31.5,
-          focusZoom: 4.5,
+          lng: 32.0, lat: 50.0,
+          focusZoom: 2.8,
           baseScore: 76,
           liveHits: 0,
+          isoCodes: ['804', '643', '112'],
           kw: /\b(ukraine|russia|putin|nato|kyiv|moscow|black sea|europe|eu |poland|germany)\b/i,
-          heatPockets: [[49.5, 31.5, 1.0], [44.2, 34.0, 0.82], [55.7, 37.6, 0.72]],
+          heatPockets: [[31.5, 49.5, 1.0], [34.0, 44.5, 0.82], [37.6, 55.7, 0.72]],
           level: 'ELEVATED',
           color: '#fbbf24',
-          orbBg: 'radial-gradient(circle at 35% 32%, #fef08a 0%, #f59e0b 48%, rgba(120,53,15,0.55) 100%)',
-          heatRgb: [251, 165, 36],
+          rgb: [251, 175, 36],
           catalyst: 'Energy pipeline risks, European defense spending, and sanctions escalation weigh on Eurozone growth and trigger defensive USD/Gold flows.',
           impacts: [
             { asset: 'GOLD (XAU)',  dir: '▲ BULLISH', cls: 'geo-imp-up' },
@@ -1236,17 +1177,18 @@
         {
           id: 'taiwan',
           label: 'TAIWAN / CHIPS',
+          lblOffset: 1,
           region: 'Taiwan Strait & South China Sea · Semiconductors',
-          lat: 23.8, lng: 121.0,
-          focusZoom: 5.0,
+          lng: 121.0, lat: 23.8,
+          focusZoom: 3.1,
           baseScore: 74,
           liveHits: 0,
+          isoCodes: ['158', '156', '392', '410'],
           kw: /\b(taiwan|china|beijing|xi |chip|semiconductor|south china sea|nvda|tsmc|japan|korea)\b/i,
-          heatPockets: [[23.8, 121.0, 1.0], [16.0, 114.5, 0.8], [31.2, 121.5, 0.72]],
+          heatPockets: [[121.0, 23.8, 1.0], [114.5, 16.0, 0.78], [121.5, 31.2, 0.72]],
           level: 'ELEVATED',
           color: '#fbbf24',
-          orbBg: 'radial-gradient(circle at 35% 32%, #fef08a 0%, #f59e0b 48%, rgba(120,53,15,0.55) 100%)',
-          heatRgb: [251, 165, 36],
+          rgb: [251, 175, 36],
           catalyst: 'Over 60% of advanced global semiconductors (and 90%+ leading-edge AI chips) depend on Taiwan. Any naval blockade or chip ban hits Nasdaq directly.',
           impacts: [
             { asset: 'NAS100 / AI', dir: '▼ HIGH BETA HIT', cls: 'geo-imp-down' },
@@ -1259,17 +1201,18 @@
         {
           id: 'opec',
           label: 'OPEC+',
+          lblOffset: 1,
           region: 'OPEC+ Riyadh & Gulf · Global Crude Supply Quotas',
-          lat: 22.8, lng: 51.5,
-          focusZoom: 5.0,
+          lng: 51.0, lat: 22.8,
+          focusZoom: 3.2,
           baseScore: 70,
           liveHits: 0,
+          isoCodes: ['682', '784', '634', '414', '512'],
           kw: /\b(opec|saudi|oil|crude|brent|wti|barrel|refinery|energy|gas|lng)\b/i,
-          heatPockets: [[24.7, 46.7, 0.92], [26.3, 50.1, 0.8], [26.6, 56.2, 0.75]],
+          heatPockets: [[46.7, 24.7, 0.92], [50.1, 26.3, 0.8], [56.2, 26.6, 0.75]],
           level: 'ELEVATED',
-          color: '#fbbf24',
-          orbBg: 'radial-gradient(circle at 35% 32%, #fef08a 0%, #f59e0b 48%, rgba(120,53,15,0.55) 100%)',
-          heatRgb: [251, 165, 36],
+          color: '#fb923c',
+          rgb: [251, 146, 60],
           catalyst: 'Surprise production cuts or quota disputes immediately move WTI/Brent, feeding directly into CPI inflation expectations and Fed rate path.',
           impacts: [
             { asset: 'USOIL (WTI)', dir: '▲ / ▼ DIRECT', cls: 'geo-imp-vol' },
@@ -1282,17 +1225,18 @@
         {
           id: 'brics',
           label: 'BRICS / GOLD',
+          lblOffset: -1,
           region: 'BRICS & Central Banks · Sovereign Gold Accumulation',
-          lat: 31.5, lng: 86.0,
-          focusZoom: 4.0,
+          lng: 79.0, lat: 24.5,
+          focusZoom: 2.5,
           baseScore: 64,
           liveHits: 0,
+          isoCodes: ['356', '076', '710'],
           kw: /\b(brics|gold|central bank|reserve|india|yuan|dedollar|bullion|commodity)\b/i,
-          heatPockets: [[28.6, 77.2, 0.88], [39.9, 116.4, 0.82], [31.5, 86.0, 0.7]],
+          heatPockets: [[77.2, 28.6, 0.88], [105.0, 35.0, 0.74], [-47.9, -15.8, 0.65]],
           level: 'STRUCTURAL',
           color: '#00d4ff',
-          orbBg: 'radial-gradient(circle at 35% 32%, #bae6fd 0%, #00d4ff 48%, rgba(30,58,138,0.6) 100%)',
-          heatRgb: [0, 212, 255],
+          rgb: [0, 212, 255],
           catalyst: 'Central bank diversification away from USD reserves into physical gold creates a structural floor under XAUUSD during geopolitical stress.',
           impacts: [
             { asset: 'GOLD (XAU)',  dir: '▲ STRUCTURAL BID', cls: 'geo-imp-up' },
@@ -1304,279 +1248,745 @@
         }
       ];
 
-      // Strategic Chokepoints & Market Hubs (visible automatically on Zoom >= 3.8)
+      // Build ISO -> Flashpoint lookup for Choropleth country coloring
+      const ISO_MAP = {};
+      FLASHPOINTS.forEach(fp => {
+        fp.isoCodes.forEach(code => { ISO_MAP[code] = fp; });
+      });
+
       const CHOKEPOINTS = [
-        { name: 'STRAIT OF HORMUZ (20% OIL)', lat: 26.56, lng: 56.25 },
-        { name: 'BAB EL-MANDEB / RED SEA',    lat: 12.60, lng: 43.30 },
-        { name: 'SUEZ CANAL',                 lat: 30.50, lng: 32.30 },
-        { name: 'WALL ST · NYSE / NAS100',    lat: 40.71, lng: -74.01 },
-        { name: 'FEDERAL RESERVE (DC)',       lat: 38.89, lng: -77.04 },
-        { name: 'BLACK SEA CORRIDOR',         lat: 43.40, lng: 34.00 },
-        { name: 'TSMC · CHIP HUB',            lat: 24.78, lng: 120.99 },
-        { name: 'SOUTH CHINA SEA',            lat: 15.50, lng: 114.50 },
-        { name: 'RIYADH · OPEC+ HQ',          lat: 24.71, lng: 46.67 }
+        { name: 'STRAIT OF HORMUZ (20% OIL)', lng: 56.25, lat: 26.56 },
+        { name: 'BAB EL-MANDEB / RED SEA',    lng: 43.30, lat: 12.60 },
+        { name: 'SUEZ CANAL',                 lng: 32.30, lat: 30.50 },
+        { name: 'WALL ST · NAS100',           lng: -74.01, lat: 40.71 },
+        { name: 'FEDERAL RESERVE (DC)',       lng: -77.04, lat: 38.89 },
+        { name: 'BLACK SEA CORRIDOR',         lng: 34.00, lat: 43.40 },
+        { name: 'TSMC · CHIP HUB',            lng: 120.99, lat: 24.78 },
+        { name: 'SOUTH CHINA SEA',            lng: 114.50, lat: 15.50 },
+        { name: 'RIYADH · OPEC+ HQ',          lng: 46.67, lat: 24.71 }
       ];
 
       let activeHotId = FLASHPOINTS[0].id;
-      let mapMode = 'both'; // 'both' | 'heat' | 'bubbles'
+      let projMode    = '3d';   // '3d' | '2d'
+      let mapMode     = 'both'; // 'both' | 'heat' | 'bubbles'
+      let autoSpin    = true;
 
       function getScore(fp) {
         return Math.min(99, fp.baseScore + Math.min(11, fp.liveHits * 3));
       }
 
-      // 3) Initialize Zoomable Interactive Leaflet World Map
-      const map = L.map('geoLeafletMap', {
-        center: [26, 26],
-        zoom: 2,
-        minZoom: 2,
-        maxZoom: 8,
-        zoomSnap: 0.25,
-        zoomDelta: 0.75,
-        wheelPxPerZoomLevel: 90,
-        zoomControl: false,
-        maxBounds: [[-62, -178], [80, 178]],
-        maxBoundsViscosity: 0.85
-      });
+      // 3) 60fps High-DPI 3D Holographic Globe & 2D Tactical Vector Map Engine
+      const mapBox    = document.getElementById('geoMapBox');
+      const cv        = document.getElementById('geoEarthCanvas');
+      const ctx       = cv.getContext('2d');
+      const hoverPill = document.getElementById('geoHoverPill');
+      const hoverName = document.getElementById('geoHoverName');
+      const hoverCrd  = document.getElementById('geoHoverCoords');
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd',
-        maxZoom: 19,
-        attribution: '&copy; OSM &copy; CARTO'
-      }).addTo(map);
+      let W = 800, H = 500, DPR = 2;
+      let countriesRender = [];  // HD 50m (upgrades automatically from 110m)
+      let countriesHit    = [];  // Lightweight 110m for <0.5ms country hover
+      let worldBorders    = null;
+      let hoveredCountry  = null;
+      let hoveredBubble   = null;
+      let renderedBubbles = [];  // Screen-space hit targets [{fp, x, y, r}]
+      let dataQuality     = 'LOADING...';
 
-      // Synced 60fps Canvas inside Leaflet's overlayPane (sits ABOVE tiles, BELOW interactive bubble markers)
-      const overlayCv = document.createElement('canvas');
-      overlayCv.style.position = 'absolute';
-      overlayCv.style.top = '0';
-      overlayCv.style.left = '0';
-      overlayCv.style.pointerEvents = 'none';
-      map.getPanes().overlayPane.appendChild(overlayCv);
-      const oCtx = overlayCv.getContext('2d');
+      // Camera State
+      const cam = {
+        // 3D Globe rotation [-lng, -lat, 0]
+        rot: [-36, -24, 0],
+        zoom3d: 1.08,
+        // 2D Mercator pan & zoom
+        panX: 0,
+        panY: 22,
+        zoom2d: 1.05
+      };
+      let flyAnim = null;
 
-      let isZoomAnimating = false;
-      let arcOffset = 0;
+      // Subtle background starfield for 3D space depth
+      const STARS = Array.from({ length: 95 }, (_, i) => ({
+        x: ((i * 73.13) % 100) / 100,
+        y: ((i * 41.77) % 100) / 100,
+        r: 0.6 + (i % 3) * 0.45,
+        a: 0.16 + (i % 5) * 0.11
+      }));
 
-      function syncCanvasSize() {
-        const sz = map.getSize();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        overlayCv.width = Math.round(sz.x * dpr);
-        overlayCv.height = Math.round(sz.y * dpr);
-        overlayCv.style.width = sz.x + 'px';
-        overlayCv.style.height = sz.y + 'px';
+      const graticule = d3.geoGraticule10();
+
+      function resizeCanvas() {
+        const rect = mapBox.getBoundingClientRect();
+        W = Math.max(320, Math.round(rect.width));
+        H = Math.max(320, Math.round(rect.height));
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width  = Math.round(W * DPR);
+        cv.height = Math.round(H * DPR);
       }
-      syncCanvasSize();
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
 
-      function drawOverlay() {
-        if (isZoomAnimating) return;
-        const sz = map.getSize();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (overlayCv.width !== Math.round(sz.x * dpr) || overlayCv.height !== Math.round(sz.y * dpr)) {
-          syncCanvasSize();
+      function buildProjection() {
+        if (projMode === '3d') {
+          const baseR = Math.min(W, H) * 0.43;
+          return d3.geoOrthographic()
+            .scale(baseR * cam.zoom3d)
+            .translate([W / 2, H / 2])
+            .rotate(cam.rot)
+            .clipAngle(90);
+        } else {
+          const baseS = (W / (2 * Math.PI)) * 1.08;
+          return d3.geoMercator()
+            .scale(baseS * cam.zoom2d)
+            .translate([W / 2 + cam.panX, H / 2 + cam.panY]);
         }
-        const topLeft = map.containerPointToLayerPoint([0, 0]);
-        L.DomUtil.setPosition(overlayCv, topLeft);
+      }
 
-        oCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        oCtx.clearRect(0, 0, sz.x, sz.y);
+      function isVisible3D(lng, lat) {
+        if (projMode !== '3d') return true;
+        const center = [-cam.rot[0], -cam.rot[1]];
+        return d3.geoDistance([lng, lat], center) < (Math.PI / 2 - 0.03);
+      }
 
-        const z = map.getZoom();
-        const zScale = Math.pow(1.42, z - 2);
+      function flyToRegion(fp, targetZoom) {
+        autoSpin = false;
+        updateSpinBtn();
+        const t0 = performance.now();
+        const dur = 850;
+        if (projMode === '3d') {
+          const startRot = cam.rot.slice();
+          // Shortest angular path for longitude
+          let targetLng = -fp.lng;
+          let dLng = ((targetLng - startRot[0] + 540) % 360) - 180;
+          const endRot = [startRot[0] + dLng, -Math.max(-62, Math.min(62, fp.lat)), 0];
+          const startZ = cam.zoom3d;
+          const endZ   = targetZoom || fp.focusZoom;
+          flyAnim = { mode: '3d', t0, dur, startRot, endRot, startZ, endZ };
+        } else {
+          const endZ = targetZoom || fp.focusZoom;
+          const baseS = (W / (2 * Math.PI)) * 1.08;
+          const tmpProj = d3.geoMercator().scale(baseS * endZ).translate([W / 2, H / 2]);
+          const pt = tmpProj([fp.lng, fp.lat]);
+          const endPanX = W / 2 - pt[0];
+          const endPanY = H / 2 - pt[1];
+          flyAnim = {
+            mode: '2d', t0, dur,
+            startPanX: cam.panX, startPanY: cam.panY, startZ: cam.zoom2d,
+            endPanX, endPanY, endZ
+          };
+        }
+      }
 
-        // Layer A: Thermal Heatmap Blobs (scale naturally with zoom)
+      function resetCamera() {
+        const t0 = performance.now();
+        const dur = 750;
+        if (projMode === '3d') {
+          flyAnim = {
+            mode: '3d', t0, dur,
+            startRot: cam.rot.slice(), endRot: [-36, -24, 0],
+            startZ: cam.zoom3d, endZ: 1.08
+          };
+          autoSpin = true;
+          updateSpinBtn();
+        } else {
+          flyAnim = {
+            mode: '2d', t0, dur,
+            startPanX: cam.panX, startPanY: cam.panY, startZ: cam.zoom2d,
+            endPanX: 0, endPanY: 22, endZ: 1.05
+          };
+        }
+      }
+
+      function updateSpinBtn() {
+        const btn = document.getElementById('geoSpinToggle');
+        if (!btn) return;
+        btn.classList.toggle('active', autoSpin && projMode === '3d');
+        btn.style.opacity = projMode === '3d' ? '1' : '0.35';
+      }
+
+      function updateZoomReadout() {
+        const z = projMode === '3d' ? cam.zoom3d : cam.zoom2d;
+        const rd = document.getElementById('geoZoomReadout');
+        if (!rd) return;
+        const modeTxt = projMode === '3d' ? '3D GLOBE' : '2D TACTICAL';
+        const extra = z >= 2.1
+          ? ' · <b style="color:#7dd3fc;">CHOKEPOINTS ACTIVE</b>'
+          : (' · ' + dataQuality + ' · DRAG &amp; SCROLL');
+        rd.innerHTML = 'MODE: <b>' + modeTxt + '</b> · ZOOM: <b>' + z.toFixed(1) + 'x</b>' + extra;
+      }
+
+      // Draw one animated 3D/2D great-circle shockwave arc with glowing energy packet
+      function drawShockwaveArc(proj, srcLngLat, dstLngLat, phase) {
+        const interp = d3.geoInterpolate(srcLngLat, dstLngLat);
+        const steps = 42;
+        const pts = [];
+        const globeScale = proj.scale();
+        const cx = W / 2, cy = H / 2;
+
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const [lng, lat] = interp(t);
+          const vis = projMode === '3d'
+            ? (d3.geoDistance([lng, lat], [-cam.rot[0], -cam.rot[1]]) < Math.PI / 2 + 0.08)
+            : true;
+          if (!vis) { pts.push(null); continue; }
+          const p = proj([lng, lat]);
+          if (!p) { pts.push(null); continue; }
+          if (projMode === '3d') {
+            // Subtle 3D orbital elevation above the globe surface
+            const lift = Math.sin(t * Math.PI) * Math.min(48, globeScale * 0.16);
+            const dx = p[0] - cx, dy = p[1] - cy;
+            const len = Math.hypot(dx, dy) || 1;
+            pts.push([p[0] + (dx / len) * lift, p[1] + (dy / len) * lift]);
+          } else {
+            const lift = Math.sin(t * Math.PI) * 34;
+            pts.push([p[0], p[1] - lift]);
+          }
+        }
+
+        // Dashed cyan trajectory line
+        ctx.save();
+        ctx.beginPath();
+        let penDown = false;
+        for (let i = 0; i < pts.length; i++) {
+          if (!pts[i]) { penDown = false; continue; }
+          if (!penDown) { ctx.moveTo(pts[i][0], pts[i][1]); penDown = true; }
+          else ctx.lineTo(pts[i][0], pts[i][1]);
+        }
+        ctx.strokeStyle = 'rgba(0, 212, 255, 0.58)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 6]);
+        ctx.lineDashOffset = -(phase * 48);
+        ctx.stroke();
+
+        // Moving bright energy photon travelling along arc
+        const pIdx = Math.floor((phase % 1) * steps);
+        const pulsePt = pts[pIdx];
+        if (pulsePt) {
+          ctx.setLineDash([]);
+          const g = ctx.createRadialGradient(pulsePt[0], pulsePt[1], 1, pulsePt[0], pulsePt[1], 12);
+          g.addColorStop(0, 'rgba(255, 255, 255, 1)');
+          g.addColorStop(0.4, 'rgba(0, 212, 255, 0.85)');
+          g.addColorStop(1, 'rgba(0, 212, 255, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(pulsePt[0], pulsePt[1], 12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Destination node (Wall St)
+        const endPt = pts[pts.length - 1];
+        if (endPt) {
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#00d4ff';
+          ctx.beginPath();
+          ctx.arc(endPt[0], endPt[1], 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Main 60fps Render Loop
+      function renderFrame(now) {
+        // Step camera fly animation if active
+        if (flyAnim) {
+          const raw = Math.min(1, (now - flyAnim.t0) / flyAnim.dur);
+          const ease = 1 - Math.pow(1 - raw, 3);
+          if (flyAnim.mode === '3d') {
+            cam.rot[0] = flyAnim.startRot[0] + (flyAnim.endRot[0] - flyAnim.startRot[0]) * ease;
+            cam.rot[1] = flyAnim.startRot[1] + (flyAnim.endRot[1] - flyAnim.startRot[1]) * ease;
+            cam.zoom3d = flyAnim.startZ + (flyAnim.endZ - flyAnim.startZ) * ease;
+          } else {
+            cam.panX   = flyAnim.startPanX + (flyAnim.endPanX - flyAnim.startPanX) * ease;
+            cam.panY   = flyAnim.startPanY + (flyAnim.endPanY - flyAnim.startPanY) * ease;
+            cam.zoom2d = flyAnim.startZ + (flyAnim.endZ - flyAnim.startZ) * ease;
+          }
+          if (raw >= 1) flyAnim = null;
+          updateZoomReadout();
+        } else if (projMode === '3d' && autoSpin && !drag.active && !hoveredBubble) {
+          cam.rot[0] = (cam.rot[0] - 0.085) % 360;
+        }
+
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+
+        const proj = buildProjection();
+        const path = d3.geoPath(proj, ctx);
+        const curZ = projMode === '3d' ? cam.zoom3d : cam.zoom2d;
+        const tSec = now * 0.001;
+
+        // 1) Space Starfield & Atmospheric Holographic Sphere (3D Mode)
+        if (projMode === '3d') {
+          for (let i = 0; i < STARS.length; i++) {
+            const s = STARS[i];
+            ctx.fillStyle = 'rgba(186, 230, 253, ' + s.a.toFixed(2) + ')';
+            ctx.beginPath();
+            ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const r = proj.scale();
+          const cx = W / 2, cy = H / 2;
+
+          // Outer Blue Neon Atmosphere Halo
+          const atmo = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 1.24);
+          atmo.addColorStop(0,   'rgba(0, 212, 255, 0.34)');
+          atmo.addColorStop(0.45,'rgba(37, 99, 235, 0.14)');
+          atmo.addColorStop(1,   'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = atmo;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 1.24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Deep Ocean Sphere Fill
+          const ocean = ctx.createRadialGradient(cx - r * 0.28, cy - r * 0.28, r * 0.08, cx, cy, r);
+          ocean.addColorStop(0,   '#0a2448');
+          ocean.addColorStop(0.55,'#051126');
+          ocean.addColorStop(1,   '#020712');
+          ctx.fillStyle = ocean;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle Neon Rim Ring
+          ctx.strokeStyle = 'rgba(0, 212, 255, 0.55)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        // 2) Lat/Lon Tactical Graticule Grid
+        ctx.beginPath();
+        path(graticule);
+        ctx.strokeStyle = 'rgba(0, 212, 255, 0.09)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+
+        // 3) Real World Countries + Choropleth Risk Shading
+        for (let i = 0; i < countriesRender.length; i++) {
+          const f = countriesRender[i];
+          const iso = String(f.id || '').padStart(3, '0');
+          const riskFp = ISO_MAP[iso];
+          const isHov = hoveredCountry && String(hoveredCountry.id).padStart(3, '0') === iso;
+
+          ctx.beginPath();
+          path(f);
+
+          if (isHov) {
+            ctx.fillStyle = 'rgba(0, 212, 255, 0.34)';
+            ctx.fill();
+            ctx.strokeStyle = '#00d4ff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          } else if (riskFp) {
+            const [rr, gg, bb] = riskFp.rgb;
+            const isAct = riskFp.id === activeHotId;
+            ctx.fillStyle = 'rgba(' + rr + ',' + gg + ',' + bb + ',' + (isAct ? '0.32' : '0.18') + ')';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(' + rr + ',' + gg + ',' + bb + ',' + (isAct ? '0.88' : '0.52') + ')';
+            ctx.lineWidth = isAct ? 1.15 : 0.75;
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#0a1b34';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+            ctx.lineWidth = 0.65;
+            ctx.stroke();
+          }
+        }
+
+        // 4) Thermal Heatmap Blobs (Real Coordinates, Scale Smoothly With Zoom)
         if (mapMode !== 'bubbles') {
-          oCtx.save();
-          oCtx.globalCompositeOperation = 'screen';
-          const strength = mapMode === 'heat' ? 1.15 : 0.92;
+          ctx.save();
+          if (projMode === '3d') {
+            ctx.beginPath();
+            ctx.arc(W / 2, H / 2, proj.scale(), 0, Math.PI * 2);
+            ctx.clip();
+          }
+          ctx.globalCompositeOperation = 'screen';
+          const strength = mapMode === 'heat' ? 1.1 : 0.85;
+          const pulse = 0.95 + Math.sin(tSec * 2.1) * 0.06;
+
           FLASHPOINTS.forEach(fp => {
             const sc = getScore(fp);
-            const activeBoost = fp.id === activeHotId ? 1.18 : 1.0;
-            const [r, g, b] = fp.heatRgb;
-            fp.heatPockets.forEach(([plat, plng, mult]) => {
-              const pt = map.latLngToContainerPoint([plat, plng]);
-              const rad = Math.min(260, (46 + (sc / 100) * 32) * mult * zScale * activeBoost);
-              if (pt.x + rad < 0 || pt.x - rad > sz.x || pt.y + rad < 0 || pt.y - rad > sz.y) return;
-              const grad = oCtx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, rad);
-              grad.addColorStop(0,    'rgba(' + r + ',' + g + ',' + b + ',' + (0.68 * strength).toFixed(2) + ')');
-              grad.addColorStop(0.38, 'rgba(' + r + ',' + Math.min(255, g + 55) + ',' + b + ',' + (0.34 * strength).toFixed(2) + ')');
-              grad.addColorStop(0.72, 'rgba(0, 212, 255, ' + (0.12 * strength).toFixed(2) + ')');
+            const [r, g, b] = fp.rgb;
+            const actBoost = fp.id === activeHotId ? 1.18 : 1.0;
+            fp.heatPockets.forEach(([plng, plat, mult]) => {
+              if (!isVisible3D(plng, plat)) return;
+              const p = proj([plng, plat]);
+              if (!p) return;
+              const rad = Math.min(200, (32 + (sc / 100) * 26) * mult * Math.pow(curZ, 0.55) * actBoost * pulse);
+              const grad = ctx.createRadialGradient(p[0], p[1], 1, p[0], p[1], rad);
+              grad.addColorStop(0,    'rgba(' + r + ',' + g + ',' + b + ',' + (0.62 * strength).toFixed(2) + ')');
+              grad.addColorStop(0.4,  'rgba(' + r + ',' + Math.min(255, g + 55) + ',' + b + ',' + (0.28 * strength).toFixed(2) + ')');
+              grad.addColorStop(0.75, 'rgba(0, 212, 255, ' + (0.10 * strength).toFixed(2) + ')');
               grad.addColorStop(1,    'rgba(0, 212, 255, 0)');
-              oCtx.fillStyle = grad;
-              oCtx.beginPath();
-              oCtx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
-              oCtx.fill();
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(p[0], p[1], rad, 0, Math.PI * 2);
+              ctx.fill();
             });
           });
-          oCtx.restore();
+          ctx.restore();
         }
 
-        // Layer B: Animated Market Shockwave Arc -> Wall St (NY)
+        // 5) 3D/2D Animated Shockwave Transmission Arcs -> Wall St (NAS100)
         const actFp = FLASHPOINTS.find(f => f.id === activeHotId) || FLASHPOINTS[0];
-        const targets = actFp.id === 'usfed'
-          ? [[49.5, 31.5], [31.4, 39.0], [23.8, 121.0]]
+        const arcTargets = actFp.id === 'usfed'
+          ? [[32.0, 50.0], [42.5, 31.2], [121.0, 23.8]]
           : [WALL_ST];
-
-        const p1 = map.latLngToContainerPoint([actFp.lat, actFp.lng]);
-        oCtx.save();
-        oCtx.strokeStyle = 'rgba(0, 212, 255, 0.85)';
-        oCtx.lineWidth = 2;
-        oCtx.setLineDash([7, 7]);
-        oCtx.lineDashOffset = -arcOffset;
-        targets.forEach(([tlat, tlng]) => {
-          const p2 = map.latLngToContainerPoint([tlat, tlng]);
-          const mx = (p1.x + p2.x) / 2;
-          const my = Math.min(p1.y, p2.y) - Math.min(110, Math.hypot(p2.x - p1.x, p2.y - p1.y) * 0.24);
-          oCtx.beginPath();
-          oCtx.moveTo(p1.x, p1.y);
-          oCtx.quadraticCurveTo(mx, my, p2.x, p2.y);
-          oCtx.stroke();
-
-          // Target pulse node
-          oCtx.save();
-          oCtx.setLineDash([]);
-          oCtx.fillStyle = '#00d4ff';
-          oCtx.beginPath();
-          oCtx.arc(p2.x, p2.y, 4, 0, Math.PI * 2);
-          oCtx.fill();
-          oCtx.restore();
-        });
-        oCtx.restore();
-      }
-
-      // Smooth 60fps animation loop for flowing shockwave arcs
-      function animLoop() {
-        arcOffset = (arcOffset + 0.55) % 28;
-        drawOverlay();
-        requestAnimationFrame(animLoop);
-      }
-      requestAnimationFrame(animLoop);
-
-      // Marker Layers (Bubbles + Zoom-triggered Chokepoints)
-      const bubbleMarkers = {};
-      const chokeLayer = L.layerGroup();
-      CHOKEPOINTS.forEach(cp => {
-        const icon = L.divIcon({
-          className: 'geo-lf-icon',
-          iconSize: [0, 0],
-          iconAnchor: [0, 0],
-          html: '<div class="geo-choke-pin"><span class="geo-choke-dia"></span><span class="geo-choke-txt">' + cp.name + '</span></div>'
-        });
-        L.marker([cp.lat, cp.lng], { icon, interactive: false }).addTo(chokeLayer);
-      });
-
-      function buildBubbleIcon(fp) {
-        const isAct = fp.id === activeHotId;
-        const sc = getScore(fp);
-        const z  = map.getZoom();
-        const zBoost = Math.min(1.28, 1 + Math.max(0, z - 2) * 0.08);
-        const d = mapMode === 'heat'
-          ? (isAct ? 20 : 14)
-          : Math.round((28 + ((sc - 55) / 45) * 26) * zBoost);
-        const fontSz = Math.max(10, Math.round(d * 0.34));
-        const borderCol = isAct ? '#ffffff' : fp.color;
-        const glow = isAct
-          ? ('0 0 22px ' + fp.color + ', 0 0 8px #ffffff')
-          : ('0 0 14px ' + fp.color);
-        const lblTop = -(d / 2 + 22);
-
-        const html =
-          '<div class="geo-lf-wrap ' + (isAct ? 'active' : '') + '" style="--c:' + fp.color + ';">' +
-            (isAct ? '<div class="geo-lf-sonar" style="width:' + (d + 8) + 'px;height:' + (d + 8) + 'px;"></div>' : '') +
-            '<div class="geo-lf-orb" style="width:' + d + 'px;height:' + d + 'px;font-size:' + fontSz + 'px;' +
-              'background:' + (mapMode === 'heat' ? fp.color : fp.orbBg) + ';' +
-              'border:' + (isAct ? 2.5 : 1.8) + 'px solid ' + borderCol + ';' +
-              'box-shadow:' + glow + ';">' +
-              (mapMode !== 'heat' ? sc : '') +
-            '</div>' +
-            '<div class="geo-lf-lbl" style="top:' + lblTop + 'px;">' + fp.label + '</div>' +
-          '</div>';
-
-        return L.divIcon({
-          className: 'geo-lf-icon',
-          iconSize: [0, 0],
-          iconAnchor: [0, 0],
-          html: html
-        });
-      }
-
-      function renderMapMarkers() {
-        const tabs = document.getElementById('geoHotTabs');
-        FLASHPOINTS.forEach(fp => {
-          const ic = buildBubbleIcon(fp);
-          if (!bubbleMarkers[fp.id]) {
-            const m = L.marker([fp.lat, fp.lng], {
-              icon: ic,
-              zIndexOffset: fp.id === activeHotId ? 400 : 100
-            }).addTo(map);
-            m.on('click', () => {
-              activeHotId = fp.id;
-              renderMapMarkers();
-              renderIntelPanel();
-              if (map.getZoom() < 3.5) {
-                map.flyTo([fp.lat, fp.lng], fp.focusZoom, { duration: 0.75 });
-              } else {
-                map.panTo([fp.lat, fp.lng], { animate: true, duration: 0.5 });
-              }
-            });
-            bubbleMarkers[fp.id] = m;
-          } else {
-            bubbleMarkers[fp.id].setIcon(ic);
-            bubbleMarkers[fp.id].setZIndexOffset(fp.id === activeHotId ? 400 : 100);
-          }
+        arcTargets.forEach((dst, idx) => {
+          drawShockwaveArc(proj, [actFp.lng, actFp.lat], dst, (tSec * 0.42 + idx * 0.31) % 1);
         });
 
-        if (tabs) {
-          tabs.innerHTML = FLASHPOINTS.map(fp =>
-            '<button type="button" class="geo-htab ' + (fp.id === activeHotId ? 'active' : '') + '" data-fp="' + fp.id + '">' +
-              fp.label + ' <span style="opacity:0.75;">' + getScore(fp) + '</span>' +
-            '</button>'
-          ).join('');
+        // 6) Strategic Chokepoints (Revealed Automatically When Zoomed >= 2.1x)
+        if (curZ >= 2.1) {
+          ctx.save();
+          ctx.font = '700 9.5px "JetBrains Mono", monospace';
+          ctx.textBaseline = 'middle';
+          CHOKEPOINTS.forEach(cp => {
+            if (!isVisible3D(cp.lng, cp.lat)) return;
+            const p = proj([cp.lng, cp.lat]);
+            if (!p || p[0] < -40 || p[0] > W + 40 || p[1] < -20 || p[1] > H + 20) return;
 
-          tabs.querySelectorAll('[data-fp]').forEach(el => {
-            el.addEventListener('click', () => {
-              const fp = FLASHPOINTS.find(x => x.id === el.dataset.fp);
-              if (!fp) return;
-              activeHotId = fp.id;
-              renderMapMarkers();
-              renderIntelPanel();
-              map.flyTo([fp.lat, fp.lng], fp.focusZoom, { duration: 0.85 });
-            });
+            // Glowing Cyan Diamond
+            ctx.save();
+            ctx.translate(p[0], p[1]);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = '#00d4ff';
+            ctx.strokeStyle = '#020611';
+            ctx.lineWidth = 1.4;
+            ctx.fillRect(-3.5, -3.5, 7, 7);
+            ctx.strokeRect(-3.5, -3.5, 7, 7);
+            ctx.restore();
+
+            // Crisp Tag
+            const tw = ctx.measureText(cp.name).width;
+            ctx.fillStyle = 'rgba(3, 10, 24, 0.84)';
+            ctx.strokeStyle = 'rgba(0, 212, 255, 0.42)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(p[0] + 8, p[1] - 8.5, tw + 10, 17, 4);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#bae6fd';
+            ctx.textAlign = 'left';
+            ctx.fillText(cp.name, p[0] + 13, p[1] + 0.5);
           });
+          ctx.restore();
         }
-        drawOverlay();
+
+        // 7) Mathematically Perfect Circular Neon Bubbles + Scores + Clean Labels
+        renderedBubbles = [];
+        // Draw inactive first, active on top
+        const ordered = FLASHPOINTS.slice().sort((a, b) => (a.id === activeHotId ? 1 : b.id === activeHotId ? -1 : 0));
+
+        ordered.forEach(fp => {
+          if (!isVisible3D(fp.lng, fp.lat)) return;
+          const p = proj([fp.lng, fp.lat]);
+          if (!p || p[0] < -50 || p[0] > W + 50 || p[1] < -50 || p[1] > H + 50) return;
+
+          const isAct = fp.id === activeHotId;
+          const isHov = hoveredBubble && hoveredBubble.id === fp.id;
+          const sc    = getScore(fp);
+          const [rr, gg, bb] = fp.rgb;
+          const baseRad = mapMode === 'heat'
+            ? (isAct ? 10 : 7)
+            : (13 + ((sc - 55) / 45) * 12) * (isAct ? 1.15 : isHov ? 1.1 : 1.0);
+
+          renderedBubbles.push({ fp, x: p[0], y: p[1], r: Math.max(16, baseRad + 6) });
+
+          // Expanding Sonar Wave on Active Bubble
+          if (isAct) {
+            const wave = (tSec * 0.72) % 1;
+            const wr = baseRad + wave * (baseRad * 1.55);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(' + rr + ',' + gg + ',' + bb + ',' + ((1 - wave) * 0.85).toFixed(2) + ')';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(p[0], p[1], wr, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Outer Soft Neon Halo
+          const halo = ctx.createRadialGradient(p[0], p[1], baseRad * 0.5, p[0], p[1], baseRad * 1.9);
+          halo.addColorStop(0, 'rgba(' + rr + ',' + gg + ',' + bb + ', 0.42)');
+          halo.addColorStop(1, 'rgba(' + rr + ',' + gg + ',' + bb + ', 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], baseRad * 1.9, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Perfect Circular Glass Neon Orb
+          const orb = ctx.createRadialGradient(
+            p[0] - baseRad * 0.32, p[1] - baseRad * 0.32, baseRad * 0.1,
+            p[0], p[1], baseRad
+          );
+          orb.addColorStop(0,   'rgba(255, 255, 255, 0.92)');
+          orb.addColorStop(0.32,'rgba(' + rr + ',' + gg + ',' + bb + ', 0.82)');
+          orb.addColorStop(1,   'rgba(' + Math.round(rr * 0.35) + ',' + Math.round(gg * 0.35) + ',' + Math.round(bb * 0.45) + ', 0.62)');
+
+          ctx.fillStyle = orb;
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], baseRad, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = isAct ? '#ffffff' : fp.color;
+          ctx.lineWidth = isAct ? 2.2 : 1.5;
+          ctx.stroke();
+
+          // Centered Numeric Score Inside Bubble
+          if (mapMode !== 'heat') {
+            ctx.save();
+            ctx.font = '800 ' + Math.max(10, Math.round(baseRad * 0.62)) + 'px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = 'rgba(0,0,0,0.9)';
+            ctx.shadowBlur = 4;
+            ctx.fillText(String(sc), p[0], p[1] + 0.5);
+            ctx.restore();
+          }
+
+          // Clean Pill Label (Positioned above/below based on lblOffset to avoid overlaps)
+          ctx.save();
+          ctx.font = '800 10px "JetBrains Mono", monospace';
+          const tw = ctx.measureText(fp.label).width;
+          const bw = tw + 12, bh = 18;
+          const ly = fp.lblOffset > 0 ? (p[1] + baseRad + 14) : (p[1] - baseRad - 14);
+          ctx.fillStyle = isAct ? 'rgba(4, 16, 36, 0.94)' : 'rgba(3, 9, 20, 0.84)';
+          ctx.strokeStyle = isAct ? '#00d4ff' : 'rgba(0, 212, 255, 0.35)';
+          ctx.lineWidth = isAct ? 1.3 : 1;
+          ctx.beginPath();
+          ctx.roundRect(p[0] - bw / 2, ly - bh / 2, bw, bh, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isAct ? '#00d4ff' : '#e6f3ff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(fp.label, p[0], ly + 0.5);
+          ctx.restore();
+        });
+
+        requestAnimationFrame(renderFrame);
+      }
+      requestAnimationFrame(renderFrame);
+
+      // 4) Pointer Drag (Rotate 3D / Pan 2D), Wheel/Pinch Zoom & Country Hover
+      const drag = { active: false, moved: false, sx: 0, sy: 0, rot0: [0, 0, 0], pan0: [0, 0] };
+      let lastHoverTs = 0;
+
+      function getCanvasPos(e) {
+        const r = cv.getBoundingClientRect();
+        return [e.clientX - r.left, e.clientY - r.top];
       }
 
-      function syncZoomUi() {
-        const z = map.getZoom();
-        const rd = document.getElementById('geoZoomReadout');
-        if (rd) {
-          rd.innerHTML = 'ZOOM: <b>' + z.toFixed(1) + 'x</b>' +
-            (z >= 3.8 ? ' · <b style="color:#7dd3fc;">CHOKEPOINTS ACTIVE</b>' : ' · SCROLL / PINCH TO ZOOM · DRAG TO PAN');
+      function hitBubble(x, y) {
+        for (let i = renderedBubbles.length - 1; i >= 0; i--) {
+          const b = renderedBubbles[i];
+          if (Math.hypot(x - b.x, y - b.y) <= b.r) return b.fp;
         }
-        if (z >= 3.8) {
-          if (!map.hasLayer(chokeLayer)) chokeLayer.addTo(map);
-        } else {
-          if (map.hasLayer(chokeLayer)) map.removeLayer(chokeLayer);
-        }
+        return null;
       }
 
-      map.on('zoomanim', () => { isZoomAnimating = true; });
-      map.on('zoomend', () => {
-        isZoomAnimating = false;
-        syncZoomUi();
-        renderMapMarkers();
+      cv.addEventListener('pointerdown', (e) => {
+        cv.setPointerCapture(e.pointerId);
+        flyAnim = null;
+        drag.active = true;
+        drag.moved  = false;
+        drag.sx = e.clientX;
+        drag.sy = e.clientY;
+        drag.rot0 = cam.rot.slice();
+        drag.pan0 = [cam.panX, cam.panY];
+        cv.classList.add('dragging');
       });
-      map.on('move resize viewreset', drawOverlay);
 
-      // HUD Zoom & Navigation Buttons
-      document.getElementById('geoZoomIn').addEventListener('click', () => map.zoomIn(0.75));
-      document.getElementById('geoZoomOut').addEventListener('click', () => map.zoomOut(0.75));
-      document.getElementById('geoZoomWorld').addEventListener('click', () => {
-        map.flyTo([26, 26], 2, { duration: 0.8 });
+      cv.addEventListener('pointermove', (e) => {
+        const [mx, my] = getCanvasPos(e);
+        if (drag.active) {
+          const dx = e.clientX - drag.sx;
+          const dy = e.clientY - drag.sy;
+          if (Math.hypot(dx, dy) > 4) drag.moved = true;
+          if (projMode === '3d') {
+            autoSpin = false;
+            updateSpinBtn();
+            const sens = 0.28 / Math.max(0.7, cam.zoom3d);
+            cam.rot[0] = drag.rot0[0] + dx * sens;
+            cam.rot[1] = Math.max(-72, Math.min(72, drag.rot0[1] - dy * sens));
+          } else {
+            cam.panX = drag.pan0[0] + dx;
+            cam.panY = drag.pan0[1] + dy;
+          }
+          return;
+        }
+
+        // Hover hit-test on bubbles & real countries (throttled for 60fps)
+        const bHit = hitBubble(mx, my);
+        hoveredBubble = bHit;
+        cv.classList.toggle('pointer', !!bHit);
+
+        const now = performance.now();
+        if (now - lastHoverTs > 45 && countriesHit.length) {
+          lastHoverTs = now;
+          const proj = buildProjection();
+          const inv = proj.invert ? proj.invert([mx, my]) : null;
+          let found = null;
+          if (inv && !isNaN(inv[0]) && !isNaN(inv[1])) {
+            const onFront = projMode !== '3d' || Math.hypot(mx - W / 2, my - H / 2) <= proj.scale();
+            if (onFront) {
+              for (let i = 0; i < countriesHit.length; i++) {
+                if (d3.geoContains(countriesHit[i], inv)) {
+                  found = countriesHit[i];
+                  break;
+                }
+              }
+            }
+          }
+          hoveredCountry = found;
+          if (found) {
+            const nm = (found.properties && found.properties.name) ? found.properties.name.toUpperCase() : 'TERRITORY';
+            const latStr = Math.abs(inv[1]).toFixed(1) + '°' + (inv[1] >= 0 ? 'N' : 'S');
+            const lngStr = Math.abs(inv[0]).toFixed(1) + '°' + (inv[0] >= 0 ? 'E' : 'W');
+            hoverName.textContent = nm;
+            hoverCrd.textContent  = latStr + ', ' + lngStr;
+            hoverPill.classList.add('show');
+          } else {
+            hoverPill.classList.remove('show');
+          }
+        }
+      });
+
+      cv.addEventListener('pointerup', (e) => {
+        if (!drag.active) return;
+        drag.active = false;
+        cv.classList.remove('dragging');
+        if (!drag.moved) {
+          const [mx, my] = getCanvasPos(e);
+          const bHit = hitBubble(mx, my);
+          if (bHit) {
+            activeHotId = bHit.id;
+            renderRegionTabs();
+            renderIntelPanel();
+            flyToRegion(bHit);
+          }
+        }
+      });
+
+      cv.addEventListener('pointerleave', () => {
+        drag.active = false;
+        hoveredBubble = null;
+        hoveredCountry = null;
+        hoverPill.classList.remove('show');
+        cv.classList.remove('dragging', 'pointer');
+      });
+
+      // Smooth Trackpad / Mouse Wheel Zoom
+      cv.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        flyAnim = null;
+        const factor = Math.exp(-e.deltaY * 0.0022);
+        if (projMode === '3d') {
+          cam.zoom3d = Math.max(0.85, Math.min(8.5, cam.zoom3d * factor));
+        } else {
+          const [mx, my] = getCanvasPos(e);
+          const oldZ = cam.zoom2d;
+          const newZ = Math.max(0.85, Math.min(9.0, oldZ * factor));
+          const ratio = newZ / oldZ;
+          cam.panX = mx - W / 2 - (mx - W / 2 - cam.panX) * ratio;
+          cam.panY = my - H / 2 - (my - H / 2 - cam.panY) * ratio;
+          cam.zoom2d = newZ;
+        }
+        updateZoomReadout();
+      }, { passive: false });
+
+      // HUD Controls
+      document.getElementById('geoZoomIn').addEventListener('click', () => {
+        flyAnim = null;
+        if (projMode === '3d') cam.zoom3d = Math.min(8.5, cam.zoom3d * 1.38);
+        else cam.zoom2d = Math.min(9.0, cam.zoom2d * 1.38);
+        updateZoomReadout();
+      });
+      document.getElementById('geoZoomOut').addEventListener('click', () => {
+        flyAnim = null;
+        if (projMode === '3d') cam.zoom3d = Math.max(0.85, cam.zoom3d / 1.38);
+        else cam.zoom2d = Math.max(0.85, cam.zoom2d / 1.38);
+        updateZoomReadout();
       });
       document.getElementById('geoZoomFocus').addEventListener('click', () => {
         const fp = FLASHPOINTS.find(x => x.id === activeHotId) || FLASHPOINTS[0];
-        map.flyTo([fp.lat, fp.lng], fp.focusZoom, { duration: 0.8 });
+        flyToRegion(fp);
       });
+      document.getElementById('geoZoomWorld').addEventListener('click', resetCamera);
+      document.getElementById('geoSpinToggle').addEventListener('click', () => {
+        if (projMode !== '3d') return;
+        autoSpin = !autoSpin;
+        updateSpinBtn();
+      });
+
+      // Projection Switcher (3D Globe <-> 2D Tactical Map)
+      document.querySelectorAll('[data-proj]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          projMode = btn.dataset.proj;
+          document.querySelectorAll('[data-proj]').forEach(b => b.classList.toggle('active', b.dataset.proj === projMode));
+          flyAnim = null;
+          updateSpinBtn();
+          updateZoomReadout();
+        });
+      });
+
+      // Overlay Mode Switcher (Heat+Bubbles / Heatmap / Bubbles)
+      document.querySelectorAll('[data-mapmode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          mapMode = btn.dataset.mapmode;
+          document.querySelectorAll('[data-mapmode]').forEach(b => b.classList.toggle('active', b.dataset.mapmode === mapMode));
+        });
+      });
+
+      // Load Real Open-Source World Atlas TopoJSON (Fast 110m first, then seamless 50m HD upgrade)
+      async function loadRealWorldData() {
+        try {
+          const r110 = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+          if (r110.ok) {
+            const topo = await r110.json();
+            const feats = topojson.feature(topo, topo.objects.countries).features;
+            countriesHit    = feats;
+            countriesRender = feats;
+            dataQuality     = 'REAL VECTOR';
+            updateZoomReadout();
+          }
+        } catch (e) {}
+        try {
+          const r50 = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json');
+          if (r50.ok) {
+            const topo50 = await r50.json();
+            countriesRender = topojson.feature(topo50, topo50.objects.countries).features;
+            if (!countriesHit.length) countriesHit = countriesRender;
+            dataQuality = 'HD 50M VECTOR';
+            updateZoomReadout();
+          }
+        } catch (e) {}
+      }
+      loadRealWorldData();
+
+      function renderRegionTabs() {
+        const tabs = document.getElementById('geoHotTabs');
+        if (!tabs) return;
+        tabs.innerHTML = FLASHPOINTS.map(fp =>
+          '<button type="button" class="geo-htab ' + (fp.id === activeHotId ? 'active' : '') + '" data-fp="' + fp.id + '">' +
+            fp.label + ' <span style="opacity:0.78;">' + getScore(fp) + '</span>' +
+          '</button>'
+        ).join('');
+        tabs.querySelectorAll('[data-fp]').forEach(el => {
+          el.addEventListener('click', () => {
+            const fp = FLASHPOINTS.find(x => x.id === el.dataset.fp);
+            if (!fp) return;
+            activeHotId = fp.id;
+            renderRegionTabs();
+            renderIntelPanel();
+            flyToRegion(fp);
+          });
+        });
+      }
 
       function renderIntelPanel() {
         const fp = FLASHPOINTS.find(x => x.id === activeHotId) || FLASHPOINTS[0];
@@ -1610,19 +2020,12 @@
           '<div class="geo-qt-tip">⚡ ' + fp.qtNote + '</div>';
       }
 
-      document.querySelectorAll('[data-mapmode]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          mapMode = btn.dataset.mapmode;
-          document.querySelectorAll('[data-mapmode]').forEach(b => b.classList.toggle('active', b.dataset.mapmode === mapMode));
-          renderMapMarkers();
-        });
-      });
-
-      syncZoomUi();
-      renderMapMarkers();
+      renderRegionTabs();
       renderIntelPanel();
+      updateZoomReadout();
+      updateSpinBtn();
 
-      // 4) Live Geopolitics News Engine (Multi-Source RSS + Auto Impact Scoring + Heatmap Boost)
+      // 5) Live Geopolitics News Engine (Multi-Source RSS + Auto Impact Scoring + Heatmap Boost)
       const RISK_OFF_RE = /\b(war|strike|strikes|missile|attack|attacks|escalation|sanction|sanctions|tariff|tariffs|blockade|hormuz|red sea|iran|israel|ukraine|russia|nato|taiwan|nuclear|conflict|troops|embargo|retaliat|crisis|threat|drone|explosion|shutdown|recession)\b/i;
       const RISK_ON_RE  = /\b(ceasefire|truce|peace|de-escalat|agreement|deal reached|talks progress|rate cut|stimulus|easing|rebound|rally|resolution|lifts sanctions)\b/i;
       const ENERGY_RE   = /\b(oil|opec|crude|brent|wti|gas|energy|hormuz|pipeline|refinery|tanker|lng|saudi|barrel)\b/i;
@@ -1688,7 +2091,7 @@
         FLASHPOINTS.forEach(fp => {
           fp.liveHits = allNews.filter(item => fp.kw.test(item.title)).length;
         });
-        renderMapMarkers();
+        renderRegionTabs();
         renderIntelPanel();
       }
 
@@ -1783,7 +2186,7 @@
       loadAllGeoNews();
       setInterval(loadAllGeoNews, 180000);
 
-      // 5) Dual Live TradingView Market Reaction Charts
+      // 6) Dual Live TradingView Market Reaction Charts
       function mountTvChart(containerId, symbol) {
         const host = document.getElementById(containerId);
         if (!host) return;
@@ -1827,7 +2230,7 @@
         mountTvChart('geoTvRight', 'PEPPERSTONE:NAS100');
       });
 
-      // 6) Personal Geo-Macro Analysis Briefs (localStorage + JSON Export/Import)
+      // 7) Personal Geo-Macro Analysis Briefs (localStorage + JSON Export/Import)
       const BRIEF_KEY = 'youssefqtt_geo_briefs_v12';
       let briefs = [];
       try {
