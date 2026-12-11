@@ -2707,18 +2707,34 @@
       updateZoomReadout();
       updateSpinBtn();
 
-      // 5) Live Geopolitics News Engine (Multi-Source RSS + Auto Impact Scoring + Heatmap Boost)
-      const RISK_OFF_RE = /\b(war|strike|strikes|missile|attack|attacks|escalation|sanction|sanctions|tariff|tariffs|blockade|hormuz|red sea|iran|israel|ukraine|russia|nato|taiwan|nuclear|conflict|troops|embargo|retaliat|crisis|threat|drone|explosion|shutdown|recession)\b/i;
-      const RISK_ON_RE  = /\b(ceasefire|truce|peace|de-escalat|agreement|deal reached|talks progress|rate cut|stimulus|easing|rebound|rally|resolution|lifts sanctions)\b/i;
+      // 5) Live Geopolitics News Engine (Strict Geo-Macro Whitelist + Zero Sports/Noise Blacklist)
+      const NOISE_URL_RE   = /\/(sport|sports|football|soccer|cricket|tennis|boxing|culture|entertainment|lifestyle|arts|film|music|travel|food|fashion|weather|opinion\/sport)/i;
+      const NOISE_TITLE_RE = /\b(premier league|champions league|la liga|serie a|bundesliga|europa league|world cup|fifa|uefa|asian cup|afcon|copa america|olympics?|boxing|heavyweight|bout|ufc|mma|nba|nfl|nhl|mlb|f1|formula 1|grand prix|tennis|wimbledon|cricket|rugby|golf|coach|striker|goalkeeper|midfielder|lineups?|prediction|fixture|match report|transfer|manchester city|chelsea|arsenal|liverpool|barcelona|real madrid|tyson fury|anthony joshua|lopetegui|martinez|monkey|zoo|panda|elephant|shark|dog|cat|firefighters?|truck blaze|car crash|plane crash|wildfire|tornado|hurricane|earthquake|tsunami|actor|actress|movie|film|box office|album|concert|grammys?|oscars?|celebrity|kardashian|recipe|fashion week|tiktok settlement)\b/i;
+
+      const GEO_WHITELIST_RE = /\b(war|wars|warfare|ceasefire|truce|peace talks?|missile|missiles|airstrike|airstrikes|strike|strikes|drone|drones|military|army|troops|navy|naval|pentagon|nato|un security|united nations|sanction|sanctions|tariff|tariffs|trade war|embargo|blockade|nuclear|uranium|enrichment|regime|coup|diplomat|diplomacy|summit|treaty|border|invasion|offensive|retaliat|escalation|de-escalat|conflict|geopolitic|geopolitical|foreign policy|defense|defence|weapons|arms deal|israel|iran|gaza|lebanon|hezbollah|hamas|houthi|yemen|syria|iraq|hormuz|red sea|suez|ukraine|russia|kremlin|putin|zelensky|kyiv|moscow|black sea|china|beijing|taiwan|south china sea|north korea|pyongyang|kim jong|usa|u\.s\.|trump|white house|congress|senate|shutdown|washington|state department|treasury|fed|federal reserve|powell|ecb|boj|bank of england|central bank|interest rate|rate cut|rate hike|inflation|cpi|gdp|recession|bond yield|sovereign debt|imf|world bank|brics|g7|g20|eu |european union|opec|saudi|riyadh|crude|brent|wti|oil price|oil supply|oil tanker|pipeline|lng|natural gas|energy crisis|refinery|gold price|bullion|dollar|dxy|semiconductor|chip ban|export control|election|parliament|prime minister|president|chancellor|minister)\b/i;
+
+      const RISK_OFF_RE = /\b(war|strike|strikes|airstrike|missile|attack|attacks|escalation|sanction|sanctions|tariff|tariffs|blockade|hormuz|red sea|nuclear|conflict|troops|embargo|retaliat|crisis|threat|drone|invasion|offensive|shutdown|recession|war funding|standoff|tension|tensions|hostage|casualties|bombing)\b/i;
+      const RISK_ON_RE  = /\b(ceasefire|truce|peace|de-escalat|agreement|deal reached|talks progress|rate cut|stimulus|easing|rebound|rally|resolution|lifts sanctions|ends war|end .* war|trade deal)\b/i;
       const ENERGY_RE   = /\b(oil|opec|crude|brent|wti|gas|energy|hormuz|pipeline|refinery|tanker|lng|saudi|barrel)\b/i;
-      const POLICY_RE   = /\b(fed|powell|tariff|tariffs|trade war|treasury|yield|inflation|cpi|sanction|sanctions|central bank|ecb|boj|imf|china trade)\b/i;
+      const POLICY_RE   = /\b(fed|federal reserve|powell|tariff|tariffs|trade war|treasury|yield|inflation|cpi|sanction|sanctions|central bank|ecb|boj|imf|shutdown|congress|senate|budget|debt|china trade|chip ban|export control)\b/i;
 
       let allNews = [];
       let activeFilter = 'ALL';
 
+      function isStrictGeopolitics(item) {
+        const title = item.title || '';
+        const link  = item.link  || '';
+        if (!title) return false;
+        if (NOISE_URL_RE.test(link)) return false;
+        if (NOISE_TITLE_RE.test(title)) return false;
+        // OilPrice is already energy/macro-focused; others must pass strict geopolitics/macro whitelist
+        if (item.source === 'OILPRICE') return true;
+        return GEO_WHITELIST_RE.test(title);
+      }
+
       function scoreHeadline(title) {
         let regime = 'WATCH';
-        if (RISK_ON_RE.test(title) && !/\bfails?\b|\bcollapse/i.test(title)) regime = 'RISK-ON';
+        if (RISK_ON_RE.test(title) && !/\bfails?\b|\bcollapse|\bstall/i.test(title)) regime = 'RISK-ON';
         else if (RISK_OFF_RE.test(title)) regime = 'RISK-OFF';
 
         const tags = [];
@@ -2733,7 +2749,7 @@
         }
         if (regime === 'RISK-OFF' && !tags.length) tags.push('GOLD ↑ · VIX ↑ · NQ ↓');
         if (regime === 'RISK-ON' && !tags.length)  tags.push('NQ ↑ · ES ↑ · VIX ↓');
-        if (!tags.length) tags.push('MACRO WATCH');
+        if (!tags.length) tags.push('GEO INTEL');
         return { regime, cats, tags };
       }
 
@@ -2758,7 +2774,7 @@
           if (!r.ok) throw new Error('HTTP ' + r.status);
           const j = await r.json();
           if (j && j.status === 'ok' && Array.isArray(j.items)) {
-            return j.items.slice(0, 14).map(it => ({
+            return j.items.slice(0, 25).map(it => ({
               title: (it.title || '').trim(),
               link: it.link || '#',
               pubDate: it.pubDate || '',
@@ -2808,10 +2824,10 @@
         });
 
         if (!list.length) {
-          box.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:18px;">No headlines match this filter right now. Try ALL or click REFRESH.</div>';
+          box.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:18px;">No geopolitics headlines match this filter right now. Try ALL or click REFRESH.</div>';
           return;
         }
-        box.innerHTML = list.slice(0, 30).map(item => {
+        box.innerHTML = list.slice(0, 32).map(item => {
           const bCls = item.regime === 'RISK-OFF' ? 'b-high' : item.regime === 'RISK-ON' ? 'b-low' : 'b-med';
           return (
             '<a class="geo-news-item" href="' + esc(item.link) + '" target="_blank" rel="noopener noreferrer">' +
@@ -2831,19 +2847,21 @@
 
       async function loadAllGeoNews() {
         const box = document.getElementById('geoNewsList');
-        if (box) box.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:18px;">Fetching live geopolitical feeds (BBC World · Al Jazeera · CNBC · OilPrice)...</div>';
+        if (box) box.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:18px;">Filtering pure geopolitics &amp; macro wire (BBC World · MidEast · Guardian · CNBC · OilPrice · Al Jazeera)...</div>';
         const feeds = [
           ['https://feeds.bbci.co.uk/news/world/rss.xml', 'BBC WORLD'],
-          ['https://www.aljazeera.com/xml/rss/all.xml', 'AL JAZEERA'],
-          ['https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362', 'CNBC WORLD'],
-          ['https://oilprice.com/rss/main', 'OILPRICE']
+          ['https://feeds.bbci.co.uk/news/world/middle_east/rss.xml', 'BBC MIDEAST'],
+          ['https://www.theguardian.com/world/rss', 'GUARDIAN WORLD'],
+          ['https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362', 'CNBC MACRO'],
+          ['https://oilprice.com/rss/main', 'OILPRICE'],
+          ['https://www.aljazeera.com/xml/rss/all.xml', 'AL JAZEERA']
         ];
         const results = await Promise.all(feeds.map(([u, name]) => fetchFeed(u, name)));
         const seen = new Set();
         const merged = [];
         results.flat().forEach(it => {
-          if (!it.title) return;
-          const k = it.title.toLowerCase().slice(0, 64);
+          if (!isStrictGeopolitics(it)) return;
+          const k = it.title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 48);
           if (seen.has(k)) return;
           seen.add(k);
           const sc = scoreHeadline(it.title);
