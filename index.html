@@ -2603,6 +2603,146 @@
     /* === /V9.9 COUNTDOWN CSS === */
     /* === /V9.0 SMT CHARTS === */
 
+  
+    /* === V10.0 NEON NAV === */
+    .v10-nav-stack {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 10px !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 4px 0 !important;
+      height: auto !important;
+      width: auto !important;
+      max-width: 100% !important;
+    }
+
+    @keyframes v10NeonBlink {
+      0%, 100% {
+        border-color: rgba(0, 255, 157, 0.92);
+        box-shadow:
+          0 0 12px rgba(0, 255, 157, 0.45),
+          0 0 28px rgba(0, 255, 157, 0.22),
+          inset 0 0 14px rgba(0, 255, 157, 0.12);
+      }
+      50% {
+        border-color: rgba(0, 255, 157, 0.28);
+        box-shadow:
+          0 0 5px rgba(0, 255, 157, 0.14),
+          0 0 10px rgba(0, 255, 157, 0.06),
+          inset 0 0 6px rgba(0, 255, 157, 0.04);
+      }
+    }
+
+    @keyframes v10NeonSweep {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(220%); }
+    }
+
+    .v10-nav-primary {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(12, 18, 16, 0.96), rgba(8, 10, 14, 0.98));
+      border: 1.5px solid rgba(0, 255, 157, 0.85);
+      animation: v10NeonBlink 1.7s ease-in-out infinite;
+      overflow: hidden;
+    }
+    .v10-nav-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00ff9d, #67e8f9, transparent);
+      animation: v10NeonSweep 2.6s linear infinite;
+      pointer-events: none;
+    }
+
+    .v10-nav-primary > button {
+      position: relative;
+      z-index: 1;
+      padding: 11px 20px !important;
+      font-size: 13.5px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.06em !important;
+      border-radius: 11px !important;
+      color: #e2e8f0 !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      transition: all 0.18s ease !important;
+      white-space: nowrap;
+    }
+    .v10-nav-primary > button:hover {
+      color: #ffffff !important;
+      border-color: rgba(0, 255, 157, 0.65) !important;
+      background: rgba(0, 255, 157, 0.12) !important;
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.25) !important;
+    }
+    .v10-nav-primary > button.active {
+      color: #00ff9d !important;
+      background: rgba(0, 255, 157, 0.18) !important;
+      border-color: #00ff9d !important;
+      box-shadow: 0 0 16px rgba(0, 255, 157, 0.42), inset 0 0 10px rgba(0, 255, 157, 0.18) !important;
+      text-shadow: 0 0 8px rgba(0, 255, 157, 0.65);
+    }
+
+    .v10-nav-secondary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 12px;
+      background: rgba(14, 16, 21, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .v10-nav-secondary > button {
+      padding: 6px 14px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.05em !important;
+      border-radius: 8px !important;
+      color: #94a3b8 !important;
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      transition: all 0.16s ease !important;
+      white-space: nowrap;
+    }
+    .v10-nav-secondary > button:hover {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    .v10-nav-secondary > button.active {
+      color: #ffffff !important;
+      background: rgba(239, 68, 68, 0.18) !important;
+      border-color: rgba(239, 68, 68, 0.65) !important;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.3) !important;
+    }
+    .v10-nav-secondary > #btnNewsPlan.active {
+      color: #00ff9d !important;
+      background: rgba(0, 255, 157, 0.15) !important;
+      border-color: rgba(0, 255, 157, 0.6) !important;
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.28) !important;
+    }
+
+    @media (max-width: 720px) {
+      .v10-nav-primary > button { padding: 9px 13px !important; font-size: 12px !important; }
+      .v10-nav-secondary > button { padding: 5px 10px !important; font-size: 11px !important; }
+    }
+    /* === /V10.0 NEON NAV === */
+
   </style>
 </head>
 <body>
@@ -8165,6 +8305,49 @@
       // === V9.9 COUNTDOWN END ===
     })();
     // === V9.0 SMT END ===
+    // === V10.0 NEON NAV START ===
+    (function initV10NeonNav() {
+      const allBtns  = Array.from(document.querySelectorAll('button'));
+      const radarBtn = allBtns.find(b => /DAILY\s+RADAR/i.test(b.textContent || ''));
+      const hmBtn    = allBtns.find(b => /WEEKLY\s+HEATMAP/i.test(b.textContent || ''));
+      const smtTab   = document.getElementById('btnSmtTab');
+      const calcTab  = document.getElementById('btnCalcTab');
+      const newsTab  = document.getElementById('btnNewsPlan');
+      const liveTab  = document.getElementById('btnLiveFeed');
+      const arTab    = document.getElementById('btnArFeed');
+      if (!radarBtn || !hmBtn) return;
+
+      const navWrap = radarBtn.parentElement;
+      if (!navWrap || navWrap.querySelector('.v10-nav-primary')) return;
+
+      if (smtTab) smtTab.innerHTML = '📊 INDICES CHART';
+      if (arTab) arTab.innerHTML = '🔴 LIVE FEED AR';
+
+      navWrap.classList.add('v10-nav-stack');
+      const hdr = navWrap.closest('header, .topbar, .nav, .header');
+      if (hdr) {
+        hdr.style.height = 'auto';
+        hdr.style.minHeight = 'auto';
+      }
+
+      const rowTop = document.createElement('div');
+      rowTop.className = 'v10-nav-primary';
+
+      const rowSub = document.createElement('div');
+      rowSub.className = 'v10-nav-secondary';
+
+      [radarBtn, hmBtn, smtTab, calcTab].forEach(btn => {
+        if (btn) rowTop.appendChild(btn);
+      });
+      [newsTab, liveTab, arTab].forEach(btn => {
+        if (btn) rowSub.appendChild(btn);
+      });
+
+      navWrap.appendChild(rowTop);
+      navWrap.appendChild(rowSub);
+    })();
+    // === V10.0 NEON NAV END ===
+
 
 
 
