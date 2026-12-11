@@ -1282,7 +1282,7 @@
       const fromMain = /index\.html|themimo18\.github\.io\/?($|\?)/i.test(document.referrer || '');
       let seen = false;
       try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
-      if (seen && !force && !fromMain) {
+      if (seen && !force) {
         el.remove();
         return;
       }
@@ -1491,6 +1491,7 @@
     <div class="geo-nav-pills">
       <a href="#secMap" class="geo-pill active">🌐 3D WAR-ROOM EARTH</a>
       <a href="#secNews" class="geo-pill">📡 LIVE GEO FEED</a>
+      <a href="#secCalendar" class="geo-pill">📅 RED-FOLDER CAL</a>
       <a href="#secCharts" class="geo-pill">⚡ MARKET REACTION</a>
       <a href="#secPlaybook" class="geo-pill">🧠 PLAYBOOK &amp; BRIEFS</a>
     </div>
@@ -1603,6 +1604,20 @@
         <div style="color:var(--muted);font-size:12px;padding:18px;">Scanning live geopolitical news feeds...</div>
       </div>
     </section>
+
+    
+    <!-- V12.6 CALENDAR -->
+    <section class="geo-card" id="secCalendar">
+      <div class="geo-card-hdr">
+        <h2>📅 RED-FOLDER <span>ECONOMIC CALENDAR (NY ET)</span></h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;" id="geoCalSwitch">
+          <button type="button" class="geo-fbtn active" data-calmode="us_high">🔴 USD RED-FOLDER ONLY</button>
+          <button type="button" class="geo-fbtn" data-calmode="g5_macro">🌍 G5 MACRO (US·EU·UK·JP·CN)</button>
+        </div>
+      </div>
+      <div style="border-radius:11px;overflow:hidden;border:1px solid rgba(56,189,248,0.18);background:#050a15;min-height:460px;" id="geoCalHost"></div>
+    </section>
+    <!-- /V12.6 CALENDAR -->
 
     <!-- MODULE 3: LIVE MARKET REACTION MONITOR -->
     <section class="geo-card" id="secCharts">
@@ -2980,7 +2995,63 @@
         }).format(new Date()) + ' ET';
         briefs.unshift({ id: 'gb_' + Date.now(), title, region, bias, body, date: dt });
         saveBriefs();
-        renderBriefs();
+        
+      // === V12.6 CALENDAR ===
+      function mountGeoCalendar(mode) {
+        const host = document.getElementById('geoCalHost');
+        if (!host) return;
+        host.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'tradingview-widget-container';
+        wrap.style.width = '100%';
+        wrap.style.height = '460px';
+        const inner = document.createElement('div');
+        inner.className = 'tradingview-widget-container__widget';
+        wrap.appendChild(inner);
+
+        const cfg = mode === 'g5_macro'
+          ? {
+              colorTheme: 'dark',
+              isTransparent: true,
+              width: '100%',
+              height: '460',
+              locale: 'en',
+              importanceFilter: '0,1',
+              countryFilter: 'us,eu,gb,jp,cn'
+            }
+          : {
+              colorTheme: 'dark',
+              isTransparent: true,
+              width: '100%',
+              height: '460',
+              locale: 'en',
+              importanceFilter: '1',
+              countryFilter: 'us'
+            };
+
+        const sc = document.createElement('script');
+        sc.type = 'text/javascript';
+        sc.async = true;
+        sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-events.js';
+        sc.text = JSON.stringify(cfg);
+        wrap.appendChild(sc);
+        host.appendChild(wrap);
+      }
+
+      const calSwitch = document.getElementById('geoCalSwitch');
+      if (calSwitch) {
+        calSwitch.querySelectorAll('[data-calmode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            calSwitch.querySelectorAll('[data-calmode]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            mountGeoCalendar(btn.dataset.calmode);
+          });
+        });
+      }
+      mountGeoCalendar('us_high');
+      // === /V12.6 CALENDAR ===
+
+      renderBriefs();
         e.target.reset();
       });
 
