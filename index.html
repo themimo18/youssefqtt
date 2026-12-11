@@ -2509,6 +2509,98 @@
     .s90-chart-box.s97-bw-light iframe {
       filter: saturate(1.75) grayscale(100%) contrast(1.35) brightness(0.98);
     }
+    
+    /* === V9.9 COUNTDOWN CSS === */
+    .s99-cd-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      background: #080a0d;
+      border: 1px solid rgba(0, 255, 157, 0.28);
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      position: relative;
+      overflow: hidden;
+    }
+    .s99-cd-wrap.warn { border-color: rgba(251, 191, 36, 0.6); }
+    .s99-cd-wrap.urgent {
+      border-color: rgba(248, 113, 113, 0.85);
+      animation: s99Pulse 0.9s ease-in-out infinite;
+    }
+    @keyframes s99Pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.35); }
+      50% { box-shadow: 0 0 12px 1px rgba(248, 113, 113, 0.5); }
+    }
+    .s99-cd-prog {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 0%;
+      background: #00ff9d;
+      transition: width 0.25s linear;
+    }
+    .s99-cd-wrap.warn .s99-cd-prog { background: #fbbf24; }
+    .s99-cd-wrap.urgent .s99-cd-prog { background: #f87171; }
+    .s99-cd-tf {
+      font-size: 10px;
+      font-weight: 700;
+      color: #8b92a1;
+      letter-spacing: 0.05em;
+    }
+    .s99-cd-main {
+      font-size: 13px;
+      font-weight: 800;
+      color: #00ff9d;
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+    }
+    .s99-cd-wrap.warn .s99-cd-main { color: #fbbf24; }
+    .s99-cd-wrap.urgent .s99-cd-main { color: #f87171; }
+    .s99-cd-sep {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .s99-cd-htf {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+    }
+    .s99-cd-htf b { color: #e2e8f0; font-weight: 700; margin-left: 2px; }
+    .s99-beep-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #8b92a1;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .s99-beep-btn.on {
+      border-color: rgba(0, 255, 157, 0.55);
+      color: #00ff9d;
+      background: rgba(0, 255, 157, 0.12);
+    }
+    .s99-pane-cd {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+    .s99-pane-cd.warn { color: #fbbf24; border-color: rgba(251, 191, 36, 0.45); }
+    .s99-pane-cd.urgent { color: #f87171; border-color: rgba(248, 113, 113, 0.65); }
+    @media (max-width: 1100px) { .s99-cd-htf, .s99-cd-sep { display: none; } }
+    /* === /V9.9 COUNTDOWN CSS === */
     /* === /V9.0 SMT CHARTS === */
 
   </style>
@@ -2937,6 +3029,18 @@
         <button type="button" class="np-fbtn" data-s90tf="60">1H</button>
         <button type="button" class="np-fbtn" data-s90tf="240">4H</button>
       </div>
+      <!-- V9.9 CD GROUP -->
+      <div class="s90-grp">
+        <div class="s99-cd-wrap" id="s99CdWrap" title="Live Candle Close Countdown (NY Session Aligned)">
+          <span class="s99-cd-tf" id="s99CdTf">5M</span>
+          <span class="s99-cd-main" id="s99CdMain">--:--</span>
+          <span class="s99-cd-sep"></span>
+          <span class="s99-cd-htf" id="s99CdHtf"></span>
+          <button type="button" class="s99-beep-btn" id="s99BeepBtn" title="Toggle Candle Close Beep">🔕</button>
+          <div class="s99-cd-prog" id="s99CdProg"></div>
+        </div>
+      </div>
+      <!-- /V9.9 CD GROUP -->
       <div class="s90-grp">
         <span class="s90-lbl">CFD</span>
         <button type="button" class="np-fbtn active" data-s90broker="pepper">⚡ PEPPERSTONE</button>
@@ -2958,6 +3062,7 @@
           <div class="s90-pane-title">
             <span id="s90Name0">NAS100</span>
             <span class="s90-pane-tag" id="s90Tag0">LIVE CFD</span>
+            <span class="s99-pane-cd" id="s99PaneCd0">--:--</span>
           </div>
           <button type="button" class="v8-mini-btn" data-s90focus="0" title="Expand / Restore">⛶</button>
         </div>
@@ -2969,6 +3074,7 @@
           <div class="s90-pane-title">
             <span id="s90Name1">US500</span>
             <span class="s90-pane-tag" id="s90Tag1">LIVE CFD</span>
+            <span class="s99-pane-cd" id="s99PaneCd1">--:--</span>
           </div>
           <button type="button" class="v8-mini-btn" data-s90focus="1" title="Expand / Restore">⛶</button>
         </div>
@@ -2980,6 +3086,7 @@
           <div class="s90-pane-title">
             <span id="s90Name2">US30</span>
             <span class="s90-pane-tag" id="s90Tag2">LIVE CFD</span>
+            <span class="s99-pane-cd" id="s99PaneCd2">--:--</span>
           </div>
           <button type="button" class="v8-mini-btn" data-s90focus="2" title="Expand / Restore">⛶</button>
         </div>
@@ -7653,7 +7760,8 @@
           allow_symbol_change: true,
           save_image: false,
           calendar: false,
-          support_host: 'https://www.tradingview.com'
+          support_host: 'https://www.tradingview.com',
+          overrides: { 'mainSeriesProperties.showCountdown': true }
         };
         if (cfg.studies && cfg.studies.length) {
           tvCfg.studies = cfg.studies.slice();
@@ -7906,6 +8014,155 @@
       document.getElementById('s96ResetBtn').onclick = () => { origResetClick(); syncBwBtn(); };
       syncBwBtn();
       // === V9.7 BW END ===
+
+      // === V9.9 COUNTDOWN START ===
+      (function initV99CandleCountdown() {
+        const BEEP_KEY = 'youssefqtt_cd_beep_v99';
+        let beepOn = localStorage.getItem(BEEP_KEY) === '1';
+        const beepBtn = document.getElementById('s99BeepBtn');
+        const cdWrap  = document.getElementById('s99CdWrap');
+        const cdTf    = document.getElementById('s99CdTf');
+        const cdMain  = document.getElementById('s99CdMain');
+        const cdHtf   = document.getElementById('s99CdHtf');
+        const cdProg  = document.getElementById('s99CdProg');
+        const paneEls = [0, 1, 2].map(i => document.getElementById('s99PaneCd' + i));
+        let lastBucket = -1;
+        let audioCtx = null;
+
+        function syncBeepUi() {
+          if (!beepBtn) return;
+          beepBtn.classList.toggle('on', beepOn);
+          beepBtn.textContent = beepOn ? '🔔' : '🔕';
+          beepBtn.title = beepOn ? 'Candle Close Beep: ON' : 'Candle Close Beep: OFF';
+        }
+        function playCloseBeep() {
+          if (!beepOn) return;
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            [880, 1175].forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.value = freq;
+              gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+              gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.09 + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.14);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + idx * 0.09);
+              osc.stop(now + idx * 0.09 + 0.15);
+            });
+          } catch (e) {}
+        }
+        if (beepBtn) {
+          beepBtn.onclick = () => {
+            beepOn = !beepOn;
+            localStorage.setItem(BEEP_KEY, beepOn ? '1' : '0');
+            syncBeepUi();
+            if (beepOn) playCloseBeep();
+          };
+          syncBeepUi();
+        }
+
+        const nyTimeFmt = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        });
+        function getNySecOfDay(date) {
+          const pts = Object.fromEntries(nyTimeFmt.formatToParts(date).map(x => [x.type, x.value]));
+          const hh = pts.hour === '24' ? 0 : Number(pts.hour);
+          return hh * 3600 + Number(pts.minute) * 60 + Number(pts.second);
+        }
+
+        function calcRemaining(tfStr, nowDate) {
+          const mins = Number(tfStr) || 5;
+          const epochSec = Math.floor(nowDate.getTime() / 1000);
+          if (mins === 240) {
+            const nySec = getNySecOfDay(nowDate);
+            const h = Math.floor(nySec / 3600);
+            if (h >= 14 && h < 17) {
+              const rem = 17 * 3600 - nySec;
+              return { rem, total: 10800, bucket: Math.floor(epochSec / 10800), brk: false };
+            }
+            if (h === 17) {
+              const rem = 18 * 3600 - nySec;
+              return { rem, total: 3600, bucket: Math.floor(epochSec / 3600), brk: true };
+            }
+            const off = ((nySec - 18 * 3600) % 86400 + 86400) % 86400;
+            const rem = 14400 - (off % 14400);
+            return { rem, total: 14400, bucket: Math.floor(off / 14400), brk: false };
+          }
+          const total = mins * 60;
+          const mod = epochSec % total;
+          const rem = mod === 0 ? total : (total - mod);
+          return { rem, total, bucket: Math.floor(epochSec / total), brk: false };
+        }
+
+        function fmtCd(sec) {
+          const s = Math.max(0, Math.floor(sec));
+          const hh = Math.floor(s / 3600);
+          const mm = Math.floor((s % 3600) / 60);
+          const ss = s % 60;
+          const p2 = n => (n < 10 ? '0' + n : '' + n);
+          return hh > 0 ? (hh + ':' + p2(mm) + ':' + p2(ss)) : (p2(mm) + ':' + p2(ss));
+        }
+
+        function tfLabel(tfStr) {
+          if (tfStr === '60') return '1H';
+          if (tfStr === '240') return '4H';
+          return tfStr + 'M';
+        }
+
+        function tickCd() {
+          if (!cdWrap) return;
+          const now = new Date();
+          const curTf = String(cfg.tf || '5');
+          const info = calcRemaining(curTf, now);
+          const txt = fmtCd(info.rem);
+
+          if (lastBucket !== -1 && info.bucket !== lastBucket && ui.open) {
+            playCloseBeep();
+          }
+          lastBucket = info.bucket;
+
+          const warnSec = curTf === '1' ? 15 : 30;
+          const isUrgent = info.rem <= 10;
+          const isWarn = !isUrgent && info.rem <= warnSec;
+
+          cdTf.textContent = info.brk ? 'OPEN' : tfLabel(curTf);
+          cdMain.textContent = txt;
+          cdWrap.classList.toggle('warn', isWarn);
+          cdWrap.classList.toggle('urgent', isUrgent);
+
+          if (cdProg) {
+            const pct = Math.min(100, Math.max(0, ((info.total - info.rem) / info.total) * 100));
+            cdProg.style.width = pct.toFixed(1) + '%';
+          }
+
+          paneEls.forEach(el => {
+            if (!el) return;
+            el.textContent = '⏱ ' + txt;
+            el.classList.toggle('warn', isWarn);
+            el.classList.toggle('urgent', isUrgent);
+          });
+
+          if (cdHtf) {
+            const refs = ['15', '60', '240'].filter(t => t !== curTf).slice(0, 2);
+            cdHtf.innerHTML = refs.map(t => {
+              const r = calcRemaining(t, now);
+              return '<span>' + tfLabel(t) + '<b>' + fmtCd(r.rem) + '</b></span>';
+            }).join('');
+          }
+        }
+
+        tickCd();
+        setInterval(tickCd, 250);
+      })();
+      // === V9.9 COUNTDOWN END ===
     })();
     // === V9.0 SMT END ===
 
