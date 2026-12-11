@@ -3014,7 +3014,7 @@
   <div id="v90SmtView" aria-hidden="true">
     <div class="s90-top">
       <div>
-        <h2>SMT <span>CFD CHARTS</span></h2>
+        <h2>INDICES <span>CHART</span></h2>
         <div class="s90-sub" id="s90Sub">NAS100 · US500 · US30 · Live CFD (Pepperstone) · NY Time (ET)</div>
       </div>
       <button id="s90BackRadar" class="pill-btn">← RADAR</button>
@@ -7641,9 +7641,9 @@
       const smtTab = document.createElement('button');
       smtTab.id = 'btnSmtTab';
       smtTab.type = 'button';
-      smtTab.title = 'SMT Live CFD Charts: NAS100 · US500 · US30';
+      smtTab.title = 'Indices Live CFD Chart: NAS100 · US500 · US30';
       smtTab.className = (hmBtn.className || '').replace(/\bactive\b/g, '').trim() + ' v90-smt-tab';
-      smtTab.innerHTML = '📊 SMT CHARTS';
+      smtTab.innerHTML = '📊 INDICES CHART';
       if (calcTab) calcTab.insertAdjacentElement('afterend', smtTab);
       else if (newsTab) newsTab.insertAdjacentElement('afterend', smtTab);
       else hmBtn.parentElement.appendChild(smtTab);
