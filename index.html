@@ -3096,6 +3096,405 @@
     #v87MacroStrip { display: none !important; }
     /* === /V10.1.2 HIDE MACRO STRIP === */
 
+  
+    /* === V11.0 JOURNAL === */
+    .v10-nav-secondary > #btnJournalTab.active {
+      color: #00ff9d !important;
+      background: rgba(0, 255, 157, 0.16) !important;
+      border-color: rgba(0, 255, 157, 0.65) !important;
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.3) !important;
+    }
+    #v11JournalView {
+      display: none;
+      max-width: 1440px;
+      margin: 14px auto 40px;
+      padding: 0 16px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #eceef2;
+    }
+    #v11JournalView.open { display: block; }
+    .j11-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .j11-top h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+    }
+    .j11-top h2 span { color: #00ff9d; }
+    .j11-sub {
+      font-size: 11px;
+      color: #8b92a1;
+      margin-top: 3px;
+    }
+    .j11-top-acts {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .j11-kpis {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 980px) { .j11-kpis { grid-template-columns: repeat(2, 1fr); } }
+    .j11-kpi {
+      background: linear-gradient(180deg, rgba(16, 20, 26, 0.96), rgba(10, 12, 16, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .j11-kpi-lbl {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: #8b92a1;
+      text-transform: uppercase;
+    }
+    .j11-kpi-val {
+      margin-top: 5px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    .j11-kpi-val.pos { color: #00ff9d; text-shadow: 0 0 12px rgba(0, 255, 157, 0.3); }
+    .j11-kpi-val.neg { color: #f87171; }
+    .j11-kpi-sub {
+      margin-top: 3px;
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+    .j11-main {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1080px) { .j11-main { grid-template-columns: 1fr; } }
+    .j11-card {
+      background: #0b0d12;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+    .j11-card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .j11-card-hdr h3 {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      color: #e2e8f0;
+      text-transform: uppercase;
+    }
+    .j11-card-hdr h3 span { color: #00ff9d; }
+    .j11-fgrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+    .j11-fgrid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 9px; }
+    .j11-field label {
+      display: block;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: #8b92a1;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .j11-field input,
+    .j11-field select,
+    .j11-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      background: #07090d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      color: #f1f5f9;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 7px 9px;
+      outline: none;
+    }
+    .j11-field input:focus,
+    .j11-field select:focus,
+    .j11-field textarea:focus {
+      border-color: rgba(0, 255, 157, 0.65);
+      box-shadow: 0 0 0 2px rgba(0, 255, 157, 0.12);
+    }
+    .j11-field textarea { resize: vertical; min-height: 54px; }
+    .j11-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .j11-seg.three { grid-template-columns: 1fr 1fr 1fr; }
+    .j11-seg button {
+      background: #07090d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #94a3b8;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .j11-seg button.act-win,
+    .j11-seg button.act-long {
+      background: rgba(0, 255, 157, 0.16);
+      border-color: #00ff9d;
+      color: #00ff9d;
+    }
+    .j11-seg button.act-loss,
+    .j11-seg button.act-short {
+      background: rgba(248, 113, 113, 0.16);
+      border-color: #f87171;
+      color: #f87171;
+    }
+    .j11-seg button.act-be {
+      background: rgba(148, 163, 184, 0.2);
+      border-color: #94a3b8;
+      color: #ffffff;
+    }
+    .j11-paste-zone {
+      position: relative;
+      border: 1px dashed rgba(0, 255, 157, 0.35);
+      border-radius: 10px;
+      background: rgba(0, 255, 157, 0.03);
+      padding: 10px;
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .j11-paste-zone:hover {
+      border-color: #00ff9d;
+      background: rgba(0, 255, 157, 0.07);
+    }
+    .j11-paste-prev {
+      display: none;
+      width: 100%;
+      max-height: 118px;
+      object-fit: cover;
+      border-radius: 7px;
+      margin-top: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .j11-paste-prev.show { display: block; }
+    .j11-clear-img {
+      display: none;
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(0, 0, 0, 0.78);
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      color: #f87171;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .j11-clear-img.show { display: inline-block; }
+    .j11-submit-row {
+      display: flex;
+      gap: 8px;
+    }
+    .j11-submit-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(0, 255, 157, 0.22), rgba(10, 32, 24, 0.96));
+      border: 1.5px solid #00ff9d;
+      color: #00ff9d;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(0, 255, 157, 0.22);
+    }
+    .j11-submit-btn:hover {
+      background: linear-gradient(135deg, rgba(0, 255, 157, 0.34), rgba(12, 42, 32, 0.98));
+      color: #ffffff;
+    }
+    .j11-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .j11-eq-wrap {
+      position: relative;
+      height: 215px;
+      width: 100%;
+    }
+    .j11-eq-cv {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .j11-eq-tip {
+      display: none;
+      position: absolute;
+      pointer-events: none;
+      background: rgba(8, 11, 16, 0.95);
+      border: 1px solid rgba(0, 255, 157, 0.55);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 10.5px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      z-index: 5;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    .j11-bk-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 820px) { .j11-bk-grid { grid-template-columns: 1fr; } }
+    .j11-bk-box {
+      background: #080a0f;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 10px 11px;
+    }
+    .j11-bk-title {
+      font-size: 10px;
+      color: #8b92a1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .j11-bk-row {
+      margin-bottom: 7px;
+      font-size: 11px;
+    }
+    .j11-bk-row:last-child { margin-bottom: 0; }
+    .j11-bk-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+    .j11-bk-bar {
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+    .j11-bk-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: #00ff9d;
+    }
+    .j11-bk-fill.neg { background: #f87171; }
+    .j11-bk-fill.mid { background: #fbbf24; }
+    .j11-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .j11-filters select {
+      background: #07090d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .j11-table-wrap {
+      overflow-x: auto;
+    }
+    .j11-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .j11-table th {
+      text-align: left;
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      color: #8b92a1;
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .j11-table td {
+      padding: 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+    }
+    .j11-table tr:hover td { background: rgba(255, 255, 255, 0.025); }
+    .j11-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .j11-b-win  { background: rgba(0, 255, 157, 0.16); color: #00ff9d; border: 1px solid rgba(0, 255, 157, 0.4); }
+    .j11-b-loss { background: rgba(248, 113, 113, 0.16); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+    .j11-b-be   { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .j11-b-tag  { background: rgba(255, 255, 255, 0.06); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.1); }
+    .j11-thumb {
+      width: 44px;
+      height: 28px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 255, 157, 0.4);
+      cursor: pointer;
+    }
+    .j11-note-cell {
+      max-width: 240px;
+      color: #94a3b8;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #j11ImgModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      background: rgba(3, 5, 8, 0.88);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #j11ImgModal.open { display: flex; }
+    #j11ImgModal img {
+      max-width: 94vw;
+      max-height: 88vh;
+      border-radius: 12px;
+      border: 1.5px solid rgba(0, 255, 157, 0.6);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+    }
+    /* === /V11.0 JOURNAL === */
+
   </style>
 </head>
 <body>
@@ -3925,6 +4324,237 @@
     </div>
   </div>
   <!-- /V9.0 SMT VIEW -->
+  <!-- V11.0 JOURNAL VIEW -->
+  <div id="v11JournalView" aria-hidden="true">
+    <div class="j11-top">
+      <div>
+        <h2>TRADE <span>JOURNAL &amp; STATS</span></h2>
+        <div class="j11-sub">Quarterly Theory Execution Log · Auto-linked with NQ LOG · Cmd+V Chart Screenshots · NY (ET)</div>
+      </div>
+      <div class="j11-top-acts">
+        <button type="button" class="np-fbtn" id="j11ExportCsv">⬇ CSV</button>
+        <button type="button" class="np-fbtn" id="j11ExportJson">⬇ BACKUP JSON</button>
+        <button type="button" class="np-fbtn" id="j11ImportBtn">⬆ IMPORT</button>
+        <input type="file" id="j11ImportFile" accept=".json" style="display:none;" />
+        <button type="button" id="j11BackRadar" class="pill-btn">← RADAR</button>
+      </div>
+    </div>
+
+    <div class="j11-kpis" id="j11Kpis">
+      <div class="j11-kpi"><div class="j11-kpi-lbl">NET P&amp;L ($)</div><div class="j11-kpi-val" id="j11KpiPnl">$0.00</div><div class="j11-kpi-sub" id="j11KpiNetR">0.00 R total</div></div>
+      <div class="j11-kpi"><div class="j11-kpi-lbl">WIN RATE</div><div class="j11-kpi-val" id="j11KpiWr">0%</div><div class="j11-kpi-sub" id="j11KpiWlb">0W · 0L · 0BE</div></div>
+      <div class="j11-kpi"><div class="j11-kpi-lbl">PROFIT FACTOR</div><div class="j11-kpi-val" id="j11KpiPf">0.00</div><div class="j11-kpi-sub" id="j11KpiAvgR">Avg: 0.00R</div></div>
+      <div class="j11-kpi"><div class="j11-kpi-lbl">STREAK</div><div class="j11-kpi-val" id="j11KpiStreak">—</div><div class="j11-kpi-sub" id="j11KpiBest">Best: 0W</div></div>
+      <div class="j11-kpi"><div class="j11-kpi-lbl">TOTAL TRADES</div><div class="j11-kpi-val" id="j11KpiCount">0</div><div class="j11-kpi-sub" id="j11KpiTopSess">Top Session: —</div></div>
+    </div>
+
+    <div class="j11-main">
+      <!-- Left: Fast 5-Second Logger -->
+      <div class="j11-card">
+        <div class="j11-card-hdr">
+          <h3 id="j11FormTitle">LOG <span>NEW TRADE</span></h3>
+          <button type="button" class="v8-mini-btn" id="j11NowBtn" title="Auto-fill current NY Session & QT Quarter">⚡ NOW (ET)</button>
+        </div>
+
+        <form id="j11Form">
+          <input type="hidden" id="j11EditId" value="" />
+          <div class="j11-fgrid2">
+            <div class="j11-field">
+              <label>DATE &amp; TIME (NY)</label>
+              <input type="datetime-local" id="j11Date" required />
+            </div>
+            <div class="j11-field">
+              <label>ASSET</label>
+              <select id="j11Asset">
+                <option value="NAS100">NAS100 (NQ)</option>
+                <option value="US500">US500 (ES)</option>
+                <option value="US30">US30 (YM)</option>
+                <option value="GOLD">GOLD (XAU)</option>
+                <option value="CL">CRUDE OIL (CL)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="j11-fgrid2">
+            <div class="j11-field">
+              <label>DIRECTION</label>
+              <div class="j11-seg" id="j11DirSeg">
+                <button type="button" data-dir="LONG" class="act-long">▲ LONG</button>
+                <button type="button" data-dir="SHORT">▼ SHORT</button>
+              </div>
+            </div>
+            <div class="j11-field">
+              <label>OUTCOME</label>
+              <div class="j11-seg three" id="j11ResSeg">
+                <button type="button" data-res="WIN" class="act-win">WIN</button>
+                <button type="button" data-res="LOSS">LOSS</button>
+                <button type="button" data-res="BE">BE</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="j11-fgrid3">
+            <div class="j11-field">
+              <label>RISK ($)</label>
+              <input type="number" step="any" id="j11Risk" placeholder="100" value="100" />
+            </div>
+            <div class="j11-field">
+              <label>R-MULTIPLE</label>
+              <input type="number" step="0.1" id="j11R" placeholder="2.0" value="2.0" />
+            </div>
+            <div class="j11-field">
+              <label>P&amp;L ($)</label>
+              <input type="number" step="any" id="j11Pnl" placeholder="200" value="200" />
+            </div>
+          </div>
+
+          <div class="j11-fgrid3">
+            <div class="j11-field">
+              <label>6H SESSION</label>
+              <select id="j11Session">
+                <option value="NY AM">NY AM (06:00)</option>
+                <option value="NY PM">NY PM (12:00)</option>
+                <option value="LDN">LDN (00:00)</option>
+                <option value="ASIA">ASIA (18:00)</option>
+              </select>
+            </div>
+            <div class="j11-field">
+              <label>90M QUARTER</label>
+              <select id="j11Quarter">
+                <option value="Q1">Q1 (Accum)</option>
+                <option value="Q2">Q2 (Manip)</option>
+                <option value="Q3">Q3 (Distrib)</option>
+                <option value="Q4">Q4 (Contin)</option>
+              </select>
+            </div>
+            <div class="j11-field">
+              <label>SETUP MODEL</label>
+              <select id="j11Model">
+                <option value="DC SSMT">DC SSMT</option>
+                <option value="90m SSMT">90m SSMT</option>
+                <option value="1H SSMT">1H SSMT</option>
+                <option value="1m CISD">1m CISD</option>
+                <option value="Po3 Fractal">Po3 Fractal</option>
+                <option value="GXT Seq">GXT Seq</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="j11-field" style="margin-bottom:9px;">
+            <label>EXECUTION NOTES / LESSONS</label>
+            <textarea id="j11Notes" placeholder="e.g. Q2 manipulation sweep + NQ/ES 90m SSMT + 1m CISD entry..."></textarea>
+          </div>
+
+          <div class="j11-paste-zone" id="j11PasteZone" title="Click to upload or press Cmd+V anywhere in Journal">
+            <span id="j11PasteHint">📋 Press <b>Cmd + V</b> to paste chart screenshot (or click to upload)</span>
+            <button type="button" class="j11-clear-img" id="j11ClearImg">✕</button>
+            <img id="j11PastePrev" class="j11-paste-prev" alt="Trade Screenshot Preview" />
+            <input type="file" id="j11ImgFile" accept="image/*" style="display:none;" />
+          </div>
+
+          <div class="j11-submit-row">
+            <button type="submit" class="j11-submit-btn" id="j11SubmitBtn">＋ LOG TRADE</button>
+            <button type="button" class="v8-mini-btn" id="j11CancelEdit" style="display:none;">CANCEL</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right: Equity Curve + QT Session/Quarter/Model Breakdown -->
+      <div class="j11-right-col">
+        <div class="j11-card">
+          <div class="j11-card-hdr">
+            <h3>EQUITY <span>CURVE</span></h3>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="np-fbtn active" data-j11eq="pnl">$ P&amp;L</button>
+              <button type="button" class="np-fbtn" data-j11eq="r">R-MULT</button>
+            </div>
+          </div>
+          <div class="j11-eq-wrap">
+            <canvas class="j11-eq-cv" id="j11EqCanvas"></canvas>
+            <div class="j11-eq-tip" id="j11EqTip"></div>
+          </div>
+        </div>
+
+        <div class="j11-card">
+          <div class="j11-card-hdr">
+            <h3>QUARTERLY THEORY <span>EDGE BREAKDOWN</span></h3>
+            <span style="font-size:10px;color:#8b92a1;">WINRATE · NET R</span>
+          </div>
+          <div class="j11-bk-grid">
+            <div class="j11-bk-box">
+              <div class="j11-bk-title">BY 6H SESSION</div>
+              <div id="j11BkSession"></div>
+            </div>
+            <div class="j11-bk-box">
+              <div class="j11-bk-title">BY 90M QUARTER</div>
+              <div id="j11BkQuarter"></div>
+            </div>
+            <div class="j11-bk-box">
+              <div class="j11-bk-title">BY SETUP MODEL</div>
+              <div id="j11BkModel"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom: Filterable Trade History Table -->
+    <div class="j11-card">
+      <div class="j11-card-hdr">
+        <h3>TRADE <span>HISTORY</span></h3>
+        <div class="j11-filters" style="margin-bottom:0;">
+          <select id="j11FltAsset">
+            <option value="ALL">All Assets</option>
+            <option value="NAS100">NAS100</option>
+            <option value="US500">US500</option>
+            <option value="US30">US30</option>
+            <option value="GOLD">GOLD</option>
+            <option value="CL">CL</option>
+          </select>
+          <select id="j11FltSess">
+            <option value="ALL">All Sessions</option>
+            <option value="NY AM">NY AM</option>
+            <option value="NY PM">NY PM</option>
+            <option value="LDN">LDN</option>
+            <option value="ASIA">ASIA</option>
+          </select>
+          <select id="j11FltRes">
+            <option value="ALL">All Results</option>
+            <option value="WIN">WIN</option>
+            <option value="LOSS">LOSS</option>
+            <option value="BE">BE</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="j11-table-wrap">
+        <table class="j11-table">
+          <thead>
+            <tr>
+              <th>DATE (NY)</th>
+              <th>ASSET</th>
+              <th>DIR</th>
+              <th>SESSION / QT</th>
+              <th>MODEL</th>
+              <th>RESULT</th>
+              <th>R</th>
+              <th>P&amp;L</th>
+              <th>CHART</th>
+              <th>NOTES</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="j11Tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Screenshot Lightbox -->
+    <div id="j11ImgModal" aria-hidden="true">
+      <img id="j11ImgFull" alt="Full Trade Chart" />
+    </div>
+  </div>
+  <!-- /V11.0 JOURNAL VIEW -->
 
 
 
@@ -6729,7 +7359,7 @@
           v83HiddenEls = [];
           Array.from(host.children).forEach(el => {
             if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView' || el.id === 'v90SmtView') || el === overlay) return;
-            if (el.id === 'v8ChecklistOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
+            if ((el.id === 'v8ChecklistOverlay' || el.id === 'v11JournalView') || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
             el.dataset.v83PrevDisp = el.style.display;
@@ -6940,7 +7570,7 @@
           lfState.hiddenEls = [];
           Array.from(host.children).forEach(el => {
             if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView' || el.id === 'v90SmtView') || el === liveView || el === newsOverlay) return;
-            if (el.id === 'v8ChecklistOverlay' || el.id === 'v85ArFeed' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
+            if ((el.id === 'v8ChecklistOverlay' || el.id === 'v11JournalView') || el.id === 'v85ArFeed' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
             if (el.style.display !== 'none') {
@@ -7244,7 +7874,7 @@
           arState.hiddenEls = [];
           Array.from(host.children).forEach(el => {
             if (el === hdr || (el === banner || el.id === 'v87MacroStrip' || el.id === 'v89CalcView' || el.id === 'v90SmtView') || el === arView || el === newsOverlay || el === liveView) return;
-            if (el.id === 'v8ChecklistOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
+            if ((el.id === 'v8ChecklistOverlay' || el.id === 'v11JournalView') || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
             if (el.style.display !== 'none') {
@@ -8161,7 +8791,7 @@
         if (!calcState.open) {
           Array.from(host.children).forEach(el => {
             if (el === hdr || el === banner || el === macro || el === calcView || el === newsOverlay || el === liveView || el === arView || el.id === 'v90SmtView') return;
-            if (el.id === 'v8ChecklistOverlay' || el.id === 'v87GameplanOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
+            if ((el.id === 'v8ChecklistOverlay' || el.id === 'v11JournalView') || el.id === 'v87GameplanOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
             if (el.style.display !== 'none') {
@@ -8630,7 +9260,7 @@
         if (!ui.open) {
           Array.from(host.children).forEach(el => {
             if (el === hdr || el === banner || el === macro || el === smtView || el === newsOverlay || el === calcView || el === liveView || el === arView) return;
-            if (el.id === 'v8ChecklistOverlay' || el.id === 'v87GameplanOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
+            if ((el.id === 'v8ChecklistOverlay' || el.id === 'v11JournalView') || el.id === 'v87GameplanOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
             if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
             if (getComputedStyle(el).position === 'fixed') return;
             if (el.style.display !== 'none') {
@@ -8943,6 +9573,776 @@
       navWrap.appendChild(rowSub);
     })();
     // === V10.0 NEON NAV END ===
+    // === V11.0 JOURNAL START ===
+    (function initV11Journal() {
+      const allBtns     = Array.from(document.querySelectorAll('button'));
+      const radarBtn    = allBtns.find(b => /DAILY\s+RADAR/i.test(b.textContent || ''));
+      const hmBtn       = allBtns.find(b => /WEEKLY\s+HEATMAP/i.test(b.textContent || ''));
+      const smtTab      = document.getElementById('btnSmtTab');
+      const calcTab     = document.getElementById('btnCalcTab');
+      const newsTab     = document.getElementById('btnNewsPlan');
+      const liveTab     = document.getElementById('btnLiveFeed');
+      const arTab       = document.getElementById('btnArFeed');
+      const smtView     = document.getElementById('v90SmtView');
+      const calcView    = document.getElementById('v89CalcView');
+      const newsOverlay = document.getElementById('newsPlanOverlay');
+      const liveView    = document.getElementById('v84LiveFeed');
+      const arView      = document.getElementById('v85ArFeed');
+      const jView       = document.getElementById('v11JournalView');
+      if (!radarBtn || !hmBtn || !jView) return;
+
+      // Mount Journal tab cleanly in the 2nd row of the V10 nav banner
+      const jTab = document.createElement('button');
+      jTab.id = 'btnJournalTab';
+      jTab.type = 'button';
+      jTab.title = 'Trade Journal & Quarterly Theory Stats';
+      jTab.innerHTML = '📒 JOURNAL';
+      const subRow = document.querySelector('.v10-nav-secondary');
+      if (subRow) subRow.insertBefore(jTab, subRow.firstChild);
+      else if (newsTab) newsTab.insertAdjacentElement('beforebegin', jTab);
+      else hmBtn.parentElement.appendChild(jTab);
+
+      const hdr    = document.querySelector('header, .topbar, .nav, .header');
+      const banner = document.getElementById('v8NewsBanner');
+      const macro  = document.getElementById('v87MacroStrip');
+      const host   = (hdr && hdr.parentNode) ? hdr.parentNode : document.body;
+      if (smtView && smtView.parentNode === host) host.insertBefore(jView, smtView.nextSibling);
+      else if (banner && banner.parentNode === host) host.insertBefore(jView, banner.nextSibling);
+
+      const STORE_KEY = 'youssefqtt_journal_v11';
+      let trades = [];
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+        if (Array.isArray(raw)) trades = raw;
+      } catch (e) {}
+
+      let jUi = { open: false, hiddenEls: [], dir: 'LONG', res: 'WIN', eqMode: 'pnl', imgData: '' };
+      let eqPoints = [];
+
+      function saveTrades() {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(trades));
+        } catch (e) {
+          if (typeof showToast === 'function') showToast('⚠ Storage full — export JSON or remove old screenshots');
+        }
+        syncNqLogBadge();
+      }
+
+      // Sync & link the existing "NQ LOG: X trades" pill in the top news banner
+      function findNqLogEl() {
+        const scope = banner || document;
+        return Array.from(scope.querySelectorAll('span, div, button, a')).find(el => {
+          if (el.children.length > 2) return false;
+          return /NQ\s*LOG\s*:/i.test(el.textContent || '');
+        });
+      }
+      function syncNqLogBadge() {
+        const el = findNqLogEl();
+        if (!el) return;
+        const n = trades.length;
+        el.innerHTML = 'NQ LOG: <b style="color:#00ff9d;">' + n + ' ' + (n === 1 ? 'trade' : 'trades') + '</b>';
+        el.style.cursor = 'pointer';
+        el.title = 'Open Trade Journal & Stats';
+        if (!el.dataset.j11Bound) {
+          el.dataset.j11Bound = '1';
+          el.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            jOpen();
+          }, true);
+        }
+      }
+
+      // Compute current NY Date/Time, 6H Session & 90m Quarter automatically
+      function getNyNowMeta() {
+        const fmt = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', hour12: false
+        });
+        const pts = Object.fromEntries(fmt.formatToParts(new Date()).map(x => [x.type, x.value]));
+        const hh = pts.hour === '24' ? 0 : Number(pts.hour);
+        const mm = Number(pts.minute);
+        const p2 = n => (n < 10 ? '0' + n : '' + n);
+        const dtLocal = pts.year + '-' + pts.month + '-' + pts.day + 'T' + p2(hh) + ':' + p2(mm);
+        const totalMin = hh * 60 + mm;
+        let session = 'NY AM', baseMin = 360;
+        if (hh >= 18)      { session = 'ASIA';  baseMin = 1080; }
+        else if (hh < 6)   { session = 'LDN';   baseMin = 0;    }
+        else if (hh < 12)  { session = 'NY AM'; baseMin = 360;  }
+        else               { session = 'NY PM'; baseMin = 720;  }
+        const qIdx = Math.min(3, Math.max(0, Math.floor((totalMin - baseMin) / 90)));
+        const quarter = 'Q' + (qIdx + 1);
+        return { dtLocal, session, quarter };
+      }
+
+      function setNowDefaults() {
+        const m = getNyNowMeta();
+        document.getElementById('j11Date').value    = m.dtLocal;
+        document.getElementById('j11Session').value = m.session;
+        document.getElementById('j11Quarter').value = m.quarter;
+      }
+
+      function syncDirUi() {
+        document.querySelectorAll('#j11DirSeg button').forEach(b => {
+          b.className = '';
+          if (b.dataset.dir === jUi.dir) b.classList.add(jUi.dir === 'LONG' ? 'act-long' : 'act-short');
+        });
+      }
+      function syncResUi(autoRecalc) {
+        document.querySelectorAll('#j11ResSeg button').forEach(b => {
+          b.className = '';
+          if (b.dataset.res === jUi.res) {
+            b.classList.add(jUi.res === 'WIN' ? 'act-win' : jUi.res === 'LOSS' ? 'act-loss' : 'act-be');
+          }
+        });
+        if (autoRecalc) {
+          const risk = Math.abs(parseFloat(document.getElementById('j11Risk').value) || 0);
+          const rEl  = document.getElementById('j11R');
+          const pEl  = document.getElementById('j11Pnl');
+          let rVal   = Math.abs(parseFloat(rEl.value) || 0);
+          if (jUi.res === 'WIN') {
+            if (rVal === 0) rVal = 2;
+            rEl.value = rVal.toFixed(1);
+            if (risk > 0) pEl.value = (risk * rVal).toFixed(2);
+          } else if (jUi.res === 'LOSS') {
+            rEl.value = (-Math.max(rVal || 1, 0.1)).toFixed(1);
+            if (risk > 0) pEl.value = (-risk * Math.max(rVal || 1, 0.1)).toFixed(2);
+          } else {
+            rEl.value = '0.0';
+            pEl.value = '0';
+          }
+        }
+      }
+
+      document.querySelectorAll('#j11DirSeg button').forEach(b => {
+        b.onclick = () => { jUi.dir = b.dataset.dir; syncDirUi(); };
+      });
+      document.querySelectorAll('#j11ResSeg button').forEach(b => {
+        b.onclick = () => { jUi.res = b.dataset.res; syncResUi(true); };
+      });
+
+      ['j11Risk', 'j11R'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          const risk = Math.abs(parseFloat(document.getElementById('j11Risk').value) || 0);
+          const rVal = parseFloat(document.getElementById('j11R').value);
+          if (!isNaN(rVal) && risk > 0) {
+            document.getElementById('j11Pnl').value = (risk * rVal).toFixed(2);
+          }
+        });
+      });
+
+      document.getElementById('j11NowBtn').onclick = setNowDefaults;
+
+      // Screenshot compression (JPEG max 960px so localStorage stays light)
+      function loadImgFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 960;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const cv = document.createElement('canvas');
+            cv.width  = Math.round(img.width * scale);
+            cv.height = Math.round(img.height * scale);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            jUi.imgData = cv.toDataURL('image/jpeg', 0.68);
+            showImgPreview(jUi.imgData);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function showImgPreview(dataUrl) {
+        const prev = document.getElementById('j11PastePrev');
+        const clr  = document.getElementById('j11ClearImg');
+        const hint = document.getElementById('j11PasteHint');
+        if (dataUrl) {
+          prev.src = dataUrl;
+          prev.classList.add('show');
+          clr.classList.add('show');
+          hint.style.display = 'none';
+        } else {
+          prev.src = '';
+          prev.classList.remove('show');
+          clr.classList.remove('show');
+          hint.style.display = '';
+        }
+      }
+
+      document.getElementById('j11PasteZone').addEventListener('click', (e) => {
+        if (e.target.id === 'j11ClearImg') return;
+        document.getElementById('j11ImgFile').click();
+      });
+      document.getElementById('j11ImgFile').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) loadImgFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('j11ClearImg').addEventListener('click', (e) => {
+        e.stopPropagation();
+        jUi.imgData = '';
+        showImgPreview('');
+      });
+      document.addEventListener('paste', (e) => {
+        if (!jUi.open) return;
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (const it of items) {
+          if (it.type && it.type.startsWith('image/')) {
+            e.preventDefault();
+            loadImgFile(it.getAsFile());
+            if (typeof showToast === 'function') showToast('📸 Screenshot attached!');
+            break;
+          }
+        }
+      });
+
+      function resetForm() {
+        document.getElementById('j11EditId').value = '';
+        document.getElementById('j11FormTitle').innerHTML = 'LOG <span>NEW TRADE</span>';
+        document.getElementById('j11SubmitBtn').textContent = '＋ LOG TRADE';
+        document.getElementById('j11CancelEdit').style.display = 'none';
+        document.getElementById('j11Notes').value = '';
+        jUi.dir = 'LONG';
+        jUi.res = 'WIN';
+        jUi.imgData = '';
+        showImgPreview('');
+        syncDirUi();
+        syncResUi(true);
+        setNowDefaults();
+      }
+
+      document.getElementById('j11CancelEdit').onclick = resetForm;
+
+      document.getElementById('j11Form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('j11EditId').value;
+        const risk   = Math.abs(parseFloat(document.getElementById('j11Risk').value) || 0);
+        let rVal     = parseFloat(document.getElementById('j11R').value) || 0;
+        let pnlVal   = parseFloat(document.getElementById('j11Pnl').value) || 0;
+        if (jUi.res === 'LOSS') {
+          rVal   = -Math.abs(rVal);
+          pnlVal = -Math.abs(pnlVal);
+        } else if (jUi.res === 'WIN') {
+          rVal   = Math.abs(rVal);
+          pnlVal = Math.abs(pnlVal);
+        } else {
+          rVal = 0;
+        }
+
+        const entry = {
+          id:      editId || ('tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          date:    document.getElementById('j11Date').value,
+          asset:   document.getElementById('j11Asset').value,
+          dir:     jUi.dir,
+          res:     jUi.res,
+          risk:    risk,
+          r:       Number(rVal.toFixed(2)),
+          pnl:     Number(pnlVal.toFixed(2)),
+          session: document.getElementById('j11Session').value,
+          quarter: document.getElementById('j11Quarter').value,
+          model:   document.getElementById('j11Model').value,
+          notes:   document.getElementById('j11Notes').value.trim(),
+          img:     jUi.imgData || ''
+        };
+
+        if (editId) {
+          const idx = trades.findIndex(t => t.id === editId);
+          if (idx >= 0) trades[idx] = entry;
+          if (typeof showToast === 'function') showToast('✓ Trade updated!');
+        } else {
+          trades.push(entry);
+          if (typeof showToast === 'function') showToast('✓ Trade logged to Journal!');
+        }
+        trades.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        saveTrades();
+        resetForm();
+        renderAll();
+      });
+
+      function fmtMoney(v) {
+        const sign = v > 0 ? '+' : v < 0 ? '-' : '';
+        return sign + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      function fmtR(v) {
+        const sign = v > 0 ? '+' : '';
+        return sign + v.toFixed(2) + 'R';
+      }
+
+      function renderBreakdown(containerId, list, keyName) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        const map = {};
+        list.forEach(t => {
+          const k = t[keyName] || 'Other';
+          if (!map[k]) map[k] = { w: 0, l: 0, be: 0, r: 0, n: 0 };
+          map[k].n++;
+          map[k].r += (t.r || 0);
+          if (t.res === 'WIN') map[k].w++;
+          else if (t.res === 'LOSS') map[k].l++;
+          else map[k].be++;
+        });
+        const entries = Object.entries(map).sort((a, b) => b[1].r - a[1].r);
+        if (!entries.length) {
+          box.innerHTML = '<div style="font-size:11px;color:#64748b;">No trades logged yet</div>';
+          return;
+        }
+        box.innerHTML = entries.map(([k, s]) => {
+          const dec = s.w + s.l;
+          const wr  = dec > 0 ? Math.round((s.w / dec) * 100) : 0;
+          const cls = wr >= 55 ? '' : wr >= 40 ? 'mid' : 'neg';
+          const rCol = s.r > 0 ? '#00ff9d' : s.r < 0 ? '#f87171' : '#94a3b8';
+          return (
+            '<div class="j11-bk-row">' +
+              '<div class="j11-bk-meta">' +
+                '<span><b>' + k + '</b> <span style="color:#64748b;">(' + s.n + ')</span></span>' +
+                '<span>' + wr + '% · <b style="color:' + rCol + ';">' + fmtR(s.r) + '</b></span>' +
+              '</div>' +
+              '<div class="j11-bk-bar"><div class="j11-bk-fill ' + cls + '" style="width:' + wr + '%;"></div></div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function drawEquityCurve() {
+        const cv = document.getElementById('j11EqCanvas');
+        if (!cv) return;
+        const rect = cv.parentElement.getBoundingClientRect();
+        const w = Math.max(260, Math.round(rect.width));
+        const h = Math.max(180, Math.round(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = w * dpr;
+        cv.height = h * dpr;
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        if (!trades.length) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '12px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('Log your first trade on the left to generate your live Equity Curve', w / 2, h / 2);
+          eqPoints = [];
+          return;
+        }
+
+        const vals = [0];
+        let acc = 0;
+        trades.forEach(t => {
+          acc += (jUi.eqMode === 'pnl' ? (t.pnl || 0) : (t.r || 0));
+          vals.push(Number(acc.toFixed(2)));
+        });
+
+        const minV = Math.min(0, ...vals);
+        const maxV = Math.max(0, ...vals);
+        const span = Math.max(maxV - minV, 1);
+        const padL = 56, padR = 16, padT = 16, padB = 24;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        const xAt = i => padL + (i / Math.max(1, vals.length - 1)) * plotW;
+        const yAt = v => padT + ((maxV - v) / span) * plotH;
+
+        // Horizontal grid + zero line
+        const zeroY = yAt(0);
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 4; g++) {
+          const gy = padT + (plotH * g) / 4;
+          const gv = maxV - (span * g) / 4;
+          ctx.beginPath();
+          ctx.moveTo(padL, gy);
+          ctx.lineTo(w - padR, gy);
+          ctx.stroke();
+          ctx.fillStyle = '#64748b';
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(jUi.eqMode === 'pnl' ? ('$' + Math.round(gv)) : (gv.toFixed(1) + 'R'), padL - 7, gy + 3);
+        }
+
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+        ctx.beginPath();
+        ctx.moveTo(padL, zeroY);
+        ctx.lineTo(w - padR, zeroY);
+        ctx.stroke();
+        ctx.restore();
+
+        const finalVal = vals[vals.length - 1];
+        const isPos = finalVal >= 0;
+        const strokeCol = isPos ? '#00ff9d' : '#f87171';
+
+        // Gradient fill
+        const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+        if (isPos) {
+          grad.addColorStop(0, 'rgba(0, 255, 157, 0.28)');
+          grad.addColorStop(1, 'rgba(0, 255, 157, 0.01)');
+        } else {
+          grad.addColorStop(0, 'rgba(248, 113, 113, 0.02)');
+          grad.addColorStop(1, 'rgba(248, 113, 113, 0.28)');
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(xAt(0), zeroY);
+        for (let i = 0; i < vals.length; i++) ctx.lineTo(xAt(i), yAt(vals[i]));
+        ctx.lineTo(xAt(vals.length - 1), zeroY);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Equity line
+        ctx.beginPath();
+        for (let i = 0; i < vals.length; i++) {
+          if (i === 0) ctx.moveTo(xAt(i), yAt(vals[i]));
+          else ctx.lineTo(xAt(i), yAt(vals[i]));
+        }
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Trade points
+        eqPoints = [];
+        for (let i = 1; i < vals.length; i++) {
+          const px = xAt(i), py = yAt(vals[i]);
+          const t = trades[i - 1];
+          const col = t.res === 'WIN' ? '#00ff9d' : t.res === 'LOSS' ? '#f87171' : '#94a3b8';
+          ctx.beginPath();
+          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = '#0b0d12';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          eqPoints.push({ x: px, y: py, val: vals[i], idx: i, t });
+        }
+      }
+
+      const eqCv  = document.getElementById('j11EqCanvas');
+      const eqTip = document.getElementById('j11EqTip');
+      eqCv.addEventListener('mousemove', (e) => {
+        if (!eqPoints.length) { eqTip.style.display = 'none'; return; }
+        const r = eqCv.getBoundingClientRect();
+        const mx = e.clientX - r.left;
+        const my = e.clientY - r.top;
+        let best = null, bestD = 28;
+        for (const pt of eqPoints) {
+          const d = Math.hypot(pt.x - mx, pt.y - my);
+          if (d < bestD) { bestD = d; best = pt; }
+        }
+        if (!best) { eqTip.style.display = 'none'; return; }
+        const t = best.t;
+        const cumTxt = jUi.eqMode === 'pnl' ? fmtMoney(best.val) : fmtR(best.val);
+        eqTip.innerHTML =
+          '<b>#' + best.idx + ' ' + t.asset + ' ' + t.dir + '</b> (' + t.session + ' ' + t.quarter + ')<br/>' +
+          'Trade: <b>' + fmtMoney(t.pnl) + '</b> (' + fmtR(t.r) + ') · Cum: <b style="color:#00ff9d;">' + cumTxt + '</b>';
+        eqTip.style.display = 'block';
+        eqTip.style.left = Math.min(r.width - 210, Math.max(8, best.x + 10)) + 'px';
+        eqTip.style.top  = Math.max(8, best.y - 42) + 'px';
+      });
+      eqCv.addEventListener('mouseleave', () => { eqTip.style.display = 'none'; });
+
+      document.querySelectorAll('[data-j11eq]').forEach(b => {
+        b.onclick = () => {
+          jUi.eqMode = b.dataset.j11eq;
+          document.querySelectorAll('[data-j11eq]').forEach(x => x.classList.toggle('active', x.dataset.j11eq === jUi.eqMode));
+          drawEquityCurve();
+        };
+      });
+
+      function renderAll() {
+        const n = trades.length;
+        let netPnl = 0, netR = 0, wins = 0, losses = 0, bes = 0;
+        let grossW = 0, grossL = 0;
+        let curStr = 0, curType = '', bestW = 0, runW = 0;
+        const sessR = {};
+
+        trades.forEach(t => {
+          const pnl = t.pnl || 0;
+          const r   = t.r || 0;
+          netPnl += pnl;
+          netR   += r;
+          sessR[t.session] = (sessR[t.session] || 0) + r;
+          if (t.res === 'WIN') {
+            wins++; grossW += Math.abs(pnl);
+            runW++; if (runW > bestW) bestW = runW;
+            curStr = curType === 'W' ? curStr + 1 : 1; curType = 'W';
+          } else if (t.res === 'LOSS') {
+            losses++; grossL += Math.abs(pnl);
+            runW = 0;
+            curStr = curType === 'L' ? curStr + 1 : 1; curType = 'L';
+          } else {
+            bes++;
+          }
+        });
+
+        const dec = wins + losses;
+        const wr  = dec > 0 ? ((wins / dec) * 100).toFixed(1) : '0';
+        const pf  = grossL > 0 ? (grossW / grossL).toFixed(2) : (grossW > 0 ? '∞' : '0.00');
+        const avgR = n > 0 ? (netR / n) : 0;
+
+        const pnlEl = document.getElementById('j11KpiPnl');
+        pnlEl.textContent = fmtMoney(netPnl);
+        pnlEl.className = 'j11-kpi-val ' + (netPnl > 0 ? 'pos' : netPnl < 0 ? 'neg' : '');
+        document.getElementById('j11KpiNetR').textContent = fmtR(netR) + ' total';
+
+        const wrEl = document.getElementById('j11KpiWr');
+        wrEl.textContent = wr + '%';
+        wrEl.className = 'j11-kpi-val ' + (Number(wr) >= 50 ? 'pos' : dec ? 'neg' : '');
+        document.getElementById('j11KpiWlb').textContent = wins + 'W · ' + losses + 'L · ' + bes + 'BE';
+
+        document.getElementById('j11KpiPf').textContent = pf;
+        document.getElementById('j11KpiAvgR').textContent = 'Avg: ' + fmtR(avgR);
+
+        const stEl = document.getElementById('j11KpiStreak');
+        stEl.textContent = curType ? ((curType === 'W' ? '🔥 ' : '❄️ ') + curStr + curType) : '—';
+        stEl.className = 'j11-kpi-val ' + (curType === 'W' ? 'pos' : curType === 'L' ? 'neg' : '');
+        document.getElementById('j11KpiBest').textContent = 'Best: ' + bestW + 'W';
+
+        document.getElementById('j11KpiCount').textContent = n;
+        const topSess = Object.entries(sessR).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById('j11KpiTopSess').textContent = topSess ? ('Top: ' + topSess[0] + ' (' + fmtR(topSess[1]) + ')') : 'Top Session: —';
+
+        renderBreakdown('j11BkSession', trades, 'session');
+        renderBreakdown('j11BkQuarter', trades, 'quarter');
+        renderBreakdown('j11BkModel',   trades, 'model');
+        drawEquityCurve();
+        renderTable();
+        syncNqLogBadge();
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function renderTable() {
+        const fA = document.getElementById('j11FltAsset').value;
+        const fS = document.getElementById('j11FltSess').value;
+        const fR = document.getElementById('j11FltRes').value;
+        const rows = trades.slice().reverse().filter(t => {
+          if (fA !== 'ALL' && t.asset !== fA) return false;
+          if (fS !== 'ALL' && t.session !== fS) return false;
+          if (fR !== 'ALL' && t.res !== fR) return false;
+          return true;
+        });
+
+        const tb = document.getElementById('j11Tbody');
+        if (!rows.length) {
+          tb.innerHTML = '<tr><td colspan="11" style="text-align:center;color:#64748b;padding:24px;">No trades match the filter yet.</td></tr>';
+          return;
+        }
+        tb.innerHTML = rows.map(t => {
+          const dt   = (t.date || '').replace('T', ' ');
+          const dCol = t.dir === 'LONG' ? '#00ff9d' : '#f87171';
+          const rCls = t.res === 'WIN' ? 'j11-b-win' : t.res === 'LOSS' ? 'j11-b-loss' : 'j11-b-be';
+          const pCol = t.pnl > 0 ? '#00ff9d' : t.pnl < 0 ? '#f87171' : '#cbd5e1';
+          const imgHtml = t.img
+            ? '<img class="j11-thumb" src="' + t.img + '" data-j11img="' + esc(t.id) + '" title="View full screenshot" />'
+            : '<span style="color:#475569;">—</span>';
+          return (
+            '<tr>' +
+              '<td style="white-space:nowrap;color:#cbd5e1;">' + esc(dt) + '</td>' +
+              '<td><b>' + esc(t.asset) + '</b></td>' +
+              '<td style="color:' + dCol + ';font-weight:700;">' + (t.dir === 'LONG' ? '▲ ' : '▼ ') + esc(t.dir) + '</td>' +
+              '<td style="white-space:nowrap;"><span class="j11-badge j11-b-tag">' + esc(t.session) + ' · ' + esc(t.quarter) + '</span></td>' +
+              '<td><span class="j11-badge j11-b-tag">' + esc(t.model) + '</span></td>' +
+              '<td><span class="j11-badge ' + rCls + '">' + esc(t.res) + '</span></td>' +
+              '<td style="color:' + pCol + ';font-weight:700;">' + fmtR(t.r || 0) + '</td>' +
+              '<td style="color:' + pCol + ';font-weight:700;white-space:nowrap;">' + fmtMoney(t.pnl || 0) + '</td>' +
+              '<td>' + imgHtml + '</td>' +
+              '<td class="j11-note-cell" title="' + esc(t.notes) + '">' + esc(t.notes || '—') + '</td>' +
+              '<td style="white-space:nowrap;">' +
+                '<button type="button" class="v8-mini-btn" data-j11edit="' + esc(t.id) + '" title="Edit">✎</button> ' +
+                '<button type="button" class="v8-mini-btn" data-j11del="' + esc(t.id) + '" title="Delete" style="color:#f87171;">✕</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      ['j11FltAsset', 'j11FltSess', 'j11FltRes'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderTable);
+      });
+
+      // Delegate table actions (View Screenshot / Edit / Delete)
+      const imgModal = document.getElementById('j11ImgModal');
+      const imgFull  = document.getElementById('j11ImgFull');
+      imgModal.addEventListener('click', () => {
+        imgModal.classList.remove('open');
+        imgModal.setAttribute('aria-hidden', 'true');
+      });
+
+      document.getElementById('j11Tbody').addEventListener('click', (e) => {
+        const imgBtn = e.target.closest('[data-j11img]');
+        if (imgBtn) {
+          const t = trades.find(x => x.id === imgBtn.dataset.j11img);
+          if (t && t.img) {
+            imgFull.src = t.img;
+            imgModal.classList.add('open');
+            imgModal.setAttribute('aria-hidden', 'false');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-j11del]');
+        if (delBtn) {
+          if (!confirm('Delete this trade from Journal?')) return;
+          trades = trades.filter(x => x.id !== delBtn.dataset.j11del);
+          saveTrades();
+          renderAll();
+          return;
+        }
+        const edBtn = e.target.closest('[data-j11edit]');
+        if (edBtn) {
+          const t = trades.find(x => x.id === edBtn.dataset.j11edit);
+          if (!t) return;
+          document.getElementById('j11EditId').value  = t.id;
+          document.getElementById('j11Date').value    = t.date || '';
+          document.getElementById('j11Asset').value   = t.asset || 'NAS100';
+          document.getElementById('j11Risk').value    = t.risk || 100;
+          document.getElementById('j11R').value       = t.r || 0;
+          document.getElementById('j11Pnl').value     = t.pnl || 0;
+          document.getElementById('j11Session').value = t.session || 'NY AM';
+          document.getElementById('j11Quarter').value = t.quarter || 'Q2';
+          document.getElementById('j11Model').value   = t.model || '90m SSMT';
+          document.getElementById('j11Notes').value   = t.notes || '';
+          jUi.dir = t.dir || 'LONG';
+          jUi.res = t.res || 'WIN';
+          jUi.imgData = t.img || '';
+          syncDirUi();
+          syncResUi(false);
+          showImgPreview(jUi.imgData);
+          document.getElementById('j11FormTitle').innerHTML = 'EDIT <span>TRADE</span>';
+          document.getElementById('j11SubmitBtn').textContent = '💾 UPDATE TRADE';
+          document.getElementById('j11CancelEdit').style.display = '';
+          jView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+
+      // Export CSV / Backup JSON / Import JSON
+      function dlFile(filename, content, mime) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+      document.getElementById('j11ExportJson').onclick = () => {
+        dlFile('youssefqtt-journal-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(trades, null, 2), 'application/json');
+      };
+      document.getElementById('j11ExportCsv').onclick = () => {
+        const hdrs = ['Date', 'Asset', 'Direction', 'Result', 'Risk', 'R', 'PnL', 'Session', 'Quarter', 'Model', 'Notes'];
+        const lines = [hdrs.join(',')].concat(trades.map(t => [
+          t.date, t.asset, t.dir, t.res, t.risk, t.r, t.pnl, t.session, t.quarter, t.model,
+          '"' + String(t.notes || '').replace(/"/g, '""') + '"'
+        ].join(',')));
+        dlFile('youssefqtt-journal-' + new Date().toISOString().slice(0, 10) + '.csv', lines.join('\n'), 'text/csv');
+      };
+      document.getElementById('j11ImportBtn').onclick = () => document.getElementById('j11ImportFile').click();
+      document.getElementById('j11ImportFile').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const arr = JSON.parse(r.result);
+            if (!Array.isArray(arr)) throw new Error('Invalid format');
+            const byId = new Map(trades.map(t => [t.id, t]));
+            arr.forEach(t => { if (t && t.id) byId.set(t.id, t); });
+            trades = Array.from(byId.values()).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            saveTrades();
+            renderAll();
+            if (typeof showToast === 'function') showToast('✓ Imported ' + arr.length + ' trades!');
+          } catch (err) {
+            alert('Invalid JSON backup file.');
+          }
+        };
+        r.readAsText(f);
+        e.target.value = '';
+      });
+
+      // Tab Navigation
+      function closeOtherViews() {
+        [[smtView, smtTab], [calcView, calcTab], [newsOverlay, newsTab], [liveView, liveTab], [arView, arTab]].forEach(([vw, tb]) => {
+          if (vw && vw.classList.contains('open')) {
+            vw.classList.remove('open');
+            vw.classList.remove('s90-fs');
+            vw.setAttribute('aria-hidden', 'true');
+          }
+          if (tb) tb.classList.remove('active');
+        });
+        document.body.style.overflow = '';
+      }
+
+      function jOpen() {
+        closeOtherViews();
+        if (!jUi.open) {
+          Array.from(host.children).forEach(el => {
+            if (el === hdr || el === banner || el === macro || el === jView || el === smtView || el === newsOverlay || el === calcView || el === liveView || el === arView) return;
+            if (el.id === 'v8ChecklistOverlay' || el.id === 'v87GameplanOverlay' || /toast/i.test(el.id || '') || /toast/i.test(el.className || '')) return;
+            if (['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) return;
+            if (getComputedStyle(el).position === 'fixed') return;
+            if (el.style.display !== 'none') {
+              if (!jUi.hiddenEls.includes(el)) {
+                el.dataset.v11PrevDisp = el.style.display;
+                jUi.hiddenEls.push(el);
+              }
+              el.style.display = 'none';
+            }
+          });
+          jUi.open = true;
+        }
+        radarBtn.classList.remove('active');
+        hmBtn.classList.remove('active');
+        jTab.classList.add('active');
+        jView.style.display = '';
+        jView.classList.add('open');
+        jView.setAttribute('aria-hidden', 'false');
+        setNowDefaults();
+        requestAnimationFrame(renderAll);
+      }
+
+      function jClose(restoreMain) {
+        if (restoreMain && jUi.hiddenEls.length) {
+          jUi.hiddenEls.forEach(el => { el.style.display = el.dataset.v11PrevDisp || ''; });
+          jUi.hiddenEls = [];
+        }
+        jUi.open = false;
+        jTab.classList.remove('active');
+        jView.classList.remove('open');
+        jView.setAttribute('aria-hidden', 'true');
+      }
+
+      jTab.addEventListener('click', jOpen);
+      radarBtn.addEventListener('click', () => jClose(true));
+      hmBtn.addEventListener('click', () => jClose(true));
+      document.getElementById('j11BackRadar').addEventListener('click', () => radarBtn.click());
+      [smtTab, calcTab, newsTab, liveTab, arTab].forEach(tb => {
+        if (tb) tb.addEventListener('click', () => jClose(false));
+      });
+      window.addEventListener('resize', () => { if (jUi.open) drawEquityCurve(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (imgModal.classList.contains('open')) {
+            e.stopImmediatePropagation();
+            imgModal.classList.remove('open');
+            imgModal.setAttribute('aria-hidden', 'true');
+          } else if (jUi.open) {
+            radarBtn.click();
+          }
+        }
+      }, true);
+
+      // Initial sync
+      syncDirUi();
+      syncResUi(true);
+      setNowDefaults();
+      syncNqLogBadge();
+      setTimeout(syncNqLogBadge, 900);
+    })();
+    // === V11.0 JOURNAL END ===
+
 
 
 
