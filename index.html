@@ -2936,7 +2936,7 @@
       border-radius: 99px;
       background: linear-gradient(90deg, #00ff9d, #67e8f9);
       box-shadow: 0 0 14px rgba(0, 255, 157, 0.8);
-      transition: width 0.14s linear;
+      transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .sp10-status {
       margin-top: 10px;
@@ -3024,13 +3024,13 @@
       });
 
       if (skip) skip.addEventListener('click', (e) => { e.stopPropagation(); dismiss(); });
-      el.addEventListener('click', dismiss);
 
       const steps = [
-        [180,  32, 'SYNCING NY (ET) SESSIONS...'],
-        [750,  66, 'LOADING QT RADAR & INDICES...'],
-        [1400, 92, 'CALIBRATING RISK ENGINE...'],
-        [1850, 100, 'TERMINAL READY']
+        [300,  18, 'INITIALIZING YOUSSEFQTT ENGINE...'],
+        [1600, 42, 'SYNCING NY (ET) SESSIONS...'],
+        [3100, 68, 'LOADING QT RADAR & INDICES...'],
+        [4700, 88, 'CALIBRATING RISK CALCULATOR...'],
+        [6100, 100, 'TERMINAL READY']
       ];
       steps.forEach(([ms, pct, txt]) => {
         setTimeout(() => {
@@ -3039,7 +3039,7 @@
           if (stEl) stEl.textContent = txt;
         }, ms);
       });
-      setTimeout(dismiss, 2350);
+      setTimeout(dismiss, 7000);
     })();
   </script>
   <!-- /V10.1 3D SPLASH -->
