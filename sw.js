@@ -1,4 +1,4 @@
-const CACHE_NAME = 'youssefqtt-v11-2';
+const CACHE_NAME = 'youssefqtt-v11-3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(
