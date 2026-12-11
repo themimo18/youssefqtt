@@ -13,7 +13,7 @@
   <meta property="og:title" content="Youssefqtt — Decoding Market Maker Time" />
   <meta property="og:description" content="Automated High-Probability Quarterly Theory Windows, Neon Radar & Weekly Heatmap." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=113" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=114" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <!-- /PWA & META v6 -->
@@ -2999,7 +2999,7 @@
       border-radius: 99px;
       background: linear-gradient(90deg, #00ff9d, #67e8f9);
       box-shadow: 0 0 12px rgba(0, 255, 157, 0.75);
-      transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .sp10-status {
       margin-top: 10px;
@@ -3037,8 +3037,10 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
       text-shadow: 0 0 12px rgba(0, 255, 157, 0.7);
       cursor: pointer;
       overflow: hidden;
@@ -3499,7 +3501,7 @@
     /* === V11.2 SITE ICON CSS === */
     .yq-site-icon-svg {
       width: 82px !important;
-      height: 59px !important;
+      height: 54px !important;
       flex-shrink: 0;
       display: block;
       border-radius: 10px;
@@ -3525,7 +3527,7 @@
       50%      { opacity: 1; }
     }
     @media (max-width: 640px) {
-      .yq-site-icon-svg { width: 66px !important; height: 48px !important; }
+      .yq-site-icon-svg { width: 66px !important; height: 44px !important; }
     }
     /* === /V11.2 SITE ICON CSS === */
 
@@ -3593,7 +3595,7 @@
           <div class="sp10-loader"><div class="sp10-bar" id="sp10Bar"></div></div>
           <div class="sp10-status" id="sp10Status">INITIALIZING TERMINAL...</div>
         </div>
-        <button type="button" class="sp10-matrix-btn" id="sp10MatrixBtn">WELCOME TO REAL MATRIX</button>
+        <button type="button" class="sp10-matrix-btn" id="sp10MatrixBtn">PRICE LIES · TIME NEVER DOES</button>
       </div>
     </div>
     <button type="button" class="sp10-skip" id="sp10Skip">SKIP →</button>
@@ -3791,11 +3793,11 @@
       });
 
       const steps = [
-        [300,  18, 'INITIALIZING YOUSSEFQTT ENGINE...'],
-        [1700, 44, 'SYNCING NY (ET) SESSIONS...'],
-        [3300, 70, 'LOADING QT RADAR & INDICES...'],
-        [5000, 90, 'CALIBRATING RISK ENGINE...'],
-        [6300, 100, 'MATRIX GATEWAY UNLOCKED']
+        [150,  22, 'INITIALIZING YOUSSEFQTT ENGINE...'],
+        [1000, 48, 'SYNCING NY (ET) SESSIONS...'],
+        [1950, 74, 'LOADING QT RADAR & INDICES...'],
+        [2900, 92, 'CALIBRATING RISK ENGINE...'],
+        [3600, 100, 'CYCLES ALIGNED · READY']
       ];
       steps.forEach(([ms, pct, txt]) => {
         setTimeout(() => {
@@ -3810,7 +3812,7 @@
         ready = true;
         el.classList.add('sp-ready');
         if (actionSlot) actionSlot.classList.add('is-ready');
-      }, 7000);
+      }, 4000);
     })();
   </script>
   <!-- /V10.1 3D SPLASH -->
@@ -3829,7 +3831,7 @@
     <div class="brand-group">
                   <div class="brand">
         <div class="brand-radar-row">
-          <!-- V11.2 SITE ICON --><svg class="yq-site-icon-svg" viewBox="0 0 184 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SSMT Fractal Icon">
+          <!-- V11.2 SITE ICON --><svg class="yq-site-icon-svg" viewBox="0 0 184 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="YoussefQtt Fractal Icon">
   <defs>
     <radialGradient id="yqHdrBg" cx="62%" cy="56%" r="68%">
       <stop offset="0%" stop-color="#102d23"/>
@@ -3841,14 +3843,6 @@
       <stop offset="55%" stop-color="#34f5c5"/>
       <stop offset="100%" stop-color="#67e8f9"/>
     </linearGradient>
-    <linearGradient id="yqWingL" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="rgba(0,255,157,0)"/>
-      <stop offset="100%" stop-color="rgba(0,255,157,0.75)"/>
-    </linearGradient>
-    <linearGradient id="yqWingR" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="rgba(0,255,157,0.75)"/>
-      <stop offset="100%" stop-color="rgba(0,255,157,0)"/>
-    </linearGradient>
     <filter id="yqHdrGlow" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="2.1" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -3857,11 +3851,11 @@
   </defs>
 
   <!-- Cyber Obsidian Frame -->
-  <rect x="2" y="2" width="180" height="128" rx="14" fill="url(#yqHdrBg)" stroke="url(#yqHdrNeon)" stroke-width="1.8"/>
-  <rect x="6" y="6" width="172" height="120" rx="10" fill="none" stroke="rgba(0,255,157,0.18)" stroke-width="0.8"/>
+  <rect x="2" y="2" width="180" height="116" rx="14" fill="url(#yqHdrBg)" stroke="url(#yqHdrNeon)" stroke-width="1.8"/>
+  <rect x="6" y="6" width="172" height="108" rx="10" fill="none" stroke="rgba(0,255,157,0.18)" stroke-width="0.8"/>
 
-  <!-- Recursive Fractal Golden Ratio Core -->
-  <g transform="translate(11, 7)">
+  <!-- Pure Recursive Fractal Golden Ratio Core (Centered) -->
+  <g transform="translate(11, 10)">
     <g fill="none" stroke="rgba(0,255,157,0.3)" stroke-width="0.95">
       <rect x="0" y="0" width="162" height="100" rx="2"/>
       <line x1="100" y1="0" x2="100" y2="100"/>
@@ -3908,14 +3902,6 @@
     <circle cx="118" cy="73" r="6.2" fill="rgba(0,255,157,0.24)"/>
     <circle class="yq-hdr-eye" cx="118" cy="73" r="2.8" fill="#ffffff" filter="url(#yqHdrGlow)"/>
   </g>
-
-  <!-- Centered SSMT Pill with Neon Wings (no YOUSSEFQTT text) -->
-  <line x1="14" y1="118" x2="60" y2="118" stroke="url(#yqWingL)" stroke-width="1"/>
-  <circle cx="62" cy="118" r="1.7" fill="#67e8f9"/>
-  <rect x="66" y="111.5" width="52" height="13" rx="4" fill="rgba(0,255,157,0.14)" stroke="rgba(0,255,157,0.78)" stroke-width="1"/>
-  <text x="92" y="121" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.8" font-weight="800" letter-spacing="2" fill="#00ff9d">SSMT</text>
-  <circle cx="122" cy="118" r="1.7" fill="#67e8f9"/>
-  <line x1="124" y1="118" x2="170" y2="118" stroke="url(#yqWingR)" stroke-width="1"/>
 </svg><!-- /V11.2 SITE ICON -->
           <div class="brand-title" aria-label="YOUSSEFQTT">YOU<span class="ssmt-pair"><span class="ssmt-node">SS</span><span class="ssmt-under" aria-hidden="true"><span class="ssmt-line"></span><span class="ssmt-micro"><span class="yq-ssmt-txt-hide">SSMT</span></span></span></span>EFQ<span class="ssmt-pair"><span class="ssmt-node">TT</span><span class="ssmt-under" aria-hidden="true"><span class="ssmt-line"></span><span class="ssmt-micro"><span class="yq-ssmt-txt-hide">SSMT</span></span></span></span></div>
         </div>
