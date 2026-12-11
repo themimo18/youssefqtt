@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11 00:34 ET",
+  "updated": "2026-12-11 09:54 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 6 - 11, 2026",
   "events": [
@@ -934,26 +934,6 @@
       "title": "Italian Industrial Production m/m",
       "forecast": "-0.2%",
       "previous": "1.2%",
-      "actual": ""
-    },
-    {
-      "date": "2026-12-11",
-      "timeET": "04:03",
-      "currency": "CNY",
-      "impact": "Low",
-      "title": "M2 Money Supply y/y",
-      "forecast": "7.1%",
-      "previous": "7.1%",
-      "actual": ""
-    },
-    {
-      "date": "2026-12-11",
-      "timeET": "04:03",
-      "currency": "CNY",
-      "impact": "Low",
-      "title": "New Loans",
-      "forecast": "220B",
-      "previous": "-100B",
       "actual": ""
     },
     {
