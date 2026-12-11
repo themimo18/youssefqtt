@@ -2749,22 +2749,25 @@
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: radial-gradient(circle at 50% 42%, #0d1915 0%, #06080b 58%, #020305 100%);
+      background: radial-gradient(circle at 50% 44%, #0d1915 0%, #06080b 58%, #020305 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      perspective: 1150px;
+      perspective: 1200px;
       user-select: none;
       opacity: 1;
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.65s ease;
+      transition: opacity 0.45s ease;
     }
-    #v101Splash.sp-hide {
-      opacity: 0;
-      transform: scale(1.16);
-      filter: blur(8px);
+    #v101Splash.sp-dive {
+      animation: sp10BgOut 1.35s cubic-bezier(0.65, 0, 0.35, 1) forwards;
       pointer-events: none;
+    }
+    @keyframes sp10BgOut {
+      0%   { opacity: 1; }
+      72%  { opacity: 1; }
+      100% { opacity: 0; }
     }
     .sp10-grid {
       position: absolute;
@@ -2782,7 +2785,9 @@
       mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.35) 55%, transparent 100%);
       animation: sp10GridMove 3.2s linear infinite;
       pointer-events: none;
+      transition: opacity 0.3s ease;
     }
+    #v101Splash.sp-dive .sp10-grid { opacity: 0; }
     @keyframes sp10GridMove {
       from { background-position: 0 0, 0 0; }
       to   { background-position: 0 46px, 0 0; }
@@ -2792,17 +2797,63 @@
       width: 420px;
       height: 420px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 255, 157, 0.22) 0%, rgba(0, 255, 157, 0.05) 45%, transparent 72%);
+      background: radial-gradient(circle, rgba(0, 255, 157, 0.24) 0%, rgba(0, 255, 157, 0.05) 45%, transparent 72%);
       filter: blur(22px);
       pointer-events: none;
       animation: sp10Pulse 2.2s ease-in-out infinite;
+    }
+    #v101Splash.sp-dive .sp10-glow {
+      animation: sp10PortalFlash 1.3s ease-in forwards;
+    }
+    @keyframes sp10PortalFlash {
+      0%   { transform: scale(1); opacity: 0.9; }
+      58%  { transform: scale(3.4); opacity: 1; background: radial-gradient(circle, rgba(0,255,157,0.55) 0%, rgba(103,232,249,0.2) 40%, transparent 70%); }
+      100% { transform: scale(6.5); opacity: 0; }
     }
     @keyframes sp10Pulse {
       0%, 100% { transform: scale(0.95); opacity: 0.78; }
       50%      { transform: scale(1.12); opacity: 1; }
     }
+
+    /* Nested Fractal Tunnel Rings (fire when diving into the Golden Spiral) */
+    .sp10-vortex {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+    }
+    #v101Splash.sp-dive .sp10-vortex { opacity: 1; }
+    .sp10-vring {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      opacity: 0;
+      transform: translateY(-44px) scale(0.15) rotate(0deg);
+      filter: drop-shadow(0 0 12px rgba(0, 255, 157, 0.85));
+      will-change: transform, opacity;
+    }
+    #v101Splash.sp-dive .sp10-vring {
+      animation: sp10FractalFly 1.05s cubic-bezier(0.68, 0.02, 0.82, 0.15) forwards;
+    }
+    #v101Splash.sp-dive .sp10-vring.v1 { animation-delay: 0.04s; }
+    #v101Splash.sp-dive .sp10-vring.v2 { animation-delay: 0.14s; }
+    #v101Splash.sp-dive .sp10-vring.v3 { animation-delay: 0.24s; }
+    #v101Splash.sp-dive .sp10-vring.v4 { animation-delay: 0.34s; }
+    #v101Splash.sp-dive .sp10-vring.v5 { animation-delay: 0.44s; }
+    @keyframes sp10FractalFly {
+      0%   { opacity: 0; transform: translateY(-44px) scale(0.16) rotate(-18deg); }
+      20%  { opacity: 0.92; }
+      78%  { opacity: 0.75; }
+      100% { opacity: 0; transform: translateY(-44px) scale(18) rotate(135deg); }
+    }
+
     .sp10-stage {
       position: relative;
+      z-index: 3;
       width: 220px;
       height: 220px;
       display: flex;
@@ -2810,6 +2861,19 @@
       justify-content: center;
       transform-style: preserve-3d;
       animation: sp10Enter 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards, sp10Float 3.4s ease-in-out 1.15s infinite;
+      will-change: transform, opacity;
+    }
+    /* Dive directly into the eye of the Fibonacci spiral (slightly right-below center) */
+    #v101Splash.sp-dive .sp10-stage {
+      transform-origin: 57% 54% !important;
+      animation: sp10SpiralDive 1.22s cubic-bezier(0.7, 0, 0.84, 0.14) forwards !important;
+    }
+    @keyframes sp10SpiralDive {
+      0%   { transform: scale(1) rotateZ(0deg); opacity: 1; filter: brightness(1); }
+      16%  { transform: scale(0.92) rotateZ(-6deg); opacity: 1; filter: brightness(1.2); }
+      55%  { transform: scale(4.8) rotateZ(38deg); opacity: 1; filter: brightness(1.45) drop-shadow(0 0 26px rgba(0,255,157,0.9)); }
+      88%  { transform: scale(22) rotateZ(110deg); opacity: 0.55; filter: brightness(1.8) blur(1.5px); }
+      100% { transform: scale(34) rotateZ(150deg); opacity: 0; filter: brightness(2.2) blur(4px); }
     }
     @keyframes sp10Enter {
       0%   { opacity: 0; transform: translateZ(-260px) rotateY(-180deg) rotateX(26deg) scale(0.45); }
@@ -2828,7 +2892,9 @@
       box-shadow: 0 0 18px rgba(0, 255, 157, 0.35), inset 0 0 12px rgba(0, 255, 157, 0.16);
       transform-style: preserve-3d;
       pointer-events: none;
+      transition: opacity 0.25s ease;
     }
+    #v101Splash.sp-dive .sp10-ring { opacity: 0.25; }
     .sp10-ring.r1 { animation: sp10Orbit1 4.2s linear infinite; }
     .sp10-ring.r2 {
       inset: -26px;
@@ -2862,6 +2928,11 @@
       justify-content: center;
       overflow: hidden;
       transform: translateZ(24px);
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+    #v101Splash.sp-dive .sp10-coin {
+      background: rgba(6, 10, 9, 0.35);
+      box-shadow: 0 0 48px rgba(0, 255, 157, 0.8);
     }
     .sp10-coin::after {
       content: '';
@@ -2894,6 +2965,18 @@
       position: relative;
       z-index: 2;
       filter: drop-shadow(0 0 14px rgba(0, 255, 157, 0.55));
+    }
+    .sp10-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.26s ease, transform 0.26s ease;
+    }
+    #v101Splash.sp-dive .sp10-meta,
+    #v101Splash.sp-dive .sp10-skip {
+      opacity: 0 !important;
+      transform: translateY(16px) scale(0.95);
+      pointer-events: none;
     }
     .sp10-title {
       margin-top: 26px;
@@ -2959,6 +3042,7 @@
       padding: 6px 13px;
       border-radius: 8px;
       cursor: pointer;
+      transition: opacity 0.25s ease, color 0.16s ease, border-color 0.16s ease;
     }
     .sp10-skip:hover {
       border-color: #00ff9d;
@@ -2979,6 +3063,13 @@
   <div id="v101Splash" role="dialog" aria-label="Welcome Splash">
     <div class="sp10-grid"></div>
     <div class="sp10-glow"></div>
+    <div class="sp10-vortex" aria-hidden="true">
+      <div class="sp10-vring v1"><svg viewBox="0 0 162 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="160" height="98" rx="4" stroke="rgba(0,255,157,0.32)" stroke-width="1.2"/><path d="M1 100 A99 99 0 0 1 100 1 A61 61 0 0 1 161 62 A38 38 0 0 1 123 100 A23 23 0 0 1 100 77 A14 14 0 0 1 114 63 A9 9 0 0 1 123 72 A5 5 0 0 1 118 77" stroke="#00ff9d" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+      <div class="sp10-vring v2"><svg viewBox="0 0 162 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="160" height="98" rx="4" stroke="rgba(0,255,157,0.32)" stroke-width="1.2"/><path d="M1 100 A99 99 0 0 1 100 1 A61 61 0 0 1 161 62 A38 38 0 0 1 123 100 A23 23 0 0 1 100 77 A14 14 0 0 1 114 63 A9 9 0 0 1 123 72 A5 5 0 0 1 118 77" stroke="#00ff9d" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+      <div class="sp10-vring v3"><svg viewBox="0 0 162 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="160" height="98" rx="4" stroke="rgba(0,255,157,0.32)" stroke-width="1.2"/><path d="M1 100 A99 99 0 0 1 100 1 A61 61 0 0 1 161 62 A38 38 0 0 1 123 100 A23 23 0 0 1 100 77 A14 14 0 0 1 114 63 A9 9 0 0 1 123 72 A5 5 0 0 1 118 77" stroke="#00ff9d" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+      <div class="sp10-vring v4"><svg viewBox="0 0 162 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="160" height="98" rx="4" stroke="rgba(0,255,157,0.32)" stroke-width="1.2"/><path d="M1 100 A99 99 0 0 1 100 1 A61 61 0 0 1 161 62 A38 38 0 0 1 123 100 A23 23 0 0 1 100 77 A14 14 0 0 1 114 63 A9 9 0 0 1 123 72 A5 5 0 0 1 118 77" stroke="#00ff9d" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+      <div class="sp10-vring v5"><svg viewBox="0 0 162 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="160" height="98" rx="4" stroke="rgba(0,255,157,0.32)" stroke-width="1.2"/><path d="M1 100 A99 99 0 0 1 100 1 A61 61 0 0 1 161 62 A38 38 0 0 1 123 100 A23 23 0 0 1 100 77 A14 14 0 0 1 114 63 A9 9 0 0 1 123 72 A5 5 0 0 1 118 77" stroke="#00ff9d" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+    </div>
     <div class="sp10-stage" id="sp10Stage">
       <div class="sp10-ring r1"></div>
       <div class="sp10-ring r2"></div>
@@ -2986,10 +3077,12 @@
         <img class="sp10-logo-img" src="icon-512.png" alt="Youssefqtt Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><svg class="sp10-fallback-svg" style="display:none;" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="100" height="100" rx="22" stroke="#00ff9d" stroke-width="3" fill="rgba(0,255,157,0.06)"/><path d="M30 34L48 60V86M66 34L48 60" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="58" r="18" stroke="#00ff9d" stroke-width="7"/><path d="M90 68L101 81" stroke="#00ff9d" stroke-width="7" stroke-linecap="round"/></svg>
       </div>
     </div>
-    <div class="sp10-title">YOUSSEF<span>QTT</span></div>
-    <div class="sp10-sub">DECODING MARKETS · QUARTERLY THEORY</div>
-    <div class="sp10-loader"><div class="sp10-bar" id="sp10Bar"></div></div>
-    <div class="sp10-status" id="sp10Status">INITIALIZING TERMINAL...</div>
+    <div class="sp10-meta">
+      <div class="sp10-title">YOUSSEF<span>QTT</span></div>
+      <div class="sp10-sub">DECODING MARKETS · QUARTERLY THEORY</div>
+      <div class="sp10-loader"><div class="sp10-bar" id="sp10Bar"></div></div>
+      <div class="sp10-status" id="sp10Status">INITIALIZING TERMINAL...</div>
+    </div>
     <button type="button" class="sp10-skip" id="sp10Skip">ENTER →</button>
   </div>
   <script>
@@ -3015,13 +3108,18 @@
       function dismiss() {
         if (done) return;
         done = true;
-        el.classList.add('sp-hide');
-        setTimeout(() => { try { el.remove(); } catch (e) {} }, 680);
+        // Clear any mouse-tilt inline transform so the Fractal Spiral Dive runs smoothly
+        if (stage) {
+          stage.style.animation = '';
+          stage.style.transform = '';
+        }
+        void el.offsetWidth;
+        el.classList.add('sp-dive');
+        setTimeout(() => { try { el.remove(); } catch (e) {} }, 1400);
       }
 
-      // Interactive 3D parallax tilt with mouse
       el.addEventListener('mousemove', (e) => {
-        if (!stage) return;
+        if (done || !stage) return;
         const rx = ((e.clientY / window.innerHeight) - 0.5) * -18;
         const ry = ((e.clientX / window.innerWidth) - 0.5) * 22;
         stage.style.animation = 'none';
@@ -3035,7 +3133,7 @@
         [1600, 42, 'SYNCING NY (ET) SESSIONS...'],
         [3100, 68, 'LOADING QT RADAR & INDICES...'],
         [4700, 88, 'CALIBRATING RISK CALCULATOR...'],
-        [6100, 100, 'TERMINAL READY']
+        [6000, 100, 'ENTERING FRACTAL PORTAL...']
       ];
       steps.forEach(([ms, pct, txt]) => {
         setTimeout(() => {
