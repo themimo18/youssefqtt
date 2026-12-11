@@ -2966,6 +2966,11 @@
     }
     /* === /V10.1 3D SPLASH === */
 
+  
+    /* === V10.1.2 HIDE MACRO STRIP === */
+    #v87MacroStrip { display: none !important; }
+    /* === /V10.1.2 HIDE MACRO STRIP === */
+
   </style>
 </head>
 <body>
@@ -7254,7 +7259,7 @@
         return null;
       }
 
-      async function fetchMacroQuotes(manual = false) {
+      async function fetchMacroQuotes(manual = false) { return;
         const btn = document.getElementById('v87MacroRefresh');
         if (btn && manual) btn.textContent = '…';
         const sleep = ms => new Promise(r => setTimeout(r, ms));
