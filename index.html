@@ -3048,6 +3048,99 @@
       border-color: #00ff9d;
       color: #00ff9d;
     }
+    
+    .sp10-action-slot {
+      position: relative;
+      margin-top: 24px;
+      min-height: 62px;
+      min-width: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sp10-load-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .sp10-action-slot.is-ready .sp10-load-box {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.94);
+      pointer-events: none;
+    }
+    .sp10-loader { margin-top: 0 !important; }
+
+    @keyframes sp10MatrixPulse {
+      0%, 100% {
+        box-shadow: 0 0 16px rgba(0, 255, 157, 0.45), 0 0 38px rgba(0, 255, 157, 0.2), inset 0 0 14px rgba(0, 255, 157, 0.16);
+        border-color: rgba(0, 255, 157, 0.95);
+      }
+      50% {
+        box-shadow: 0 0 26px rgba(0, 255, 157, 0.78), 0 0 56px rgba(0, 255, 157, 0.34), inset 0 0 20px rgba(0, 255, 157, 0.28);
+        border-color: #67e8f9;
+      }
+    }
+    @keyframes sp10BtnSweep {
+      0% { left: -75%; }
+      55%, 100% { left: 145%; }
+    }
+    .sp10-matrix-btn {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: max-content;
+      height: fit-content;
+      padding: 13px 28px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 255, 157, 0.18), rgba(6, 20, 16, 0.96));
+      border: 1.5px solid #00ff9d;
+      color: #00ff9d;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px rgba(0, 255, 157, 0.75);
+      cursor: pointer;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(12px) scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, color 0.2s ease;
+    }
+    .sp10-matrix-btn::before {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: -75%;
+      width: 45%;
+      height: 140%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      transform: skewX(-22deg);
+      pointer-events: none;
+    }
+    .sp10-action-slot.is-ready .sp10-matrix-btn {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      animation: sp10MatrixPulse 1.8s ease-in-out infinite;
+    }
+    .sp10-action-slot.is-ready .sp10-matrix-btn::before {
+      animation: sp10BtnSweep 2.4s ease-in-out infinite;
+    }
+    .sp10-matrix-btn:hover {
+      background: linear-gradient(135deg, rgba(0, 255, 157, 0.32), rgba(10, 34, 26, 0.98));
+      color: #ffffff;
+      transform: translateY(-2px) scale(1.04) !important;
+    }
+    .sp10-matrix-btn:active {
+      transform: translateY(0) scale(0.98) !important;
+    }
+    #v101Splash.sp-ready .sp10-skip {
+      opacity: 0;
+      pointer-events: none;
+    }
     /* === /V10.1 3D SPLASH === */
 
   
@@ -3080,10 +3173,15 @@
     <div class="sp10-meta">
       <div class="sp10-title">YOUSSEF<span>QTT</span></div>
       <div class="sp10-sub">DECODING MARKETS · QUARTERLY THEORY</div>
-      <div class="sp10-loader"><div class="sp10-bar" id="sp10Bar"></div></div>
-      <div class="sp10-status" id="sp10Status">INITIALIZING TERMINAL...</div>
+      <div class="sp10-action-slot" id="sp10ActionSlot">
+        <div class="sp10-load-box">
+          <div class="sp10-loader"><div class="sp10-bar" id="sp10Bar"></div></div>
+          <div class="sp10-status" id="sp10Status">INITIALIZING TERMINAL...</div>
+        </div>
+        <button type="button" class="sp10-matrix-btn" id="sp10MatrixBtn">WELCOME TO REAL MATRIX</button>
+      </div>
     </div>
-    <button type="button" class="sp10-skip" id="sp10Skip">ENTER →</button>
+    <button type="button" class="sp10-skip" id="sp10Skip">SKIP →</button>
   </div>
   <script>
     (function initV101Splash() {
@@ -3099,16 +3197,18 @@
       }
       try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
 
-      const bar   = document.getElementById('sp10Bar');
-      const stEl  = document.getElementById('sp10Status');
-      const stage = document.getElementById('sp10Stage');
-      const skip  = document.getElementById('sp10Skip');
-      let done = false;
+      const bar        = document.getElementById('sp10Bar');
+      const stEl       = document.getElementById('sp10Status');
+      const stage      = document.getElementById('sp10Stage');
+      const skip       = document.getElementById('sp10Skip');
+      const actionSlot = document.getElementById('sp10ActionSlot');
+      const matrixBtn  = document.getElementById('sp10MatrixBtn');
+      let done  = false;
+      let ready = false;
 
-      function dismiss() {
+      function triggerFractalDive() {
         if (done) return;
         done = true;
-        // Clear any mouse-tilt inline transform so the Fractal Spiral Dive runs smoothly
         if (stage) {
           stage.style.animation = '';
           stage.style.transform = '';
@@ -3126,14 +3226,31 @@
         stage.style.transform = 'rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg)';
       });
 
-      if (skip) skip.addEventListener('click', (e) => { e.stopPropagation(); dismiss(); });
+      if (matrixBtn) {
+        matrixBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (ready) triggerFractalDive();
+        });
+      }
+      if (skip) {
+        skip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          triggerFractalDive();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (ready && !done && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          triggerFractalDive();
+        }
+      });
 
       const steps = [
         [300,  18, 'INITIALIZING YOUSSEFQTT ENGINE...'],
-        [1600, 42, 'SYNCING NY (ET) SESSIONS...'],
-        [3100, 68, 'LOADING QT RADAR & INDICES...'],
-        [4700, 88, 'CALIBRATING RISK CALCULATOR...'],
-        [6000, 100, 'ENTERING FRACTAL PORTAL...']
+        [1700, 44, 'SYNCING NY (ET) SESSIONS...'],
+        [3300, 70, 'LOADING QT RADAR & INDICES...'],
+        [5000, 90, 'CALIBRATING RISK ENGINE...'],
+        [6300, 100, 'MATRIX GATEWAY UNLOCKED']
       ];
       steps.forEach(([ms, pct, txt]) => {
         setTimeout(() => {
@@ -3142,7 +3259,14 @@
           if (stEl) stEl.textContent = txt;
         }, ms);
       });
-      setTimeout(dismiss, 7000);
+
+      // At 7s, reveal the "WELCOME TO REAL MATRIX" button and wait for click
+      setTimeout(() => {
+        if (done) return;
+        ready = true;
+        el.classList.add('sp-ready');
+        if (actionSlot) actionSlot.classList.add('is-ready');
+      }, 7000);
     })();
   </script>
   <!-- /V10.1 3D SPLASH -->
