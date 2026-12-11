@@ -3544,6 +3544,40 @@
     }
     /* === /V11.3 HIDE WORDMARK SSMT === */
 
+  
+    /* === V11.5 ST CONNECTORS === */
+    .yq-v115-wm {
+      position: relative !important;
+      padding-bottom: 18px !important;
+      overflow: visible !important;
+    }
+    .yq-v115-wm span,
+    .yq-v115-wm em,
+    .yq-v115-wm b {
+      border: none !important;
+      text-decoration: none !important;
+    }
+    .yq-v115-wm *::before,
+    .yq-v115-wm *::after {
+      content: none !important;
+      display: none !important;
+      border: none !important;
+    }
+    .yq-v115-hide-old {
+      display: none !important;
+    }
+    .yq-v115-svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 4;
+    }
+    /* === /V11.5 ST CONNECTORS === */
+
   </style>
 </head>
 <body>
@@ -10498,6 +10532,136 @@
       });
     })();
     // === /V11.3 HIDE WORDMARK SSMT ===
+    // === V11.5 ST CONNECTORS ===
+    (function initV115StConnectors() {
+      function visibleText(el) {
+        let out = '';
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = w.nextNode())) {
+          if (!n.parentElement) continue;
+          if (n.parentElement.closest('.yq-ssmt-txt-hide, .yq-v115-svg, .yq-v115-hide-old, svg, script, style')) continue;
+          out += n.nodeValue || '';
+        }
+        return out.replace(/\s+/g, '').toUpperCase();
+      }
+
+      function findWordmark() {
+        const icon = document.querySelector('.yq-site-icon-svg');
+        const scope = (icon && icon.closest('header, .topbar, .nav, .header, .brand')) || document.querySelector('header') || document.body;
+        const cands = Array.from(scope.querySelectorAll('*')).filter(el => {
+          if (el.closest('.yq-site-icon-svg, .yq-v115-svg, #v101Splash, script, style')) return false;
+          return visibleText(el) === 'YOUSSEFQTT';
+        });
+        if (!cands.length) return null;
+        // Pick the deepest / tightest wrapper around YOUSSEFQTT
+        cands.sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length);
+        return cands[0];
+      }
+
+      function charPos(c, wmRect) {
+        const r = document.createRange();
+        r.setStart(c.node, c.idx);
+        r.setEnd(c.node, c.idx + 1);
+        const b = r.getBoundingClientRect();
+        const pe = c.node.parentElement;
+        const ls = pe ? (parseFloat(getComputedStyle(pe).letterSpacing) || 0) : 0;
+        const visW = (ls > 0 && b.width > ls + 4) ? (b.width - ls) : b.width;
+        return {
+          cx: (b.left - wmRect.left) + visW / 2,
+          bottom: b.bottom - wmRect.top
+        };
+      }
+
+      function bracketPath(x1, x2, yTop, yBot) {
+        const rad = Math.min(3.5, Math.abs(x2 - x1) / 4, Math.abs(yBot - yTop) / 2);
+        const dir = x2 >= x1 ? 1 : -1;
+        return (
+          'M ' + x1.toFixed(1) + ' ' + yTop.toFixed(1) +
+          ' L ' + x1.toFixed(1) + ' ' + (yBot - rad).toFixed(1) +
+          ' Q ' + x1.toFixed(1) + ' ' + yBot.toFixed(1) + ' ' + (x1 + dir * rad).toFixed(1) + ' ' + yBot.toFixed(1) +
+          ' L ' + (x2 - dir * rad).toFixed(1) + ' ' + yBot.toFixed(1) +
+          ' Q ' + x2.toFixed(1) + ' ' + yBot.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + (yBot - rad).toFixed(1) +
+          ' L ' + x2.toFixed(1) + ' ' + yTop.toFixed(1)
+        );
+      }
+
+      function renderConnectors() {
+        const wm = findWordmark();
+        if (!wm) return;
+        wm.classList.add('yq-v115-wm');
+
+        // Hide any old empty bracket elements / inline SVGs inside the wordmark
+        Array.from(wm.querySelectorAll('*')).forEach(ch => {
+          if (ch.classList.contains('yq-v115-svg') || ch.closest('.yq-v115-svg') || ch.classList.contains('yq-ssmt-txt-hide')) return;
+          if (ch.tagName.toLowerCase() === 'svg' || ch.textContent.replace(/\s+/g, '') === '') {
+            ch.classList.add('yq-v115-hide-old');
+          }
+        });
+
+        // Gather each visible character of YOUSSEFQTT
+        const chars = [];
+        const walker = document.createTreeWalker(wm, NodeFilter.SHOW_TEXT);
+        let tn;
+        while ((tn = walker.nextNode())) {
+          if (!tn.parentElement) continue;
+          if (tn.parentElement.closest('.yq-ssmt-txt-hide, .yq-v115-svg, .yq-v115-hide-old, svg, script, style')) continue;
+          const str = tn.nodeValue || '';
+          for (let i = 0; i < str.length; i++) {
+            if (!/\s/.test(str[i])) chars.push({ node: tn, idx: i, ch: str[i].toUpperCase() });
+          }
+        }
+        if (chars.length !== 10 || chars.map(c => c.ch).join('') !== 'YOUSSEFQTT') return;
+
+        const wmRect = wm.getBoundingClientRect();
+        if (!wmRect.width) return;
+
+        const s1 = charPos(chars[3], wmRect);
+        const s2 = charPos(chars[4], wmRect);
+        const t1 = charPos(chars[8], wmRect);
+        const t2 = charPos(chars[9], wmRect);
+
+        const yTop = Math.max(s1.bottom, s2.bottom, t1.bottom, t2.bottom) + 1;
+        const y1   = yTop + 7.5;
+        const y2   = yTop + 14.5;
+
+        const p1 = bracketPath(s1.cx, t1.cx, yTop, y1);
+        const p2 = bracketPath(s2.cx, t2.cx, yTop, y2);
+
+        let svg = wm.querySelector('.yq-v115-svg');
+        if (!svg) {
+          svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('class', 'yq-v115-svg');
+          wm.appendChild(svg);
+        }
+
+        svg.innerHTML =
+          '<defs>' +
+            '<filter id="yqV115Glow" x="-25%" y="-80%" width="150%" height="260%">' +
+              '<feGaussianBlur stdDeviation="1.6" result="b"/>' +
+              '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+            '</filter>' +
+          '</defs>' +
+          // 2nd S -> 2nd T (lower neon cyan connector)
+          '<path d="' + p2 + '" fill="none" stroke="#67e8f9" stroke-width="1.55" stroke-linecap="round" opacity="0.88" filter="url(#yqV115Glow)"/>' +
+          '<circle cx="' + s2.cx.toFixed(1) + '" cy="' + yTop.toFixed(1) + '" r="1.8" fill="#67e8f9"/>' +
+          '<circle cx="' + t2.cx.toFixed(1) + '" cy="' + yTop.toFixed(1) + '" r="1.8" fill="#67e8f9"/>' +
+          // Subtle dark bridge halo so 1st S -> 1st T cleanly crosses over
+          '<path d="' + p1 + '" fill="none" stroke="#070a0d" stroke-width="4.2" stroke-linecap="round"/>' +
+          // 1st S -> 1st T (upper neon green connector)
+          '<path d="' + p1 + '" fill="none" stroke="#00ff9d" stroke-width="1.65" stroke-linecap="round" filter="url(#yqV115Glow)"/>' +
+          '<circle cx="' + s1.cx.toFixed(1) + '" cy="' + yTop.toFixed(1) + '" r="1.9" fill="#00ff9d"/>' +
+          '<circle cx="' + t1.cx.toFixed(1) + '" cy="' + yTop.toFixed(1) + '" r="1.9" fill="#00ff9d"/>';
+      }
+
+      renderConnectors();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderConnectors);
+      setTimeout(renderConnectors, 250);
+      setTimeout(renderConnectors, 800);
+      window.addEventListener('resize', renderConnectors);
+    })();
+    // === /V11.5 ST CONNECTORS ===
+
 
 
 
