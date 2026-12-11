@@ -2503,12 +2503,11 @@
       padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
-    
     .s90-chart-box.s97-bw-dark iframe {
-      filter: grayscale(100%) contrast(1.25) brightness(1.1);
+      filter: saturate(1.75) grayscale(100%) brightness(1.82) contrast(1.08);
     }
     .s90-chart-box.s97-bw-light iframe {
-      filter: grayscale(100%) contrast(1.38) brightness(0.98);
+      filter: saturate(1.75) grayscale(100%) contrast(1.35) brightness(0.98);
     }
     /* === /V9.0 SMT CHARTS === */
 
@@ -3023,7 +3022,7 @@
               <option value="black">Pure Black (#000000)</option>
               <option value="tv">TradingView Dark (#131722)</option>
               <option value="light">Light Mode (#ffffff)</option>
-              <option value="bw_dark">B&amp;W Dark (Pure Black · ICT)</option>
+              <option value="bw_dark">B&amp;W Dark (White / Gray · Matte Black)</option>
               <option value="bw_light">B&amp;W Light (White BG · ICT)</option>
             </select>
           </div>
@@ -7574,18 +7573,18 @@
         black:    { theme: 'dark',  bg: 'rgba(0, 0, 0, 1)',      grid: 'rgba(255, 255, 255, 0.05)', bw: '' },
         tv:       { theme: 'dark',  bg: 'rgba(19, 23, 34, 1)',   grid: 'rgba(255, 255, 255, 0.06)', bw: '' },
         light:    { theme: 'light', bg: 'rgba(255, 255, 255, 1)', grid: 'rgba(15, 23, 42, 0.07)',    bw: '' },
-        bw_dark:  { theme: 'dark',  bg: 'rgba(0, 0, 0, 1)',      grid: 'rgba(255, 255, 255, 0.05)', bw: 'dark' },
+        bw_dark:  { theme: 'dark',  bg: 'rgba(13, 13, 13, 1)',   grid: 'rgba(255, 255, 255, 0.03)', bw: 'dark' },
         bw_light: { theme: 'light', bg: 'rgba(255, 255, 255, 1)', grid: 'rgba(15, 23, 42, 0.07)',    bw: 'light' }
       };
 
-      const SMT_KEY = 'youssefqtt_smt_settings_v96';
+      const SMT_KEY = 'youssefqtt_smt_settings_v98';
       const DEFAULTS = {
         tf: '5',
         broker: 'pepper',
         lay: 'grid',
         style: '1',
         tz: 'America/New_York',
-        bg: 'obsidian',
+        bg: 'bw_dark',
         showSideTools: false,
         showTopTools: true,
         showVolume: false,
@@ -7627,7 +7626,7 @@
         const box = document.getElementById(boxId);
         if (!box) return;
         box.innerHTML = '';
-        const bgP = BG_PRESETS[cfg.bg] || BG_PRESETS.obsidian;
+        const bgP = BG_PRESETS[cfg.bg] || BG_PRESETS.bw_dark;
         box.classList.toggle('s97-bw-dark', bgP.bw === 'dark');
         box.classList.toggle('s97-bw-light', bgP.bw === 'light');
 
@@ -7636,7 +7635,7 @@
         const inner = document.createElement('div');
         inner.className = 'tradingview-widget-container__widget';
 
-        const effectiveStyle = (bgP.bw && String(cfg.style || '1') === '1') ? '9' : String(cfg.style || '1');
+        const effectiveStyle = (bgP.bw === 'light' && String(cfg.style || '1') === '1') ? '9' : String(cfg.style || '1');
         const tvCfg = {
           autosize: true,
           symbol: tvSym,
@@ -7656,17 +7655,6 @@
           calendar: false,
           support_host: 'https://www.tradingview.com'
         };
-        if (bgP.bw) {
-          const isDk = bgP.bw === 'dark';
-          tvCfg.overrides = {
-            'mainSeriesProperties.candleStyle.upColor': isDk ? '#ffffff' : '#ffffff',
-            'mainSeriesProperties.candleStyle.downColor': isDk ? '#52525b' : '#111111',
-            'mainSeriesProperties.candleStyle.borderUpColor': isDk ? '#ffffff' : '#111111',
-            'mainSeriesProperties.candleStyle.borderDownColor': isDk ? '#71717a' : '#111111',
-            'mainSeriesProperties.candleStyle.wickUpColor': isDk ? '#e4e4e7' : '#111111',
-            'mainSeriesProperties.candleStyle.wickDownColor': isDk ? '#71717a' : '#111111'
-          };
-        }
         if (cfg.studies && cfg.studies.length) {
           tvCfg.studies = cfg.studies.slice();
         }
@@ -7888,12 +7876,13 @@
         if (!bwBtn) return;
         const isBw = cfg.bg === 'bw_dark' || cfg.bg === 'bw_light';
         bwBtn.classList.toggle('active', isBw);
-        bwBtn.textContent = cfg.bg === 'bw_light' ? '◐ B&W LIGHT' : cfg.bg === 'bw_dark' ? '◐ B&W DARK' : '◐ B&W';
+        bwBtn.textContent = cfg.bg === 'bw_light' ? '◐ B&W LIGHT' : cfg.bg === 'bw_dark' ? '◐ B&W DARK' : '◐ COLOR';
       }
       if (bwBtn) {
         bwBtn.onclick = () => {
-          cfg.bg = cfg.bg === 'bw_dark' ? 'bw_light' : cfg.bg === 'bw_light' ? 'obsidian' : 'bw_dark';
-          if (cfg.bg === 'bw_dark' || cfg.bg === 'bw_light') cfg.showVolume = false;
+          cfg.bg = cfg.bg === 'bw_dark' ? 'obsidian' : cfg.bg === 'obsidian' ? 'bw_light' : 'bw_dark';
+          if (cfg.bg === 'bw_dark') { cfg.style = '1'; cfg.showVolume = false; }
+          else if (cfg.bg === 'bw_light') { cfg.style = '9'; cfg.showVolume = false; }
           saveCfg(true);
           syncBwBtn();
           renderSmtCharts();
@@ -7902,7 +7891,10 @@
       const bgSel = document.getElementById('s96Bg');
       if (bgSel) {
         bgSel.addEventListener('change', () => {
-          if (bgSel.value === 'bw_dark' || bgSel.value === 'bw_light') {
+          if (bgSel.value === 'bw_dark') {
+            document.getElementById('s96Style').value = '1';
+            document.getElementById('s96Volume').checked = false;
+          } else if (bgSel.value === 'bw_light') {
             document.getElementById('s96Style').value = '9';
             document.getElementById('s96Volume').checked = false;
           }
