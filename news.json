@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10 09:19 ET",
+  "updated": "2026-12-11 00:34 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 6 - 11, 2026",
   "events": [
@@ -814,7 +814,7 @@
       "title": "Natural Gas Storage",
       "forecast": "-27B",
       "previous": "-24B",
-      "actual": ""
+      "actual": "-23B"
     },
     {
       "date": "2026-12-10",
@@ -828,7 +828,7 @@
     },
     {
       "date": "2026-12-10",
-      "timeET": "14:00",
+      "timeET": "13:58",
       "currency": "USD",
       "impact": "Low",
       "title": "Federal Budget Balance",
@@ -848,7 +848,7 @@
     },
     {
       "date": "2026-12-10",
-      "timeET": "19:03",
+      "timeET": "16:30",
       "currency": "AUD",
       "impact": "Low",
       "title": "Mid-Year Economic and Fiscal Outlook",
