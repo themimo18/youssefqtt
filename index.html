@@ -13,7 +13,7 @@
   <meta property="og:title" content="Youssefqtt — Decoding Market Maker Time" />
   <meta property="og:description" content="Automated High-Probability Quarterly Theory Windows, Neon Radar & Weekly Heatmap." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=111" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=112" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <!-- /PWA & META v6 -->
@@ -3496,36 +3496,38 @@
     /* === /V11.0 JOURNAL === */
 
   
-    /* === V11.1 FRACTAL LOGO === */
-    .sp10-stage { width: 256px !important; height: 256px !important; }
-    .sp10-coin {
-      width: 196px !important;
-      height: 196px !important;
-      border-radius: 34px !important;
-      padding: 0 !important;
-    }
-    .sp10-fractal-logo {
-      width: 100%;
-      height: 100%;
+    /* === V11.2 SITE ICON CSS === */
+    .yq-site-icon-svg {
+      width: 82px !important;
+      height: 59px !important;
+      flex-shrink: 0;
       display: block;
-      position: relative;
-      z-index: 2;
+      border-radius: 10px;
+      filter: drop-shadow(0 0 10px rgba(0, 255, 157, 0.34));
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease;
     }
-    .yq-spiral-pulse {
-      animation: yqSpiralFlow 2.4s linear infinite;
+    .yq-site-icon-svg:hover {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 18px rgba(0, 255, 157, 0.62));
     }
-    @keyframes yqSpiralFlow {
+    .yq-hdr-pulse {
+      animation: yqHdrFlow 2.3s linear infinite;
+    }
+    @keyframes yqHdrFlow {
       from { stroke-dashoffset: 0; }
-      to   { stroke-dashoffset: -412; }
+      to   { stroke-dashoffset: -416; }
     }
-    .yq-eye-core {
-      animation: yqEyePulse 1.6s ease-in-out infinite;
+    .yq-hdr-eye {
+      animation: yqHdrEye 1.6s ease-in-out infinite;
     }
-    @keyframes yqEyePulse {
-      0%, 100% { opacity: 0.75; }
+    @keyframes yqHdrEye {
+      0%, 100% { opacity: 0.72; }
       50%      { opacity: 1; }
     }
-    /* === /V11.1 FRACTAL LOGO === */
+    @media (max-width: 640px) {
+      .yq-site-icon-svg { width: 66px !important; height: 48px !important; }
+    }
+    /* === /V11.2 SITE ICON CSS === */
 
   </style>
 </head>
@@ -3540,144 +3542,32 @@
       <div class="sp10-ring r1"></div>
       <div class="sp10-ring r2"></div>
       <div class="sp10-coin" id="sp10Coin">
-        <svg class="sp10-fractal-logo" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="YoussefQtt SSMT Fractal Logo">
+        <svg class="sp10-fallback-svg" viewBox="0 0 180 120" xmlns="http://www.w3.org/2000/svg" aria-label="Golden Spiral">
   <defs>
-    <radialGradient id="yqBgGrad" cx="50%" cy="42%" r="65%">
-      <stop offset="0%" stop-color="#0f261e"/>
-      <stop offset="55%" stop-color="#070c0e"/>
-      <stop offset="100%" stop-color="#030406"/>
-    </radialGradient>
-    <linearGradient id="yqNeonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="spCleanNeon" x1="0%" y1="100%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#00ff9d"/>
-      <stop offset="55%" stop-color="#34f5c5"/>
       <stop offset="100%" stop-color="#67e8f9"/>
     </linearGradient>
-    <linearGradient id="yqLineFade" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="rgba(0,255,157,0)"/>
-      <stop offset="50%" stop-color="#00ff9d"/>
-      <stop offset="100%" stop-color="rgba(103,232,249,0)"/>
-    </linearGradient>
-    <filter id="yqGlow" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur stdDeviation="2.4" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-    <!-- Exact 8-step Golden Ratio Fibonacci Spiral in 162x100 local space (eye at 118,73) -->
-    <path id="yqFibSpiral" d="M 0 100 A 100 100 0 0 1 100 0 A 62 62 0 0 1 162 62 A 38 38 0 0 1 124 100 A 24 24 0 0 1 100 76 A 14 14 0 0 1 114 62 A 10 10 0 0 1 124 72 A 4 4 0 0 1 120 76 A 2 2 0 0 1 118 74" fill="none"/>
+    <path id="spCleanFib" d="M 0 100 A 100 100 0 0 1 100 0 A 62 62 0 0 1 162 62 A 38 38 0 0 1 124 100 A 24 24 0 0 1 100 76 A 14 14 0 0 1 114 62 A 10 10 0 0 1 124 72 A 4 4 0 0 1 120 76 A 2 2 0 0 1 118 74" fill="none"/>
   </defs>
-
-  <!-- Deep Obsidian Rounded Emblem Base -->
-  <rect x="4" y="4" width="232" height="232" rx="34" fill="url(#yqBgGrad)" stroke="url(#yqNeonGrad)" stroke-width="2.2"/>
-  <rect x="11" y="11" width="218" height="218" rx="28" fill="none" stroke="rgba(0,255,157,0.18)" stroke-width="1"/>
-
-  <!-- Subtle Matrix Micro-Grid -->
-  <g stroke="rgba(0,255,157,0.06)" stroke-width="0.7">
-    <line x1="60" y1="14" x2="60" y2="226"/>
-    <line x1="120" y1="14" x2="120" y2="226"/>
-    <line x1="180" y1="14" x2="180" y2="226"/>
-    <line x1="14" y1="60" x2="226" y2="60"/>
-    <line x1="14" y1="120" x2="226" y2="120"/>
-    <line x1="14" y1="180" x2="226" y2="180"/>
-  </g>
-
-  <!-- Cyber Corner Brackets -->
-  <g stroke="#00ff9d" stroke-width="1.6" stroke-linecap="round" opacity="0.75">
-    <path d="M 22 36 L 22 22 L 36 22" fill="none"/>
-    <path d="M 204 22 L 218 22 L 218 36" fill="none"/>
-    <path d="M 22 204 L 22 218 L 36 218" fill="none"/>
-    <path d="M 204 218 L 218 218 L 218 204" fill="none"/>
-  </g>
-
-  <!-- FRACTAL GOLDEN SPIRAL CORE -->
-  <g transform="translate(39, 30)">
-    <!-- Outer Golden Rectangle + 7 Recursive Subdivisions -->
-    <g fill="none" stroke="rgba(0,255,157,0.28)" stroke-width="0.95">
-      <rect x="0" y="0" width="162" height="100" rx="2"/>
+  <g transform="translate(9, 10)">
+    <g fill="none" stroke="rgba(0,255,157,0.32)" stroke-width="1">
+      <rect x="0" y="0" width="162" height="100" rx="3"/>
       <line x1="100" y1="0" x2="100" y2="100"/>
       <line x1="100" y1="62" x2="162" y2="62"/>
       <line x1="124" y1="62" x2="124" y2="100"/>
       <line x1="100" y1="76" x2="124" y2="76"/>
       <line x1="114" y1="62" x2="114" y2="76"/>
-      <line x1="114" y1="72" x2="124" y2="72"/>
-      <line x1="120" y1="72" x2="120" y2="76"/>
     </g>
-
-    <!-- Secondary Fractal Sub-Grid inside Q1 Square -->
-    <g fill="none" stroke="rgba(103,232,249,0.16)" stroke-width="0.75">
-      <line x1="61.8" y1="0" x2="61.8" y2="100"/>
-      <line x1="0" y1="38.2" x2="100" y2="38.2"/>
-      <line x1="38.2" y1="38.2" x2="38.2" y2="100"/>
-      <line x1="38.2" y1="61.8" x2="100" y2="61.8"/>
-      <!-- Golden Ratio Convergence Diagonals meeting at the Eye -->
-      <line x1="0" y1="100" x2="162" y2="0" stroke-dasharray="2.5 3.5" stroke="rgba(0,255,157,0.2)"/>
-      <line x1="100" y1="0" x2="162" y2="100" stroke-dasharray="2.5 3.5" stroke="rgba(103,232,249,0.22)"/>
-    </g>
-
-    <!-- Self-Similar Recursive Fractal Echo Spirals pivoted around the Eye (118, 73) -->
-    <g transform="translate(118,73) rotate(-14) scale(1.07) translate(-118,-73)" opacity="0.22">
-      <use href="#yqFibSpiral" stroke="#67e8f9" stroke-width="1.2" stroke-dasharray="3 4"/>
-    </g>
-    <g transform="translate(118,73) rotate(90) scale(0.618) translate(-118,-73)" opacity="0.52">
-      <use href="#yqFibSpiral" stroke="#67e8f9" stroke-width="2.1"/>
+    <g transform="translate(118,73) rotate(90) scale(0.618) translate(-118,-73)" opacity="0.48">
+      <use href="#spCleanFib" stroke="#67e8f9" stroke-width="2.1"/>
     </g>
     <g transform="translate(118,73) rotate(180) scale(0.382) translate(-118,-73)" opacity="0.68">
-      <use href="#yqFibSpiral" stroke="#00ff9d" stroke-width="2.8"/>
+      <use href="#spCleanFib" stroke="#00ff9d" stroke-width="3"/>
     </g>
-    <g transform="translate(118,73) rotate(270) scale(0.236) translate(-118,-73)" opacity="0.82">
-      <use href="#yqFibSpiral" stroke="#67e8f9" stroke-width="3.6"/>
-    </g>
-    <g transform="translate(118,73) rotate(360) scale(0.146) translate(-118,-73)" opacity="0.95">
-      <use href="#yqFibSpiral" stroke="#ffffff" stroke-width="4.5"/>
-    </g>
-
-    <!-- Primary Glowing Golden Spiral -->
-    <use href="#yqFibSpiral" stroke="rgba(0,255,157,0.34)" stroke-width="6.5" stroke-linecap="round"/>
-    <use href="#yqFibSpiral" stroke="url(#yqNeonGrad)" stroke-width="2.6" stroke-linecap="round" filter="url(#yqGlow)"/>
-
-    <!-- Live Animated Neon Energy Pulse Flowing into the Fractal Eye -->
-    <use class="yq-spiral-pulse" href="#yqFibSpiral" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="22 390"/>
-
-    <!-- Fibonacci Ratio Vertex Nodes -->
-    <g fill="#00ff9d">
-      <circle cx="0" cy="100" r="2.2"/>
-      <circle cx="100" cy="0" r="2.4"/>
-      <circle cx="162" cy="62" r="2.2" fill="#67e8f9"/>
-      <circle cx="124" cy="100" r="2"/>
-      <circle cx="100" cy="76" r="1.8" fill="#67e8f9"/>
-      <circle cx="114" cy="62" r="1.6"/>
-    </g>
-
-    <!-- Pulsing Fractal Singularity Eye -->
-    <circle cx="118" cy="73" r="5.5" fill="rgba(0,255,157,0.22)"/>
-    <circle class="yq-eye-core" cx="118" cy="73" r="2.5" fill="#ffffff" filter="url(#yqGlow)"/>
-  </g>
-
-  <!-- Subtle SSMT Divergence Micro-Signal (Higher Low vs Lower Low) -->
-  <g transform="translate(46, 141)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 0 11 L 26 4 L 50 10 L 74 2 L 98 8 L 124 3 L 148 9" stroke="#00ff9d" stroke-width="1.35" opacity="0.9"/>
-    <path d="M 0 9 L 26 6 L 50 13 L 74 6 L 98 14 L 124 5 L 148 11" stroke="#67e8f9" stroke-width="1.15" stroke-dasharray="2.5 2" opacity="0.72"/>
-    <circle cx="50" cy="10" r="2" fill="#00ff9d"/>
-    <circle cx="98" cy="14" r="2" fill="#67e8f9"/>
-    <line x1="50" y1="10" x2="98" y2="8" stroke="#00ff9d" stroke-width="0.8" opacity="0.55"/>
-    <line x1="50" y1="13" x2="98" y2="14" stroke="#67e8f9" stroke-width="0.8" opacity="0.55"/>
-  </g>
-
-  <!-- Neon Divider Hairline -->
-  <line x1="34" y1="163" x2="206" y2="163" stroke="url(#yqLineFade)" stroke-width="1"/>
-
-  <!-- YOUSSEFQTT Brand Wordmark -->
-  <text x="120" y="186" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="21" font-weight="800" letter-spacing="2.2">
-    <tspan fill="#ffffff">YOUSSEF</tspan><tspan fill="#00ff9d" filter="url(#yqGlow)">QTT</tspan>
-  </text>
-
-  <!-- SSMT Cyber Pill Badge -->
-  <g transform="translate(65, 196)">
-    <rect x="0" y="0" width="110" height="22" rx="7" fill="rgba(0,255,157,0.1)" stroke="rgba(0,255,157,0.68)" stroke-width="1.2"/>
-    <circle cx="14" cy="11" r="2.2" fill="#67e8f9"/>
-    <text x="55" y="15" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="800" letter-spacing="4.8" fill="#00ff9d">SSMT</text>
-    <circle cx="96" cy="11" r="2.2" fill="#67e8f9"/>
+    <use href="#spCleanFib" stroke="rgba(0,255,157,0.28)" stroke-width="7" stroke-linecap="round"/>
+    <use href="#spCleanFib" stroke="url(#spCleanNeon)" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="118" cy="73" r="3" fill="#ffffff"/>
   </g>
 </svg>
       </div>
@@ -3926,19 +3816,91 @@
     <div class="brand-group">
                   <div class="brand">
         <div class="brand-radar-row">
-          <svg class="fib-logo" viewBox="-1 -1 36 23" aria-hidden="true">
-            <g class="fib-grid">
-              <rect x="0" y="0" width="34" height="21" rx="1.5"/>
-              <line x1="21" y1="0" x2="21" y2="21"/>
-              <line x1="21" y1="13" x2="34" y2="13"/>
-              <line x1="26" y1="13" x2="26" y2="21"/>
-              <line x1="21" y1="16" x2="26" y2="16"/>
-              <line x1="24" y1="13" x2="24" y2="16"/>
-            </g>
-            <path class="fib-base" d="M 0 21 A 21 21 0 0 1 21 0 A 13 13 0 0 1 34 13 A 8 8 0 0 1 26 21 A 5 5 0 0 1 21 16 A 3 3 0 0 1 24 13 A 2 2 0 0 1 26 15 A 1 1 0 0 1 25 16"/>
-            <path class="fib-pulse" d="M 0 21 A 21 21 0 0 1 21 0 A 13 13 0 0 1 34 13 A 8 8 0 0 1 26 21 A 5 5 0 0 1 21 16 A 3 3 0 0 1 24 13 A 2 2 0 0 1 26 15 A 1 1 0 0 1 25 16"/>
-            <circle class="fib-eye" cx="25" cy="15.5" r="1.2"/>
-          </svg>
+          <!-- V11.2 SITE ICON --><svg class="yq-site-icon-svg" viewBox="0 0 184 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="YoussefQtt SSMT Fractal Icon">
+  <defs>
+    <radialGradient id="yqHdrBg" cx="62%" cy="56%" r="68%">
+      <stop offset="0%" stop-color="#102d23"/>
+      <stop offset="58%" stop-color="#070d0f"/>
+      <stop offset="100%" stop-color="#030507"/>
+    </radialGradient>
+    <linearGradient id="yqHdrNeon" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00ff9d"/>
+      <stop offset="55%" stop-color="#34f5c5"/>
+      <stop offset="100%" stop-color="#67e8f9"/>
+    </linearGradient>
+    <filter id="yqHdrGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.1" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path id="yqHdrFib" d="M 0 100 A 100 100 0 0 1 100 0 A 62 62 0 0 1 162 62 A 38 38 0 0 1 124 100 A 24 24 0 0 1 100 76 A 14 14 0 0 1 114 62 A 10 10 0 0 1 124 72 A 4 4 0 0 1 120 76 A 2 2 0 0 1 118 74" fill="none"/>
+  </defs>
+
+  <!-- Cyber Obsidian Frame -->
+  <rect x="2" y="2" width="180" height="128" rx="14" fill="url(#yqHdrBg)" stroke="url(#yqHdrNeon)" stroke-width="1.8"/>
+  <rect x="6" y="6" width="172" height="120" rx="10" fill="none" stroke="rgba(0,255,157,0.18)" stroke-width="0.8"/>
+
+  <!-- Recursive Fractal Golden Ratio Core -->
+  <g transform="translate(11, 8)">
+    <!-- 8-Level Fibonacci Rectangles -->
+    <g fill="none" stroke="rgba(0,255,157,0.3)" stroke-width="0.95">
+      <rect x="0" y="0" width="162" height="100" rx="2"/>
+      <line x1="100" y1="0" x2="100" y2="100"/>
+      <line x1="100" y1="62" x2="162" y2="62"/>
+      <line x1="124" y1="62" x2="124" y2="100"/>
+      <line x1="100" y1="76" x2="124" y2="76"/>
+      <line x1="114" y1="62" x2="114" y2="76"/>
+      <line x1="114" y1="72" x2="124" y2="72"/>
+      <line x1="120" y1="72" x2="120" y2="76"/>
+    </g>
+
+    <!-- Secondary Phi Sub-Fractal Grid & Convergence Diagonals -->
+    <g fill="none" stroke="rgba(103,232,249,0.2)" stroke-width="0.75">
+      <line x1="61.8" y1="0" x2="61.8" y2="100"/>
+      <line x1="0" y1="38.2" x2="100" y2="38.2"/>
+      <line x1="38.2" y1="38.2" x2="38.2" y2="100"/>
+      <line x1="38.2" y1="61.8" x2="100" y2="61.8"/>
+      <line x1="0" y1="100" x2="162" y2="0" stroke-dasharray="2.5 3" stroke="rgba(0,255,157,0.22)"/>
+      <line x1="100" y1="0" x2="162" y2="100" stroke-dasharray="2.5 3" stroke="rgba(103,232,249,0.24)"/>
+    </g>
+
+    <!-- 5 Self-Similar Nested Fractal Echo Spirals around Eye (118, 73) -->
+    <g transform="translate(118,73) rotate(-14) scale(1.06) translate(-118,-73)" opacity="0.24">
+      <use href="#yqHdrFib" stroke="#67e8f9" stroke-width="1.3" stroke-dasharray="3 3.5"/>
+    </g>
+    <g transform="translate(118,73) rotate(90) scale(0.618) translate(-118,-73)" opacity="0.58">
+      <use href="#yqHdrFib" stroke="#67e8f9" stroke-width="2.2"/>
+    </g>
+    <g transform="translate(118,73) rotate(180) scale(0.382) translate(-118,-73)" opacity="0.75">
+      <use href="#yqHdrFib" stroke="#00ff9d" stroke-width="3.0"/>
+    </g>
+    <g transform="translate(118,73) rotate(270) scale(0.236) translate(-118,-73)" opacity="0.88">
+      <use href="#yqHdrFib" stroke="#67e8f9" stroke-width="3.8"/>
+    </g>
+    <g transform="translate(118,73) rotate(360) scale(0.146) translate(-118,-73)" opacity="0.98">
+      <use href="#yqHdrFib" stroke="#ffffff" stroke-width="4.8"/>
+    </g>
+
+    <!-- Primary Neon Spiral + Live Energy Flow -->
+    <use href="#yqHdrFib" stroke="rgba(0,255,157,0.34)" stroke-width="7.2" stroke-linecap="round"/>
+    <use href="#yqHdrFib" stroke="url(#yqHdrNeon)" stroke-width="2.9" stroke-linecap="round" filter="url(#yqHdrGlow)"/>
+    <use class="yq-hdr-pulse" href="#yqHdrFib" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="26 390"/>
+
+    <!-- Fibonacci Anchor Nodes + Pulsing Fractal Eye -->
+    <circle cx="0" cy="100" r="2.5" fill="#00ff9d"/>
+    <circle cx="100" cy="0" r="2.6" fill="#00ff9d"/>
+    <circle cx="162" cy="62" r="2.4" fill="#67e8f9"/>
+    <circle cx="118" cy="73" r="6.2" fill="rgba(0,255,157,0.24)"/>
+    <circle class="yq-hdr-eye" cx="118" cy="73" r="2.8" fill="#ffffff" filter="url(#yqHdrGlow)"/>
+  </g>
+
+  <!-- Micro YOUSSEFQTT · SSMT Engraved Footer Strip inside Icon -->
+  <line x1="11" y1="111" x2="173" y2="111" stroke="rgba(0,255,157,0.28)" stroke-width="0.9"/>
+  <text x="14" y="122.5" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.2" font-weight="800" letter-spacing="0.9">
+    <tspan fill="#ffffff">YOUSSEF</tspan><tspan fill="#00ff9d">QTT</tspan>
+  </text>
+  <rect x="128" y="113.5" width="44" height="11.5" rx="3.5" fill="rgba(0,255,157,0.14)" stroke="rgba(0,255,157,0.72)" stroke-width="0.9"/>
+  <text x="150" y="121.8" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8.2" font-weight="800" letter-spacing="1.4" fill="#00ff9d">SSMT</text>
+</svg><!-- /V11.2 SITE ICON -->
           <div class="brand-title" aria-label="YOUSSEFQTT">YOU<span class="ssmt-pair"><span class="ssmt-node">SS</span><span class="ssmt-under" aria-hidden="true"><span class="ssmt-line"></span><span class="ssmt-micro">SSMT</span></span></span>EFQ<span class="ssmt-pair"><span class="ssmt-node">TT</span><span class="ssmt-under" aria-hidden="true"><span class="ssmt-line"></span><span class="ssmt-micro">SSMT</span></span></span></div>
         </div>
         <div class="brand-sub" style="padding-left: 50px; letter-spacing: 0.19em;">Decoding Market Maker Time</div>
