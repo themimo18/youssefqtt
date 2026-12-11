@@ -2749,26 +2749,33 @@
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: radial-gradient(circle at 50% 44%, #0d1915 0%, #06080b 58%, #020305 100%);
+      background: radial-gradient(circle at 50% 44%, #0c1713 0%, #05070a 58%, #020305 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      perspective: 1200px;
+      perspective: 1100px;
       user-select: none;
       opacity: 1;
-      transition: opacity 0.45s ease;
+      will-change: opacity;
     }
-    #v101Splash.sp-dive {
-      animation: sp10BgOut 1.35s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    #v101Splash.sp-fadeout {
+      opacity: 0;
+      transition: opacity 0.38s ease-out;
       pointer-events: none;
     }
-    @keyframes sp10BgOut {
-      0%   { opacity: 1; }
-      72%  { opacity: 1; }
-      100% { opacity: 0; }
+    .sp10-fcv {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+      display: none;
     }
+    #v101Splash.sp-dive .sp10-fcv { display: block; }
+
     .sp10-grid {
       position: absolute;
       left: -25%;
@@ -2776,8 +2783,8 @@
       bottom: -22%;
       height: 62%;
       background-image:
-        linear-gradient(rgba(0, 255, 157, 0.16) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 157, 0.14) 1px, transparent 1px);
+        linear-gradient(rgba(0, 255, 157, 0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 157, 0.13) 1px, transparent 1px);
       background-size: 46px 46px;
       transform: rotateX(72deg);
       transform-origin: center bottom;
@@ -2785,70 +2792,34 @@
       mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.35) 55%, transparent 100%);
       animation: sp10GridMove 3.2s linear infinite;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.22s ease;
     }
-    #v101Splash.sp-dive .sp10-grid { opacity: 0; }
+    #v101Splash.sp-dive .sp10-grid {
+      animation: none;
+      opacity: 0;
+    }
     @keyframes sp10GridMove {
       from { background-position: 0 0, 0 0; }
       to   { background-position: 0 46px, 0 0; }
     }
     .sp10-glow {
       position: absolute;
-      width: 420px;
-      height: 420px;
+      width: 440px;
+      height: 440px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 255, 157, 0.24) 0%, rgba(0, 255, 157, 0.05) 45%, transparent 72%);
-      filter: blur(22px);
+      background: radial-gradient(circle, rgba(0, 255, 157, 0.22) 0%, rgba(0, 255, 157, 0.05) 45%, transparent 72%);
       pointer-events: none;
-      animation: sp10Pulse 2.2s ease-in-out infinite;
-    }
-    #v101Splash.sp-dive .sp10-glow {
-      animation: sp10PortalFlash 1.3s ease-in forwards;
-    }
-    @keyframes sp10PortalFlash {
-      0%   { transform: scale(1); opacity: 0.9; }
-      58%  { transform: scale(3.4); opacity: 1; background: radial-gradient(circle, rgba(0,255,157,0.55) 0%, rgba(103,232,249,0.2) 40%, transparent 70%); }
-      100% { transform: scale(6.5); opacity: 0; }
-    }
-    @keyframes sp10Pulse {
-      0%, 100% { transform: scale(0.95); opacity: 0.78; }
-      50%      { transform: scale(1.12); opacity: 1; }
-    }
-
-    /* Nested Fractal Tunnel Rings (fire when diving into the Golden Spiral) */
-    .sp10-vortex {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      z-index: 5;
-      opacity: 0;
-    }
-    #v101Splash.sp-dive .sp10-vortex { opacity: 1; }
-    .sp10-vring {
-      position: absolute;
-      width: 180px;
-      height: 180px;
-      opacity: 0;
-      transform: translateY(-44px) scale(0.15) rotate(0deg);
-      filter: drop-shadow(0 0 12px rgba(0, 255, 157, 0.85));
+      animation: sp10Pulse 2.4s ease-in-out infinite;
       will-change: transform, opacity;
     }
-    #v101Splash.sp-dive .sp10-vring {
-      animation: sp10FractalFly 1.05s cubic-bezier(0.68, 0.02, 0.82, 0.15) forwards;
+    #v101Splash.sp-dive .sp10-glow {
+      animation: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
     }
-    #v101Splash.sp-dive .sp10-vring.v1 { animation-delay: 0.04s; }
-    #v101Splash.sp-dive .sp10-vring.v2 { animation-delay: 0.14s; }
-    #v101Splash.sp-dive .sp10-vring.v3 { animation-delay: 0.24s; }
-    #v101Splash.sp-dive .sp10-vring.v4 { animation-delay: 0.34s; }
-    #v101Splash.sp-dive .sp10-vring.v5 { animation-delay: 0.44s; }
-    @keyframes sp10FractalFly {
-      0%   { opacity: 0; transform: translateY(-44px) scale(0.16) rotate(-18deg); }
-      20%  { opacity: 0.92; }
-      78%  { opacity: 0.75; }
-      100% { opacity: 0; transform: translateY(-44px) scale(18) rotate(135deg); }
+    @keyframes sp10Pulse {
+      0%, 100% { transform: scale3d(0.95, 0.95, 1); opacity: 0.78; }
+      50%      { transform: scale3d(1.1, 1.1, 1); opacity: 1; }
     }
 
     .sp10-stage {
@@ -2860,47 +2831,46 @@
       align-items: center;
       justify-content: center;
       transform-style: preserve-3d;
-      animation: sp10Enter 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards, sp10Float 3.4s ease-in-out 1.15s infinite;
+      animation: sp10Enter 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards, sp10Float 3.4s ease-in-out 1.1s infinite;
       will-change: transform, opacity;
     }
-    /* Dive directly into the eye of the Fibonacci spiral (slightly right-below center) */
+    /* GPU-only smooth handoff into the 60fps Canvas fractal tunnel */
     #v101Splash.sp-dive .sp10-stage {
-      transform-origin: 57% 54% !important;
-      animation: sp10SpiralDive 1.22s cubic-bezier(0.7, 0, 0.84, 0.14) forwards !important;
+      transform-origin: 55% 53% !important;
+      animation: sp10StageHandoff 0.56s cubic-bezier(0.55, 0.04, 0.82, 0.22) forwards !important;
     }
-    @keyframes sp10SpiralDive {
-      0%   { transform: scale(1) rotateZ(0deg); opacity: 1; filter: brightness(1); }
-      16%  { transform: scale(0.92) rotateZ(-6deg); opacity: 1; filter: brightness(1.2); }
-      55%  { transform: scale(4.8) rotateZ(38deg); opacity: 1; filter: brightness(1.45) drop-shadow(0 0 26px rgba(0,255,157,0.9)); }
-      88%  { transform: scale(22) rotateZ(110deg); opacity: 0.55; filter: brightness(1.8) blur(1.5px); }
-      100% { transform: scale(34) rotateZ(150deg); opacity: 0; filter: brightness(2.2) blur(4px); }
+    @keyframes sp10StageHandoff {
+      0%   { transform: scale3d(1, 1, 1) rotateZ(0deg); opacity: 1; }
+      100% { transform: scale3d(4.6, 4.6, 1) rotateZ(34deg); opacity: 0; }
     }
     @keyframes sp10Enter {
-      0%   { opacity: 0; transform: translateZ(-260px) rotateY(-180deg) rotateX(26deg) scale(0.45); }
-      70%  { opacity: 1; transform: translateZ(20px) rotateY(14deg) rotateX(-5deg) scale(1.04); }
-      100% { opacity: 1; transform: translateZ(0) rotateY(0deg) rotateX(0deg) scale(1); }
+      0%   { opacity: 0; transform: translate3d(0, 0, -240px) rotateY(-170deg) rotateX(22deg) scale3d(0.48, 0.48, 1); }
+      72%  { opacity: 1; transform: translate3d(0, 0, 16px) rotateY(10deg) rotateX(-4deg) scale3d(1.03, 1.03, 1); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale3d(1, 1, 1); }
     }
     @keyframes sp10Float {
-      0%, 100% { transform: rotateY(-8deg) rotateX(5deg) translateY(0px); }
-      50%      { transform: rotateY(8deg) rotateX(-5deg) translateY(-8px); }
+      0%, 100% { transform: rotateY(-7deg) rotateX(4deg) translate3d(0, 0, 0); }
+      50%      { transform: rotateY(7deg) rotateX(-4deg) translate3d(0, -7px, 0); }
     }
     .sp10-ring {
       position: absolute;
       inset: -14px;
       border-radius: 50%;
-      border: 1.5px solid rgba(0, 255, 157, 0.55);
-      box-shadow: 0 0 18px rgba(0, 255, 157, 0.35), inset 0 0 12px rgba(0, 255, 157, 0.16);
-      transform-style: preserve-3d;
+      border: 1.5px solid rgba(0, 255, 157, 0.52);
+      box-shadow: 0 0 14px rgba(0, 255, 157, 0.28);
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      will-change: transform;
     }
-    #v101Splash.sp-dive .sp10-ring { opacity: 0.25; }
+    #v101Splash.sp-dive .sp10-ring {
+      animation: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
     .sp10-ring.r1 { animation: sp10Orbit1 4.2s linear infinite; }
     .sp10-ring.r2 {
       inset: -26px;
-      border-color: rgba(103, 232, 249, 0.42);
+      border-color: rgba(103, 232, 249, 0.4);
       border-style: dashed;
-      box-shadow: 0 0 16px rgba(103, 232, 249, 0.25);
       animation: sp10Orbit2 6s linear infinite;
     }
     @keyframes sp10Orbit1 {
@@ -2916,23 +2886,14 @@
       width: 156px;
       height: 156px;
       border-radius: 32px;
-      background: linear-gradient(145deg, rgba(22, 34, 30, 0.95), rgba(8, 11, 15, 0.98));
+      background: linear-gradient(145deg, rgba(22, 34, 30, 0.96), rgba(8, 11, 15, 0.98));
       border: 2px solid rgba(0, 255, 157, 0.85);
-      box-shadow:
-        0 20px 55px rgba(0, 0, 0, 0.85),
-        0 0 34px rgba(0, 255, 157, 0.35),
-        inset 0 1px 1px rgba(255, 255, 255, 0.25),
-        inset 0 -10px 24px rgba(0, 255, 157, 0.14);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.82), 0 0 28px rgba(0, 255, 157, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      transform: translateZ(24px);
-      transition: background 0.35s ease, box-shadow 0.35s ease;
-    }
-    #v101Splash.sp-dive .sp10-coin {
-      background: rgba(6, 10, 9, 0.35);
-      box-shadow: 0 0 48px rgba(0, 255, 157, 0.8);
+      transform: translateZ(20px);
     }
     .sp10-coin::after {
       content: '';
@@ -2941,11 +2902,12 @@
       left: -80%;
       width: 55%;
       height: 180%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
       transform: rotate(24deg);
-      animation: sp10Sheen 2.1s ease-in-out 0.45s infinite;
+      animation: sp10Sheen 2.2s ease-in-out 0.45s infinite;
       pointer-events: none;
     }
+    #v101Splash.sp-dive .sp10-coin::after { animation: none; opacity: 0; }
     @keyframes sp10Sheen {
       0%   { left: -80%; }
       55%, 100% { left: 155%; }
@@ -2955,7 +2917,6 @@
       height: 78%;
       object-fit: contain;
       border-radius: 18px;
-      filter: drop-shadow(0 6px 18px rgba(0, 255, 157, 0.35));
       position: relative;
       z-index: 2;
     }
@@ -2964,18 +2925,18 @@
       height: 74%;
       position: relative;
       z-index: 2;
-      filter: drop-shadow(0 0 14px rgba(0, 255, 157, 0.55));
     }
     .sp10-meta {
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: opacity 0.26s ease, transform 0.26s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      will-change: transform, opacity;
     }
     #v101Splash.sp-dive .sp10-meta,
     #v101Splash.sp-dive .sp10-skip {
       opacity: 0 !important;
-      transform: translateY(16px) scale(0.95);
+      transform: translate3d(0, 14px, 0) scale3d(0.95, 0.95, 1);
       pointer-events: none;
     }
     .sp10-title {
@@ -2986,7 +2947,7 @@
       letter-spacing: 0.26em;
       padding-left: 0.26em;
       color: #ffffff;
-      text-shadow: 0 0 20px rgba(0, 255, 157, 0.45);
+      text-shadow: 0 0 18px rgba(0, 255, 157, 0.42);
       opacity: 0;
       transform: translateY(14px);
       animation: sp10TxtIn 0.7s ease 0.35s forwards;
@@ -3004,51 +2965,6 @@
     @keyframes sp10TxtIn {
       to { opacity: 1; transform: translateY(0); }
     }
-    .sp10-loader {
-      margin-top: 26px;
-      width: 240px;
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.09);
-      overflow: hidden;
-      border: 1px solid rgba(0, 255, 157, 0.22);
-    }
-    .sp10-bar {
-      height: 100%;
-      width: 0%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #00ff9d, #67e8f9);
-      box-shadow: 0 0 14px rgba(0, 255, 157, 0.8);
-      transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .sp10-status {
-      margin-top: 10px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      color: #00ff9d;
-      opacity: 0.88;
-    }
-    .sp10-skip {
-      position: absolute;
-      bottom: 24px;
-      right: 26px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #94a3b8;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
-      letter-spacing: 0.12em;
-      padding: 6px 13px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: opacity 0.25s ease, color 0.16s ease, border-color 0.16s ease;
-    }
-    .sp10-skip:hover {
-      border-color: #00ff9d;
-      color: #00ff9d;
-    }
-    
     .sp10-action-slot {
       position: relative;
       margin-top: 24px;
@@ -3062,22 +2978,44 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: opacity 0.4s ease, transform 0.4s ease;
+      transition: opacity 0.38s ease, transform 0.38s ease;
     }
     .sp10-action-slot.is-ready .sp10-load-box {
       opacity: 0;
       transform: translateY(-8px) scale(0.94);
       pointer-events: none;
     }
-    .sp10-loader { margin-top: 0 !important; }
-
+    .sp10-loader {
+      width: 240px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      border: 1px solid rgba(0, 255, 157, 0.22);
+    }
+    .sp10-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #00ff9d, #67e8f9);
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.75);
+      transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sp10-status {
+      margin-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: #00ff9d;
+      opacity: 0.88;
+    }
     @keyframes sp10MatrixPulse {
       0%, 100% {
-        box-shadow: 0 0 16px rgba(0, 255, 157, 0.45), 0 0 38px rgba(0, 255, 157, 0.2), inset 0 0 14px rgba(0, 255, 157, 0.16);
+        box-shadow: 0 0 14px rgba(0, 255, 157, 0.42), 0 0 32px rgba(0, 255, 157, 0.18);
         border-color: rgba(0, 255, 157, 0.95);
       }
       50% {
-        box-shadow: 0 0 26px rgba(0, 255, 157, 0.78), 0 0 56px rgba(0, 255, 157, 0.34), inset 0 0 20px rgba(0, 255, 157, 0.28);
+        box-shadow: 0 0 24px rgba(0, 255, 157, 0.74), 0 0 48px rgba(0, 255, 157, 0.3);
         border-color: #67e8f9;
       }
     }
@@ -3101,13 +3039,13 @@
       font-weight: 800;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      text-shadow: 0 0 12px rgba(0, 255, 157, 0.75);
+      text-shadow: 0 0 12px rgba(0, 255, 157, 0.7);
       cursor: pointer;
       overflow: hidden;
       opacity: 0;
       transform: translateY(12px) scale(0.92);
       pointer-events: none;
-      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, color 0.2s ease;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, color 0.2s ease;
     }
     .sp10-matrix-btn::before {
       content: '';
@@ -3116,7 +3054,7 @@
       left: -75%;
       width: 45%;
       height: 140%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
       transform: skewX(-22deg);
       pointer-events: none;
     }
@@ -3134,13 +3072,23 @@
       color: #ffffff;
       transform: translateY(-2px) scale(1.04) !important;
     }
-    .sp10-matrix-btn:active {
-      transform: translateY(0) scale(0.98) !important;
+    .sp10-skip {
+      position: absolute;
+      bottom: 24px;
+      right: 26px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.25s ease, color 0.16s ease, border-color 0.16s ease;
     }
-    #v101Splash.sp-ready .sp10-skip {
-      opacity: 0;
-      pointer-events: none;
-    }
+    .sp10-skip:hover { border-color: #00ff9d; color: #00ff9d; }
+    #v101Splash.sp-ready .sp10-skip { opacity: 0; pointer-events: none; }
     /* === /V10.1 3D SPLASH === */
 
   
@@ -3156,17 +3104,11 @@
   <div id="v101Splash" role="dialog" aria-label="Welcome Splash">
     <div class="sp10-grid"></div>
     <div class="sp10-glow"></div>
-    <div class="sp10-vortex" aria-hidden="true">
-      <div class="sp10-vring v1"><svg viewBox="0 0 162 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="160" height="98" rx="4" stroke="rgba(0,255,157,0.32)" stroke-width="1.2"/><path d="M1 100 A99 99 0 0 1 100 1 A61 61 0 0 1 161 62 A38 38 0 0 1 123 100 A23 23 0 0 1 100 77 A14 14 0 0 1 114 63 A9 9 0 0 1 123 72 A5 5 0 0 1 118 77" stroke="#00ff9d" stroke-width="2.6" stroke-linecap="round"/></svg></div>
-      <div class="sp10-vring v2"><svg viewBox="0 0 162 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="160" height="98" rx="4" stroke="rgba(0,255,157,0.32)" stroke-width="1.2"/><path d="M1 100 A99 99 0 0 1 100 1 A61 61 0 0 1 161 62 A38 38 0 0 1 123 100 A23 23 0 0 1 100 77 A14 14 0 0 1 114 63 A9 9 0 0 1 123 72 A5 5 0 0 1 118 77" stroke="#00ff9d" stroke-width="2.6" stroke-linecap="round"/></svg></div>
-      <div class="sp10-vring v3"><svg viewBox="0 0 162 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="160" height="98" rx="4" stroke="rgba(0,255,157,0.32)" stroke-width="1.2"/><path d="M1 100 A99 99 0 0 1 100 1 A61 61 0 0 1 161 62 A38 38 0 0 1 123 100 A23 23 0 0 1 100 77 A14 14 0 0 1 114 63 A9 9 0 0 1 123 72 A5 5 0 0 1 118 77" stroke="#00ff9d" stroke-width="2.6" stroke-linecap="round"/></svg></div>
-      <div class="sp10-vring v4"><svg viewBox="0 0 162 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="160" height="98" rx="4" stroke="rgba(0,255,157,0.32)" stroke-width="1.2"/><path d="M1 100 A99 99 0 0 1 100 1 A61 61 0 0 1 161 62 A38 38 0 0 1 123 100 A23 23 0 0 1 100 77 A14 14 0 0 1 114 63 A9 9 0 0 1 123 72 A5 5 0 0 1 118 77" stroke="#00ff9d" stroke-width="2.6" stroke-linecap="round"/></svg></div>
-      <div class="sp10-vring v5"><svg viewBox="0 0 162 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="160" height="98" rx="4" stroke="rgba(0,255,157,0.32)" stroke-width="1.2"/><path d="M1 100 A99 99 0 0 1 100 1 A61 61 0 0 1 161 62 A38 38 0 0 1 123 100 A23 23 0 0 1 100 77 A14 14 0 0 1 114 63 A9 9 0 0 1 123 72 A5 5 0 0 1 118 77" stroke="#00ff9d" stroke-width="2.6" stroke-linecap="round"/></svg></div>
-    </div>
+    <canvas class="sp10-fcv" id="sp10FractalCv"></canvas>
     <div class="sp10-stage" id="sp10Stage">
       <div class="sp10-ring r1"></div>
       <div class="sp10-ring r2"></div>
-      <div class="sp10-coin">
+      <div class="sp10-coin" id="sp10Coin">
         <img class="sp10-logo-img" src="icon-512.png" alt="Youssefqtt Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><svg class="sp10-fallback-svg" style="display:none;" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="100" height="100" rx="22" stroke="#00ff9d" stroke-width="3" fill="rgba(0,255,157,0.06)"/><path d="M30 34L48 60V86M66 34L48 60" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="58" r="18" stroke="#00ff9d" stroke-width="7"/><path d="M90 68L101 81" stroke="#00ff9d" stroke-width="7" stroke-linecap="round"/></svg>
       </div>
     </div>
@@ -3200,11 +3142,136 @@
       const bar        = document.getElementById('sp10Bar');
       const stEl       = document.getElementById('sp10Status');
       const stage      = document.getElementById('sp10Stage');
+      const coin       = document.getElementById('sp10Coin');
+      const cv         = document.getElementById('sp10FractalCv');
       const skip       = document.getElementById('sp10Skip');
       const actionSlot = document.getElementById('sp10ActionSlot');
       const matrixBtn  = document.getElementById('sp10MatrixBtn');
       let done  = false;
       let ready = false;
+
+      // Pre-compute one crisp Golden Spiral path (Fibonacci ratio) in local coordinates
+      // Centered on the spiral's eye (116, 72) in a 162x100 Golden Rectangle
+      const EYE_X = 116;
+      const EYE_Y = 72;
+      const ARCS = [
+        [100, 100, 99, Math.PI, Math.PI * 1.5],
+        [100, 62,  61, Math.PI * 1.5, Math.PI * 2],
+        [123, 62,  38, 0, Math.PI * 0.5],
+        [123, 77,  23, Math.PI * 0.5, Math.PI],
+        [114, 77,  14, Math.PI, Math.PI * 1.5],
+        [114, 72,  9,  Math.PI * 1.5, Math.PI * 2],
+        [118, 72,  5,  0, Math.PI * 0.5]
+      ];
+
+      function drawGoldenLayer(ctx, scale, rot, alpha, isCyan) {
+        ctx.save();
+        ctx.rotate(rot);
+        ctx.scale(scale, scale);
+        ctx.translate(-EYE_X, -EYE_Y);
+
+        // Golden rectangle frame + Fibonacci subdivisions
+        ctx.lineWidth = Math.max(0.55, 1.35 / Math.pow(scale, 0.35));
+        ctx.strokeStyle = isCyan
+          ? ('rgba(103, 232, 249, ' + (alpha * 0.28).toFixed(3) + ')')
+          : ('rgba(0, 255, 157, ' + (alpha * 0.3).toFixed(3) + ')');
+        ctx.strokeRect(1, 1, 160, 98);
+        ctx.beginPath();
+        ctx.moveTo(100, 1); ctx.lineTo(100, 99);
+        ctx.moveTo(100, 62); ctx.lineTo(161, 62);
+        ctx.moveTo(123, 62); ctx.lineTo(123, 99);
+        ctx.stroke();
+
+        // Fast dual-pass neon Golden Spiral (zero shadowBlur -> locked 60/120fps on Safari)
+        ctx.beginPath();
+        for (let i = 0; i < ARCS.length; i++) {
+          const a = ARCS[i];
+          ctx.arc(a[0], a[1], a[2], a[3], a[4]);
+        }
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(2.2, 6.2 / Math.pow(scale, 0.32));
+        ctx.strokeStyle = isCyan
+          ? ('rgba(103, 232, 249, ' + (alpha * 0.22).toFixed(3) + ')')
+          : ('rgba(0, 255, 157, ' + (alpha * 0.25).toFixed(3) + ')');
+        ctx.stroke();
+
+        ctx.lineWidth = Math.max(0.85, 2.2 / Math.pow(scale, 0.35));
+        ctx.strokeStyle = isCyan
+          ? ('rgba(165, 243, 252, ' + (alpha * 0.92).toFixed(3) + ')')
+          : ('rgba(0, 255, 157, ' + (alpha * 0.96).toFixed(3) + ')');
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function runCanvasFractalDive() {
+        const rect = (coin || stage).getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.56;
+        const cy = rect.top + rect.height * 0.54;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+        const ctx = cv.getContext('2d');
+        const PHI = 1.61803398875;
+        const DURATION = 1180;
+        const LAYERS = 13;
+        const t0 = performance.now();
+
+        function frame(now) {
+          const raw = Math.min(1, (now - t0) / DURATION);
+          // Smooth accelerating ease-in-out curve
+          const ease = raw < 0.5
+            ? 2.2 * raw * raw
+            : 1 - Math.pow(-2 * raw + 2, 2.3) / 2;
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          // Center portal radial flash (pure canvas gradient, zero CSS blur)
+          const glowR = 90 + ease * Math.max(w, h) * 0.85;
+          const glowA = raw < 0.72 ? (0.16 + 0.32 * Math.sin(raw * Math.PI)) : Math.max(0, (1 - raw) * 1.4);
+          const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowR);
+          grad.addColorStop(0, 'rgba(0, 255, 157, ' + (glowA * 0.72).toFixed(3) + ')');
+          grad.addColorStop(0.35, 'rgba(103, 232, 249, ' + (glowA * 0.22).toFixed(3) + ')');
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Fly through 13 self-similar Golden Spiral fractal layers
+          ctx.save();
+          ctx.translate(cx, cy);
+          const travel = ease * 7.8;
+          const globalFade = raw > 0.78 ? Math.max(0, 1 - (raw - 0.78) / 0.22) : 1;
+
+          for (let i = 0; i < LAYERS; i++) {
+            const depth = i - travel;
+            if (depth < -3.6 || depth > 7.5) continue;
+            const scale = Math.pow(PHI, -depth) * 0.72;
+            if (scale < 0.04 || scale > 48) continue;
+
+            // Fade smoothly in from the eye and out as it passes the camera
+            const inA  = Math.min(1, Math.max(0, (7.5 - depth) / 2.2));
+            const outA = Math.min(1, Math.max(0, (depth + 3.6) / 2.0));
+            const alpha = inA * outA * globalFade;
+            if (alpha <= 0.015) continue;
+
+            const rot = -depth * 0.42 + ease * 1.35;
+            drawGoldenLayer(ctx, scale, rot, alpha, (i % 3 === 1));
+          }
+          ctx.restore();
+
+          if (raw < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            el.classList.add('sp-fadeout');
+            setTimeout(() => { try { el.remove(); } catch (e) {} }, 400);
+          }
+        }
+        requestAnimationFrame(frame);
+      }
 
       function triggerFractalDive() {
         if (done) return;
@@ -3213,17 +3280,22 @@
           stage.style.animation = '';
           stage.style.transform = '';
         }
-        void el.offsetWidth;
         el.classList.add('sp-dive');
-        setTimeout(() => { try { el.remove(); } catch (e) {} }, 1400);
+        runCanvasFractalDive();
       }
 
+      let rafTilt = 0;
       el.addEventListener('mousemove', (e) => {
-        if (done || !stage) return;
-        const rx = ((e.clientY / window.innerHeight) - 0.5) * -18;
-        const ry = ((e.clientX / window.innerWidth) - 0.5) * 22;
-        stage.style.animation = 'none';
-        stage.style.transform = 'rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg)';
+        if (done || !stage || rafTilt) return;
+        const cx = e.clientX, cy = e.clientY;
+        rafTilt = requestAnimationFrame(() => {
+          rafTilt = 0;
+          if (done || !stage) return;
+          const rx = ((cy / window.innerHeight) - 0.5) * -16;
+          const ry = ((cx / window.innerWidth) - 0.5) * 20;
+          stage.style.animation = 'none';
+          stage.style.transform = 'rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg)';
+        });
       });
 
       if (matrixBtn) {
@@ -3260,7 +3332,6 @@
         }, ms);
       });
 
-      // At 7s, reveal the "WELCOME TO REAL MATRIX" button and wait for click
       setTimeout(() => {
         if (done) return;
         ready = true;
