@@ -1137,6 +1137,11 @@
     /* === /V12.4 GEO SPLASH === */
 
   </style>
+
+  <!-- V13.0 AUTH -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth-cloud.js?v=130"></script>
+  <!-- /V13.0 AUTH -->
 </head>
 <body>
   <!-- V12.4 GEO SPLASH -->
@@ -2993,8 +2998,10 @@
         const dt = new Intl.DateTimeFormat('en-US', {
           timeZone: 'America/New_York', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
         }).format(new Date()) + ' ET';
-        briefs.unshift({ id: 'gb_' + Date.now(), title, region, bias, body, date: dt });
+        const newBrief = { id: 'gb_' + Date.now(), title, region, bias, body, date: dt };
+        briefs.unshift(newBrief);
         saveBriefs();
+        if (window.YQCloud) window.YQCloud.upsertItem('geo_briefs', newBrief);
         
       // === V12.6 CALENDAR ===
       function mountGeoCalendar(mode) {
@@ -3052,6 +3059,29 @@
       // === /V12.6 CALENDAR ===
 
       renderBriefs();
+      // === V13.0 GEO CLOUD BRIEFS ===
+      async function syncGeoBriefsCloud() {
+        if (!window.YQCloud) return;
+        await window.YQCloud.whenApproved();
+        const remote = await window.YQCloud.pullTable('geo_briefs');
+        if (!Array.isArray(remote)) return;
+        const byId = new Map();
+        remote.forEach(b => { if (b && b.id) byId.set(String(b.id), b); });
+        const toUpload = [];
+        briefs.forEach(b => {
+          if (b && b.id && !byId.has(String(b.id))) {
+            byId.set(String(b.id), b);
+            toUpload.push(b);
+          }
+        });
+        briefs = Array.from(byId.values());
+        saveBriefs();
+        renderBriefs();
+        if (toUpload.length) await window.YQCloud.upsertMany('geo_briefs', toUpload);
+      }
+      syncGeoBriefsCloud();
+      // === /V13.0 GEO CLOUD BRIEFS ===
+
         e.target.reset();
       });
 
@@ -3059,8 +3089,10 @@
         const btn = e.target.closest('[data-gbdel]');
         if (!btn) return;
         if (!confirm('Delete this macro brief?')) return;
-        briefs = briefs.filter(x => x.id !== btn.dataset.gbdel);
+        const delId = btn.dataset.gbdel;
+        briefs = briefs.filter(x => x.id !== delId);
         saveBriefs();
+        if (window.YQCloud) window.YQCloud.deleteItem('geo_briefs', delId);
         renderBriefs();
       });
 
@@ -3086,6 +3118,7 @@
             arr.forEach(x => { if (x && x.id) byId.set(x.id, x); });
             briefs = Array.from(byId.values());
             saveBriefs();
+            if (window.YQCloud) window.YQCloud.upsertMany('geo_briefs', briefs);
             renderBriefs();
           } catch (err) {
             alert('Invalid JSON file.');
