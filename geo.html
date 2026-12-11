@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GEO-MACRO TERMINAL · Geopolitics & Market Impact</title>
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=123" />
+  <title>YOUSSEFQTT GEO MACRO · Macro Analytics &amp; Geopolitics</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=124" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -782,18 +782,700 @@
       font-size: 10px;
       cursor: pointer;
     }
+  
+    /* === V12.4 GEO SPLASH === */
+    #v124GeoSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: radial-gradient(circle at 50% 48%, #092142 0%, #040b18 56%, #02050b 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      perspective: 1100px;
+      user-select: none;
+      opacity: 1;
+      will-change: opacity;
+    }
+    #v124GeoSplash.gsp-fadeout {
+      opacity: 0;
+      transition: opacity 0.38s ease-out;
+      pointer-events: none;
+    }
+    .gsp-fcv {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+      display: none;
+    }
+    #v124GeoSplash.gsp-dive .gsp-fcv { display: block; }
+
+    .gsp-grid {
+      position: absolute;
+      left: -25%;
+      right: -25%;
+      bottom: -22%;
+      height: 60%;
+      background-image:
+        linear-gradient(rgba(0, 212, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.14) 1px, transparent 1px);
+      background-size: 46px 46px;
+      transform: rotateX(72deg);
+      transform-origin: center bottom;
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.35) 55%, transparent 100%);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.35) 55%, transparent 100%);
+      animation: gspGridMove 3.2s linear infinite;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    #v124GeoSplash.gsp-dive .gsp-grid { animation: none; opacity: 0; }
+    @keyframes gspGridMove {
+      from { background-position: 0 0, 0 0; }
+      to   { background-position: 0 46px, 0 0; }
+    }
+    .gsp-glow {
+      position: absolute;
+      width: 470px;
+      height: 470px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 212, 255, 0.24) 0%, rgba(59, 130, 246, 0.08) 46%, transparent 72%);
+      pointer-events: none;
+      animation: gspPulse 2.5s ease-in-out infinite;
+    }
+    #v124GeoSplash.gsp-dive .gsp-glow { animation: none; opacity: 0; transition: opacity 0.25s ease; }
+    @keyframes gspPulse {
+      0%, 100% { transform: scale3d(0.95, 0.95, 1); opacity: 0.78; }
+      50%      { transform: scale3d(1.1, 1.1, 1); opacity: 1; }
+    }
+
+    /* Top Header Text above Earth: YOUSSEFQTT MACRO ANALYTICS */
+    .gsp-top-brand {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      margin-bottom: 20px;
+      opacity: 0;
+      transform: translateY(-12px);
+      animation: gspTxtIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .gsp-top-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      color: #ffffff;
+      text-shadow: 0 0 22px rgba(0, 212, 255, 0.55);
+    }
+    .gsp-top-title span { color: #00d4ff; }
+    .gsp-top-sub {
+      margin-top: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      padding-left: 0.32em;
+      color: #7dd3fc;
+      text-shadow: 0 0 12px rgba(0, 212, 255, 0.45);
+    }
+    @media (max-width: 600px) {
+      .gsp-top-title { font-size: 20px; letter-spacing: 0.16em; }
+      .gsp-top-sub { font-size: 10px; letter-spacing: 0.22em; }
+    }
+
+    /* 3D Earth + Fibo Fractal Stage */
+    .gsp-stage {
+      position: relative;
+      z-index: 3;
+      width: 248px;
+      height: 248px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      animation: gspEnter 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards, gspFloat 3.6s ease-in-out 1.05s infinite;
+      will-change: transform, opacity;
+    }
+    #v124GeoSplash.gsp-dive .gsp-stage {
+      transform-origin: 55% 53% !important;
+      animation: gspStageHandoff 0.56s cubic-bezier(0.55, 0.04, 0.82, 0.22) forwards !important;
+    }
+    @keyframes gspStageHandoff {
+      0%   { transform: scale3d(1, 1, 1) rotateZ(0deg); opacity: 1; }
+      100% { transform: scale3d(4.6, 4.6, 1) rotateZ(34deg); opacity: 0; }
+    }
+    @keyframes gspEnter {
+      0%   { opacity: 0; transform: translate3d(0, 0, -240px) rotateY(-150deg) rotateX(18deg) scale3d(0.46, 0.46, 1); }
+      72%  { opacity: 1; transform: translate3d(0, 0, 14px) rotateY(8deg) rotateX(-4deg) scale3d(1.03, 1.03, 1); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale3d(1, 1, 1); }
+    }
+    @keyframes gspFloat {
+      0%, 100% { transform: rotateY(-7deg) rotateX(4deg) translate3d(0, 0, 0); }
+      50%      { transform: rotateY(7deg) rotateX(-4deg) translate3d(0, -7px, 0); }
+    }
+    .gsp-ring {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 212, 255, 0.58);
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.32);
+      pointer-events: none;
+      will-change: transform;
+    }
+    #v124GeoSplash.gsp-dive .gsp-ring { animation: none; opacity: 0; transition: opacity 0.18s ease; }
+    .gsp-ring.r1 { animation: gspOrbit1 4.4s linear infinite; }
+    .gsp-ring.r2 {
+      inset: -26px;
+      border-color: rgba(125, 211, 252, 0.42);
+      border-style: dashed;
+      animation: gspOrbit2 6.2s linear infinite;
+    }
+    @keyframes gspOrbit1 {
+      0%   { transform: rotateX(70deg) rotateY(16deg) rotateZ(0deg); }
+      100% { transform: rotateX(70deg) rotateY(16deg) rotateZ(360deg); }
+    }
+    @keyframes gspOrbit2 {
+      0%   { transform: rotateX(64deg) rotateY(-28deg) rotateZ(360deg); }
+      100% { transform: rotateX(64deg) rotateY(-28deg) rotateZ(0deg); }
+    }
+    .gsp-earth-orb {
+      position: relative;
+      width: 212px;
+      height: 212px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateZ(20px);
+      box-shadow:
+        0 0 36px rgba(0, 212, 255, 0.38),
+        0 0 72px rgba(37, 99, 235, 0.24),
+        inset 0 0 26px rgba(0, 212, 255, 0.22);
+    }
+    .gsp-earth-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .gsp-earth-drift {
+      animation: gspLandDrift 14s linear infinite;
+    }
+    @keyframes gspLandDrift {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-180px); }
+    }
+    .gsp-fib-flow {
+      animation: gspFibRun 2.2s linear infinite;
+    }
+    @keyframes gspFibRun {
+      from { stroke-dashoffset: 0; }
+      to   { stroke-dashoffset: -416; }
+    }
+
+    /* Bottom Meta + 4s Loader + Action Button */
+    .gsp-meta {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      will-change: transform, opacity;
+    }
+    #v124GeoSplash.gsp-dive .gsp-top-brand,
+    #v124GeoSplash.gsp-dive .gsp-meta,
+    #v124GeoSplash.gsp-dive .gsp-skip {
+      opacity: 0 !important;
+      transform: translate3d(0, 14px, 0) scale3d(0.95, 0.95, 1);
+      pointer-events: none;
+    }
+    .gsp-subline {
+      margin-top: 22px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+      color: #8499b8;
+      opacity: 0;
+      animation: gspTxtIn 0.7s ease 0.4s forwards;
+    }
+    @keyframes gspTxtIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .gsp-action-slot {
+      position: relative;
+      margin-top: 18px;
+      min-height: 60px;
+      min-width: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gsp-load-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.36s ease, transform 0.36s ease;
+    }
+    .gsp-action-slot.is-ready .gsp-load-box {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.94);
+      pointer-events: none;
+    }
+    .gsp-loader {
+      width: 248px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      border: 1px solid rgba(0, 212, 255, 0.28);
+    }
+    .gsp-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #3b82f6, #00d4ff, #bae6fd);
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.85);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gsp-status {
+      margin-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: #00d4ff;
+      opacity: 0.9;
+    }
+    @keyframes gspBtnPulse {
+      0%, 100% {
+        box-shadow: 0 0 16px rgba(0, 212, 255, 0.48), 0 0 36px rgba(37, 99, 235, 0.24);
+        border-color: #00d4ff;
+      }
+      50% {
+        box-shadow: 0 0 26px rgba(0, 212, 255, 0.8), 0 0 54px rgba(59, 130, 246, 0.38);
+        border-color: #bae6fd;
+      }
+    }
+    @keyframes gspBtnSweep {
+      0% { left: -75%; }
+      55%, 100% { left: 145%; }
+    }
+    .gsp-enter-btn {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      height: fit-content;
+      padding: 13px 26px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.22), rgba(7, 22, 48, 0.96));
+      border: 1.5px solid #00d4ff;
+      color: #00d4ff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px rgba(0, 212, 255, 0.72);
+      cursor: pointer;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(12px) scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1), transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, color 0.2s ease;
+    }
+    .gsp-enter-btn::before {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: -75%;
+      width: 45%;
+      height: 140%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      transform: skewX(-22deg);
+      pointer-events: none;
+    }
+    .gsp-action-slot.is-ready .gsp-enter-btn {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      animation: gspBtnPulse 1.8s ease-in-out infinite;
+    }
+    .gsp-action-slot.is-ready .gsp-enter-btn::before {
+      animation: gspBtnSweep 2.4s ease-in-out infinite;
+    }
+    .gsp-enter-btn:hover {
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.35), rgba(10, 34, 72, 0.98));
+      color: #ffffff;
+      transform: translateY(-2px) scale(1.04) !important;
+    }
+    .gsp-skip {
+      position: absolute;
+      bottom: 24px;
+      right: 26px;
+      z-index: 5;
+      background: rgba(0, 212, 255, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #93accf;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.25s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .gsp-skip:hover { border-color: #00d4ff; color: #00d4ff; }
+    #v124GeoSplash.gsp-ready .gsp-skip { opacity: 0; pointer-events: none; }
+    /* === /V12.4 GEO SPLASH === */
+
   </style>
 </head>
 <body>
+  <!-- V12.4 GEO SPLASH -->
+  <div id="v124GeoSplash" role="dialog" aria-label="YoussefQtt Macro Analytics Splash">
+    <div class="gsp-grid"></div>
+    <div class="gsp-glow"></div>
+    <canvas class="gsp-fcv" id="gspFractalCv"></canvas>
+
+    <!-- Top Brand Title -->
+    <div class="gsp-top-brand">
+      <div class="gsp-top-title">YOUSSEF<span>QTT</span></div>
+      <div class="gsp-top-sub">MACRO ANALYTICS</div>
+    </div>
+
+    <!-- 3D Earth with Fibonacci Fractal Core -->
+    <div class="gsp-stage" id="gspStage">
+      <div class="gsp-ring r1"></div>
+      <div class="gsp-ring r2"></div>
+      <div class="gsp-earth-orb" id="gspEarthOrb">
+        <svg class="gsp-earth-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-label="Earth with Fibonacci Fractal">
+          <defs>
+            <radialGradient id="gspOcean" cx="38%" cy="32%" r="70%">
+              <stop offset="0%"   stop-color="#133a6b"/>
+              <stop offset="52%"  stop-color="#071833"/>
+              <stop offset="100%" stop-color="#020713"/>
+            </radialGradient>
+            <radialGradient id="gspRimShine" cx="50%" cy="50%" r="50%">
+              <stop offset="76%"  stop-color="rgba(0,212,255,0)"/>
+              <stop offset="94%"  stop-color="rgba(0,212,255,0.34)"/>
+              <stop offset="100%" stop-color="rgba(186,230,253,0.75)"/>
+            </radialGradient>
+            <linearGradient id="gspFibNeon" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%"   stop-color="#38bdf8"/>
+              <stop offset="55%"  stop-color="#00d4ff"/>
+              <stop offset="100%" stop-color="#e0f2fe"/>
+            </linearGradient>
+            <filter id="gspGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.2" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <clipPath id="gspSphereClip">
+              <circle cx="120" cy="120" r="102"/>
+            </clipPath>
+            <path id="gspFibPath" d="M 0 100 A 100 100 0 0 1 100 0 A 62 62 0 0 1 162 62 A 38 38 0 0 1 124 100 A 24 24 0 0 1 100 76 A 14 14 0 0 1 114 62 A 10 10 0 0 1 124 72 A 4 4 0 0 1 120 76 A 2 2 0 0 1 118 74" fill="none"/>
+          </defs>
+
+          <!-- Earth Sphere Base -->
+          <circle cx="120" cy="120" r="102" fill="url(#gspOcean)"/>
+
+          <!-- Clipped Rotating Earth Continents + Latitude/Longitude Wireframe -->
+          <g clip-path="url(#gspSphereClip)">
+            <!-- Scrolling Tactical Continents Silhouette -->
+            <g class="gsp-earth-drift" fill="rgba(0, 212, 255, 0.16)" stroke="rgba(125, 211, 252, 0.34)" stroke-width="0.9">
+              <!-- Copy 1 -->
+              <path d="M 18 72 L 54 56 L 76 74 L 68 102 L 46 114 L 30 98 Z"/>
+              <path d="M 52 126 L 78 134 L 84 166 L 66 196 L 54 176 Z"/>
+              <path d="M 102 62 L 146 54 L 166 78 L 150 96 L 116 94 Z"/>
+              <path d="M 106 104 L 142 106 L 154 144 L 132 184 L 114 162 L 100 130 Z"/>
+              <path d="M 152 64 L 188 68 L 196 106 L 172 118 L 148 98 Z"/>
+              <!-- Copy 2 (+180px for seamless infinite rotation) -->
+              <path d="M 198 72 L 234 56 L 256 74 L 248 102 L 226 114 L 210 98 Z"/>
+              <path d="M 232 126 L 258 134 L 264 166 L 246 196 L 234 176 Z"/>
+              <path d="M 282 62 L 326 54 L 346 78 L 330 96 L 296 94 Z"/>
+              <path d="M 286 104 L 322 106 L 334 144 L 312 184 L 294 162 L 280 130 Z"/>
+              <path d="M 332 64 L 368 68 L 376 106 L 352 118 L 328 98 Z"/>
+            </g>
+
+            <!-- Earth Graticule Meridians & Parallels -->
+            <g fill="none" stroke="rgba(0, 212, 255, 0.22)" stroke-width="0.8">
+              <ellipse cx="120" cy="120" rx="102" ry="34"/>
+              <ellipse cx="120" cy="120" rx="102" ry="68"/>
+              <line x1="18" y1="120" x2="222" y2="120"/>
+              <ellipse cx="120" cy="120" rx="34" ry="102"/>
+              <ellipse cx="120" cy="120" rx="68" ry="102"/>
+              <line x1="120" y1="18" x2="120" y2="222"/>
+            </g>
+
+            <!-- FIBONACCI GOLDEN FRACTAL EMBEDDED INSIDE EARTH -->
+            <g transform="translate(50, 77) scale(0.86)">
+              <!-- Golden Ratio Recursive Boxes -->
+              <g fill="none" stroke="rgba(125, 211, 252, 0.34)" stroke-width="1">
+                <rect x="0" y="0" width="162" height="100" rx="2"/>
+                <line x1="100" y1="0" x2="100" y2="100"/>
+                <line x1="100" y1="62" x2="162" y2="62"/>
+                <line x1="124" y1="62" x2="124" y2="100"/>
+                <line x1="100" y1="76" x2="124" y2="76"/>
+                <line x1="114" y1="62" x2="114" y2="76"/>
+                <line x1="0" y1="100" x2="162" y2="0" stroke-dasharray="3 3" stroke="rgba(0,212,255,0.28)"/>
+              </g>
+
+              <!-- Recursive Self-Similar Phi Echo Spirals -->
+              <g transform="translate(118,73) rotate(90) scale(0.618) translate(-118,-73)" opacity="0.56">
+                <use href="#gspFibPath" stroke="#7dd3fc" stroke-width="2.2"/>
+              </g>
+              <g transform="translate(118,73) rotate(180) scale(0.382) translate(-118,-73)" opacity="0.76">
+                <use href="#gspFibPath" stroke="#00d4ff" stroke-width="3.0"/>
+              </g>
+              <g transform="translate(118,73) rotate(270) scale(0.236) translate(-118,-73)" opacity="0.92">
+                <use href="#gspFibPath" stroke="#ffffff" stroke-width="4.0"/>
+              </g>
+
+              <!-- Primary Glowing Golden Spiral + Live Pulse -->
+              <use href="#gspFibPath" stroke="rgba(0, 212, 255, 0.36)" stroke-width="7.5" stroke-linecap="round"/>
+              <use href="#gspFibPath" stroke="url(#gspFibNeon)" stroke-width="3.1" stroke-linecap="round" filter="url(#gspGlow)"/>
+              <use class="gsp-fib-flow" href="#gspFibPath" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="26 390"/>
+
+              <!-- Singularity Eye -->
+              <circle cx="118" cy="73" r="6.5" fill="rgba(0, 212, 255, 0.28)"/>
+              <circle cx="118" cy="73" r="3" fill="#ffffff" filter="url(#gspGlow)"/>
+            </g>
+
+            <!-- Inner Spherical Atmosphere Rim Highlight -->
+            <circle cx="120" cy="120" r="102" fill="url(#gspRimShine)"/>
+          </g>
+
+          <!-- Crisp Neon Planet Rim -->
+          <circle cx="120" cy="120" r="102" fill="none" stroke="rgba(0, 212, 255, 0.85)" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Bottom Status / Quote Button -->
+    <div class="gsp-meta">
+      <div class="gsp-subline">YOUSSEFQTT GEO MACRO · GEOPOLITICS &amp; CAPITAL FLOWS</div>
+      <div class="gsp-action-slot" id="gspActionSlot">
+        <div class="gsp-load-box">
+          <div class="gsp-loader"><div class="gsp-bar" id="gspBar"></div></div>
+          <div class="gsp-status" id="gspStatus">INITIALIZING EARTH RADAR...</div>
+        </div>
+        <button type="button" class="gsp-enter-btn" id="gspEnterBtn">POWER SHIFTS · CAPITAL FOLLOWS</button>
+      </div>
+    </div>
+
+    <button type="button" class="gsp-skip" id="gspSkip">SKIP →</button>
+  </div>
+
+  <script>
+    (function initV124GeoSplash() {
+      const el = document.getElementById('v124GeoSplash');
+      if (!el) return;
+      const KEY = 'youssefqtt_geo_splash_v124';
+      const force = /[?&]splash=1/i.test(window.location.search);
+      const fromMain = /index\.html|themimo18\.github\.io\/?($|\?)/i.test(document.referrer || '');
+      let seen = false;
+      try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+      if (seen && !force && !fromMain) {
+        el.remove();
+        return;
+      }
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+
+      const bar        = document.getElementById('gspBar');
+      const stEl       = document.getElementById('gspStatus');
+      const stage      = document.getElementById('gspStage');
+      const orb        = document.getElementById('gspEarthOrb');
+      const cv         = document.getElementById('gspFractalCv');
+      const skip       = document.getElementById('gspSkip');
+      const actionSlot = document.getElementById('gspActionSlot');
+      const enterBtn   = document.getElementById('gspEnterBtn');
+      let done  = false;
+      let ready = false;
+
+      const EYE_X = 116, EYE_Y = 72;
+      const ARCS = [
+        [100, 100, 99, Math.PI, Math.PI * 1.5],
+        [100, 62,  61, Math.PI * 1.5, Math.PI * 2],
+        [123, 62,  38, 0, Math.PI * 0.5],
+        [123, 77,  23, Math.PI * 0.5, Math.PI],
+        [114, 77,  14, Math.PI, Math.PI * 1.5],
+        [114, 72,  9,  Math.PI * 1.5, Math.PI * 2],
+        [118, 72,  5,  0, Math.PI * 0.5]
+      ];
+
+      function drawBlueFractalLayer(ctx, scale, rot, alpha, isIce) {
+        ctx.save();
+        ctx.rotate(rot);
+        ctx.scale(scale, scale);
+        ctx.translate(-EYE_X, -EYE_Y);
+
+        ctx.lineWidth = Math.max(0.55, 1.35 / Math.pow(scale, 0.35));
+        ctx.strokeStyle = isIce
+          ? ('rgba(186, 230, 253, ' + (alpha * 0.28).toFixed(3) + ')')
+          : ('rgba(0, 212, 255, ' + (alpha * 0.32).toFixed(3) + ')');
+        ctx.strokeRect(1, 1, 160, 98);
+        ctx.beginPath();
+        ctx.moveTo(100, 1); ctx.lineTo(100, 99);
+        ctx.moveTo(100, 62); ctx.lineTo(161, 62);
+        ctx.moveTo(123, 62); ctx.lineTo(123, 99);
+        ctx.stroke();
+
+        ctx.beginPath();
+        for (let i = 0; i < ARCS.length; i++) {
+          const a = ARCS[i];
+          ctx.arc(a[0], a[1], a[2], a[3], a[4]);
+        }
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(2.2, 6.2 / Math.pow(scale, 0.32));
+        ctx.strokeStyle = isIce
+          ? ('rgba(125, 211, 252, ' + (alpha * 0.22).toFixed(3) + ')')
+          : ('rgba(0, 212, 255, ' + (alpha * 0.28).toFixed(3) + ')');
+        ctx.stroke();
+
+        ctx.lineWidth = Math.max(0.85, 2.2 / Math.pow(scale, 0.35));
+        ctx.strokeStyle = isIce
+          ? ('rgba(224, 242, 254, ' + (alpha * 0.94).toFixed(3) + ')')
+          : ('rgba(0, 212, 255, ' + (alpha * 0.96).toFixed(3) + ')');
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function runBlueFractalDive() {
+        const rect = (orb || stage).getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.56;
+        const cy = rect.top + rect.height * 0.54;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+        const ctx = cv.getContext('2d');
+        const PHI = 1.61803398875;
+        const DURATION = 1120;
+        const LAYERS = 13;
+        const t0 = performance.now();
+
+        function frame(now) {
+          const raw = Math.min(1, (now - t0) / DURATION);
+          const ease = raw < 0.5 ? 2.2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2.3) / 2;
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          const glowR = 90 + ease * Math.max(w, h) * 0.85;
+          const glowA = raw < 0.72 ? (0.16 + 0.34 * Math.sin(raw * Math.PI)) : Math.max(0, (1 - raw) * 1.4);
+          const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowR);
+          grad.addColorStop(0, 'rgba(0, 212, 255, ' + (glowA * 0.78).toFixed(3) + ')');
+          grad.addColorStop(0.38, 'rgba(59, 130, 246, ' + (glowA * 0.28).toFixed(3) + ')');
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          const travel = ease * 7.8;
+          const globalFade = raw > 0.78 ? Math.max(0, 1 - (raw - 0.78) / 0.22) : 1;
+
+          for (let i = 0; i < LAYERS; i++) {
+            const depth = i - travel;
+            if (depth < -3.6 || depth > 7.5) continue;
+            const scale = Math.pow(PHI, -depth) * 0.72;
+            if (scale < 0.04 || scale > 48) continue;
+            const inA  = Math.min(1, Math.max(0, (7.5 - depth) / 2.2));
+            const outA = Math.min(1, Math.max(0, (depth + 3.6) / 2.0));
+            const alpha = inA * outA * globalFade;
+            if (alpha <= 0.015) continue;
+            const rot = -depth * 0.42 + ease * 1.35;
+            drawBlueFractalLayer(ctx, scale, rot, alpha, (i % 3 === 1));
+          }
+          ctx.restore();
+
+          if (raw < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            el.classList.add('gsp-fadeout');
+            setTimeout(() => { try { el.remove(); } catch (e) {} }, 400);
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function triggerDive() {
+        if (done) return;
+        done = true;
+        if (stage) {
+          stage.style.animation = '';
+          stage.style.transform = '';
+        }
+        el.classList.add('gsp-dive');
+        runBlueFractalDive();
+      }
+
+      let rafTilt = 0;
+      el.addEventListener('mousemove', (e) => {
+        if (done || !stage || rafTilt) return;
+        const cx = e.clientX, cy = e.clientY;
+        rafTilt = requestAnimationFrame(() => {
+          rafTilt = 0;
+          if (done || !stage) return;
+          const rx = ((cy / window.innerHeight) - 0.5) * -16;
+          const ry = ((cx / window.innerWidth) - 0.5) * 20;
+          stage.style.animation = 'none';
+          stage.style.transform = 'rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg)';
+        });
+      });
+
+      if (enterBtn) enterBtn.addEventListener('click', (e) => { e.stopPropagation(); if (ready) triggerDive(); });
+      if (skip) skip.addEventListener('click', (e) => { e.stopPropagation(); triggerDive(); });
+      document.addEventListener('keydown', (e) => {
+        if (ready && !done && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          triggerDive();
+        }
+      });
+
+      const steps = [
+        [150,  22, 'INITIALIZING 3D EARTH RADAR...'],
+        [1000, 48, 'SCANNING GLOBAL FLASHPOINTS...'],
+        [1950, 74, 'MAPPING CROSS-ASSET FLOWS...'],
+        [2900, 92, 'CALIBRATING RISK HEATMAP...'],
+        [3600, 100, 'MACRO ANALYTICS ONLINE']
+      ];
+      steps.forEach(([ms, pct, txt]) => {
+        setTimeout(() => {
+          if (done) return;
+          if (bar) bar.style.width = pct + '%';
+          if (stEl) stEl.textContent = txt;
+        }, ms);
+      });
+
+      setTimeout(() => {
+        if (done) return;
+        ready = true;
+        el.classList.add('gsp-ready');
+        if (actionSlot) actionSlot.classList.add('is-ready');
+      }, 4000);
+    })();
+  </script>
+  <!-- /V12.4 GEO SPLASH -->
+
 
   <!-- Header -->
   <header class="geo-hdr">
     <div class="geo-brand">
       <a href="index.html" title="Back to QT Terminal">
-        <img class="geo-logo" src="logo.svg?v=123" alt="Fractal Logo" />
+        <img class="geo-logo" src="logo.svg?v=124" alt="Fractal Logo" />
       </a>
       <div class="geo-title">
-        <h1>GEO-<span>MACRO</span> TERMINAL</h1>
+        <h1>YOUSSEFQTT <span>GEO MACRO</span></h1>
         <div class="sub">GEOPOLITICS INTELLIGENCE · CROSS-ASSET MARKET IMPACT</div>
       </div>
     </div>
