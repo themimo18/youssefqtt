@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14 04:59 ET",
+  "updated": "2026-12-14 08:53 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 13 - 18, 2026",
   "events": [
@@ -91,16 +91,6 @@
       "title": "CPI m/m",
       "forecast": "-0.4%",
       "previous": "0.2%",
-      "actual": ""
-    },
-    {
-      "date": "2026-12-14",
-      "timeET": "08:30",
-      "currency": "CAD",
-      "impact": "Medium",
-      "title": "Common CPI y/y",
-      "forecast": "2.6%",
-      "previous": "2.5%",
       "actual": ""
     },
     {
