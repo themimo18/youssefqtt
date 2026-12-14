@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13 08:13 ET",
+  "updated": "2026-12-14 04:59 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 13 - 18, 2026",
   "events": [
@@ -65,7 +65,7 @@
     },
     {
       "date": "2026-12-14",
-      "timeET": "04:03",
+      "timeET": "04:02",
       "currency": "CNY",
       "impact": "Low",
       "title": "M2 Money Supply y/y",
@@ -75,7 +75,7 @@
     },
     {
       "date": "2026-12-14",
-      "timeET": "04:03",
+      "timeET": "04:02",
       "currency": "CNY",
       "impact": "Low",
       "title": "New Loans",
