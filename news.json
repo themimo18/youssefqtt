@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14 08:53 ET",
+  "updated": "2026-12-15 04:48 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 13 - 18, 2026",
   "events": [
@@ -199,7 +199,7 @@
       "currency": "CNY",
       "impact": "Low",
       "title": "Fixed Asset Investment ytd/y",
-      "forecast": "-8.3%",
+      "forecast": "-8.4%",
       "previous": "-8.1%",
       "actual": ""
     },
@@ -209,7 +209,7 @@
       "currency": "CNY",
       "impact": "Low",
       "title": "Industrial Production y/y",
-      "forecast": "4.9%",
+      "forecast": "5.0%",
       "previous": "4.8%",
       "actual": ""
     },
@@ -299,7 +299,7 @@
       "currency": "CHF",
       "impact": "Low",
       "title": "PPI m/m",
-      "forecast": "0.8%",
+      "forecast": "0.4%",
       "previous": "0.9%",
       "actual": ""
     },
@@ -309,7 +309,7 @@
       "currency": "EUR",
       "impact": "Low",
       "title": "German ZEW Economic Sentiment",
-      "forecast": "31.2",
+      "forecast": "31.5",
       "previous": "35.6",
       "actual": ""
     },
@@ -319,7 +319,7 @@
       "currency": "EUR",
       "impact": "Low",
       "title": "Industrial Production m/m",
-      "forecast": "-0.3%",
+      "forecast": "-0.1%",
       "previous": "0.2%",
       "actual": ""
     },
@@ -329,7 +329,7 @@
       "currency": "EUR",
       "impact": "Low",
       "title": "ZEW Economic Sentiment",
-      "forecast": "23.5",
+      "forecast": "23.3",
       "previous": "26.5",
       "actual": ""
     },
@@ -359,7 +359,7 @@
       "currency": "CAD",
       "impact": "Low",
       "title": "Housing Starts",
-      "forecast": "245K",
+      "forecast": "248K",
       "previous": "245K",
       "actual": ""
     },
@@ -379,7 +379,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Empire State Manufacturing Index",
-      "forecast": "10.3",
+      "forecast": "10.4",
       "previous": "7.8",
       "actual": ""
     },
@@ -389,7 +389,7 @@
       "currency": "USD",
       "impact": "High",
       "title": "PPI m/m",
-      "forecast": "-0.2%",
+      "forecast": "-0.1%",
       "previous": "0.3%",
       "actual": ""
     },
@@ -399,7 +399,7 @@
       "currency": "CAD",
       "impact": "Low",
       "title": "Wholesale Sales m/m",
-      "forecast": "-1.8%",
+      "forecast": "-1.7%",
       "previous": "0.7%",
       "actual": ""
     },
@@ -469,7 +469,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "TIC Long-Term Purchases",
-      "forecast": "",
+      "forecast": "164.2B",
       "previous": "155.3B",
       "actual": ""
     },
@@ -489,7 +489,7 @@
       "currency": "NZD",
       "impact": "Low",
       "title": "Current Account",
-      "forecast": "-9.30B",
+      "forecast": "-9.14B",
       "previous": "-1.67B",
       "actual": ""
     },
@@ -539,7 +539,7 @@
       "currency": "JPY",
       "impact": "Low",
       "title": "Trade Balance",
-      "forecast": "-0.81T",
+      "forecast": "-0.78T",
       "previous": "-0.77T",
       "actual": ""
     },
@@ -619,7 +619,7 @@
       "currency": "EUR",
       "impact": "Medium",
       "title": "French Flash Manufacturing PMI",
-      "forecast": "48.0",
+      "forecast": "47.9",
       "previous": "47.9",
       "actual": ""
     },
@@ -649,7 +649,7 @@
       "currency": "EUR",
       "impact": "Medium",
       "title": "German Flash Services PMI",
-      "forecast": "54.7",
+      "forecast": "54.6",
       "previous": "54.0",
       "actual": ""
     },
@@ -709,7 +709,7 @@
       "currency": "EUR",
       "impact": "Low",
       "title": "Italian Trade Balance",
-      "forecast": "3.22B",
+      "forecast": "2.87B",
       "previous": "2.08B",
       "actual": ""
     },
@@ -769,7 +769,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Capacity Utilization Rate",
-      "forecast": "76.8%",
+      "forecast": "76.7%",
       "previous": "76.4%",
       "actual": ""
     },
@@ -809,7 +809,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Business Inventories m/m",
-      "forecast": "0.6%",
+      "forecast": "0.7%",
       "previous": "0.5%",
       "actual": ""
     },
@@ -819,7 +819,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "NAHB Housing Market Index",
-      "forecast": "25",
+      "forecast": "26",
       "previous": "25",
       "actual": ""
     },
@@ -859,7 +859,7 @@
       "currency": "AUD",
       "impact": "High",
       "title": "Employment Change",
-      "forecast": "20.5K",
+      "forecast": "23.0K",
       "previous": "-43.5K",
       "actual": ""
     },
@@ -929,7 +929,7 @@
       "currency": "GBP",
       "impact": "High",
       "title": "MPC Official Bank Rate Votes",
-      "forecast": "6-0-3",
+      "forecast": "5-0-4",
       "previous": "9-0-0",
       "actual": ""
     },
@@ -989,7 +989,7 @@
       "currency": "CAD",
       "impact": "Low",
       "title": "Foreign Securities Purchases",
-      "forecast": "",
+      "forecast": "15.48B",
       "previous": "19.46B",
       "actual": ""
     },
@@ -1009,7 +1009,7 @@
       "currency": "CAD",
       "impact": "Low",
       "title": "IPPI m/m",
-      "forecast": "-0.2%",
+      "forecast": "-0.1%",
       "previous": "0.3%",
       "actual": ""
     },
@@ -1039,7 +1039,7 @@
       "currency": "USD",
       "impact": "Medium",
       "title": "Philly Fed Manufacturing Index",
-      "forecast": "11.8",
+      "forecast": "12.3",
       "previous": "6.3",
       "actual": ""
     },
@@ -1049,7 +1049,7 @@
       "currency": "CAD",
       "impact": "Low",
       "title": "RMPI m/m",
-      "forecast": "-2.2%",
+      "forecast": "-2.3%",
       "previous": "-1.0%",
       "actual": ""
     },
@@ -1079,7 +1079,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Pending Home Sales m/m",
-      "forecast": "1.0%",
+      "forecast": "-0.1%",
       "previous": "-4.7%",
       "actual": ""
     },
@@ -1209,7 +1209,7 @@
       "currency": "GBP",
       "impact": "Medium",
       "title": "Retail Sales m/m",
-      "forecast": "-0.2%",
+      "forecast": "-0.3%",
       "previous": "0.7%",
       "actual": ""
     },
@@ -1259,7 +1259,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Current Account",
-      "forecast": "-324B",
+      "forecast": "-327B",
       "previous": "-246B",
       "actual": ""
     },
@@ -1269,7 +1269,7 @@
       "currency": "CAD",
       "impact": "Low",
       "title": "Retail Sales m/m",
-      "forecast": "-1.2%",
+      "forecast": "-1.4%",
       "previous": "0.8%",
       "actual": ""
     },
