@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 14:27 ET",
+  "updated": "2026-12-16 00:43 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 13 - 18, 2026",
   "events": [
@@ -471,7 +471,7 @@
       "title": "TIC Long-Term Purchases",
       "forecast": "164.2B",
       "previous": "155.3B",
-      "actual": ""
+      "actual": "-13.7B"
     },
     {
       "date": "2026-12-15",
@@ -515,16 +515,6 @@
     },
     {
       "date": "2026-12-15",
-      "timeET": "18:30",
-      "currency": "AUD",
-      "impact": "Low",
-      "title": "MI Leading Index m/m",
-      "forecast": "",
-      "previous": "0.0%",
-      "actual": ""
-    },
-    {
-      "date": "2026-12-15",
       "timeET": "18:50",
       "currency": "JPY",
       "impact": "Low",
@@ -541,6 +531,16 @@
       "title": "Trade Balance",
       "forecast": "-0.78T",
       "previous": "-0.77T",
+      "actual": ""
+    },
+    {
+      "date": "2026-12-15",
+      "timeET": "19:02",
+      "currency": "AUD",
+      "impact": "Low",
+      "title": "MI Leading Index m/m",
+      "forecast": "",
+      "previous": "0.0%",
       "actual": ""
     },
     {
@@ -799,7 +799,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Flash Services PMI",
-      "forecast": "54.4",
+      "forecast": "54.5",
       "previous": "54.7",
       "actual": ""
     },
@@ -819,7 +819,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "NAHB Housing Market Index",
-      "forecast": "26",
+      "forecast": "25",
       "previous": "25",
       "actual": ""
     },
@@ -919,6 +919,16 @@
       "currency": "EUR",
       "impact": "Medium",
       "title": "EU Economic Summit",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "date": "2026-12-17",
+      "timeET": "07:00",
+      "currency": "GBP",
+      "impact": "Low",
+      "title": "BOE Inflation Letter",
       "forecast": "",
       "previous": "",
       "actual": ""
@@ -1029,7 +1039,7 @@
       "currency": "CAD",
       "impact": "Low",
       "title": "NHPI m/m",
-      "forecast": "",
+      "forecast": "-0.1%",
       "previous": "-0.2%",
       "actual": ""
     },
@@ -1079,7 +1089,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Pending Home Sales m/m",
-      "forecast": "-0.1%",
+      "forecast": "0.2%",
       "previous": "-4.7%",
       "actual": ""
     },
@@ -1089,7 +1099,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Natural Gas Storage",
-      "forecast": "-17B",
+      "forecast": "-43B",
       "previous": "-23B",
       "actual": ""
     },
@@ -1259,7 +1269,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Current Account",
-      "forecast": "-327B",
+      "forecast": "-328B",
       "previous": "-246B",
       "actual": ""
     },
