@@ -18,7 +18,9 @@
     { key: "SPX500", symbol: "ES=F" },
     { key: "US30",   symbol: "YM=F" },
     { key: "XAUUSD", symbol: "GC=F" },
-    { key: "XAGUSD", symbol: "SI=F" }
+    { key: "XAGUSD", symbol: "SI=F" },
+    { key: "EURUSD", symbol: "EURUSD=X" },
+    { key: "GBPUSD", symbol: "GBPUSD=X" }
   ];
 
   const state = {
@@ -53,7 +55,7 @@
   function fmtNum(val, key) {
     const n = Number(val);
     if (!isFinite(n)) return "--";
-    const dec = key === "XAGUSD" ? 3 : 2;
+    const dec = (key === "EURUSD" || key === "GBPUSD") ? 5 : (key === "XAGUSD" ? 3 : 2);
     return n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
 
@@ -280,8 +282,8 @@
 
   function injectUI() {
     const root = document.getElementById("qtt-bias-root");
-    if (!root || root.dataset.mounted === "9") return;
-    root.dataset.mounted = "9";
+    if (!root || root.dataset.mounted === "10") return;
+    root.dataset.mounted = "10";
 
     root.innerHTML = `
       <style>
@@ -471,7 +473,7 @@
         <div class="qtb-grid">
           <div class="qtb-panel">
             <div class="qtb-panel-hd">
-              <span>Daily Bias · Indexes &amp; Metals</span>
+              <span>Daily Bias · Indexes · Metals · FX</span>
               <span id="qtb-updated-ts">Syncing...</span>
             </div>
             <div id="qtb-bias-matrix"></div>
@@ -511,6 +513,8 @@
               <option value="US30">US30</option>
               <option value="XAUUSD">XAUUSD</option>
               <option value="XAGUSD">XAGUSD</option>
+              <option value="EURUSD">EURUSD</option>
+              <option value="GBPUSD">GBPUSD</option>
             </select>
             <input class="qtb-in" id="qtb-s-tf" value="15m C2 · QT" required />
             <select class="qtb-sel" id="qtb-s-side">
@@ -587,7 +591,7 @@
         const prev = Number(meta.previousClose || meta.chartPreviousClose);
         if (!isFinite(price)) continue;
         const chg = (isFinite(prev) && prev > 0) ? ((price - prev) / prev) * 100 : 0;
-        const dec = item.key === "XAGUSD" ? 3 : 2;
+        const dec = (item.key === "EURUSD" || item.key === "GBPUSD") ? 5 : (item.key === "XAGUSD" ? 3 : 2);
         return { key: item.key, price: Number(price.toFixed(dec)), change_pct: Number(chg.toFixed(2)) };
       } catch {}
     }
@@ -664,6 +668,7 @@
     const assets = Array.isArray(eng?.assets) ? eng.assets : [];
     const indexes = assets.filter(a => a.group === "INDEXES");
     const metals = assets.filter(a => a.group === "METALS");
+    const fx = assets.filter(a => a.group === "FX");
 
     if (!assets.length) {
       matrixEl.innerHTML = `<div class="qtb-sig-empty">Loading QT Daily Bias...</div>`;
@@ -673,6 +678,7 @@
         ${indexes.map(renderAssetRow).join("")}
         <div class="qtb-grp-lbl">Metals</div>
         ${metals.map(renderAssetRow).join("")}
+        ${fx.length ? `<div class="qtb-grp-lbl">Forex</div>${fx.map(renderAssetRow).join("")}` : ""}
       `;
       matrixEl.querySelectorAll("[data-asset-row]").forEach(row => {
         row.addEventListener("click", () => {

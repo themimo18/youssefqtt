@@ -13,6 +13,8 @@ ALL_ASSETS = [
     {"key": "US30",   "label": "US30",   "group": "INDEXES", "symbol": "YM=F", "fallback": "^DJI",  "siblings": ["NAS100", "SPX500"]},
     {"key": "XAUUSD", "label": "XAUUSD", "group": "METALS",  "symbol": "GC=F", "fallback": "GLD",   "siblings": ["XAGUSD"]},
     {"key": "XAGUSD", "label": "XAGUSD", "group": "METALS",  "symbol": "SI=F", "fallback": "SLV",   "siblings": ["XAUUSD"]},
+    {"key": "EURUSD", "label": "EURUSD", "group": "FX",      "symbol": "EURUSD=X", "fallback": None, "siblings": ["GBPUSD"]},
+    {"key": "GBPUSD", "label": "GBPUSD", "group": "FX",      "symbol": "GBPUSD=X", "fallback": None, "siblings": ["EURUSD"]},
 ]
 
 Q6_NAMES = {1: "Q1 Asia", 2: "Q2 London", 3: "Q3 NY AM", 4: "Q4 NY PM"}
@@ -113,7 +115,7 @@ def get_asset_data(item):
                     prev_close = h1["meta"].get("previousClose")
 
                 pct = ((price - prev_close) / prev_close * 100.0) if (prev_close and prev_close > 0) else 0.0
-                dec = 3 if item["key"] == "XAGUSD" else 2
+                dec = 5 if item["key"] in ("EURUSD", "GBPUSD") else (3 if item["key"] == "XAGUSD" else 2)
                 return {
                     "key": item["key"],
                     "label": item["label"],
@@ -272,7 +274,7 @@ def detect_1h_ssmt(bars_a, bars_b):
 def fmt_price(val, asset_key):
     if val is None:
         return "--"
-    dec = 3 if asset_key == "XAGUSD" else 2
+    dec = 5 if asset_key in ("EURUSD", "GBPUSD") else (3 if asset_key == "XAGUSD" else 2)
     return f"{val:,.{dec}f}"
 
 
@@ -501,7 +503,7 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
 
     fired_group_candles = set()
 
-    for key in ["NAS100", "XAUUSD", "SPX500", "US30", "XAGUSD"]:
+    for key in ["NAS100", "XAUUSD", "EURUSD", "GBPUSD", "SPX500", "US30", "XAGUSD"]:
         ev = evaluated_map.get(key)
         if not ev or ev["bias"] not in ("BULLISH", "BEARISH"):
             continue
@@ -578,7 +580,8 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
                 continue
             tp1, tp2 = entry - risk * 1.5, entry - risk * 2.5
 
-        if (risk / entry) < 0.0006:
+        min_risk_pct = 0.0004 if ev["group"] == "FX" else 0.0006
+        if (risk / entry) < min_risk_pct:
             continue
 
         tags = [f"{Q6_NAMES[q6]} · {Q90_PHASES[q90]}", tf_label.split(" · ")[0]]
@@ -601,10 +604,10 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
             "stop_level": fmt_price(stop, key),
             "target_1": fmt_price(tp1, key),
             "target_2": fmt_price(tp2, key),
-            "entry_num": round(entry, 4),
-            "stop_num": round(stop, 4),
-            "tp1_num": round(tp1, 4),
-            "tp2_num": round(tp2, 4),
+            "entry_num": round(entry, 5),
+            "stop_num": round(stop, 5),
+            "tp1_num": round(tp1, 5),
+            "tp2_num": round(tp2, 5),
             "c2_ts": c2_ts,
             "ny_session": Q6_NAMES[q6],
             "rationale": " + ".join(tags),
