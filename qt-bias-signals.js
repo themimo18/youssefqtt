@@ -1,9 +1,24 @@
 (function () {
   const ADMIN_EMAIL = "youssefelmimouni97@gmail.com";
 
+  const LIVE_SYMBOLS = {
+    INDEXES: [
+      { key: "SP500", label: "S&P 500", symbol: "ES=F" },
+      { key: "NAS100", label: "Nasdaq 100", symbol: "NQ=F" },
+      { key: "DOW", label: "Dow", symbol: "YM=F" }
+    ],
+    FX: [
+      { key: "EURUSD", label: "EUR/USD", symbol: "EURUSD=X" },
+      { key: "GBPUSD", label: "GBP/USD", symbol: "GBPUSD=X" },
+      { key: "DXY", label: "US Dollar (DXY)", symbol: "DX=F" }
+    ]
+  };
+
   const state = {
     tab: "INDEXES",
     engine: null,
+    livePrices: { INDEXES: [], FX: [] },
+    liveUpdatedNy: "",
     manualSignals: [],
     isAdmin: false,
     showAdmin: false,
@@ -40,6 +55,14 @@
     } catch { return iso; }
   }
 
+  function nowNyDisplay() {
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      weekday: "short", day: "numeric", month: "short",
+      hour: "2-digit", minute: "2-digit", hour12: false
+    }).format(new Date()) + " New York";
+  }
+
   function fmtNum(val, key) {
     const n = Number(val);
     if (!isFinite(n)) return "--";
@@ -47,10 +70,15 @@
     return n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
 
+  function parseFormatted(val) {
+    const n = parseFloat(String(val || "").replace(/,/g, ""));
+    return isFinite(n) ? n : null;
+  }
+
   function injectUI() {
     const root = document.getElementById("qtt-bias-root");
-    if (!root || root.dataset.mounted === "3") return;
-    root.dataset.mounted = "3";
+    if (!root || root.dataset.mounted === "4") return;
+    root.dataset.mounted = "4";
 
     root.innerHTML = `
       <style>
@@ -141,10 +169,12 @@
         .qtb-chip.short { border-color: rgba(255,77,109,0.35); color: #ff4d6d; background: rgba(255,77,109,0.07); }
 
         .qtb-price-head {
+          display: flex; justify-content: space-between; align-items: center;
           font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
           color: #94a3b8; font-family: ui-monospace, Menlo, monospace;
           margin: 14px 0 8px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08);
         }
+        .qtb-live-dot { color: #00ff9d; font-size: 10px; }
         .qtb-price-row {
           display: grid; grid-template-columns: 1.2fr 1fr 0.75fr; align-items: center;
           padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -229,19 +259,18 @@
             <p id="qtb-bias-desc" class="qtb-desc">Syncing 6H/90m Quarters, True Opens &amp; Sequential SMT...</p>
             <div id="qtb-bias-since" class="qtb-meta"></div>
 
-            <!-- True Opens (TWO / TDO / TSO) -->
             <div id="qtb-true-opens" class="qtb-qt-box"></div>
-
-            <!-- SSMT Matrix (6H DC SSMT / 90m SSMT / 1H SSMT) -->
             <div id="qtb-ssmt-box" class="qtb-qt-box"></div>
-
             <div id="qtb-bias-chips" class="qtb-chips"></div>
 
-            <div class="qtb-price-head">PRICES NOW · CHANGE ON THE DAY</div>
+            <div class="qtb-price-head">
+              <span>PRICES NOW · CHANGE ON THE DAY</span>
+              <span id="qtb-live-badge" class="qtb-live-dot">● 1m LIVE</span>
+            </div>
             <div id="qtb-prices-box"></div>
 
             <div id="qtb-price-foot" class="qtb-foot">
-              Updates automatically every 15 min. Direction only, not a trade signal.
+              Updates every minute. Direction only, not a trade signal.
             </div>
           </div>
 
@@ -309,6 +338,55 @@
     return '<strong class="pos-nt">NONE</strong>';
   }
 
+  async function fetchLiveQuote(item) {
+    const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(item.symbol)}?interval=1m&range=1d&includePrePost=true`;
+    const proxies = [
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`,
+      `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(yahooUrl)}`
+    ];
+    for (const url of proxies) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const r0 = data?.chart?.result?.[0];
+        if (!r0) continue;
+        const meta = r0.meta || {};
+        const closes = r0?.indicators?.quote?.[0]?.close || [];
+        let lastC = null;
+        for (let i = closes.length - 1; i >= 0; i--) {
+          if (closes[i] != null) { lastC = closes[i]; break; }
+        }
+        const price = Number(meta.regularMarketPrice || lastC);
+        const prev = Number(meta.previousClose || meta.chartPreviousClose);
+        if (!isFinite(price)) continue;
+        const chg = (isFinite(prev) && prev > 0) ? ((price - prev) / prev) * 100 : 0;
+        return {
+          key: item.key,
+          label: item.label,
+          price: Number(price.toFixed(item.key.includes("USD") ? 4 : 2)),
+          change_pct: Number(chg.toFixed(2))
+        };
+      } catch {}
+    }
+    return null;
+  }
+
+  async function fetchLivePricesAll() {
+    const [idxRes, fxRes] = await Promise.all([
+      Promise.all(LIVE_SYMBOLS.INDEXES.map(fetchLiveQuote)),
+      Promise.all(LIVE_SYMBOLS.FX.map(fetchLiveQuote))
+    ]);
+    const idxClean = idxRes.filter(Boolean);
+    const fxClean = fxRes.filter(Boolean);
+    if (idxClean.length) state.livePrices.INDEXES = idxClean;
+    if (fxClean.length) state.livePrices.FX = fxClean;
+    if (idxClean.length || fxClean.length) {
+      state.liveUpdatedNy = nowNyDisplay();
+      renderAll();
+    }
+  }
+
   function renderAll() {
     const eng = state.engine;
     const titleEl = document.getElementById("qtb-bias-title");
@@ -321,11 +399,16 @@
     const pricesEl = document.getElementById("qtb-prices-box");
     const footEl = document.getElementById("qtb-price-foot");
     const qPill = document.getElementById("qtb-quarter-pill");
+    const liveBadge = document.getElementById("qtb-live-badge");
     if (!titleEl) return;
 
     if (eng?.current_quarter && qPill) {
       qPill.textContent = `● ${eng.current_quarter.q6_label} · ${eng.current_quarter.q90_label}`;
     }
+
+    const activePrices = (state.livePrices[state.tab]?.length ? state.livePrices[state.tab] : (eng?.prices?.[state.tab] || []));
+    const primKey = state.tab === "FX" ? "EURUSD" : "NAS100";
+    const livePrim = activePrices.find(p => p.key === primKey)?.price ?? null;
 
     const b = eng?.bias?.[state.tab];
     if (b) {
@@ -339,21 +422,29 @@
       sinceEl.textContent = b.active_since ? ("Active since " + fmtDateShort(b.active_since)) : "";
 
       const to = b.true_opens || {};
+      const twoNum = parseFormatted(to.two);
+      const tdoNum = parseFormatted(to.tdo);
+      const tsoNum = parseFormatted(to.tso);
+
+      const twoPos = (livePrim != null && twoNum != null) ? (livePrim >= twoNum ? "ABOVE" : "BELOW") : (to.two_pos || "--");
+      const tdoPos = (livePrim != null && tdoNum != null) ? (livePrim >= tdoNum ? "ABOVE" : "BELOW") : (to.tdo_pos || "--");
+      const tsoPos = (livePrim != null && tsoNum != null) ? (livePrim >= tsoNum ? "ABOVE" : "BELOW") : (to.tso_pos || "--");
+
       toEl.innerHTML = `
         <div class="qtb-qt-cell">
           <span>TWO (Mon 18:00)</span>
           <strong>${esc(to.two || "--")}</strong>
-          <em class="${to.two_pos === "ABOVE" ? "pos-up" : "pos-dn"}">${esc(to.two_pos || "--")}</em>
+          <em class="${twoPos === "ABOVE" ? "pos-up" : "pos-dn"}">${esc(twoPos)}</em>
         </div>
         <div class="qtb-qt-cell">
           <span>TDO (00:00 NY)</span>
           <strong>${esc(to.tdo || "--")}</strong>
-          <em class="${to.tdo_pos === "ABOVE" ? "pos-up" : "pos-dn"}">${esc(to.tdo_pos || "--")}</em>
+          <em class="${tdoPos === "ABOVE" ? "pos-up" : "pos-dn"}">${esc(tdoPos)}</em>
         </div>
         <div class="qtb-qt-cell">
           <span>TSO (Q2 Open)</span>
           <strong>${esc(to.tso || "--")}</strong>
-          <em class="${to.tso_pos === "ABOVE" ? "pos-up" : "pos-dn"}">${esc(to.tso_pos || "--")}</em>
+          <em class="${tsoPos === "ABOVE" ? "pos-up" : "pos-dn"}">${esc(tsoPos)}</em>
         </div>
       `;
 
@@ -370,9 +461,8 @@
       }).join("");
     }
 
-    const priceRows = eng?.prices?.[state.tab] || [];
-    if (priceRows.length) {
-      pricesEl.innerHTML = priceRows.map(p => {
+    if (activePrices.length) {
+      pricesEl.innerHTML = activePrices.map(p => {
         const chg = Number(p.change_pct || 0);
         const sign = chg > 0 ? "+" : "";
         const cCls = chg >= 0 ? "pos" : "neg";
@@ -385,8 +475,13 @@
       }).join("");
     }
 
-    if (eng?.updated_ny_display && footEl) {
-      footEl.textContent = `Prices up to ${eng.updated_ny_display} · updates automatically every 15 min. Direction only, not a trade signal.`;
+    const usingLive = Boolean(state.livePrices[state.tab]?.length && state.liveUpdatedNy);
+    if (liveBadge) liveBadge.textContent = usingLive ? "● 1m LIVE" : "● 5m ENGINE";
+    if (footEl) {
+      const ts = usingLive ? state.liveUpdatedNy : (eng?.updated_ny_display || "");
+      if (ts) {
+        footEl.textContent = `Prices up to ${ts} · updates every minute (QT engine every 5 min). Direction only, not a trade signal.`;
+      }
     }
 
     const autoSigs = Array.isArray(eng?.signals) ? eng.signals : [];
@@ -406,7 +501,7 @@
     if (!merged.length) {
       listEl.innerHTML = `
         <div style="font-size:13px;color:#94a3b8;padding:14px;border:1px dashed rgba(255,255,255,0.1);border-radius:10px;line-height:1.5;">
-          Scanning 6H/90m Quarters, True Opens &amp; SSMT every 15 min. Waiting for clean Q2/Q3 SSMT + 1H C2 alignment — quiet days are normal.
+          Scanning 6H/90m Quarters, True Opens &amp; SSMT every 5 min. Waiting for clean Q2/Q3 SSMT + 1H C2 alignment — quiet days are normal.
         </div>`;
       return;
     }
@@ -495,7 +590,9 @@
     setInterval(updateClock, 15000);
     bindForm();
     fetchEngine();
+    fetchLivePricesAll();
     setInterval(fetchEngine, 60000);
+    setInterval(fetchLivePricesAll, 60000);
 
     let tries = 0;
     const timer = setInterval(async () => {

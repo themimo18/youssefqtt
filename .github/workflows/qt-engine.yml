@@ -2,7 +2,7 @@ name: QT Algorithmic Bias & Signals Engine
 
 on:
   schedule:
-    - cron: '*/15 * * * 1-5'
+    - cron: '*/5 * * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: qt-engine-update
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   run-qt-engine:
