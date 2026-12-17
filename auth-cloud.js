@@ -464,7 +464,8 @@
     let isUnlocked = false;
 
     // Public Cloud Sync API used by index.html (Journal) & geo.html (Briefs)
-    window.YQCloud = {
+    window.__yqSb = sb;
+  window.YQCloud = {
       sb,
       getUser: () => currentUser,
       getProfile: () => currentProfile,
