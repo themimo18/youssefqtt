@@ -102,10 +102,11 @@ def get_asset_data(item):
             d1 = fetch_yahoo(sym, interval="1d", range_str="5d")
             if h1 and len(h1["bars"]) >= 12:
                 bars_15m = (m15 or {}).get("bars") or h1["bars"]
+                bars_1d = (d1 or {}).get("bars") or []
                 price = h1["meta"].get("regularMarketPrice") or bars_15m[-1]["c"]
                 prev_close = None
-                if d1 and len(d1["bars"]) >= 2:
-                    prev_close = d1["bars"][-2]["c"]
+                if len(bars_1d) >= 2:
+                    prev_close = bars_1d[-2]["c"]
                 elif d1 and d1["meta"].get("chartPreviousClose"):
                     prev_close = d1["meta"].get("chartPreviousClose")
                 elif h1["meta"].get("previousClose"):
@@ -123,6 +124,7 @@ def get_asset_data(item):
                     "change_pct": round(float(pct), 2),
                     "bars_15m": bars_15m,
                     "bars_1h": h1["bars"],
+                    "bars_1d": bars_1d,
                 }
         except Exception:
             continue
@@ -136,12 +138,13 @@ def aggregate_quarters(bars_15m, level="6H"):
         tday, q6, q90 = qt_coords(dt_ny)
         key = (tday, q6) if level == "6H" else (tday, q6, q90)
         if key not in blocks:
-            blocks[key] = {"key": key, "t": b["t"], "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"]}
+            blocks[key] = {"key": key, "t": b["t"], "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"], "count": 1}
         else:
             cur = blocks[key]
             cur["h"] = max(cur["h"], b["h"])
             cur["l"] = min(cur["l"], b["l"])
             cur["c"] = b["c"]
+            cur["count"] += 1
     return blocks
 
 
@@ -219,17 +222,25 @@ def compute_true_opens(bars_15m, now_ny):
         two = bars_15m[0]["o"]
 
     return {
+        "tday": tday_now,
         "two": two, "tdo": tdo, "tso": tso,
         "q6": q6_now, "q6_label": Q6_NAMES[q6_now],
         "q90": q90_now, "q90_label": Q90_PHASES[q90_now],
     }
 
 
-def detect_ssmt_blocks(blocks_a, blocks_b):
+def detect_ssmt_blocks(blocks_a, blocks_b, min_bars=2):
     common = sorted(set(blocks_a.keys()) & set(blocks_b.keys()))
     if len(common) < 3:
         return None
-    for prev_k, curr_k in [(common[-2], common[-1]), (common[-3], common[-2])]:
+    # Skip an ultra-fresh block with fewer than min_bars candles to avoid open noise
+    latest_k = common[-1]
+    if blocks_a[latest_k].get("count", 1) >= min_bars and blocks_b[latest_k].get("count", 1) >= min_bars:
+        pairs = [(common[-2], common[-1]), (common[-3], common[-2])]
+    else:
+        pairs = [(common[-3], common[-2])]
+
+    for prev_k, curr_k in pairs:
         a1, a2 = blocks_a[prev_k], blocks_a[curr_k]
         b1, b2 = blocks_b[prev_k], blocks_b[curr_k]
         bull = ((a2["l"] < a1["l"]) and (b2["l"] >= b1["l"])) or ((b2["l"] < b1["l"]) and (a2["l"] >= a1["l"]))
@@ -269,6 +280,7 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
     key = adata["key"]
     price = adata["price"]
     bars_15m = adata["bars_15m"]
+    bars_1d = adata.get("bars_1d") or []
     closed_15m = bars_15m[:-1] if len(bars_15m) > 8 else bars_15m
     closed_1h = adata["bars_1h"][:-1] if len(adata["bars_1h"]) > 3 else adata["bars_1h"]
     bars_4h = resample_4h(adata["bars_1h"])
@@ -278,12 +290,18 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
     p_6h = aggregate_quarters(bars_15m, "6H")
     p_90 = aggregate_quarters(bars_15m, "90M")
 
+    # HTF 50% Equilibrium Levels (Previous Day 50% EQ + Previous 6H Quarter 50% EQ)
+    prev_day_eq = None
+    if len(bars_1d) >= 2:
+        prev_day_eq = (bars_1d[-2]["h"] + bars_1d[-2]["l"]) / 2.0
+
     p6_keys = sorted(p_6h.keys())
     prev_6h_eq = None
     if len(p6_keys) >= 2:
         prev_blk = p_6h[p6_keys[-2]]
         prev_6h_eq = (prev_blk["h"] + prev_blk["l"]) / 2.0
 
+    # Sequential SMT across Triad / Metals
     dc_ssmt = m90_ssmt = h1_ssmt = None
     sib_tdo_bull = []
     for skey in adata["siblings"]:
@@ -293,15 +311,16 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
         s_6h = aggregate_quarters(sib["bars_15m"], "6H")
         s_90 = aggregate_quarters(sib["bars_15m"], "90M")
         if dc_ssmt is None:
-            dc_ssmt = detect_ssmt_blocks(p_6h, s_6h)
+            dc_ssmt = detect_ssmt_blocks(p_6h, s_6h, min_bars=2)
         if m90_ssmt is None:
-            m90_ssmt = detect_ssmt_blocks(p_90, s_90)
+            m90_ssmt = detect_ssmt_blocks(p_90, s_90, min_bars=2)
         if h1_ssmt is None:
             h1_ssmt = detect_1h_ssmt(adata["bars_1h"], sib["bars_1h"])
         s_to = compute_true_opens(sib["bars_15m"], now_ny)
         if s_to["tdo"] is not None:
             sib_tdo_bull.append(sib["price"] > s_to["tdo"])
 
+    # Confirmed HTF 4H C2 + LTF 1H / 15m C2
     c2_4h = None
     for off in (-1, -2, -3, -4):
         hit = detect_c2(closed_4h, off)
@@ -309,72 +328,79 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
             c2_4h = hit
             break
     c2_1h_latest = detect_c2(closed_1h, -1)
-    c2_1h_recent = c2_1h_latest or detect_c2(closed_1h, -2)
     c2_15m_latest = detect_c2(closed_15m, -1)
 
-    above_two = (to["two"] is not None) and (price > to["two"])
-    above_tdo = (to["tdo"] is not None) and (price > to["tdo"])
-    above_tso = (to["tso"] is not None) and (price > to["tso"])
-    above_eq  = (prev_6h_eq is not None) and (price > prev_6h_eq)
+    above_two    = (to["two"] is not None) and (price > to["two"])
+    above_tdo    = (to["tdo"] is not None) and (price > to["tdo"])
+    above_tso    = (to["tso"] is not None) and (price > to["tso"])
+    above_day_eq = (prev_day_eq is not None) and (price > prev_day_eq)
+    above_6h_eq  = (prev_6h_eq is not None) and (price > prev_6h_eq)
 
+    # ==========================================================================
+    # HTF STABLE DAILY BIAS (ZERO TSO / ZERO 90m / ZERO intraday noise)
+    # Pillars: TWO + TDO + Prev Day 50% EQ + 6H 50% EQ + 6H DC SSMT + 4H C2 + Triad TDO
+    # ==========================================================================
     score = 0.0
     tags = []
 
-    if dc_ssmt:
-        score += 3.0 if dc_ssmt == "BULLISH" else -3.0
-        tags.append("6H DC SSMT")
-    if m90_ssmt:
-        score += 2.0 if m90_ssmt == "BULLISH" else -2.0
-        tags.append("90m SSMT")
-    if h1_ssmt:
-        score += 1.0 if h1_ssmt == "BULLISH" else -1.0
-    if c2_4h:
-        score += 2.0 if c2_4h["side"] == "BULLISH" else -2.0
-        tags.append("4H C2")
-    if c2_1h_recent:
-        score += 1.0 if c2_1h_recent["side"] == "BULLISH" else -1.0
-
     if to["two"] is not None:
-        score += 1.0 if above_two else -1.0
+        score += 1.5 if above_two else -1.5
     if to["tdo"] is not None:
-        score += 1.5 if above_tdo else -1.5
-    if to["tso"] is not None:
-        score += 1.0 if above_tso else -1.0
+        score += 2.5 if above_tdo else -2.5
+    if prev_day_eq is not None:
+        score += 1.5 if above_day_eq else -1.5
     if prev_6h_eq is not None:
-        score += 1.0 if above_eq else -1.0
+        score += 1.0 if above_6h_eq else -1.0
 
     if sib_tdo_bull:
         if above_tdo and all(sib_tdo_bull):
-            score += 1.0
-        elif (not above_tdo) and all(not x for x in sib_tdo_bull):
-            score -= 1.0
+            score += 1.5
+        elif (to["tdo"] is not None and not above_tdo) and all(not x for x in sib_tdo_bull):
+            score -= 1.5
+
+    if dc_ssmt:
+        score += 2.5 if dc_ssmt == "BULLISH" else -2.5
+        tags.append("6H DC SSMT")
+    if c2_4h:
+        score += 2.0 if c2_4h["side"] == "BULLISH" else -2.0
+        tags.append("4H C2")
 
     score = round(score, 2)
 
-    bull_rev = (dc_ssmt == "BULLISH") or (m90_ssmt == "BULLISH") or (c2_4h and c2_4h["side"] == "BULLISH")
-    bear_rev = (dc_ssmt == "BEARISH") or (m90_ssmt == "BEARISH") or (c2_4h and c2_4h["side"] == "BEARISH")
-    bull_exp = above_two and above_tdo and above_tso
-    bear_exp = (to["two"] is not None and not above_two) and (to["tdo"] is not None and not above_tdo) and (to["tso"] is not None and not above_tso)
+    bull_rev = (dc_ssmt == "BULLISH") or (c2_4h and c2_4h["side"] == "BULLISH")
+    bear_rev = (dc_ssmt == "BEARISH") or (c2_4h and c2_4h["side"] == "BEARISH")
+    bull_exp = above_tdo and (above_two or above_day_eq)
+    bear_exp = (to["tdo"] is not None and not above_tdo) and ((to["two"] is not None and not above_two) or (prev_day_eq is not None and not above_day_eq))
 
-    if score >= 3.0 and (bull_rev or bull_exp):
+    if score >= 3.5 and (bull_exp or bull_rev):
         bias = "BULLISH"
-        mode = "QT Expansion" if (bull_exp and not bull_rev) else ("QT Reversal" if not bull_exp else "QT Rev + Exp")
-    elif score <= -3.0 and (bear_rev or bear_exp):
+        mode = "HTF Expansion" if (bull_exp and not bull_rev) else ("HTF Reversal" if not bull_exp else "HTF Rev + Exp")
+    elif score <= -3.5 and (bear_exp or bear_rev):
         bias = "BEARISH"
-        mode = "QT Expansion" if (bear_exp and not bear_rev) else ("QT Reversal" if not bear_exp else "QT Rev + Exp")
+        mode = "HTF Expansion" if (bear_exp and not bear_rev) else ("HTF Reversal" if not bear_exp else "HTF Rev + Exp")
     else:
         bias = "NEUTRAL"
-        mode = "Mixed / Range"
+        mode = "HTF Range"
+
+    # Same-Day HTF Stability Lock: never flicker to NEUTRAL during a pullback if price holds TDO side
+    prev_bias = (prev_item or {}).get("bias")
+    prev_day = (prev_item or {}).get("bias_day")
+    if prev_day == to["tday"] and bias == "NEUTRAL":
+        if prev_bias == "BULLISH" and above_tdo and score >= 1.0:
+            bias = "BULLISH"
+            mode = "HTF Hold > TDO"
+        elif prev_bias == "BEARISH" and (to["tdo"] is not None and not above_tdo) and score <= -1.0:
+            bias = "BEARISH"
+            mode = "HTF Hold < TDO"
 
     summary_parts = [mode]
     if bias == "BULLISH":
-        summary_parts.append("> TDO/TSO" if (above_tdo and above_tso) else "> TDO" if above_tdo else "SSMT/C2")
+        summary_parts.append("> TDO/TWO" if (above_tdo and above_two) else "> TDO" if above_tdo else "HTF SSMT/C2")
     elif bias == "BEARISH":
-        summary_parts.append("< TDO/TSO" if (not above_tdo and not above_tso) else "< TDO" if not above_tdo else "SSMT/C2")
+        summary_parts.append("< TDO/TWO" if (not above_tdo and not above_two) else "< TDO" if not above_tdo else "HTF SSMT/C2")
     if tags:
         summary_parts.append(tags[0])
 
-    prev_bias = (prev_item or {}).get("bias")
     active_since = (prev_item or {}).get("active_since") if prev_bias == bias and (prev_item or {}).get("active_since") else now_utc.isoformat()
 
     return {
@@ -382,6 +408,7 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
         "label": adata["label"],
         "group": adata["group"],
         "bias": bias,
+        "bias_day": to["tday"],
         "mode": mode,
         "summary": " · ".join(dict.fromkeys(summary_parts))[:42],
         "score": score,
@@ -421,10 +448,8 @@ def check_to_reclaim(bar, bias, levels):
 
 
 def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now_utc, now_ny):
-    # PERMANENT HISTORY: never drop past signals!
     signals = list(existing_signals or [])
 
-    # 1. Evaluate all ACTIVE signals against latest 15m candles (TP1 -> BE lock -> TP2 or SL)
     for sig in signals:
         if sig.get("status") != "ACTIVE":
             continue
@@ -447,76 +472,42 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
             if side == "LONG":
                 if not tp1_hit:
                     if b["l"] <= stop_v:
-                        sig["status"] = "INVALIDATED"
-                        sig["result_r"] = "-1.0R"
-                        sig["closed_at"] = now_utc.isoformat()
-                        break
+                        sig["status"] = "INVALIDATED"; sig["result_r"] = "-1.0R"; sig["closed_at"] = now_utc.isoformat(); break
                     if b["h"] >= tp2_v:
-                        sig["tp1_reached"] = True
-                        sig["status"] = "TP2 HIT"
-                        sig["result_r"] = "+2.5R"
-                        sig["closed_at"] = now_utc.isoformat()
-                        break
+                        sig["tp1_reached"] = True; sig["status"] = "TP2 HIT"; sig["result_r"] = "+2.5R"; sig["closed_at"] = now_utc.isoformat(); break
                     if b["h"] >= tp1_v:
-                        tp1_hit = True
-                        sig["tp1_reached"] = True
+                        tp1_hit = True; sig["tp1_reached"] = True
                 else:
                     if b["h"] >= tp2_v:
-                        sig["status"] = "TP2 HIT"
-                        sig["result_r"] = "+2.5R"
-                        sig["closed_at"] = now_utc.isoformat()
-                        break
+                        sig["status"] = "TP2 HIT"; sig["result_r"] = "+2.5R"; sig["closed_at"] = now_utc.isoformat(); break
                     if entry_v > 0 and b["l"] <= entry_v:
-                        sig["status"] = "TP1 HIT"
-                        sig["result_r"] = "+1.5R"
-                        sig["closed_at"] = now_utc.isoformat()
-                        break
+                        sig["status"] = "TP1 HIT"; sig["result_r"] = "+1.5R"; sig["closed_at"] = now_utc.isoformat(); break
             else:
                 if not tp1_hit:
                     if b["h"] >= stop_v:
-                        sig["status"] = "INVALIDATED"
-                        sig["result_r"] = "-1.0R"
-                        sig["closed_at"] = now_utc.isoformat()
-                        break
+                        sig["status"] = "INVALIDATED"; sig["result_r"] = "-1.0R"; sig["closed_at"] = now_utc.isoformat(); break
                     if b["l"] <= tp2_v:
-                        sig["tp1_reached"] = True
-                        sig["status"] = "TP2 HIT"
-                        sig["result_r"] = "+2.5R"
-                        sig["closed_at"] = now_utc.isoformat()
-                        break
+                        sig["tp1_reached"] = True; sig["status"] = "TP2 HIT"; sig["result_r"] = "+2.5R"; sig["closed_at"] = now_utc.isoformat(); break
                     if b["l"] <= tp1_v:
-                        tp1_hit = True
-                        sig["tp1_reached"] = True
+                        tp1_hit = True; sig["tp1_reached"] = True
                 else:
                     if b["l"] <= tp2_v:
-                        sig["status"] = "TP2 HIT"
-                        sig["result_r"] = "+2.5R"
-                        sig["closed_at"] = now_utc.isoformat()
-                        break
+                        sig["status"] = "TP2 HIT"; sig["result_r"] = "+2.5R"; sig["closed_at"] = now_utc.isoformat(); break
                     if entry_v > 0 and b["h"] >= entry_v:
-                        sig["status"] = "TP1 HIT"
-                        sig["result_r"] = "+1.5R"
-                        sig["closed_at"] = now_utc.isoformat()
-                        break
+                        sig["status"] = "TP1 HIT"; sig["result_r"] = "+1.5R"; sig["closed_at"] = now_utc.isoformat(); break
 
-    # Skip weekends for new triggers
     if now_ny.weekday() >= 5:
         return signals, compute_stats(signals)
 
-    now_ts = int(now_utc.timestamp())
     fired_group_candles = set()
 
-    # 2. Scan all 5 assets (NO weekly cap — every clean intraday QT setup is captured!)
     for key in ["NAS100", "XAUUSD", "SPX500", "US30", "XAGUSD"]:
         ev = evaluated_map.get(key)
         if not ev or ev["bias"] not in ("BULLISH", "BEARISH"):
             continue
-
-        # Max 1 active signal per asset
         if any(s.get("status") == "ACTIVE" and s.get("asset_key") == key for s in signals):
             continue
 
-        # 90-minute cooldown per asset to avoid double-firing on the same move
         asset_recent = False
         for s in signals:
             if s.get("asset_key") == key:
@@ -532,8 +523,6 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
 
         meta = ev.get("_internal") or {}
         q6, q90 = meta.get("q6"), meta.get("q90")
-
-        # Intraday active windows: Q2 London, Q3 NY AM, Q4 NY PM in 90m Q2 (Manip) or Q3 (Distrib)
         if q6 not in (2, 3, 4) or q90 not in (2, 3):
             continue
 
@@ -544,8 +533,6 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
         h1_hit = meta.get("h1_ssmt") == bias
 
         chosen = None
-
-        # Priority A: Confirmed 1H C2 Closure + (SSMT or True Open Reclaim)
         c2_1h = meta.get("latest_1h_c2")
         if c2_1h and c2_1h["side"] == bias:
             bar = c2_1h["c2"]
@@ -553,7 +540,6 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
             if dc_hit or m90_hit or h1_hit or to_rec:
                 chosen = ("1H C2 · QT", c2_1h, to_rec, False)
 
-        # Priority B: Confirmed 15m C2 Closure + Swing Sweep + (6H/90m SSMT or True Open Reclaim)
         if chosen is None:
             c2_15 = meta.get("latest_15m_c2")
             closed_15m = meta.get("closed_15m") or []
@@ -571,7 +557,6 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
         c2_bar = c2["c2"]
         c2_ts = c2_bar["t"]
 
-        # Avoid duplicate candle on same asset or identical index candle firing twice at once
         if any(s.get("asset_key") == key and s.get("c2_ts") == c2_ts and s.get("timeframe") == tf_label for s in signals):
             continue
         group_candle_sig = (ev["group"], tf_label, c2_ts)
@@ -593,7 +578,6 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
                 continue
             tp1, tp2 = entry - risk * 1.5, entry - risk * 2.5
 
-        # Filter micro-noise candles (risk must be at least 0.06% of price)
         if (risk / entry) < 0.0006:
             continue
 
@@ -640,14 +624,7 @@ def compute_stats(signals):
     active = sum(1 for s in signals if s.get("status") == "ACTIVE")
     closed = wins + losses
     wr = round((wins / closed) * 100.0, 1) if closed > 0 else 0.0
-    return {
-        "total": len(signals),
-        "active": active,
-        "wins": wins,
-        "losses": losses,
-        "closed": closed,
-        "win_rate": wr,
-    }
+    return {"total": len(signals), "active": active, "wins": wins, "losses": losses, "closed": closed, "win_rate": wr}
 
 
 def main():
@@ -687,7 +664,7 @@ def main():
     tday_now, q6_now, q90_now = qt_coords(now_ny)
 
     payload = {
-        "engine": "YoussefQTT Pure QT Engine v6 (Intraday + Permanent History)",
+        "engine": "YoussefQTT Pure QT Engine v7 (HTF Stable Daily Bias + Intraday History)",
         "updated_at": now_utc.isoformat(),
         "updated_ny_display": now_ny.strftime("%a %d %b %H:%M") + " NY",
         "current_quarter": {
@@ -701,8 +678,8 @@ def main():
     }
 
     OUT_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    summary = " | ".join(f"{a['key']}={a['bias']}" for a in evaluated_list)
-    print(f"[QT v6] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary} | Signals={stats['total']} (Active={stats['active']}, W={stats['wins']}, L={stats['losses']})")
+    summary = " | ".join(f"{a['key']}={a['bias']}({a['score']})" for a in evaluated_list)
+    print(f"[QT v7 HTF-STABLE] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
 
 
 if __name__ == "__main__":
