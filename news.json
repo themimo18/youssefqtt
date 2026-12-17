@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16 06:41 ET",
+  "updated": "2026-12-17 00:40 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 13 - 18, 2026",
   "events": [
@@ -731,7 +731,7 @@
       "title": "Core Retail Sales m/m",
       "forecast": "-0.1%",
       "previous": "0.6%",
-      "actual": ""
+      "actual": "0%"
     },
     {
       "date": "2026-12-16",
@@ -741,7 +741,7 @@
       "title": "Retail Sales m/m",
       "forecast": "0.0%",
       "previous": "0.2%",
-      "actual": ""
+      "actual": "0%"
     },
     {
       "date": "2026-12-16",
@@ -771,7 +771,7 @@
       "title": "Capacity Utilization Rate",
       "forecast": "76.7%",
       "previous": "76.4%",
-      "actual": ""
+      "actual": "76.7%"
     },
     {
       "date": "2026-12-16",
@@ -781,7 +781,7 @@
       "title": "Industrial Production m/m",
       "forecast": "0.1%",
       "previous": "-0.4%",
-      "actual": ""
+      "actual": "-0.1%"
     },
     {
       "date": "2026-12-16",
@@ -811,7 +811,7 @@
       "title": "Business Inventories m/m",
       "forecast": "0.7%",
       "previous": "0.5%",
-      "actual": ""
+      "actual": "0.7%"
     },
     {
       "date": "2026-12-16",
@@ -821,7 +821,7 @@
       "title": "NAHB Housing Market Index",
       "forecast": "25",
       "previous": "25",
-      "actual": ""
+      "actual": "24"
     },
     {
       "date": "2026-12-16",
@@ -859,7 +859,7 @@
       "currency": "AUD",
       "impact": "High",
       "title": "Employment Change",
-      "forecast": "23.0K",
+      "forecast": "21.5K",
       "previous": "-43.5K",
       "actual": ""
     },
@@ -889,7 +889,7 @@
       "currency": "EUR",
       "impact": "Low",
       "title": "German ifo Business Climate",
-      "forecast": "90.7",
+      "forecast": "90.9",
       "previous": "90.6",
       "actual": ""
     },
