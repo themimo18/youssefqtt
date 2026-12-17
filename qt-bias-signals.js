@@ -120,12 +120,12 @@
     const qtTab = document.createElement("button");
     qtTab.id = "btnQtBiasTab";
     qtTab.type = "button";
-    qtTab.title = "Pure Quarterly Theory Daily Bias & Selective Signals";
+    qtTab.title = "YoussefQTt Bias · Pure Quarterly Theory";
     const baseCls = (calcTab.className || (hmBtn && hmBtn.className) || "page-tab")
       .replace(/\bactive\b/g, "")
       .trim();
     qtTab.className = baseCls;
-    qtTab.innerHTML = "⚡ QT BIAS";
+    qtTab.innerHTML = "⚡ YoussefQTt Bias";
 
     calcTab.insertAdjacentElement("afterend", qtTab);
     qtTab.addEventListener("click", (e) => {
@@ -282,7 +282,7 @@
       });
       if (flipped.length) {
         const hasBear = flipped.some(x => x.includes("BEARISH"));
-        fireNotification("QT Bias Update", flipped.join(" · "), hasBear ? "short" : "long");
+        fireNotification("YoussefQTt Bias Update", flipped.join(" · "), hasBear ? "short" : "long");
       }
     }
     if (Object.keys(currMap).length) {
@@ -293,8 +293,8 @@
   // ---- CLEAN UI ----
   function injectUI() {
     const root = document.getElementById("qtt-bias-root");
-    if (!root || root.dataset.mounted === "7") return;
-    root.dataset.mounted = "7";
+    if (!root || root.dataset.mounted === "8") return;
+    root.dataset.mounted = "8";
 
     root.innerHTML = `
       <style>
@@ -448,7 +448,7 @@
       <section id="qtt-bias-section">
         <div class="qtb-head">
           <div>
-            <div class="qtb-title">QT Daily Bias &amp; Selective Signals</div>
+            <div class="qtb-title">YoussefQTt Bias</div>
             <div class="qtb-sub">Pure Quarterly Theory · Click any asset for True Opens (TWO/TDO/TSO) &amp; SSMT</div>
           </div>
           <div class="qtb-head-right">
@@ -515,7 +515,7 @@
 
     document.getElementById("qtb-notif-btn")?.addEventListener("click", toggleNotifications);
     document.getElementById("qtb-notif-test")?.addEventListener("click", () => {
-      fireNotification("QT Test Alert · NAS100", "Notifications & chime are active on YoussefQTT.", "long");
+      fireNotification("YoussefQTt Bias · NAS100", "Notifications & chime are active on YoussefQTT.", "long");
     });
     document.getElementById("qtb-toggle-admin")?.addEventListener("click", () => {
       state.showAdmin = !state.showAdmin;
