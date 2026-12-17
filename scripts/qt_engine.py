@@ -264,16 +264,16 @@ def fmt_price(val, asset_key):
 def evaluate_qt_group(group_name, assets_map, prev_bias, now_utc, now_ny):
     if group_name == "INDEXES":
         prim = assets_map.get("NAS100")
-        sib1 = assets_map.get("SPX500")
-        sib2 = assets_map.get("US30")
+        sibs = [a for a in (assets_map.get("SPX500"), assets_map.get("US30")) if a]
         tag_assets = "NAS100 · SPX500 · US30"
         prim_key = "NAS100"
+        group_label = "Triad"
     else:
         prim = assets_map.get("XAUUSD")
-        sib1 = assets_map.get("XAGUSD")
-        sib2 = None
+        sibs = [a for a in (assets_map.get("XAGUSD"),) if a]
         tag_assets = "XAUUSD · XAGUSD"
         prim_key = "XAUUSD"
+        group_label = "Metals"
 
     if not prim:
         return prev_bias or {
@@ -296,10 +296,16 @@ def evaluate_qt_group(group_name, assets_map, prev_bias, now_utc, now_ny):
     p_6h = aggregate_quarters(bars_15m, "6H")
     p_90 = aggregate_quarters(bars_15m, "90M")
 
+    # 1. Previous 6H Quarter 50% Equilibrium (Fractal 50% EQ)
+    p6_keys = sorted(p_6h.keys())
+    prev_6h_eq = None
+    if len(p6_keys) >= 2:
+        prev_blk = p_6h[p6_keys[-2]]
+        prev_6h_eq = (prev_blk["h"] + prev_blk["l"]) / 2.0
+
+    # 2. Sequential SMT (6H DC / 90m / 1H) across Triad / Metals
     dc_ssmt = m90_ssmt = h1_ssmt = None
-    for sib in [sib1, sib2]:
-        if not sib:
-            continue
+    for sib in sibs:
         s_6h = aggregate_quarters(sib["bars_15m"], "6H")
         s_90 = aggregate_quarters(sib["bars_15m"], "90M")
         if dc_ssmt is None:
@@ -309,10 +315,32 @@ def evaluate_qt_group(group_name, assets_map, prev_bias, now_utc, now_ny):
         if h1_ssmt is None:
             h1_ssmt = detect_1h_ssmt(prim["bars_1h"], sib["bars_1h"])
 
-    c2_4h = detect_c2(closed_4h, -1) or detect_c2(closed_4h, -2)
+    # 3. Confirmed 4H & 1H C2 Closures
+    c2_4h = None
+    for off in (-1, -2, -3, -4):
+        hit = detect_c2(closed_4h, off)
+        if hit:
+            c2_4h = hit
+            break
+
     c2_1h_latest = detect_c2(closed_1h, -1)
     c2_1h_recent = c2_1h_latest or detect_c2(closed_1h, -2)
 
+    # 4. Triad / Pair TDO Alignment (Pure QT Expansion Confirmation)
+    above_two = (to["two"] is not None) and (price > to["two"])
+    above_tdo = (to["tdo"] is not None) and (price > to["tdo"])
+    above_tso = (to["tso"] is not None) and (price > to["tso"])
+
+    sib_tdo_states = []
+    for sib in sibs:
+        s_to = compute_true_opens(sib["bars_15m"], now_ny)
+        if s_to["tdo"] is not None:
+            sib_tdo_states.append(sib["price"] > s_to["tdo"])
+
+    all_above_tdo = above_tdo and bool(sib_tdo_states) and all(sib_tdo_states)
+    all_below_tdo = (to["tdo"] is not None and not above_tdo) and bool(sib_tdo_states) and all(not x for x in sib_tdo_states)
+
+    # 5. Pure Quarterly Theory Score (Reversal + Expansion, ZERO lagging indicators)
     score = 0.0
     reasons = []
 
@@ -322,46 +350,64 @@ def evaluate_qt_group(group_name, assets_map, prev_bias, now_utc, now_ny):
     if m90_ssmt:
         score += 2.0 if m90_ssmt["side"] == "LONG" else -2.0
         reasons.append(("Bullish" if m90_ssmt["side"] == "LONG" else "Bearish") + " 90m SSMT")
+    if h1_ssmt:
+        score += 1.0 if h1_ssmt == "LONG" else -1.0
     if c2_4h:
         score += 2.0 if c2_4h["side"] == "LONG" else -2.0
-        reasons.append(("4H Bullish C2" if c2_4h["side"] == "LONG" else "4H Bearish C2"))
+        reasons.append("4H Bullish C2" if c2_4h["side"] == "LONG" else "4H Bearish C2")
     if c2_1h_recent:
-        score += 1.5 if c2_1h_recent["side"] == "LONG" else -1.5
-        reasons.append(("1H Bullish C2" if c2_1h_recent["side"] == "LONG" else "1H Bearish C2"))
+        score += 1.0 if c2_1h_recent["side"] == "LONG" else -1.0
+        reasons.append("1H Bullish C2" if c2_1h_recent["side"] == "LONG" else "1H Bearish C2")
 
-    above_tdo = (to["tdo"] is not None) and (price > to["tdo"])
-    above_tso = (to["tso"] is not None) and (price > to["tso"])
-    above_two = (to["two"] is not None) and (price > to["two"])
-
+    if to["two"] is not None:
+        score += 1.0 if above_two else -1.0
+        reasons.append("Above TWO" if above_two else "Below TWO")
     if to["tdo"] is not None:
-        score += 1.0 if above_tdo else -1.0
+        score += 1.5 if above_tdo else -1.5
         reasons.append("Above TDO" if above_tdo else "Below TDO")
     if to["tso"] is not None:
         score += 1.0 if above_tso else -1.0
         reasons.append("Above TSO" if above_tso else "Below TSO")
-    if to["two"] is not None:
-        score += 0.5 if above_two else -0.5
+
+    if all_above_tdo:
+        score += 1.5
+        reasons.append(f"{group_label} Bullish > TDO")
+    elif all_below_tdo:
+        score -= 1.5
+        reasons.append(f"{group_label} Bearish < TDO")
+
+    if prev_6h_eq is not None:
+        if price > prev_6h_eq:
+            score += 1.0
+            reasons.append("Above 6H 50% EQ")
+        else:
+            score -= 1.0
+            reasons.append("Below 6H 50% EQ")
 
     score = round(score, 2)
 
-    has_bull = (dc_ssmt and dc_ssmt["side"] == "LONG") or (m90_ssmt and m90_ssmt["side"] == "LONG") or (c2_4h and c2_4h["side"] == "LONG")
-    has_bear = (dc_ssmt and dc_ssmt["side"] == "SHORT") or (m90_ssmt and m90_ssmt["side"] == "SHORT") or (c2_4h and c2_4h["side"] == "SHORT")
+    bull_reversal = (dc_ssmt and dc_ssmt["side"] == "LONG") or (m90_ssmt and m90_ssmt["side"] == "LONG") or (c2_4h and c2_4h["side"] == "LONG")
+    bear_reversal = (dc_ssmt and dc_ssmt["side"] == "SHORT") or (m90_ssmt and m90_ssmt["side"] == "SHORT") or (c2_4h and c2_4h["side"] == "SHORT")
+    bull_expansion = all_above_tdo and above_two and above_tso
+    bear_expansion = all_below_tdo and (to["two"] is not None and not above_two) and (to["tso"] is not None and not above_tso)
 
-    if score >= 3.0 and has_bull:
+    if score >= 3.5 and (bull_reversal or bull_expansion):
         direction = "LONG"
         headline = "Longs favoured"
-        tag = f"{tag_assets} · Active"
-        desc = f"Quarterly Theory alignment favours longs on {tag_assets} ({to['q6_label']} · {to['q90_label']}). Execute on LTF sweep/CISD around True Opens."
-    elif score <= -3.0 and has_bear:
+        mode = "QT Expansion" if (bull_expansion and not bull_reversal) else ("QT Reversal + Expansion" if bull_expansion else "QT Reversal")
+        tag = f"{tag_assets} · {mode}"
+        desc = f"{mode} favours longs on {tag_assets} in {to['q6_label']} ({to['q90_label']}). Look for LTF sweep/CISD around True Opens (TDO/TSO)."
+    elif score <= -3.5 and (bear_reversal or bear_expansion):
         direction = "SHORT"
         headline = "Shorts favoured"
-        tag = f"{tag_assets} · Active"
-        desc = f"Quarterly Theory alignment favours shorts on {tag_assets} ({to['q6_label']} · {to['q90_label']}). Execute on LTF sweep/CISD around True Opens."
+        mode = "QT Expansion" if (bear_expansion and not bear_reversal) else ("QT Reversal + Expansion" if bear_expansion else "QT Reversal")
+        tag = f"{tag_assets} · {mode}"
+        desc = f"{mode} favours shorts on {tag_assets} in {to['q6_label']} ({to['q90_label']}). Look for LTF sweep/CISD around True Opens (TDO/TSO)."
     else:
         direction = "NEUTRAL"
         headline = "Stand aside"
-        tag = f"{tag_assets} · Quiet"
-        desc = f"No high-conviction Quarterly Theory alignment in {to['q6_label']} ({to['q90_label']}). Waiting for clean DC/90m SSMT + True Open displacement."
+        tag = f"{tag_assets} · Quiet / Mixed"
+        desc = f"Mixed True Open / Triad positioning in {to['q6_label']} ({to['q90_label']}). Waiting for clean SSMT or full True Open alignment."
 
     prev_dir = (prev_bias or {}).get("direction")
     active_since = (prev_bias or {}).get("active_since") if prev_dir == direction and (prev_bias or {}).get("active_since") else now_utc.isoformat()
@@ -373,7 +419,7 @@ def evaluate_qt_group(group_name, assets_map, prev_bias, now_utc, now_ny):
         "description": desc,
         "active_since": active_since,
         "score": score,
-        "reasons": reasons[:5],
+        "reasons": reasons[:6],
         "quarter": {"q6": to["q6"], "q6_label": to["q6_label"], "q90": to["q90"], "q90_label": to["q90_label"]},
         "true_opens": {
             "asset": prim_key,
@@ -390,6 +436,7 @@ def evaluate_qt_group(group_name, assets_map, prev_bias, now_utc, now_ny):
             "closed_1h": closed_1h, "latest_1h_c2": c2_1h_latest,
             "dc_ssmt": dc_ssmt, "m90_ssmt": m90_ssmt, "h1_ssmt": h1_ssmt,
             "q6": to["q6"], "q90": to["q90"],
+            "tdo_val": to["tdo"], "tso_val": to["tso"],
         },
     }
 
@@ -455,15 +502,26 @@ def update_and_generate_signals(existing_signals, assets_map, idx_bias, met_bias
         if not c2 or c2["side"] != bias_dir:
             continue
 
-        dc_hit = meta.get("dc_ssmt") and meta["dc_ssmt"]["side"] == bias_dir
-        m90_hit = meta.get("m90_ssmt") and meta["m90_ssmt"]["side"] == bias_dir
-        h1_hit = meta.get("h1_ssmt") == bias_dir
-        if not (dc_hit or m90_hit or h1_hit):
-            continue
-
         c2_bar = c2["c2"]
         c2_ts = c2_bar["t"]
         if any(s.get("asset_key") == prim_key and s.get("c2_ts") == c2_ts for s in signals):
+            continue
+
+        dc_hit = meta.get("dc_ssmt") and meta["dc_ssmt"]["side"] == bias_dir
+        m90_hit = meta.get("m90_ssmt") and meta["m90_ssmt"]["side"] == bias_dir
+        h1_hit = meta.get("h1_ssmt") == bias_dir
+
+        # Also allow clean QT True Open sweep/reclaim on the 1H C2 candle
+        to_reclaim = False
+        for lv in (meta.get("tdo_val"), meta.get("tso_val")):
+            if lv is None:
+                continue
+            if bias_dir == "LONG" and c2_bar["l"] <= lv and c2_bar["c"] > lv:
+                to_reclaim = True
+            if bias_dir == "SHORT" and c2_bar["h"] >= lv and c2_bar["c"] < lv:
+                to_reclaim = True
+
+        if not (dc_hit or m90_hit or h1_hit or to_reclaim):
             continue
 
         entry = c2_bar["c"]
@@ -484,6 +542,7 @@ def update_and_generate_signals(existing_signals, assets_map, idx_bias, met_bias
         if dc_hit: tags.append("6H DC SSMT")
         if m90_hit: tags.append("90m SSMT")
         if h1_hit and not (dc_hit or m90_hit): tags.append("1H SSMT")
+        if to_reclaim: tags.append("True Open Reclaim")
 
         new_sig = {
             "id": f"qt-{prim_key}-{c2_ts}",
@@ -554,7 +613,7 @@ def main():
     tday_now, q6_now, q90_now = qt_coords(now_ny)
 
     payload = {
-        "engine": "YoussefQTT Pure QT Engine v3 (Indexes & Metals)",
+        "engine": "YoussefQTT Pure QT Engine v4 (Expansion + Reversal)",
         "updated_at": now_utc.isoformat(),
         "updated_ny_display": now_ny.strftime("%a %d %b %H:%M") + " New York",
         "current_quarter": {
@@ -570,9 +629,9 @@ def main():
 
     OUT_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(
-        f"[QT-PURE] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | "
-        f"INDEXES={idx_clean['direction']} (score={idx_clean['score']}, DC_SSMT={idx_clean['ssmt']['dc_6h']}) | "
-        f"METALS={met_clean['direction']} (score={met_clean['score']}, DC_SSMT={met_clean['ssmt']['dc_6h']})"
+        f"[QT-PURE v4] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | "
+        f"INDEXES={idx_clean['direction']} (score={idx_clean['score']}, tag={idx_clean['tag']}) | "
+        f"METALS={met_clean['direction']} (score={met_clean['score']}, tag={met_clean['tag']})"
     )
 
 

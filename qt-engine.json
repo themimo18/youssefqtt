@@ -1,7 +1,7 @@
 {
-  "engine": "YoussefQTT Pure QT Engine v3 (Indexes & Metals)",
-  "updated_at": "2026-12-17T17:58:10.603379+00:00",
-  "updated_ny_display": "Thu 17 Dec 12:58 New York",
+  "engine": "YoussefQTT Pure QT Engine v4 (Expansion + Reversal)",
+  "updated_at": "2026-12-17T18:20:34.347353+00:00",
+  "updated_ny_display": "Thu 17 Dec 13:20 New York",
   "current_quarter": {
     "trading_day": "2026-12-17",
     "q6": 4,
@@ -15,15 +15,18 @@
   },
   "bias": {
     "INDEXES": {
-      "direction": "NEUTRAL",
-      "headline": "Stand aside",
-      "tag": "NAS100 \u00b7 SPX500 \u00b7 US30 \u00b7 Quiet",
-      "description": "No high-conviction Quarterly Theory alignment in Q4 NY PM (Q1 Accum). Waiting for clean DC/90m SSMT + True Open displacement.",
-      "active_since": "2026-12-17T17:37:09.853467+00:00",
-      "score": 2.5,
+      "direction": "LONG",
+      "headline": "Longs favoured",
+      "tag": "NAS100 \u00b7 SPX500 \u00b7 US30 \u00b7 QT Expansion",
+      "description": "QT Expansion favours longs on NAS100 \u00b7 SPX500 \u00b7 US30 in Q4 NY PM (Q1 Accum). Look for LTF sweep/CISD around True Opens (TDO/TSO).",
+      "active_since": "2026-12-17T18:20:34.347353+00:00",
+      "score": 6.0,
       "reasons": [
+        "Above TWO",
         "Above TDO",
-        "Above TSO"
+        "Above TSO",
+        "Triad Bullish > TDO",
+        "Above 6H 50% EQ"
       ],
       "quarter": {
         "q6": 4,
@@ -49,14 +52,17 @@
     "METALS": {
       "direction": "NEUTRAL",
       "headline": "Stand aside",
-      "tag": "XAUUSD \u00b7 XAGUSD \u00b7 Quiet",
-      "description": "No high-conviction Quarterly Theory alignment in Q4 NY PM (Q1 Accum). Waiting for clean DC/90m SSMT + True Open displacement.",
+      "tag": "XAUUSD \u00b7 XAGUSD \u00b7 Quiet / Mixed",
+      "description": "Mixed True Open / Triad positioning in Q4 NY PM (Q1 Accum). Waiting for clean SSMT or full True Open alignment.",
       "active_since": "2026-12-17T17:58:10.603379+00:00",
-      "score": -0.5,
+      "score": 1.0,
       "reasons": [
         "Bearish 6H DC SSMT",
+        "4H Bearish C2",
+        "Above TWO",
         "Above TDO",
-        "Above TSO"
+        "Above TSO",
+        "Metals Bullish > TDO"
       ],
       "quarter": {
         "q6": 4,
@@ -85,14 +91,14 @@
       {
         "key": "NAS100",
         "label": "NAS100",
-        "price": 27569.5,
-        "change_pct": 5.03
+        "price": 27591.5,
+        "change_pct": 5.11
       },
       {
         "key": "SPX500",
         "label": "SPX500",
-        "price": 7240.75,
-        "change_pct": 3.85
+        "price": 7246.75,
+        "change_pct": 3.94
       },
       {
         "key": "US30",
@@ -105,14 +111,14 @@
       {
         "key": "XAUUSD",
         "label": "XAUUSD",
-        "price": 3727.0,
-        "change_pct": 2.42
+        "price": 3732.2,
+        "change_pct": 2.57
       },
       {
         "key": "XAGUSD",
         "label": "XAGUSD",
-        "price": 43.705,
-        "change_pct": 5.62
+        "price": 43.825,
+        "change_pct": 5.91
       }
     ]
   },
