@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17 00:40 ET",
+  "updated": "2026-12-17 12:47 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 13 - 18, 2026",
   "events": [
@@ -991,7 +991,7 @@
       "title": "Building Permits",
       "forecast": "1.31M",
       "previous": "1.30M",
-      "actual": ""
+      "actual": "1.191M"
     },
     {
       "date": "2026-12-17",
@@ -1011,7 +1011,7 @@
       "title": "Housing Starts",
       "forecast": "1.26M",
       "previous": "1.31M",
-      "actual": ""
+      "actual": "1.191M"
     },
     {
       "date": "2026-12-17",
@@ -1031,17 +1031,7 @@
       "title": "Import Prices m/m",
       "forecast": "-0.4%",
       "previous": "1.1%",
-      "actual": ""
-    },
-    {
-      "date": "2026-12-17",
-      "timeET": "08:30",
-      "currency": "CAD",
-      "impact": "Low",
-      "title": "NHPI m/m",
-      "forecast": "-0.1%",
-      "previous": "-0.2%",
-      "actual": ""
+      "actual": "0.8%"
     },
     {
       "date": "2026-12-17",
@@ -1051,7 +1041,7 @@
       "title": "Philly Fed Manufacturing Index",
       "forecast": "12.3",
       "previous": "6.3",
-      "actual": ""
+      "actual": "2.3"
     },
     {
       "date": "2026-12-17",
@@ -1091,7 +1081,7 @@
       "title": "Pending Home Sales m/m",
       "forecast": "0.2%",
       "previous": "-4.7%",
-      "actual": ""
+      "actual": "-0.6%"
     },
     {
       "date": "2026-12-17",
@@ -1101,7 +1091,7 @@
       "title": "Natural Gas Storage",
       "forecast": "-43B",
       "previous": "-23B",
-      "actual": ""
+      "actual": "-55B"
     },
     {
       "date": "2026-12-17",
