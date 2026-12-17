@@ -175,6 +175,16 @@ def detect_c2(bars, idx=-1):
     return None
 
 
+def is_swing_sweep(bars, idx, bias, lookback=6):
+    if len(bars) < lookback + 2:
+        return False
+    bar = bars[idx]
+    prev_slice = bars[idx - lookback : idx]
+    if bias == "BULLISH":
+        return bar["l"] < min(x["l"] for x in prev_slice)
+    return bar["h"] > max(x["h"] for x in prev_slice)
+
+
 def compute_true_opens(bars_15m, now_ny):
     tday_now, q6_now, q90_now = qt_coords(now_ny)
     two = tdo = tso = last_tdo = last_tso = None
@@ -259,6 +269,7 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
     key = adata["key"]
     price = adata["price"]
     bars_15m = adata["bars_15m"]
+    closed_15m = bars_15m[:-1] if len(bars_15m) > 8 else bars_15m
     closed_1h = adata["bars_1h"][:-1] if len(adata["bars_1h"]) > 3 else adata["bars_1h"]
     bars_4h = resample_4h(adata["bars_1h"])
     closed_4h = bars_4h[:-1] if len(bars_4h) > 3 else bars_4h
@@ -299,6 +310,7 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
             break
     c2_1h_latest = detect_c2(closed_1h, -1)
     c2_1h_recent = c2_1h_latest or detect_c2(closed_1h, -2)
+    c2_15m_latest = detect_c2(closed_15m, -1)
 
     above_two = (to["two"] is not None) and (price > to["two"])
     above_tdo = (to["tdo"] is not None) and (price > to["tdo"])
@@ -387,99 +399,186 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
             "h1": h1_ssmt or "NONE",
         },
         "_internal": {
+            "closed_15m": closed_15m,
             "latest_1h_c2": c2_1h_latest,
+            "latest_15m_c2": c2_15m_latest,
             "dc_ssmt": dc_ssmt, "m90_ssmt": m90_ssmt, "h1_ssmt": h1_ssmt,
             "q6": to["q6"], "q90": to["q90"],
-            "tdo_val": to["tdo"], "tso_val": to["tso"],
+            "two_val": to["two"], "tdo_val": to["tdo"], "tso_val": to["tso"],
         },
     }
 
 
-def monday_ny_start(now_ny):
-    mon = now_ny - timedelta(days=now_ny.weekday())
-    return mon.replace(hour=0, minute=0, second=0, microsecond=0)
+def check_to_reclaim(bar, bias, levels):
+    for lv in levels:
+        if lv is None:
+            continue
+        if bias == "BULLISH" and bar["l"] <= lv and bar["c"] > lv:
+            return True
+        if bias == "BEARISH" and bar["h"] >= lv and bar["c"] < lv:
+            return True
+    return False
 
 
 def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now_utc, now_ny):
-    allowed_keys = {"NAS100", "SPX500", "US30", "XAUUSD", "XAGUSD"}
-    signals = [s for s in (existing_signals or []) if s.get("asset_key") in allowed_keys]
+    # PERMANENT HISTORY: never drop past signals!
+    signals = list(existing_signals or [])
 
+    # 1. Evaluate all ACTIVE signals against latest 15m candles (TP1 -> BE lock -> TP2 or SL)
     for sig in signals:
         if sig.get("status") != "ACTIVE":
             continue
         adata = assets_map.get(sig.get("asset_key"))
         if not adata:
             continue
-        later = [b for b in adata["bars_15m"] if b["t"] > sig.get("c2_ts", 0)]
+        c2_ts = sig.get("c2_ts", 0)
+        later = [b for b in adata["bars_15m"] if b["t"] > c2_ts]
+        if not later:
+            continue
+
+        entry_v = float(sig.get("entry_num") or 0)
         stop_v = float(sig["stop_num"])
         tp1_v = float(sig["tp1_num"])
+        tp2_v = float(sig["tp2_num"])
         side = sig["side"]
+        tp1_hit = bool(sig.get("tp1_reached"))
+
         for b in later:
             if side == "LONG":
-                if b["l"] <= stop_v:
-                    sig["status"] = "INVALIDATED"; sig["closed_at"] = now_utc.isoformat(); break
-                if b["h"] >= tp1_v:
-                    sig["status"] = "TP HIT"; sig["closed_at"] = now_utc.isoformat(); break
+                if not tp1_hit:
+                    if b["l"] <= stop_v:
+                        sig["status"] = "INVALIDATED"
+                        sig["result_r"] = "-1.0R"
+                        sig["closed_at"] = now_utc.isoformat()
+                        break
+                    if b["h"] >= tp2_v:
+                        sig["tp1_reached"] = True
+                        sig["status"] = "TP2 HIT"
+                        sig["result_r"] = "+2.5R"
+                        sig["closed_at"] = now_utc.isoformat()
+                        break
+                    if b["h"] >= tp1_v:
+                        tp1_hit = True
+                        sig["tp1_reached"] = True
+                else:
+                    if b["h"] >= tp2_v:
+                        sig["status"] = "TP2 HIT"
+                        sig["result_r"] = "+2.5R"
+                        sig["closed_at"] = now_utc.isoformat()
+                        break
+                    if entry_v > 0 and b["l"] <= entry_v:
+                        sig["status"] = "TP1 HIT"
+                        sig["result_r"] = "+1.5R"
+                        sig["closed_at"] = now_utc.isoformat()
+                        break
             else:
-                if b["h"] >= stop_v:
-                    sig["status"] = "INVALIDATED"; sig["closed_at"] = now_utc.isoformat(); break
-                if b["l"] <= tp1_v:
-                    sig["status"] = "TP HIT"; sig["closed_at"] = now_utc.isoformat(); break
+                if not tp1_hit:
+                    if b["h"] >= stop_v:
+                        sig["status"] = "INVALIDATED"
+                        sig["result_r"] = "-1.0R"
+                        sig["closed_at"] = now_utc.isoformat()
+                        break
+                    if b["l"] <= tp2_v:
+                        sig["tp1_reached"] = True
+                        sig["status"] = "TP2 HIT"
+                        sig["result_r"] = "+2.5R"
+                        sig["closed_at"] = now_utc.isoformat()
+                        break
+                    if b["l"] <= tp1_v:
+                        tp1_hit = True
+                        sig["tp1_reached"] = True
+                else:
+                    if b["l"] <= tp2_v:
+                        sig["status"] = "TP2 HIT"
+                        sig["result_r"] = "+2.5R"
+                        sig["closed_at"] = now_utc.isoformat()
+                        break
+                    if entry_v > 0 and b["h"] >= entry_v:
+                        sig["status"] = "TP1 HIT"
+                        sig["result_r"] = "+1.5R"
+                        sig["closed_at"] = now_utc.isoformat()
+                        break
 
-    mon_start = monday_ny_start(now_ny)
-    week_signals = []
-    for s in signals:
-        try:
-            dt = to_ny(datetime.fromisoformat(s["created_at"].replace("Z", "+00:00")))
-            if dt >= mon_start:
-                week_signals.append(s)
-        except Exception:
-            pass
+    # Skip weekends for new triggers
+    if now_ny.weekday() >= 5:
+        return signals, compute_stats(signals)
 
-    if len(week_signals) >= 3 or now_ny.weekday() >= 5:
-        return signals[:12], len(week_signals)
+    now_ts = int(now_utc.timestamp())
+    fired_group_candles = set()
 
-    # Priority scan: NAS100, XAUUSD, SPX500, US30 (max 1 active per group, max 3/week total)
-    for key in ["NAS100", "XAUUSD", "SPX500", "US30"]:
-        if len(week_signals) >= 3:
-            break
+    # 2. Scan all 5 assets (NO weekly cap — every clean intraday QT setup is captured!)
+    for key in ["NAS100", "XAUUSD", "SPX500", "US30", "XAGUSD"]:
         ev = evaluated_map.get(key)
         if not ev or ev["bias"] not in ("BULLISH", "BEARISH"):
             continue
-        group = ev["group"]
-        if any(s.get("status") == "ACTIVE" and evaluated_map.get(s.get("asset_key"), {}).get("group") == group for s in signals):
+
+        # Max 1 active signal per asset
+        if any(s.get("status") == "ACTIVE" and s.get("asset_key") == key for s in signals):
+            continue
+
+        # 90-minute cooldown per asset to avoid double-firing on the same move
+        asset_recent = False
+        for s in signals:
+            if s.get("asset_key") == key:
+                try:
+                    prev_dt = datetime.fromisoformat(s["created_at"].replace("Z", "+00:00"))
+                    if (now_utc - prev_dt).total_seconds() < 5400:
+                        asset_recent = True
+                        break
+                except Exception:
+                    pass
+        if asset_recent:
             continue
 
         meta = ev.get("_internal") or {}
         q6, q90 = meta.get("q6"), meta.get("q90")
+
+        # Intraday active windows: Q2 London, Q3 NY AM, Q4 NY PM in 90m Q2 (Manip) or Q3 (Distrib)
         if q6 not in (2, 3, 4) or q90 not in (2, 3):
             continue
 
-        c2 = meta.get("latest_1h_c2")
-        if not c2 or c2["side"] != ev["bias"]:
+        bias = ev["bias"]
+        levels = (meta.get("two_val"), meta.get("tdo_val"), meta.get("tso_val"))
+        dc_hit = meta.get("dc_ssmt") == bias
+        m90_hit = meta.get("m90_ssmt") == bias
+        h1_hit = meta.get("h1_ssmt") == bias
+
+        chosen = None
+
+        # Priority A: Confirmed 1H C2 Closure + (SSMT or True Open Reclaim)
+        c2_1h = meta.get("latest_1h_c2")
+        if c2_1h and c2_1h["side"] == bias:
+            bar = c2_1h["c2"]
+            to_rec = check_to_reclaim(bar, bias, levels)
+            if dc_hit or m90_hit or h1_hit or to_rec:
+                chosen = ("1H C2 · QT", c2_1h, to_rec, False)
+
+        # Priority B: Confirmed 15m C2 Closure + Swing Sweep + (6H/90m SSMT or True Open Reclaim)
+        if chosen is None:
+            c2_15 = meta.get("latest_15m_c2")
+            closed_15m = meta.get("closed_15m") or []
+            if c2_15 and c2_15["side"] == bias and len(closed_15m) >= 8:
+                bar = c2_15["c2"]
+                sw_ok = is_swing_sweep(closed_15m, len(closed_15m) - 1, bias, lookback=6)
+                to_rec = check_to_reclaim(bar, bias, levels)
+                if sw_ok and (dc_hit or m90_hit or to_rec):
+                    chosen = ("15m C2 · QT", c2_15, to_rec, True)
+
+        if chosen is None:
             continue
 
+        tf_label, c2, to_rec, is_sw = chosen
         c2_bar = c2["c2"]
         c2_ts = c2_bar["t"]
-        if any(s.get("asset_key") == key and s.get("c2_ts") == c2_ts for s in signals):
+
+        # Avoid duplicate candle on same asset or identical index candle firing twice at once
+        if any(s.get("asset_key") == key and s.get("c2_ts") == c2_ts and s.get("timeframe") == tf_label for s in signals):
+            continue
+        group_candle_sig = (ev["group"], tf_label, c2_ts)
+        if group_candle_sig in fired_group_candles:
             continue
 
-        dc_hit = meta.get("dc_ssmt") == ev["bias"]
-        m90_hit = meta.get("m90_ssmt") == ev["bias"]
-        h1_hit = meta.get("h1_ssmt") == ev["bias"]
-        to_reclaim = False
-        for lv in (meta.get("tdo_val"), meta.get("tso_val")):
-            if lv is None:
-                continue
-            if ev["bias"] == "BULLISH" and c2_bar["l"] <= lv and c2_bar["c"] > lv:
-                to_reclaim = True
-            if ev["bias"] == "BEARISH" and c2_bar["h"] >= lv and c2_bar["c"] < lv:
-                to_reclaim = True
-
-        if not (dc_hit or m90_hit or h1_hit or to_reclaim):
-            continue
-
-        side = "LONG" if ev["bias"] == "BULLISH" else "SHORT"
+        side = "LONG" if bias == "BULLISH" else "SHORT"
         entry = c2_bar["c"]
         if side == "LONG":
             stop = min(c2_bar["l"], c2["c1"]["l"])
@@ -494,23 +593,31 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
                 continue
             tp1, tp2 = entry - risk * 1.5, entry - risk * 2.5
 
-        tags = [f"{Q6_NAMES[q6]} · {Q90_PHASES[q90]}", "1H C2"]
+        # Filter micro-noise candles (risk must be at least 0.06% of price)
+        if (risk / entry) < 0.0006:
+            continue
+
+        tags = [f"{Q6_NAMES[q6]} · {Q90_PHASES[q90]}", tf_label.split(" · ")[0]]
         if dc_hit: tags.append("6H DC SSMT")
         if m90_hit: tags.append("90m SSMT")
         if h1_hit and not (dc_hit or m90_hit): tags.append("1H SSMT")
-        if to_reclaim: tags.append("True Open Reclaim")
+        if to_rec: tags.append("True Open Reclaim")
+        if is_sw: tags.append("Swing Sweep")
 
         new_sig = {
-            "id": f"qt-{key}-{c2_ts}",
+            "id": f"qt-{key}-{tf_label[:2]}-{c2_ts}",
             "asset_key": key,
             "asset": key,
-            "timeframe": "1H C2 · QT",
+            "timeframe": tf_label,
             "side": side,
             "status": "ACTIVE",
+            "tp1_reached": False,
+            "result_r": None,
             "entry_zone": fmt_price(entry, key),
             "stop_level": fmt_price(stop, key),
             "target_1": fmt_price(tp1, key),
             "target_2": fmt_price(tp2, key),
+            "entry_num": round(entry, 4),
             "stop_num": round(stop, 4),
             "tp1_num": round(tp1, 4),
             "tp2_num": round(tp2, 4),
@@ -518,12 +625,29 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
             "ny_session": Q6_NAMES[q6],
             "rationale": " + ".join(tags),
             "created_at": now_utc.isoformat(),
+            "closed_at": None,
             "source": "QT-AUTO",
         }
         signals.insert(0, new_sig)
-        week_signals.append(new_sig)
+        fired_group_candles.add(group_candle_sig)
 
-    return signals[:12], len(week_signals)
+    return signals, compute_stats(signals)
+
+
+def compute_stats(signals):
+    wins = sum(1 for s in signals if s.get("status") in ("TP HIT", "TP1 HIT", "TP2 HIT"))
+    losses = sum(1 for s in signals if s.get("status") == "INVALIDATED")
+    active = sum(1 for s in signals if s.get("status") == "ACTIVE")
+    closed = wins + losses
+    wr = round((wins / closed) * 100.0, 1) if closed > 0 else 0.0
+    return {
+        "total": len(signals),
+        "active": active,
+        "wins": wins,
+        "losses": losses,
+        "closed": closed,
+        "win_rate": wr,
+    }
 
 
 def main():
@@ -556,14 +680,14 @@ def main():
         elif key in prev_assets:
             evaluated_list.append(prev_assets[key])
 
-    signals, week_count = update_and_generate_signals(
+    signals, stats = update_and_generate_signals(
         prev.get("signals") or [], assets_map, evaluated_map, now_utc, now_ny
     )
 
     tday_now, q6_now, q90_now = qt_coords(now_ny)
 
     payload = {
-        "engine": "YoussefQTT Pure QT Engine v5 (Per-Asset Clean Matrix)",
+        "engine": "YoussefQTT Pure QT Engine v6 (Intraday + Permanent History)",
         "updated_at": now_utc.isoformat(),
         "updated_ny_display": now_ny.strftime("%a %d %b %H:%M") + " NY",
         "current_quarter": {
@@ -571,14 +695,14 @@ def main():
             "q6": q6_now, "q6_label": Q6_NAMES[q6_now],
             "q90": q90_now, "q90_label": Q90_PHASES[q90_now],
         },
-        "weekly_quota": {"used": week_count, "max": 3},
+        "stats": stats,
         "assets": evaluated_list,
         "signals": signals,
     }
 
     OUT_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     summary = " | ".join(f"{a['key']}={a['bias']}" for a in evaluated_list)
-    print(f"[QT v5] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
+    print(f"[QT v6] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary} | Signals={stats['total']} (Active={stats['active']}, W={stats['wins']}, L={stats['losses']})")
 
 
 if __name__ == "__main__":

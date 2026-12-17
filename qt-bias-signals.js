@@ -23,6 +23,7 @@
 
   const state = {
     isOpen: false,
+    sigFilter: "ALL",
     engine: null,
     liveMap: {},
     expandedKey: null,
@@ -61,7 +62,6 @@
     return isFinite(n) ? n : null;
   }
 
-  // ---- TAB / VIEW ROUTING (NATIVE WITH V10 NEON BANNER) ----
   function getAllNavButtons() {
     const ids = [
       "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
@@ -78,10 +78,7 @@
 
     OTHER_VIEW_IDS.forEach(id => {
       const el = document.getElementById(id);
-      if (el) {
-        el.classList.remove("open");
-        el.style.display = "none";
-      }
+      if (el) { el.classList.remove("open"); el.style.display = "none"; }
     });
     if (mainEl) mainEl.style.display = "none";
     if (ctrlEl) ctrlEl.style.display = "none";
@@ -89,10 +86,7 @@
     getAllNavButtons().forEach(b => b.classList.remove("active"));
     document.getElementById("btnQtBiasTab")?.classList.add("active");
 
-    if (root) {
-      root.style.display = "block";
-      renderAll();
-    }
+    if (root) { root.style.display = "block"; renderAll(); }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -102,7 +96,6 @@
     const root = document.getElementById("qtt-bias-root");
     if (root) root.style.display = "none";
     document.getElementById("btnQtBiasTab")?.classList.remove("active");
-
     if (restoreMain) {
       const mainEl = document.querySelector("main");
       const ctrlEl = document.querySelector(".controls");
@@ -122,8 +115,7 @@
     qtTab.type = "button";
     qtTab.title = "YoussefQTt Bias · Pure Quarterly Theory";
     const baseCls = (calcTab.className || (hmBtn && hmBtn.className) || "page-tab")
-      .replace(/\bactive\b/g, "")
-      .trim();
+      .replace(/\bactive\b/g, "").trim();
     qtTab.className = baseCls;
     qtTab.innerHTML = "⚡ YoussefQTt Bias";
 
@@ -134,7 +126,6 @@
       openQtView();
     });
 
-    // Hook into every other tab button so switching away closes QT BIAS cleanly
     const mainTabs = new Set(["tabDaily", "tabHeatmap"]);
     document.addEventListener("click", (e) => {
       const btn = e.target && e.target.closest ? e.target.closest("button") : null;
@@ -143,15 +134,12 @@
         "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
         "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed"
       ]);
-      if (knownIds.has(btn.id)) {
-        closeQtView(mainTabs.has(btn.id));
-      }
+      if (knownIds.has(btn.id)) closeQtView(mainTabs.has(btn.id));
     }, true);
 
     return true;
   }
 
-  // ---- ALERTS & NOTIFICATIONS ----
   function playAlertSound() {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -248,7 +236,7 @@
     state.notifEnabled = true;
     localStorage.setItem(NOTIF_PREF_KEY, "1");
     updateNotifButtons();
-    await fireNotification("YoussefQTT Alerts ON", "Instant alerts active for QT Daily Bias shifts & Signals.", "long");
+    await fireNotification("YoussefQTt Alerts ON", "Instant alerts active for QT Daily Bias shifts & Intraday Signals.", "long");
   }
 
   function checkForAlerts(eng) {
@@ -260,7 +248,7 @@
     if (latestSig && latestSig.id) {
       if (prevSigId && prevSigId !== latestSig.id && state.notifEnabled) {
         fireNotification(
-          `QT ${latestSig.side} · ${latestSig.asset}`,
+          `QT ${latestSig.side} · ${latestSig.asset} (${latestSig.timeframe})`,
           `Entry ${latestSig.entry_zone} | SL ${latestSig.stop_level} | TP1 ${latestSig.target_1}`,
           latestSig.side === "SHORT" ? "short" : "long"
         );
@@ -290,11 +278,10 @@
     }
   }
 
-  // ---- CLEAN UI ----
   function injectUI() {
     const root = document.getElementById("qtt-bias-root");
-    if (!root || root.dataset.mounted === "8") return;
-    root.dataset.mounted = "8";
+    if (!root || root.dataset.mounted === "9") return;
+    root.dataset.mounted = "9";
 
     root.innerHTML = `
       <style>
@@ -335,7 +322,7 @@
           border: 1px solid rgba(251,191,36,0.35); background: rgba(251,191,36,0.08); color: #fbbf24;
         }
 
-        .qtb-grid { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 16px; align-items: start; }
+        .qtb-grid { display: grid; grid-template-columns: 1.05fr 1.05fr; gap: 16px; align-items: start; }
         @media (max-width: 880px) { .qtb-grid { grid-template-columns: 1fr; } }
 
         .qtb-panel {
@@ -343,7 +330,7 @@
           border-radius: 13px; padding: 16px 18px;
         }
         .qtb-panel-hd {
-          display: flex; justify-content: space-between; align-items: center;
+          display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
           font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
           color: #64748b; font-family: ui-monospace, Menlo, monospace;
           margin-bottom: 10px;
@@ -393,13 +380,27 @@
         .pos-dn { color: #ff4d6d; }
         .pos-nt { color: #64748b; }
 
-        .qtb-mini-foot {
-          font-size: 10.5px; color: #475569; font-family: ui-monospace, Menlo, monospace;
-          margin-top: 12px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.05);
-          display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+        .qtb-sig-tabs {
+          display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+          margin-bottom: 10px;
+        }
+        .qtb-filter-grp {
+          display: inline-flex; background: #07090d; border: 1px solid rgba(255,255,255,0.09);
+          border-radius: 8px; padding: 2px; gap: 2px;
+        }
+        .qtb-filter-grp button {
+          border: none; background: transparent; color: #94a3b8; font-size: 11px; font-weight: 600;
+          font-family: ui-monospace, Menlo, monospace; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+        }
+        .qtb-filter-grp button.active { background: #fff; color: #05070a; }
+        .qtb-stats-bar {
+          display: flex; gap: 8px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #94a3b8;
         }
 
-        .qtb-sig-list { display: flex; flex-direction: column; gap: 9px; }
+        .qtb-sig-list {
+          display: flex; flex-direction: column; gap: 9px;
+          max-height: 460px; overflow-y: auto; padding-right: 3px;
+        }
         .qtb-sig-empty {
           font-size: 12.5px; color: #94a3b8; padding: 16px;
           border: 1px dashed rgba(255,255,255,0.1); border-radius: 10px; line-height: 1.5;
@@ -428,6 +429,12 @@
         }
         .qtb-lvls span { display: block; font-size: 9.5px; color: #64748b; text-transform: uppercase; margin-bottom: 2px; }
 
+        .qtb-mini-foot {
+          font-size: 10.5px; color: #475569; font-family: ui-monospace, Menlo, monospace;
+          margin-top: 12px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.05);
+          display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+        }
+
         .qtb-admin {
           display: none; margin-top: 14px; padding: 14px;
           background: #0d131c; border: 1px solid rgba(251,191,36,0.3); border-radius: 12px;
@@ -449,11 +456,11 @@
         <div class="qtb-head">
           <div>
             <div class="qtb-title">YoussefQTt Bias</div>
-            <div class="qtb-sub">Pure Quarterly Theory · Click any asset for True Opens (TWO/TDO/TSO) &amp; SSMT</div>
+            <div class="qtb-sub">Pure Quarterly Theory · Clean Intraday Setups &amp; Full Permanent History</div>
           </div>
           <div class="qtb-head-right">
             <span id="qtb-quarter-pill" class="qtb-pill qt">● QT ENGINE</span>
-            <span id="qtb-week-quota" class="qtb-pill">0 / 3 week</span>
+            <span id="qtb-record-pill" class="qtb-pill">0W · 0L</span>
             <span id="qtb-ny-clock" class="qtb-pill">NY --:--</span>
             <button id="qtb-notif-btn" type="button" class="qtb-notif-btn">🔔 Alerts</button>
             <button id="qtb-notif-test" type="button" class="qtb-pill-btn" style="border-color:rgba(255,255,255,0.18);color:#cbd5e1;background:rgba(255,255,255,0.05);">Test</button>
@@ -469,19 +476,28 @@
             </div>
             <div id="qtb-bias-matrix"></div>
             <div class="qtb-mini-foot">
-              <span>Direction only — not an entry trigger</span>
-              <span>Click row for TWO / TDO / TSO &amp; SSMT</span>
+              <span>Direction only — click any row for TWO/TDO/TSO &amp; SSMT</span>
             </div>
           </div>
 
           <div class="qtb-panel">
             <div class="qtb-panel-hd">
-              <span>Selective Signals (Max 3 / Week)</span>
+              <span>Intraday QT Setups &amp; History</span>
               <span id="qtb-active-count">0 active</span>
             </div>
+
+            <div class="qtb-sig-tabs">
+              <div class="qtb-filter-grp" id="qtb-sig-filters">
+                <button type="button" data-sfilter="ALL" class="active">All (0)</button>
+                <button type="button" data-sfilter="ACTIVE">Active (0)</button>
+                <button type="button" data-sfilter="HISTORY">History (0)</button>
+              </div>
+              <div id="qtb-stats-bar" class="qtb-stats-bar">WR --</div>
+            </div>
+
             <div id="qtb-sig-list" class="qtb-sig-list"></div>
             <div class="qtb-mini-foot">
-              <span>Auto trigger: Q2/Q3 · 1H C2 + SSMT / True Open</span>
+              <span>1H C2 &amp; 15m C2 · Q2/Q3 SSMT / True Open · History never deleted</span>
             </div>
           </div>
         </div>
@@ -496,7 +512,7 @@
               <option value="XAUUSD">XAUUSD</option>
               <option value="XAGUSD">XAGUSD</option>
             </select>
-            <input class="qtb-in" id="qtb-s-tf" value="1H C2 · QT" required />
+            <input class="qtb-in" id="qtb-s-tf" value="15m C2 · QT" required />
             <select class="qtb-sel" id="qtb-s-side">
               <option value="LONG">LONG</option>
               <option value="SHORT">SHORT</option>
@@ -512,6 +528,14 @@
         </div>
       </section>
     `;
+
+    root.querySelectorAll("[data-sfilter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.sigFilter = btn.getAttribute("data-sfilter");
+        root.querySelectorAll("[data-sfilter]").forEach(b => b.classList.toggle("active", b === btn));
+        renderAll();
+      });
+    });
 
     document.getElementById("qtb-notif-btn")?.addEventListener("click", toggleNotifications);
     document.getElementById("qtb-notif-test")?.addEventListener("click", () => {
@@ -663,24 +687,48 @@
     const merged = [...autoSigs, ...state.manualSignals]
       .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
 
-    const weekUsed = eng?.weekly_quota?.used ?? 0;
-    const weekMax = eng?.weekly_quota?.max ?? 3;
-    const activeCount = merged.filter(s => s.status === "ACTIVE").length;
+    const activeList = merged.filter(s => s.status === "ACTIVE");
+    const historyList = merged.filter(s => s.status !== "ACTIVE");
+    const wins = merged.filter(s => ["TP HIT", "TP1 HIT", "TP2 HIT"].includes(s.status)).length;
+    const losses = merged.filter(s => s.status === "INVALIDATED").length;
+    const closed = wins + losses;
+    const wr = closed > 0 ? ((wins / closed) * 100).toFixed(0) + "%" : "--";
 
-    const weekEl = document.getElementById("qtb-week-quota");
+    const recEl = document.getElementById("qtb-record-pill");
     const cntEl = document.getElementById("qtb-active-count");
-    if (weekEl) weekEl.textContent = `${weekUsed} / ${weekMax} week`;
-    if (cntEl) cntEl.textContent = `${activeCount} active`;
+    const statsEl = document.getElementById("qtb-stats-bar");
+    if (recEl) recEl.textContent = closed > 0 ? `${wins}W · ${losses}L (${wr})` : `${merged.length} logged`;
+    if (cntEl) cntEl.textContent = `${activeList.length} active · ${historyList.length} history`;
+    if (statsEl) statsEl.innerHTML = `<span class="pos-up">${wins}W</span><span class="pos-dn">${losses}L</span><span>WR ${wr}</span>`;
+
+    const fAll = document.querySelector('[data-sfilter="ALL"]');
+    const fAct = document.querySelector('[data-sfilter="ACTIVE"]');
+    const fHis = document.querySelector('[data-sfilter="HISTORY"]');
+    if (fAll) fAll.textContent = `All (${merged.length})`;
+    if (fAct) fAct.textContent = `Active (${activeList.length})`;
+    if (fHis) fHis.textContent = `History (${historyList.length})`;
+
+    const shown = state.sigFilter === "ACTIVE" ? activeList
+                : state.sigFilter === "HISTORY" ? historyList
+                : merged;
 
     const listEl = document.getElementById("qtb-sig-list");
-    if (!merged.length) {
-      listEl.innerHTML = `<div class="qtb-sig-empty">No active QT setup right now. Scanning every 5 min for clean Q2/Q3 SSMT + 1H C2 closure.</div>`;
+    if (!shown.length) {
+      const msg = state.sigFilter === "HISTORY"
+        ? "No closed setups in history yet. Completed trades (TP1 / TP2 / Invalidated) are saved here permanently."
+        : "No active QT setup right now. Scanning every 5 min for clean 1H/15m C2 + SSMT / True Open setups.";
+      listEl.innerHTML = `<div class="qtb-sig-empty">${msg}</div>`;
       return;
     }
 
-    listEl.innerHTML = merged.slice(0, 5).map(s => {
+    listEl.innerHTML = shown.map(s => {
       const isLong = s.side === "LONG";
-      const stCls = s.status === "TP HIT" ? "tp" : s.status === "INVALIDATED" ? "inv" : "";
+      const isWin = ["TP HIT", "TP1 HIT", "TP2 HIT"].includes(s.status);
+      const stCls = isWin ? "tp" : s.status === "INVALIDATED" ? "inv" : "";
+      const stTxt = s.status === "ACTIVE" && s.tp1_reached ? "ACTIVE · TP1 ✓"
+                  : s.result_r ? `${s.status} (${s.result_r})`
+                  : s.status;
+      const closedNote = s.closed_at ? ` · Closed ${fmtDateFull(s.closed_at)}` : "";
       return `
         <div class="qtb-sig-item">
           <div class="qtb-sig-top">
@@ -689,13 +737,14 @@
               <strong style="font-size:13.5px;color:#fff;">${esc(s.asset)}</strong>
               <span style="font-size:10.5px;color:#94a3b8;font-family:ui-monospace,Menlo,monospace;">${esc(s.timeframe)} · ${esc(s.ny_session || "NY")}</span>
             </div>
-            <span class="qtb-status ${stCls}">${esc(s.status)}</span>
+            <span class="qtb-status ${stCls}">${esc(stTxt)}</span>
           </div>
-          ${s.rationale ? `<div style="font-size:11.5px;color:#cbd5e1;margin-top:6px;">${esc(s.rationale)} · <span style="color:#64748b;">${esc(fmtDateFull(s.created_at))}</span></div>` : ""}
+          ${s.rationale ? `<div style="font-size:11.5px;color:#cbd5e1;margin-top:6px;">${esc(s.rationale)}</div>` : ""}
+          <div style="font-size:10.5px;color:#64748b;font-family:ui-monospace,Menlo,monospace;margin-top:3px;">Opened ${esc(fmtDateFull(s.created_at))}${esc(closedNote)}</div>
           <div class="qtb-lvls">
             <div><span>Entry</span><strong>${esc(s.entry_zone)}</strong></div>
             <div><span>Invalidation</span><strong>${esc(s.stop_level)}</strong></div>
-            <div><span>Targets</span><strong>${esc(s.target_1)}${s.target_2 ? " / " + esc(s.target_2) : ""}</strong></div>
+            <div><span>TP1 / TP2</span><strong>${esc(s.target_1)}${s.target_2 ? " / " + esc(s.target_2) : ""}</strong></div>
           </div>
         </div>`;
     }).join("");
@@ -720,7 +769,7 @@
     const btn = document.getElementById("qtb-toggle-admin");
     if (btn) btn.style.display = state.isAdmin ? "inline-block" : "none";
 
-    const sRes = await state.sb.from("qt_signals").select("*").order("created_at", { ascending: false }).limit(5);
+    const sRes = await state.sb.from("qt_signals").select("*").order("created_at", { ascending: false }).limit(100);
     if (!sRes.error && sRes.data) {
       state.manualSignals = sRes.data;
       if (state.isOpen) renderAll();
@@ -750,7 +799,7 @@
       }
       if (msg) { msg.style.color = "#00ff9d"; msg.textContent = "Signal published."; }
       e.target.reset();
-      document.getElementById("qtb-s-tf").value = "1H C2 · QT";
+      document.getElementById("qtb-s-tf").value = "15m C2 · QT";
       await syncSupabase();
     });
   }
@@ -765,7 +814,6 @@
     setInterval(fetchEngine, 60000);
     setInterval(fetchLiveAll, 60000);
 
-    // Wait for V10 nav banner to finish mounting #btnCalcTab
     let navTries = 0;
     const navTimer = setInterval(() => {
       navTries++;
