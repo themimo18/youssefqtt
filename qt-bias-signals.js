@@ -13,6 +13,16 @@
     "v11JournalView"
   ];
 
+  const ASSET_GROUP_MAP = {
+    NAS100: "INDEXES",
+    SPX500: "INDEXES",
+    US30:   "INDEXES",
+    XAUUSD: "METALS",
+    XAGUSD: "METALS",
+    EURUSD: "FX",
+    GBPUSD: "FX"
+  };
+
   const LIVE_SYMBOLS = [
     { key: "NAS100", symbol: "NQ=F" },
     { key: "SPX500", symbol: "ES=F" },
@@ -25,6 +35,7 @@
 
   const state = {
     isOpen: false,
+    marketTab: "INDEXES",
     sigFilter: "ALL",
     engine: null,
     liveMap: {},
@@ -40,6 +51,11 @@
     return String(v == null ? "" : v)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function sigGroup(s) {
+    const raw = String(s.asset_key || s.asset || "").replace("/", "").toUpperCase();
+    return ASSET_GROUP_MAP[raw] || "INDEXES";
   }
 
   function fmtDateFull(iso) {
@@ -282,8 +298,8 @@
 
   function injectUI() {
     const root = document.getElementById("qtt-bias-root");
-    if (!root || root.dataset.mounted === "10") return;
-    root.dataset.mounted = "10";
+    if (!root || root.dataset.mounted === "11") return;
+    root.dataset.mounted = "11";
 
     root.innerHTML = `
       <style>
@@ -301,7 +317,7 @@
         .qtb-head {
           display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
           gap: 10px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.07);
-          margin-bottom: 16px;
+          margin-bottom: 14px;
         }
         .qtb-title { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
         .qtb-sub { font-size: 11px; color: #64748b; font-family: ui-monospace, Menlo, monospace; margin-top: 3px; }
@@ -324,6 +340,35 @@
           border: 1px solid rgba(251,191,36,0.35); background: rgba(251,191,36,0.08); color: #fbbf24;
         }
 
+        .qtb-mkt-bar {
+          display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+          margin-bottom: 16px;
+        }
+        .qtb-mkt-tabs {
+          display: inline-flex; flex-wrap: wrap; gap: 4px;
+          background: #06080c; border: 1px solid rgba(255,255,255,0.09);
+          border-radius: 11px; padding: 4px;
+        }
+        .qtb-mkt-btn {
+          border: 1px solid transparent; background: transparent; color: #94a3b8;
+          font-size: 12px; font-weight: 600; font-family: ui-monospace, Menlo, monospace;
+          padding: 7px 14px; border-radius: 8px; cursor: pointer;
+          display: inline-flex; align-items: center; gap: 7px; transition: 0.14s;
+        }
+        .qtb-mkt-btn:hover { color: #f8fafc; background: rgba(255,255,255,0.04); }
+        .qtb-mkt-btn.active {
+          background: rgba(0,255,157,0.13); color: #00ff9d;
+          border-color: rgba(0,255,157,0.38);
+          box-shadow: 0 0 14px rgba(0,255,157,0.12);
+        }
+        .qtb-mkt-dot {
+          font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+          background: rgba(0,255,157,0.18); color: #00ff9d; border: 1px solid rgba(0,255,157,0.4);
+        }
+        .qtb-mkt-hint {
+          font-size: 11px; color: #64748b; font-family: ui-monospace, Menlo, monospace;
+        }
+
         .qtb-grid { display: grid; grid-template-columns: 1.05fr 1.05fr; gap: 16px; align-items: start; }
         @media (max-width: 880px) { .qtb-grid { grid-template-columns: 1fr; } }
 
@@ -337,12 +382,16 @@
           color: #64748b; font-family: ui-monospace, Menlo, monospace;
           margin-bottom: 10px;
         }
-        .qtb-grp-lbl {
-          font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
-          color: #475569; font-family: ui-monospace, Menlo, monospace;
-          margin: 12px 0 4px;
+        .qtb-grp-box {
+          background: #0a0d13; border: 1px solid rgba(255,255,255,0.06);
+          border-radius: 10px; padding: 8px 10px; margin-bottom: 10px;
         }
-        .qtb-grp-lbl:first-child { margin-top: 2px; }
+        .qtb-grp-box:last-child { margin-bottom: 0; }
+        .qtb-grp-lbl {
+          font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase;
+          color: #64748b; font-family: ui-monospace, Menlo, monospace;
+          margin: 2px 4px 6px;
+        }
 
         .qtb-row {
           border-bottom: 1px solid rgba(255,255,255,0.05);
@@ -372,7 +421,7 @@
 
         .qtb-drawer {
           margin-top: 10px; padding: 10px 11px;
-          background: #080a0f; border: 1px solid rgba(255,255,255,0.07); border-radius: 9px;
+          background: #07090d; border: 1px solid rgba(255,255,255,0.07); border-radius: 9px;
           display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
           font-family: ui-monospace, Menlo, monospace; font-size: 11px;
         }
@@ -458,11 +507,11 @@
         <div class="qtb-head">
           <div>
             <div class="qtb-title">YoussefQTt Bias</div>
-            <div class="qtb-sub">Pure Quarterly Theory · Clean Intraday Setups &amp; Full Permanent History</div>
+            <div class="qtb-sub">Pure Quarterly Theory · HTF Stable Daily Bias &amp; Intraday Setups</div>
           </div>
           <div class="qtb-head-right">
             <span id="qtb-quarter-pill" class="qtb-pill qt">● QT ENGINE</span>
-            <span id="qtb-record-pill" class="qtb-pill">0W · 0L</span>
+            <span id="qtb-record-pill" class="qtb-pill">0 logged</span>
             <span id="qtb-ny-clock" class="qtb-pill">NY --:--</span>
             <button id="qtb-notif-btn" type="button" class="qtb-notif-btn">🔔 Alerts</button>
             <button id="qtb-notif-test" type="button" class="qtb-pill-btn" style="border-color:rgba(255,255,255,0.18);color:#cbd5e1;background:rgba(255,255,255,0.05);">Test</button>
@@ -470,10 +519,20 @@
           </div>
         </div>
 
+        <div class="qtb-mkt-bar">
+          <div class="qtb-mkt-tabs" id="qtb-mkt-tabs">
+            <button type="button" class="qtb-mkt-btn active" data-mkt="INDEXES">Indexes</button>
+            <button type="button" class="qtb-mkt-btn" data-mkt="METALS">Metals</button>
+            <button type="button" class="qtb-mkt-btn" data-mkt="FX">Forex</button>
+            <button type="button" class="qtb-mkt-btn" data-mkt="ALL">All Markets</button>
+          </div>
+          <div id="qtb-mkt-hint" class="qtb-mkt-hint">NAS100 · SPX500 · US30</div>
+        </div>
+
         <div class="qtb-grid">
           <div class="qtb-panel">
             <div class="qtb-panel-hd">
-              <span>Daily Bias · Indexes · Metals · FX</span>
+              <span id="qtb-left-title">Daily Bias · Indexes</span>
               <span id="qtb-updated-ts">Syncing...</span>
             </div>
             <div id="qtb-bias-matrix"></div>
@@ -484,7 +543,7 @@
 
           <div class="qtb-panel">
             <div class="qtb-panel-hd">
-              <span>Intraday QT Setups &amp; History</span>
+              <span id="qtb-right-title">Intraday Setups · Indexes</span>
               <span id="qtb-active-count">0 active</span>
             </div>
 
@@ -532,6 +591,21 @@
         </div>
       </section>
     `;
+
+    root.querySelectorAll("[data-mkt]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.marketTab = btn.getAttribute("data-mkt");
+        state.expandedKey = null;
+        root.querySelectorAll("[data-mkt]").forEach(b => b.classList.toggle("active", b === btn));
+        const sel = document.getElementById("qtb-s-asset");
+        if (sel) {
+          if (state.marketTab === "INDEXES") sel.value = "NAS100";
+          else if (state.marketTab === "METALS") sel.value = "XAUUSD";
+          else if (state.marketTab === "FX") sel.value = "EURUSD";
+        }
+        renderAll();
+      });
+    });
 
     root.querySelectorAll("[data-sfilter]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -655,7 +729,21 @@
     const matrixEl = document.getElementById("qtb-bias-matrix");
     const qPill = document.getElementById("qtb-quarter-pill");
     const tsEl = document.getElementById("qtb-updated-ts");
+    const leftTitle = document.getElementById("qtb-left-title");
+    const rightTitle = document.getElementById("qtb-right-title");
+    const mktHint = document.getElementById("qtb-mkt-hint");
     if (!matrixEl) return;
+
+    const tabMeta = {
+      INDEXES: { label: "Indexes", hint: "NAS100 · SPX500 · US30" },
+      METALS:  { label: "Metals",  hint: "XAUUSD · XAGUSD" },
+      FX:      { label: "Forex",   hint: "EURUSD · GBPUSD" },
+      ALL:     { label: "All Markets", hint: "Indexes · Metals · Forex" }
+    }[state.marketTab] || { label: "Indexes", hint: "" };
+
+    if (leftTitle) leftTitle.textContent = `Daily Bias · ${tabMeta.label}`;
+    if (rightTitle) rightTitle.textContent = `Intraday Setups · ${tabMeta.label}`;
+    if (mktHint) mktHint.textContent = tabMeta.hint;
 
     if (eng?.current_quarter && qPill) {
       qPill.textContent = `● ${eng.current_quarter.q6_label} · ${eng.current_quarter.q90_label}`;
@@ -666,63 +754,110 @@
     }
 
     const assets = Array.isArray(eng?.assets) ? eng.assets : [];
-    const indexes = assets.filter(a => a.group === "INDEXES");
-    const metals = assets.filter(a => a.group === "METALS");
-    const fx = assets.filter(a => a.group === "FX");
+    const groups = {
+      INDEXES: assets.filter(a => a.group === "INDEXES"),
+      METALS:  assets.filter(a => a.group === "METALS"),
+      FX:      assets.filter(a => a.group === "FX")
+    };
 
     if (!assets.length) {
       matrixEl.innerHTML = `<div class="qtb-sig-empty">Loading QT Daily Bias...</div>`;
+    } else if (state.marketTab === "ALL") {
+      const sections = [
+        { title: "Indexes", list: groups.INDEXES },
+        { title: "Metals",  list: groups.METALS },
+        { title: "Forex",   list: groups.FX }
+      ].filter(s => s.list.length);
+      matrixEl.innerHTML = sections.map(s => `
+        <div class="qtb-grp-box">
+          <div class="qtb-grp-lbl">${s.title}</div>
+          ${s.list.map(renderAssetRow).join("")}
+        </div>`).join("");
     } else {
-      matrixEl.innerHTML = `
-        <div class="qtb-grp-lbl">Indexes</div>
-        ${indexes.map(renderAssetRow).join("")}
-        <div class="qtb-grp-lbl">Metals</div>
-        ${metals.map(renderAssetRow).join("")}
-        ${fx.length ? `<div class="qtb-grp-lbl">Forex</div>${fx.map(renderAssetRow).join("")}` : ""}
-      `;
-      matrixEl.querySelectorAll("[data-asset-row]").forEach(row => {
-        row.addEventListener("click", () => {
-          const k = row.getAttribute("data-asset-row");
-          state.expandedKey = state.expandedKey === k ? null : k;
-          renderAll();
-        });
-      });
+      const list = groups[state.marketTab] || [];
+      matrixEl.innerHTML = list.length
+        ? list.map(renderAssetRow).join("")
+        : `<div class="qtb-sig-empty">No ${tabMeta.label} data yet.</div>`;
     }
 
+    matrixEl.querySelectorAll("[data-asset-row]").forEach(row => {
+      row.addEventListener("click", () => {
+        const k = row.getAttribute("data-asset-row");
+        state.expandedKey = state.expandedKey === k ? null : k;
+        renderAll();
+      });
+    });
+
+    // All signals (for global record pill + active badges on each market tab)
     const autoSigs = Array.isArray(eng?.signals) ? eng.signals : [];
-    const merged = [...autoSigs, ...state.manualSignals]
+    const allMerged = [...autoSigs, ...state.manualSignals]
       .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
 
-    const activeList = merged.filter(s => s.status === "ACTIVE");
-    const historyList = merged.filter(s => s.status !== "ACTIVE");
-    const wins = merged.filter(s => ["TP HIT", "TP1 HIT", "TP2 HIT"].includes(s.status)).length;
-    const losses = merged.filter(s => s.status === "INVALIDATED").length;
+    const activeByGroup = { INDEXES: 0, METALS: 0, FX: 0 };
+    allMerged.forEach(s => {
+      if (s.status === "ACTIVE") {
+        const g = sigGroup(s);
+        if (activeByGroup[g] != null) activeByGroup[g]++;
+      }
+    });
+    const totalActiveAll = activeByGroup.INDEXES + activeByGroup.METALS + activeByGroup.FX;
+
+    const btnLabels = {
+      INDEXES: { name: "Indexes", cnt: activeByGroup.INDEXES },
+      METALS:  { name: "Metals",  cnt: activeByGroup.METALS },
+      FX:      { name: "Forex",   cnt: activeByGroup.FX },
+      ALL:     { name: "All Markets", cnt: totalActiveAll }
+    };
+    document.querySelectorAll("[data-mkt]").forEach(btn => {
+      const k = btn.getAttribute("data-mkt");
+      const info = btnLabels[k];
+      if (!info) return;
+      btn.innerHTML = info.cnt > 0
+        ? `${info.name} <span class="qtb-mkt-dot">${info.cnt}</span>`
+        : info.name;
+    });
+
+    // Global record pill in top header
+    const gWins = allMerged.filter(s => ["TP HIT", "TP1 HIT", "TP2 HIT"].includes(s.status)).length;
+    const gLosses = allMerged.filter(s => s.status === "INVALIDATED").length;
+    const gClosed = gWins + gLosses;
+    const gWr = gClosed > 0 ? ((gWins / gClosed) * 100).toFixed(0) + "%" : "--";
+    const recEl = document.getElementById("qtb-record-pill");
+    if (recEl) recEl.textContent = gClosed > 0 ? `${gWins}W · ${gLosses}L (${gWr})` : `${allMerged.length} logged`;
+
+    // Filter signals by selected market tab
+    const scoped = state.marketTab === "ALL"
+      ? allMerged
+      : allMerged.filter(s => sigGroup(s) === state.marketTab);
+
+    const activeList = scoped.filter(s => s.status === "ACTIVE");
+    const historyList = scoped.filter(s => s.status !== "ACTIVE");
+    const wins = scoped.filter(s => ["TP HIT", "TP1 HIT", "TP2 HIT"].includes(s.status)).length;
+    const losses = scoped.filter(s => s.status === "INVALIDATED").length;
     const closed = wins + losses;
     const wr = closed > 0 ? ((wins / closed) * 100).toFixed(0) + "%" : "--";
 
-    const recEl = document.getElementById("qtb-record-pill");
     const cntEl = document.getElementById("qtb-active-count");
     const statsEl = document.getElementById("qtb-stats-bar");
-    if (recEl) recEl.textContent = closed > 0 ? `${wins}W · ${losses}L (${wr})` : `${merged.length} logged`;
     if (cntEl) cntEl.textContent = `${activeList.length} active · ${historyList.length} history`;
     if (statsEl) statsEl.innerHTML = `<span class="pos-up">${wins}W</span><span class="pos-dn">${losses}L</span><span>WR ${wr}</span>`;
 
     const fAll = document.querySelector('[data-sfilter="ALL"]');
     const fAct = document.querySelector('[data-sfilter="ACTIVE"]');
     const fHis = document.querySelector('[data-sfilter="HISTORY"]');
-    if (fAll) fAll.textContent = `All (${merged.length})`;
+    if (fAll) fAll.textContent = `All (${scoped.length})`;
     if (fAct) fAct.textContent = `Active (${activeList.length})`;
     if (fHis) fHis.textContent = `History (${historyList.length})`;
 
     const shown = state.sigFilter === "ACTIVE" ? activeList
                 : state.sigFilter === "HISTORY" ? historyList
-                : merged;
+                : scoped;
 
     const listEl = document.getElementById("qtb-sig-list");
     if (!shown.length) {
       const msg = state.sigFilter === "HISTORY"
-        ? "No closed setups in history yet. Completed trades (TP1 / TP2 / Invalidated) are saved here permanently."
-        : "No active QT setup right now. Scanning every 5 min for clean 1H/15m C2 + SSMT / True Open setups.";
+        ? `No closed ${tabMeta.label} setups in history yet.`
+        : `No active ${tabMeta.label} QT setup right now. Scanning every 5 min for clean 1H/15m C2 + SSMT / True Open setups.`;
       listEl.innerHTML = `<div class="qtb-sig-empty">${msg}</div>`;
       return;
     }
