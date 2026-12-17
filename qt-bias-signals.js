@@ -4,6 +4,15 @@
   const LAST_SIG_KEY = "yq_qt_last_sig_id";
   const LAST_BIAS_KEY = "yq_qt_last_asset_bias";
 
+  const OTHER_VIEW_IDS = [
+    "v90SmtView",
+    "v89CalcView",
+    "newsPlanOverlay",
+    "v84LiveFeed",
+    "v85ArFeed",
+    "v11JournalView"
+  ];
+
   const LIVE_SYMBOLS = [
     { key: "NAS100", symbol: "NQ=F" },
     { key: "SPX500", symbol: "ES=F" },
@@ -13,6 +22,7 @@
   ];
 
   const state = {
+    isOpen: false,
     engine: null,
     liveMap: {},
     expandedKey: null,
@@ -51,6 +61,97 @@
     return isFinite(n) ? n : null;
   }
 
+  // ---- TAB / VIEW ROUTING (NATIVE WITH V10 NEON BANNER) ----
+  function getAllNavButtons() {
+    const ids = [
+      "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
+      "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "btnQtBiasTab"
+    ];
+    return ids.map(id => document.getElementById(id)).filter(Boolean);
+  }
+
+  function openQtView() {
+    state.isOpen = true;
+    const root = document.getElementById("qtt-bias-root");
+    const mainEl = document.querySelector("main");
+    const ctrlEl = document.querySelector(".controls");
+
+    OTHER_VIEW_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove("open");
+        el.style.display = "none";
+      }
+    });
+    if (mainEl) mainEl.style.display = "none";
+    if (ctrlEl) ctrlEl.style.display = "none";
+
+    getAllNavButtons().forEach(b => b.classList.remove("active"));
+    document.getElementById("btnQtBiasTab")?.classList.add("active");
+
+    if (root) {
+      root.style.display = "block";
+      renderAll();
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function closeQtView(restoreMain) {
+    if (!state.isOpen) return;
+    state.isOpen = false;
+    const root = document.getElementById("qtt-bias-root");
+    if (root) root.style.display = "none";
+    document.getElementById("btnQtBiasTab")?.classList.remove("active");
+
+    if (restoreMain) {
+      const mainEl = document.querySelector("main");
+      const ctrlEl = document.querySelector(".controls");
+      if (mainEl) mainEl.style.display = "";
+      if (ctrlEl) ctrlEl.style.display = "";
+    }
+  }
+
+  function mountBannerTab() {
+    if (document.getElementById("btnQtBiasTab")) return true;
+    const calcTab = document.getElementById("btnCalcTab");
+    const hmBtn = document.getElementById("tabHeatmap");
+    if (!calcTab) return false;
+
+    const qtTab = document.createElement("button");
+    qtTab.id = "btnQtBiasTab";
+    qtTab.type = "button";
+    qtTab.title = "Pure Quarterly Theory Daily Bias & Selective Signals";
+    const baseCls = (calcTab.className || (hmBtn && hmBtn.className) || "page-tab")
+      .replace(/\bactive\b/g, "")
+      .trim();
+    qtTab.className = baseCls;
+    qtTab.innerHTML = "⚡ QT BIAS";
+
+    calcTab.insertAdjacentElement("afterend", qtTab);
+    qtTab.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openQtView();
+    });
+
+    // Hook into every other tab button so switching away closes QT BIAS cleanly
+    const mainTabs = new Set(["tabDaily", "tabHeatmap"]);
+    document.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!btn || btn.id === "btnQtBiasTab") return;
+      const knownIds = new Set([
+        "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
+        "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed"
+      ]);
+      if (knownIds.has(btn.id)) {
+        closeQtView(mainTabs.has(btn.id));
+      }
+    }, true);
+
+    return true;
+  }
+
+  // ---- ALERTS & NOTIFICATIONS ----
   function playAlertSound() {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -189,17 +290,18 @@
     }
   }
 
+  // ---- CLEAN UI ----
   function injectUI() {
     const root = document.getElementById("qtt-bias-root");
-    if (!root || root.dataset.mounted === "6") return;
-    root.dataset.mounted = "6";
+    if (!root || root.dataset.mounted === "7") return;
+    root.dataset.mounted = "7";
 
     root.innerHTML = `
       <style>
         #qtt-bias-section {
-          max-width: 1220px;
-          margin: 14px auto 24px;
-          padding: 18px 20px;
+          max-width: 1140px;
+          margin: 18px auto 64px;
+          padding: 20px 22px;
           background: #090c11;
           color: #f1f5f9;
           border: 1px solid rgba(255,255,255,0.09);
@@ -209,11 +311,11 @@
         }
         .qtb-head {
           display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-          gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.07);
-          margin-bottom: 14px;
+          gap: 10px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.07);
+          margin-bottom: 16px;
         }
-        .qtb-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
-        .qtb-sub { font-size: 11px; color: #64748b; font-family: ui-monospace, Menlo, monospace; margin-top: 2px; }
+        .qtb-title { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+        .qtb-sub { font-size: 11px; color: #64748b; font-family: ui-monospace, Menlo, monospace; margin-top: 3px; }
         .qtb-head-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
         .qtb-pill {
           font-size: 11px; font-family: ui-monospace, Menlo, monospace;
@@ -233,12 +335,12 @@
           border: 1px solid rgba(251,191,36,0.35); background: rgba(251,191,36,0.08); color: #fbbf24;
         }
 
-        .qtb-grid { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 14px; align-items: start; }
+        .qtb-grid { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 16px; align-items: start; }
         @media (max-width: 880px) { .qtb-grid { grid-template-columns: 1fr; } }
 
         .qtb-panel {
           background: #0e1218; border: 1px solid rgba(255,255,255,0.07);
-          border-radius: 13px; padding: 14px 16px;
+          border-radius: 13px; padding: 16px 18px;
         }
         .qtb-panel-hd {
           display: flex; justify-content: space-between; align-items: center;
@@ -249,30 +351,30 @@
         .qtb-grp-lbl {
           font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
           color: #475569; font-family: ui-monospace, Menlo, monospace;
-          margin: 10px 0 4px;
+          margin: 12px 0 4px;
         }
         .qtb-grp-lbl:first-child { margin-top: 2px; }
 
         .qtb-row {
           border-bottom: 1px solid rgba(255,255,255,0.05);
-          padding: 9px 6px; border-radius: 8px; cursor: pointer; transition: background 0.12s;
+          padding: 10px 6px; border-radius: 8px; cursor: pointer; transition: background 0.12s;
         }
         .qtb-row:hover { background: rgba(255,255,255,0.03); }
         .qtb-row:last-child { border-bottom: none; }
         .qtb-row-main {
           display: grid; grid-template-columns: 1.25fr 1fr auto; align-items: center; gap: 10px;
         }
-        .qtb-sym { font-size: 14px; font-weight: 700; color: #f8fafc; letter-spacing: 0.01em; }
+        .qtb-sym { font-size: 14.5px; font-weight: 700; color: #f8fafc; letter-spacing: 0.01em; }
         .qtb-sym-sub { font-size: 10.5px; color: #64748b; font-family: ui-monospace, Menlo, monospace; margin-top: 2px; }
         .qtb-px-col { text-align: right; font-family: ui-monospace, Menlo, monospace; }
-        .qtb-px { font-size: 13px; color: #e2e8f0; font-weight: 600; }
+        .qtb-px { font-size: 13.5px; color: #e2e8f0; font-weight: 600; }
         .qtb-chg { font-size: 11px; margin-top: 1px; }
         .qtb-chg.pos { color: #00ff9d; }
         .qtb-chg.neg { color: #ff4d6d; }
 
         .qtb-badge {
           font-size: 11px; font-weight: 700; font-family: ui-monospace, Menlo, monospace;
-          padding: 5px 11px; border-radius: 8px; min-width: 96px; text-align: center;
+          padding: 5px 12px; border-radius: 8px; min-width: 98px; text-align: center;
           letter-spacing: 0.03em;
         }
         .qtb-badge.BULLISH { background: rgba(0,255,157,0.12); color: #00ff9d; border: 1px solid rgba(0,255,157,0.32); }
@@ -280,7 +382,7 @@
         .qtb-badge.NEUTRAL { background: rgba(148,163,184,0.1); color: #94a3b8; border: 1px solid rgba(148,163,184,0.22); }
 
         .qtb-drawer {
-          margin-top: 9px; padding: 9px 10px;
+          margin-top: 10px; padding: 10px 11px;
           background: #080a0f; border: 1px solid rgba(255,255,255,0.07); border-radius: 9px;
           display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
           font-family: ui-monospace, Menlo, monospace; font-size: 11px;
@@ -293,13 +395,13 @@
 
         .qtb-mini-foot {
           font-size: 10.5px; color: #475569; font-family: ui-monospace, Menlo, monospace;
-          margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.05);
+          margin-top: 12px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.05);
           display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
         }
 
         .qtb-sig-list { display: flex; flex-direction: column; gap: 9px; }
         .qtb-sig-empty {
-          font-size: 12.5px; color: #94a3b8; padding: 14px;
+          font-size: 12.5px; color: #94a3b8; padding: 16px;
           border: 1px dashed rgba(255,255,255,0.1); border-radius: 10px; line-height: 1.5;
         }
         .qtb-sig-item {
@@ -347,7 +449,7 @@
         <div class="qtb-head">
           <div>
             <div class="qtb-title">QT Daily Bias &amp; Selective Signals</div>
-            <div class="qtb-sub">Pure Quarterly Theory · Click any asset for True Opens &amp; SSMT</div>
+            <div class="qtb-sub">Pure Quarterly Theory · Click any asset for True Opens (TWO/TDO/TSO) &amp; SSMT</div>
           </div>
           <div class="qtb-head-right">
             <span id="qtb-quarter-pill" class="qtb-pill qt">● QT ENGINE</span>
@@ -471,10 +573,8 @@
   async function fetchLiveAll() {
     const results = await Promise.all(LIVE_SYMBOLS.map(fetchLiveQuote));
     let any = false;
-    results.forEach(r => {
-      if (r) { state.liveMap[r.key] = r; any = true; }
-    });
-    if (any) renderAll();
+    results.forEach(r => { if (r) { state.liveMap[r.key] = r; any = true; } });
+    if (any && state.isOpen) renderAll();
   }
 
   function renderAssetRow(a) {
@@ -607,7 +707,7 @@
       if (res.ok) {
         state.engine = await res.json();
         checkForAlerts(state.engine);
-        renderAll();
+        if (state.isOpen) renderAll();
       }
     } catch {}
   }
@@ -623,7 +723,7 @@
     const sRes = await state.sb.from("qt_signals").select("*").order("created_at", { ascending: false }).limit(5);
     if (!sRes.error && sRes.data) {
       state.manualSignals = sRes.data;
-      renderAll();
+      if (state.isOpen) renderAll();
     }
   }
 
@@ -665,16 +765,23 @@
     setInterval(fetchEngine, 60000);
     setInterval(fetchLiveAll, 60000);
 
-    let tries = 0;
-    const timer = setInterval(async () => {
-      tries++;
+    // Wait for V10 nav banner to finish mounting #btnCalcTab
+    let navTries = 0;
+    const navTimer = setInterval(() => {
+      navTries++;
+      if (mountBannerTab() || navTries > 40) clearInterval(navTimer);
+    }, 100);
+
+    let sbTries = 0;
+    const sbTimer = setInterval(async () => {
+      sbTries++;
       if (window.__yqSb) {
-        clearInterval(timer);
+        clearInterval(sbTimer);
         state.sb = window.__yqSb;
         await syncSupabase();
         state.sb.auth.onAuthStateChange(() => syncSupabase());
-      } else if (tries > 30) {
-        clearInterval(timer);
+      } else if (sbTries > 30) {
+        clearInterval(sbTimer);
       }
     }, 200);
   }
