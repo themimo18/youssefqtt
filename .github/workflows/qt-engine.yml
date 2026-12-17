@@ -1,0 +1,41 @@
+name: QT Algorithmic Bias & Signals Engine
+
+on:
+  schedule:
+    - cron: '*/15 * * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qt-engine-update
+  cancel-in-progress: false
+
+jobs:
+  run-qt-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Algorithmic QT Engine
+        run: python3 scripts/qt_engine.py
+
+      - name: Commit & Push qt-engine.json
+        run: |
+          git config user.name "YoussefQTT Engine"
+          git config user.email "actions@github.com"
+          if [[ -n "$(git status --porcelain qt-engine.json)" ]]; then
+            git add qt-engine.json
+            git commit -m "chore(qt-engine): auto update bias, prices & signals"
+            git pull --rebase --autostash origin main
+            git push
+          else
+            echo "No changes to qt-engine.json"
+          fi
