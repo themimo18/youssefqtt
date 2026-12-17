@@ -1,7 +1,7 @@
 {
-  "engine": "YoussefQTT Pure Quarterly Theory Engine v2",
-  "updated_at": "2026-12-17T17:45:12.932055+00:00",
-  "updated_ny_display": "Thu 17 Dec 12:45 New York",
+  "engine": "YoussefQTT Pure QT Engine v3 (Indexes & Metals)",
+  "updated_at": "2026-12-17T17:58:10.603379+00:00",
+  "updated_ny_display": "Thu 17 Dec 12:58 New York",
   "current_quarter": {
     "trading_day": "2026-12-17",
     "q6": 4,
@@ -17,7 +17,7 @@
     "INDEXES": {
       "direction": "NEUTRAL",
       "headline": "Stand aside",
-      "tag": "S&P 500 \u00b7 Nasdaq 100 \u00b7 Quiet",
+      "tag": "NAS100 \u00b7 SPX500 \u00b7 US30 \u00b7 Quiet",
       "description": "No high-conviction Quarterly Theory alignment in Q4 NY PM (Q1 Accum). Waiting for clean DC/90m SSMT + True Open displacement.",
       "active_since": "2026-12-17T17:37:09.853467+00:00",
       "score": 2.5,
@@ -33,7 +33,7 @@
       },
       "true_opens": {
         "asset": "NAS100",
-        "two": "26,312.00",
+        "two": "26,312.50",
         "two_pos": "ABOVE",
         "tdo": "26,780.50",
         "tdo_pos": "ABOVE",
@@ -46,15 +46,15 @@
         "h1": "NONE"
       }
     },
-    "FX": {
+    "METALS": {
       "direction": "NEUTRAL",
       "headline": "Stand aside",
-      "tag": "EUR/USD \u00b7 GBP/USD \u00b7 Quiet",
+      "tag": "XAUUSD \u00b7 XAGUSD \u00b7 Quiet",
       "description": "No high-conviction Quarterly Theory alignment in Q4 NY PM (Q1 Accum). Waiting for clean DC/90m SSMT + True Open displacement.",
-      "active_since": "2026-12-17T17:37:09.853467+00:00",
-      "score": 0.0,
+      "active_since": "2026-12-17T17:58:10.603379+00:00",
+      "score": -0.5,
       "reasons": [
-        "1H Bearish C2",
+        "Bearish 6H DC SSMT",
         "Above TDO",
         "Above TSO"
       ],
@@ -65,16 +65,16 @@
         "q90_label": "Q1 Accum"
       },
       "true_opens": {
-        "asset": "EURUSD",
-        "two": "1.0743",
-        "two_pos": "BELOW",
-        "tdo": "1.0681",
+        "asset": "XAUUSD",
+        "two": "3,686.10",
+        "two_pos": "ABOVE",
+        "tdo": "3,696.00",
         "tdo_pos": "ABOVE",
-        "tso": "1.0704",
+        "tso": "3,703.80",
         "tso_pos": "ABOVE"
       },
       "ssmt": {
-        "dc_6h": "NONE",
+        "dc_6h": "SHORT",
         "m90": "NONE",
         "h1": "NONE"
       }
@@ -83,42 +83,36 @@
   "prices": {
     "INDEXES": [
       {
-        "key": "SP500",
-        "label": "S&P 500",
-        "price": 7235.25,
-        "change_pct": 3.77
-      },
-      {
         "key": "NAS100",
-        "label": "Nasdaq 100",
-        "price": 27549.5,
-        "change_pct": 4.95
+        "label": "NAS100",
+        "price": 27569.5,
+        "change_pct": 5.03
       },
       {
-        "key": "DOW",
-        "label": "Dow",
-        "price": 49254.0,
-        "change_pct": 2.75
+        "key": "SPX500",
+        "label": "SPX500",
+        "price": 7240.75,
+        "change_pct": 3.85
+      },
+      {
+        "key": "US30",
+        "label": "US30",
+        "price": 49297.0,
+        "change_pct": 2.84
       }
     ],
-    "FX": [
+    "METALS": [
       {
-        "key": "EURUSD",
-        "label": "EUR/USD",
-        "price": 1.0716,
-        "change_pct": -0.41
+        "key": "XAUUSD",
+        "label": "XAUUSD",
+        "price": 3727.0,
+        "change_pct": 2.42
       },
       {
-        "key": "GBPUSD",
-        "label": "GBP/USD",
-        "price": 1.2771,
-        "change_pct": -0.54
-      },
-      {
-        "key": "DXY",
-        "label": "US Dollar (DXY)",
-        "price": 106.16,
-        "change_pct": -0.43
+        "key": "XAGUSD",
+        "label": "XAGUSD",
+        "price": 43.705,
+        "change_pct": 5.62
       }
     ]
   },
