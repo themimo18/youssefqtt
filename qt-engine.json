@@ -1,7 +1,7 @@
 {
-  "engine": "YoussefQTT Pure QT Engine v4 (Expansion + Reversal)",
-  "updated_at": "2026-12-17T18:20:34.347353+00:00",
-  "updated_ny_display": "Thu 17 Dec 13:20 New York",
+  "engine": "YoussefQTT Pure QT Engine v5 (Per-Asset Clean Matrix)",
+  "updated_at": "2026-12-17T18:25:40.079806+00:00",
+  "updated_ny_display": "Thu 17 Dec 13:25 NY",
   "current_quarter": {
     "trading_day": "2026-12-17",
     "q6": 4,
@@ -13,29 +13,19 @@
     "used": 0,
     "max": 3
   },
-  "bias": {
-    "INDEXES": {
-      "direction": "LONG",
-      "headline": "Longs favoured",
-      "tag": "NAS100 \u00b7 SPX500 \u00b7 US30 \u00b7 QT Expansion",
-      "description": "QT Expansion favours longs on NAS100 \u00b7 SPX500 \u00b7 US30 in Q4 NY PM (Q1 Accum). Look for LTF sweep/CISD around True Opens (TDO/TSO).",
-      "active_since": "2026-12-17T18:20:34.347353+00:00",
-      "score": 6.0,
-      "reasons": [
-        "Above TWO",
-        "Above TDO",
-        "Above TSO",
-        "Triad Bullish > TDO",
-        "Above 6H 50% EQ"
-      ],
-      "quarter": {
-        "q6": 4,
-        "q6_label": "Q4 NY PM",
-        "q90": 1,
-        "q90_label": "Q1 Accum"
-      },
+  "assets": [
+    {
+      "key": "NAS100",
+      "label": "NAS100",
+      "group": "INDEXES",
+      "bias": "BULLISH",
+      "mode": "QT Expansion",
+      "summary": "QT Expansion \u00b7 > TDO/TSO",
+      "score": 5.5,
+      "price": 27593.0,
+      "change_pct": 5.12,
+      "active_since": "2026-12-17T18:25:40.079806+00:00",
       "true_opens": {
-        "asset": "NAS100",
         "two": "26,312.50",
         "two_pos": "ABOVE",
         "tdo": "26,780.50",
@@ -49,29 +39,68 @@
         "h1": "NONE"
       }
     },
-    "METALS": {
-      "direction": "NEUTRAL",
-      "headline": "Stand aside",
-      "tag": "XAUUSD \u00b7 XAGUSD \u00b7 Quiet / Mixed",
-      "description": "Mixed True Open / Triad positioning in Q4 NY PM (Q1 Accum). Waiting for clean SSMT or full True Open alignment.",
-      "active_since": "2026-12-17T17:58:10.603379+00:00",
-      "score": 1.0,
-      "reasons": [
-        "Bearish 6H DC SSMT",
-        "4H Bearish C2",
-        "Above TWO",
-        "Above TDO",
-        "Above TSO",
-        "Metals Bullish > TDO"
-      ],
-      "quarter": {
-        "q6": 4,
-        "q6_label": "Q4 NY PM",
-        "q90": 1,
-        "q90_label": "Q1 Accum"
-      },
+    {
+      "key": "SPX500",
+      "label": "SPX500",
+      "group": "INDEXES",
+      "bias": "BULLISH",
+      "mode": "QT Expansion",
+      "summary": "QT Expansion \u00b7 > TDO/TSO",
+      "score": 5.5,
+      "price": 7247.25,
+      "change_pct": 3.94,
+      "active_since": "2026-12-17T18:25:40.079806+00:00",
       "true_opens": {
-        "asset": "XAUUSD",
+        "two": "7,069.75",
+        "two_pos": "ABOVE",
+        "tdo": "7,069.50",
+        "tdo_pos": "ABOVE",
+        "tso": "7,122.75",
+        "tso_pos": "ABOVE"
+      },
+      "ssmt": {
+        "dc_6h": "NONE",
+        "m90": "NONE",
+        "h1": "NONE"
+      }
+    },
+    {
+      "key": "US30",
+      "label": "US30",
+      "group": "INDEXES",
+      "bias": "BULLISH",
+      "mode": "QT Rev + Exp",
+      "summary": "QT Rev + Exp \u00b7 > TDO/TSO \u00b7 4H C2",
+      "score": 6.5,
+      "price": 49297.0,
+      "change_pct": 2.84,
+      "active_since": "2026-12-17T18:25:40.079806+00:00",
+      "true_opens": {
+        "two": "49,056.00",
+        "two_pos": "ABOVE",
+        "tdo": "48,412.00",
+        "tdo_pos": "ABOVE",
+        "tso": "48,665.00",
+        "tso_pos": "ABOVE"
+      },
+      "ssmt": {
+        "dc_6h": "NONE",
+        "m90": "NONE",
+        "h1": "NONE"
+      }
+    },
+    {
+      "key": "XAUUSD",
+      "label": "XAUUSD",
+      "group": "METALS",
+      "bias": "NEUTRAL",
+      "mode": "Mixed / Range",
+      "summary": "Mixed / Range \u00b7 6H DC SSMT",
+      "score": 0.5,
+      "price": 3737.1,
+      "change_pct": 2.7,
+      "active_since": "2026-12-17T18:25:40.079806+00:00",
+      "true_opens": {
         "two": "3,686.10",
         "two_pos": "ABOVE",
         "tdo": "3,696.00",
@@ -80,47 +109,36 @@
         "tso_pos": "ABOVE"
       },
       "ssmt": {
-        "dc_6h": "SHORT",
+        "dc_6h": "BEARISH",
+        "m90": "NONE",
+        "h1": "NONE"
+      }
+    },
+    {
+      "key": "XAGUSD",
+      "label": "XAGUSD",
+      "group": "METALS",
+      "bias": "NEUTRAL",
+      "mode": "Mixed / Range",
+      "summary": "Mixed / Range \u00b7 6H DC SSMT",
+      "score": 2.5,
+      "price": 43.85,
+      "change_pct": 5.97,
+      "active_since": "2026-12-17T18:25:40.079806+00:00",
+      "true_opens": {
+        "two": "42.030",
+        "two_pos": "ABOVE",
+        "tdo": "43.045",
+        "tdo_pos": "ABOVE",
+        "tso": "43.630",
+        "tso_pos": "ABOVE"
+      },
+      "ssmt": {
+        "dc_6h": "BEARISH",
         "m90": "NONE",
         "h1": "NONE"
       }
     }
-  },
-  "prices": {
-    "INDEXES": [
-      {
-        "key": "NAS100",
-        "label": "NAS100",
-        "price": 27591.5,
-        "change_pct": 5.11
-      },
-      {
-        "key": "SPX500",
-        "label": "SPX500",
-        "price": 7246.75,
-        "change_pct": 3.94
-      },
-      {
-        "key": "US30",
-        "label": "US30",
-        "price": 49297.0,
-        "change_pct": 2.84
-      }
-    ],
-    "METALS": [
-      {
-        "key": "XAUUSD",
-        "label": "XAUUSD",
-        "price": 3732.2,
-        "change_pct": 2.57
-      },
-      {
-        "key": "XAGUSD",
-        "label": "XAGUSD",
-        "price": 43.825,
-        "change_pct": 5.91
-      }
-    ]
-  },
+  ],
   "signals": []
 }

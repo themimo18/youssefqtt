@@ -7,15 +7,12 @@ from pathlib import Path
 
 OUT_FILE = Path("qt-engine.json")
 
-INDEX_ASSETS = [
-    {"key": "NAS100", "label": "NAS100", "symbol": "NQ=F", "fallback": "^NDX"},
-    {"key": "SPX500", "label": "SPX500", "symbol": "ES=F", "fallback": "^GSPC"},
-    {"key": "US30",   "label": "US30",   "symbol": "YM=F", "fallback": "^DJI"},
-]
-
-METALS_ASSETS = [
-    {"key": "XAUUSD", "label": "XAUUSD", "symbol": "GC=F", "fallback": "GLD"},
-    {"key": "XAGUSD", "label": "XAGUSD", "symbol": "SI=F", "fallback": "SLV"},
+ALL_ASSETS = [
+    {"key": "NAS100", "label": "NAS100", "group": "INDEXES", "symbol": "NQ=F", "fallback": "^NDX",  "siblings": ["SPX500", "US30"]},
+    {"key": "SPX500", "label": "SPX500", "group": "INDEXES", "symbol": "ES=F", "fallback": "^GSPC", "siblings": ["NAS100", "US30"]},
+    {"key": "US30",   "label": "US30",   "group": "INDEXES", "symbol": "YM=F", "fallback": "^DJI",  "siblings": ["NAS100", "SPX500"]},
+    {"key": "XAUUSD", "label": "XAUUSD", "group": "METALS",  "symbol": "GC=F", "fallback": "GLD",   "siblings": ["XAGUSD"]},
+    {"key": "XAGUSD", "label": "XAGUSD", "group": "METALS",  "symbol": "SI=F", "fallback": "SLV",   "siblings": ["XAUUSD"]},
 ]
 
 Q6_NAMES = {1: "Q1 Asia", 2: "Q2 London", 3: "Q3 NY AM", 4: "Q4 NY PM"}
@@ -119,6 +116,8 @@ def get_asset_data(item):
                 return {
                     "key": item["key"],
                     "label": item["label"],
+                    "group": item["group"],
+                    "siblings": item["siblings"],
                     "symbol": sym,
                     "price": round(float(price), dec),
                     "change_pct": round(float(pct), 2),
@@ -137,13 +136,12 @@ def aggregate_quarters(bars_15m, level="6H"):
         tday, q6, q90 = qt_coords(dt_ny)
         key = (tday, q6) if level == "6H" else (tday, q6, q90)
         if key not in blocks:
-            blocks[key] = {"key": key, "t": b["t"], "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"], "count": 1}
+            blocks[key] = {"key": key, "t": b["t"], "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"]}
         else:
             cur = blocks[key]
             cur["h"] = max(cur["h"], b["h"])
             cur["l"] = min(cur["l"], b["l"])
             cur["c"] = b["c"]
-            cur["count"] += 1
     return blocks
 
 
@@ -171,9 +169,9 @@ def detect_c2(bars, idx=-1):
     bull = (c2["l"] < c1["l"]) and (c2["c"] > c1["l"])
     bear = (c2["h"] > c1["h"]) and (c2["c"] < c1["h"])
     if bull and not bear:
-        return {"side": "LONG", "c1": c1, "c2": c2, "swept": c1["l"]}
+        return {"side": "BULLISH", "c1": c1, "c2": c2}
     if bear and not bull:
-        return {"side": "SHORT", "c1": c1, "c2": c2, "swept": c1["h"]}
+        return {"side": "BEARISH", "c1": c1, "c2": c2}
     return None
 
 
@@ -192,12 +190,10 @@ def compute_true_opens(bars_15m, now_ny):
 
         if two is None and b["t"] >= mon_18_ts:
             two = b["o"]
-
         if q6 == 2 and dt_ny.hour == 0 and dt_ny.minute == 0:
             last_tdo = b["o"]
             if td == tday_now:
                 tdo = b["o"]
-
         if q90 == 2 and (dt_ny.hour in (19, 1, 7, 13)) and dt_ny.minute == 30:
             last_tso = b["o"]
             if td == tday_now and q6 == q6_now:
@@ -206,11 +202,9 @@ def compute_true_opens(bars_15m, now_ny):
     if tdo is None:
         q6_blocks = aggregate_quarters(bars_15m, "6H")
         tdo = q6_blocks[(tday_now, 2)]["o"] if (tday_now, 2) in q6_blocks else last_tdo
-
     if tso is None:
         q90_blocks = aggregate_quarters(bars_15m, "90M")
         tso = q90_blocks[(tday_now, q6_now, 2)]["o"] if (tday_now, q6_now, 2) in q90_blocks else last_tso
-
     if two is None and bars_15m:
         two = bars_15m[0]["o"]
 
@@ -231,9 +225,9 @@ def detect_ssmt_blocks(blocks_a, blocks_b):
         bull = ((a2["l"] < a1["l"]) and (b2["l"] >= b1["l"])) or ((b2["l"] < b1["l"]) and (a2["l"] >= a1["l"]))
         bear = ((a2["h"] > a1["h"]) and (b2["h"] <= b1["h"])) or ((b2["h"] > b1["h"]) and (a2["h"] <= a1["h"]))
         if bull and not bear:
-            return {"side": "LONG", "key": curr_k}
+            return "BULLISH"
         if bear and not bull:
-            return {"side": "SHORT", "key": curr_k}
+            return "BEARISH"
     return None
 
 
@@ -248,9 +242,9 @@ def detect_1h_ssmt(bars_a, bars_b):
     bull = (a2["l"] < a1["l"] and b2["l"] >= b1["l"]) or (b2["l"] < b1["l"] and a2["l"] >= a1["l"])
     bear = (a2["h"] > a1["h"] and b2["h"] <= b1["h"]) or (b2["h"] > b1["h"] and a2["h"] <= a1["h"])
     if bull and not bear:
-        return "LONG"
+        return "BULLISH"
     if bear and not bull:
-        return "SHORT"
+        return "BEARISH"
     return None
 
 
@@ -261,51 +255,30 @@ def fmt_price(val, asset_key):
     return f"{val:,.{dec}f}"
 
 
-def evaluate_qt_group(group_name, assets_map, prev_bias, now_utc, now_ny):
-    if group_name == "INDEXES":
-        prim = assets_map.get("NAS100")
-        sibs = [a for a in (assets_map.get("SPX500"), assets_map.get("US30")) if a]
-        tag_assets = "NAS100 · SPX500 · US30"
-        prim_key = "NAS100"
-        group_label = "Triad"
-    else:
-        prim = assets_map.get("XAUUSD")
-        sibs = [a for a in (assets_map.get("XAGUSD"),) if a]
-        tag_assets = "XAUUSD · XAGUSD"
-        prim_key = "XAUUSD"
-        group_label = "Metals"
-
-    if not prim:
-        return prev_bias or {
-            "direction": "NEUTRAL",
-            "headline": "Stand aside",
-            "tag": f"{tag_assets} · Quiet",
-            "description": "Market data temporarily unavailable.",
-            "active_since": now_utc.isoformat(),
-            "score": 0, "reasons": [], "true_opens": {}, "ssmt": {},
-        }
-
-    bars_15m = prim["bars_15m"]
-    closed_1h = prim["bars_1h"][:-1] if len(prim["bars_1h"]) > 3 else prim["bars_1h"]
-    bars_4h = resample_4h(prim["bars_1h"])
+def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
+    key = adata["key"]
+    price = adata["price"]
+    bars_15m = adata["bars_15m"]
+    closed_1h = adata["bars_1h"][:-1] if len(adata["bars_1h"]) > 3 else adata["bars_1h"]
+    bars_4h = resample_4h(adata["bars_1h"])
     closed_4h = bars_4h[:-1] if len(bars_4h) > 3 else bars_4h
 
     to = compute_true_opens(bars_15m, now_ny)
-    price = prim["price"]
-
     p_6h = aggregate_quarters(bars_15m, "6H")
     p_90 = aggregate_quarters(bars_15m, "90M")
 
-    # 1. Previous 6H Quarter 50% Equilibrium (Fractal 50% EQ)
     p6_keys = sorted(p_6h.keys())
     prev_6h_eq = None
     if len(p6_keys) >= 2:
         prev_blk = p_6h[p6_keys[-2]]
         prev_6h_eq = (prev_blk["h"] + prev_blk["l"]) / 2.0
 
-    # 2. Sequential SMT (6H DC / 90m / 1H) across Triad / Metals
     dc_ssmt = m90_ssmt = h1_ssmt = None
-    for sib in sibs:
+    sib_tdo_bull = []
+    for skey in adata["siblings"]:
+        sib = assets_map.get(skey)
+        if not sib:
+            continue
         s_6h = aggregate_quarters(sib["bars_15m"], "6H")
         s_90 = aggregate_quarters(sib["bars_15m"], "90M")
         if dc_ssmt is None:
@@ -313,127 +286,108 @@ def evaluate_qt_group(group_name, assets_map, prev_bias, now_utc, now_ny):
         if m90_ssmt is None:
             m90_ssmt = detect_ssmt_blocks(p_90, s_90)
         if h1_ssmt is None:
-            h1_ssmt = detect_1h_ssmt(prim["bars_1h"], sib["bars_1h"])
+            h1_ssmt = detect_1h_ssmt(adata["bars_1h"], sib["bars_1h"])
+        s_to = compute_true_opens(sib["bars_15m"], now_ny)
+        if s_to["tdo"] is not None:
+            sib_tdo_bull.append(sib["price"] > s_to["tdo"])
 
-    # 3. Confirmed 4H & 1H C2 Closures
     c2_4h = None
     for off in (-1, -2, -3, -4):
         hit = detect_c2(closed_4h, off)
         if hit:
             c2_4h = hit
             break
-
     c2_1h_latest = detect_c2(closed_1h, -1)
     c2_1h_recent = c2_1h_latest or detect_c2(closed_1h, -2)
 
-    # 4. Triad / Pair TDO Alignment (Pure QT Expansion Confirmation)
     above_two = (to["two"] is not None) and (price > to["two"])
     above_tdo = (to["tdo"] is not None) and (price > to["tdo"])
     above_tso = (to["tso"] is not None) and (price > to["tso"])
+    above_eq  = (prev_6h_eq is not None) and (price > prev_6h_eq)
 
-    sib_tdo_states = []
-    for sib in sibs:
-        s_to = compute_true_opens(sib["bars_15m"], now_ny)
-        if s_to["tdo"] is not None:
-            sib_tdo_states.append(sib["price"] > s_to["tdo"])
-
-    all_above_tdo = above_tdo and bool(sib_tdo_states) and all(sib_tdo_states)
-    all_below_tdo = (to["tdo"] is not None and not above_tdo) and bool(sib_tdo_states) and all(not x for x in sib_tdo_states)
-
-    # 5. Pure Quarterly Theory Score (Reversal + Expansion, ZERO lagging indicators)
     score = 0.0
-    reasons = []
+    tags = []
 
     if dc_ssmt:
-        score += 3.0 if dc_ssmt["side"] == "LONG" else -3.0
-        reasons.append(("Bullish" if dc_ssmt["side"] == "LONG" else "Bearish") + " 6H DC SSMT")
+        score += 3.0 if dc_ssmt == "BULLISH" else -3.0
+        tags.append("6H DC SSMT")
     if m90_ssmt:
-        score += 2.0 if m90_ssmt["side"] == "LONG" else -2.0
-        reasons.append(("Bullish" if m90_ssmt["side"] == "LONG" else "Bearish") + " 90m SSMT")
+        score += 2.0 if m90_ssmt == "BULLISH" else -2.0
+        tags.append("90m SSMT")
     if h1_ssmt:
-        score += 1.0 if h1_ssmt == "LONG" else -1.0
+        score += 1.0 if h1_ssmt == "BULLISH" else -1.0
     if c2_4h:
-        score += 2.0 if c2_4h["side"] == "LONG" else -2.0
-        reasons.append("4H Bullish C2" if c2_4h["side"] == "LONG" else "4H Bearish C2")
+        score += 2.0 if c2_4h["side"] == "BULLISH" else -2.0
+        tags.append("4H C2")
     if c2_1h_recent:
-        score += 1.0 if c2_1h_recent["side"] == "LONG" else -1.0
-        reasons.append("1H Bullish C2" if c2_1h_recent["side"] == "LONG" else "1H Bearish C2")
+        score += 1.0 if c2_1h_recent["side"] == "BULLISH" else -1.0
 
     if to["two"] is not None:
         score += 1.0 if above_two else -1.0
-        reasons.append("Above TWO" if above_two else "Below TWO")
     if to["tdo"] is not None:
         score += 1.5 if above_tdo else -1.5
-        reasons.append("Above TDO" if above_tdo else "Below TDO")
     if to["tso"] is not None:
         score += 1.0 if above_tso else -1.0
-        reasons.append("Above TSO" if above_tso else "Below TSO")
-
-    if all_above_tdo:
-        score += 1.5
-        reasons.append(f"{group_label} Bullish > TDO")
-    elif all_below_tdo:
-        score -= 1.5
-        reasons.append(f"{group_label} Bearish < TDO")
-
     if prev_6h_eq is not None:
-        if price > prev_6h_eq:
+        score += 1.0 if above_eq else -1.0
+
+    if sib_tdo_bull:
+        if above_tdo and all(sib_tdo_bull):
             score += 1.0
-            reasons.append("Above 6H 50% EQ")
-        else:
+        elif (not above_tdo) and all(not x for x in sib_tdo_bull):
             score -= 1.0
-            reasons.append("Below 6H 50% EQ")
 
     score = round(score, 2)
 
-    bull_reversal = (dc_ssmt and dc_ssmt["side"] == "LONG") or (m90_ssmt and m90_ssmt["side"] == "LONG") or (c2_4h and c2_4h["side"] == "LONG")
-    bear_reversal = (dc_ssmt and dc_ssmt["side"] == "SHORT") or (m90_ssmt and m90_ssmt["side"] == "SHORT") or (c2_4h and c2_4h["side"] == "SHORT")
-    bull_expansion = all_above_tdo and above_two and above_tso
-    bear_expansion = all_below_tdo and (to["two"] is not None and not above_two) and (to["tso"] is not None and not above_tso)
+    bull_rev = (dc_ssmt == "BULLISH") or (m90_ssmt == "BULLISH") or (c2_4h and c2_4h["side"] == "BULLISH")
+    bear_rev = (dc_ssmt == "BEARISH") or (m90_ssmt == "BEARISH") or (c2_4h and c2_4h["side"] == "BEARISH")
+    bull_exp = above_two and above_tdo and above_tso
+    bear_exp = (to["two"] is not None and not above_two) and (to["tdo"] is not None and not above_tdo) and (to["tso"] is not None and not above_tso)
 
-    if score >= 3.5 and (bull_reversal or bull_expansion):
-        direction = "LONG"
-        headline = "Longs favoured"
-        mode = "QT Expansion" if (bull_expansion and not bull_reversal) else ("QT Reversal + Expansion" if bull_expansion else "QT Reversal")
-        tag = f"{tag_assets} · {mode}"
-        desc = f"{mode} favours longs on {tag_assets} in {to['q6_label']} ({to['q90_label']}). Look for LTF sweep/CISD around True Opens (TDO/TSO)."
-    elif score <= -3.5 and (bear_reversal or bear_expansion):
-        direction = "SHORT"
-        headline = "Shorts favoured"
-        mode = "QT Expansion" if (bear_expansion and not bear_reversal) else ("QT Reversal + Expansion" if bear_expansion else "QT Reversal")
-        tag = f"{tag_assets} · {mode}"
-        desc = f"{mode} favours shorts on {tag_assets} in {to['q6_label']} ({to['q90_label']}). Look for LTF sweep/CISD around True Opens (TDO/TSO)."
+    if score >= 3.0 and (bull_rev or bull_exp):
+        bias = "BULLISH"
+        mode = "QT Expansion" if (bull_exp and not bull_rev) else ("QT Reversal" if not bull_exp else "QT Rev + Exp")
+    elif score <= -3.0 and (bear_rev or bear_exp):
+        bias = "BEARISH"
+        mode = "QT Expansion" if (bear_exp and not bear_rev) else ("QT Reversal" if not bear_exp else "QT Rev + Exp")
     else:
-        direction = "NEUTRAL"
-        headline = "Stand aside"
-        tag = f"{tag_assets} · Quiet / Mixed"
-        desc = f"Mixed True Open / Triad positioning in {to['q6_label']} ({to['q90_label']}). Waiting for clean SSMT or full True Open alignment."
+        bias = "NEUTRAL"
+        mode = "Mixed / Range"
 
-    prev_dir = (prev_bias or {}).get("direction")
-    active_since = (prev_bias or {}).get("active_since") if prev_dir == direction and (prev_bias or {}).get("active_since") else now_utc.isoformat()
+    summary_parts = [mode]
+    if bias == "BULLISH":
+        summary_parts.append("> TDO/TSO" if (above_tdo and above_tso) else "> TDO" if above_tdo else "SSMT/C2")
+    elif bias == "BEARISH":
+        summary_parts.append("< TDO/TSO" if (not above_tdo and not above_tso) else "< TDO" if not above_tdo else "SSMT/C2")
+    if tags:
+        summary_parts.append(tags[0])
+
+    prev_bias = (prev_item or {}).get("bias")
+    active_since = (prev_item or {}).get("active_since") if prev_bias == bias and (prev_item or {}).get("active_since") else now_utc.isoformat()
 
     return {
-        "direction": direction,
-        "headline": headline,
-        "tag": tag,
-        "description": desc,
-        "active_since": active_since,
+        "key": key,
+        "label": adata["label"],
+        "group": adata["group"],
+        "bias": bias,
+        "mode": mode,
+        "summary": " · ".join(dict.fromkeys(summary_parts))[:42],
         "score": score,
-        "reasons": reasons[:6],
-        "quarter": {"q6": to["q6"], "q6_label": to["q6_label"], "q90": to["q90"], "q90_label": to["q90_label"]},
+        "price": price,
+        "change_pct": adata["change_pct"],
+        "active_since": active_since,
         "true_opens": {
-            "asset": prim_key,
-            "two": fmt_price(to["two"], prim_key), "two_pos": "ABOVE" if above_two else "BELOW",
-            "tdo": fmt_price(to["tdo"], prim_key), "tdo_pos": "ABOVE" if above_tdo else "BELOW",
-            "tso": fmt_price(to["tso"], prim_key), "tso_pos": "ABOVE" if above_tso else "BELOW",
+            "two": fmt_price(to["two"], key), "two_pos": "ABOVE" if above_two else "BELOW",
+            "tdo": fmt_price(to["tdo"], key), "tdo_pos": "ABOVE" if above_tdo else "BELOW",
+            "tso": fmt_price(to["tso"], key), "tso_pos": "ABOVE" if above_tso else "BELOW",
         },
         "ssmt": {
-            "dc_6h": dc_ssmt["side"] if dc_ssmt else "NONE",
-            "m90": m90_ssmt["side"] if m90_ssmt else "NONE",
+            "dc_6h": dc_ssmt or "NONE",
+            "m90": m90_ssmt or "NONE",
             "h1": h1_ssmt or "NONE",
         },
         "_internal": {
-            "closed_1h": closed_1h, "latest_1h_c2": c2_1h_latest,
+            "latest_1h_c2": c2_1h_latest,
             "dc_ssmt": dc_ssmt, "m90_ssmt": m90_ssmt, "h1_ssmt": h1_ssmt,
             "q6": to["q6"], "q90": to["q90"],
             "tdo_val": to["tdo"], "tso_val": to["tso"],
@@ -446,8 +400,9 @@ def monday_ny_start(now_ny):
     return mon.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
-def update_and_generate_signals(existing_signals, assets_map, idx_bias, met_bias, now_utc, now_ny):
-    signals = [s for s in (existing_signals or []) if s.get("asset_key") in ("NAS100", "XAUUSD")]
+def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now_utc, now_ny):
+    allowed_keys = {"NAS100", "SPX500", "US30", "XAUUSD", "XAGUSD"}
+    signals = [s for s in (existing_signals or []) if s.get("asset_key") in allowed_keys]
 
     for sig in signals:
         if sig.get("status") != "ACTIVE":
@@ -484,48 +439,49 @@ def update_and_generate_signals(existing_signals, assets_map, idx_bias, met_bias
     if len(week_signals) >= 3 or now_ny.weekday() >= 5:
         return signals[:12], len(week_signals)
 
-    for prim_key, group_bias in [("NAS100", idx_bias), ("XAUUSD", met_bias)]:
+    # Priority scan: NAS100, XAUUSD, SPX500, US30 (max 1 active per group, max 3/week total)
+    for key in ["NAS100", "XAUUSD", "SPX500", "US30"]:
         if len(week_signals) >= 3:
             break
-        bias_dir = group_bias.get("direction")
-        if bias_dir not in ("LONG", "SHORT"):
+        ev = evaluated_map.get(key)
+        if not ev or ev["bias"] not in ("BULLISH", "BEARISH"):
             continue
-        if any(s.get("status") == "ACTIVE" and s.get("asset_key") == prim_key for s in signals):
+        group = ev["group"]
+        if any(s.get("status") == "ACTIVE" and evaluated_map.get(s.get("asset_key"), {}).get("group") == group for s in signals):
             continue
 
-        meta = group_bias.get("_internal") or {}
+        meta = ev.get("_internal") or {}
         q6, q90 = meta.get("q6"), meta.get("q90")
         if q6 not in (2, 3, 4) or q90 not in (2, 3):
             continue
 
         c2 = meta.get("latest_1h_c2")
-        if not c2 or c2["side"] != bias_dir:
+        if not c2 or c2["side"] != ev["bias"]:
             continue
 
         c2_bar = c2["c2"]
         c2_ts = c2_bar["t"]
-        if any(s.get("asset_key") == prim_key and s.get("c2_ts") == c2_ts for s in signals):
+        if any(s.get("asset_key") == key and s.get("c2_ts") == c2_ts for s in signals):
             continue
 
-        dc_hit = meta.get("dc_ssmt") and meta["dc_ssmt"]["side"] == bias_dir
-        m90_hit = meta.get("m90_ssmt") and meta["m90_ssmt"]["side"] == bias_dir
-        h1_hit = meta.get("h1_ssmt") == bias_dir
-
-        # Also allow clean QT True Open sweep/reclaim on the 1H C2 candle
+        dc_hit = meta.get("dc_ssmt") == ev["bias"]
+        m90_hit = meta.get("m90_ssmt") == ev["bias"]
+        h1_hit = meta.get("h1_ssmt") == ev["bias"]
         to_reclaim = False
         for lv in (meta.get("tdo_val"), meta.get("tso_val")):
             if lv is None:
                 continue
-            if bias_dir == "LONG" and c2_bar["l"] <= lv and c2_bar["c"] > lv:
+            if ev["bias"] == "BULLISH" and c2_bar["l"] <= lv and c2_bar["c"] > lv:
                 to_reclaim = True
-            if bias_dir == "SHORT" and c2_bar["h"] >= lv and c2_bar["c"] < lv:
+            if ev["bias"] == "BEARISH" and c2_bar["h"] >= lv and c2_bar["c"] < lv:
                 to_reclaim = True
 
         if not (dc_hit or m90_hit or h1_hit or to_reclaim):
             continue
 
+        side = "LONG" if ev["bias"] == "BULLISH" else "SHORT"
         entry = c2_bar["c"]
-        if bias_dir == "LONG":
+        if side == "LONG":
             stop = min(c2_bar["l"], c2["c1"]["l"])
             risk = entry - stop
             if risk <= 0:
@@ -545,16 +501,16 @@ def update_and_generate_signals(existing_signals, assets_map, idx_bias, met_bias
         if to_reclaim: tags.append("True Open Reclaim")
 
         new_sig = {
-            "id": f"qt-{prim_key}-{c2_ts}",
-            "asset_key": prim_key,
-            "asset": prim_key,
+            "id": f"qt-{key}-{c2_ts}",
+            "asset_key": key,
+            "asset": key,
             "timeframe": "1H C2 · QT",
-            "side": bias_dir,
+            "side": side,
             "status": "ACTIVE",
-            "entry_zone": fmt_price(entry, prim_key),
-            "stop_level": fmt_price(stop, prim_key),
-            "target_1": fmt_price(tp1, prim_key),
-            "target_2": fmt_price(tp2, prim_key),
+            "entry_zone": fmt_price(entry, key),
+            "stop_level": fmt_price(stop, key),
+            "target_1": fmt_price(tp1, key),
+            "target_2": fmt_price(tp2, key),
             "stop_num": round(stop, 4),
             "tp1_num": round(tp1, 4),
             "tp2_num": round(tp2, 4),
@@ -581,58 +537,48 @@ def main():
         except Exception:
             prev = {}
 
+    prev_assets = {a["key"]: a for a in (prev.get("assets") or []) if isinstance(a, dict) and "key" in a}
+
     assets_map = {}
-    idx_prices, met_prices = [], []
-
-    for item in INDEX_ASSETS:
+    for item in ALL_ASSETS:
         d = get_asset_data(item)
         if d:
             assets_map[item["key"]] = d
-            idx_prices.append({"key": d["key"], "label": d["label"], "price": d["price"], "change_pct": d["change_pct"]})
 
-    for item in METALS_ASSETS:
-        d = get_asset_data(item)
-        if d:
-            assets_map[item["key"]] = d
-            met_prices.append({"key": d["key"], "label": d["label"], "price": d["price"], "change_pct": d["change_pct"]})
-
-    if not idx_prices:
-        idx_prices = (prev.get("prices") or {}).get("INDEXES") or []
-    if not met_prices:
-        met_prices = (prev.get("prices") or {}).get("METALS") or []
-
-    idx_bias = evaluate_qt_group("INDEXES", assets_map, (prev.get("bias") or {}).get("INDEXES"), now_utc, now_ny)
-    met_bias = evaluate_qt_group("METALS", assets_map, (prev.get("bias") or {}).get("METALS"), now_utc, now_ny)
+    evaluated_list = []
+    evaluated_map = {}
+    for item in ALL_ASSETS:
+        key = item["key"]
+        if key in assets_map:
+            ev = evaluate_asset(assets_map[key], assets_map, prev_assets.get(key), now_utc, now_ny)
+            evaluated_map[key] = ev
+            evaluated_list.append({k: v for k, v in ev.items() if k != "_internal"})
+        elif key in prev_assets:
+            evaluated_list.append(prev_assets[key])
 
     signals, week_count = update_and_generate_signals(
-        prev.get("signals") or [], assets_map, idx_bias, met_bias, now_utc, now_ny
+        prev.get("signals") or [], assets_map, evaluated_map, now_utc, now_ny
     )
 
-    idx_clean = {k: v for k, v in idx_bias.items() if k != "_internal"}
-    met_clean = {k: v for k, v in met_bias.items() if k != "_internal"}
     tday_now, q6_now, q90_now = qt_coords(now_ny)
 
     payload = {
-        "engine": "YoussefQTT Pure QT Engine v4 (Expansion + Reversal)",
+        "engine": "YoussefQTT Pure QT Engine v5 (Per-Asset Clean Matrix)",
         "updated_at": now_utc.isoformat(),
-        "updated_ny_display": now_ny.strftime("%a %d %b %H:%M") + " New York",
+        "updated_ny_display": now_ny.strftime("%a %d %b %H:%M") + " NY",
         "current_quarter": {
             "trading_day": tday_now,
             "q6": q6_now, "q6_label": Q6_NAMES[q6_now],
             "q90": q90_now, "q90_label": Q90_PHASES[q90_now],
         },
         "weekly_quota": {"used": week_count, "max": 3},
-        "bias": {"INDEXES": idx_clean, "METALS": met_clean},
-        "prices": {"INDEXES": idx_prices, "METALS": met_prices},
+        "assets": evaluated_list,
         "signals": signals,
     }
 
     OUT_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(
-        f"[QT-PURE v4] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | "
-        f"INDEXES={idx_clean['direction']} (score={idx_clean['score']}, tag={idx_clean['tag']}) | "
-        f"METALS={met_clean['direction']} (score={met_clean['score']}, tag={met_clean['tag']})"
-    )
+    summary = " | ".join(f"{a['key']}={a['bias']}" for a in evaluated_list)
+    print(f"[QT v5] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
 
 
 if __name__ == "__main__":
