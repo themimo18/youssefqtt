@@ -419,7 +419,15 @@
         .qtb-badge.BEARISH { background: rgba(255,77,109,0.12); color: #ff4d6d; border: 1px solid rgba(255,77,109,0.32); }
         .qtb-badge.NEUTRAL { background: rgba(148,163,184,0.1); color: #94a3b8; border: 1px solid rgba(148,163,184,0.22); }
 
-        .qtb-drawer {
+        /* === QTB_ACTION_BTNS_CSS_START === */
+.qtb-actions { display: flex; gap: 8px; margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(148,163,184,0.12); flex-wrap: wrap; }
+.qtb-act-btn { flex: 1; min-width: 120px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; cursor: pointer; border: 1px solid rgba(148,163,184,0.22); background: rgba(15,23,42,0.85); color: #e2e8f0; transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+.qtb-act-btn:hover { transform: translateY(-1px); border-color: #38bdf8; background: rgba(56,189,248,0.14); color: #fff; }
+.qtb-act-btn.jrn:hover { border-color: #a855f7; background: rgba(168,85,247,0.16); color: #fff; }
+.qtb-act-btn:active { transform: translateY(0); }
+.qtb-flash { outline: 2px solid #38bdf8 !important; outline-offset: 2px; transition: outline 0.3s ease; }
+/* === QTB_ACTION_BTNS_CSS_END === */
+.qtb-drawer {
           margin-top: 10px; padding: 10px 11px;
           background: #07090d; border: 1px solid rgba(255,255,255,0.07); border-radius: 9px;
           display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
@@ -887,6 +895,12 @@
             <div><span>Invalidation</span><strong>${esc(s.stop_level)}</strong></div>
             <div><span>TP1 / TP2</span><strong>${esc(s.target_1)}${s.target_2 ? " / " + esc(s.target_2) : ""}</strong></div>
           </div>
+<!-- QTB_ACT_BTNS -->
+<div class="qtb-actions">
+  <button type="button" class="qtb-act-btn calc" data-qtb-action="calc" data-qtb-sig="${encodeURIComponent(JSON.stringify({asset:s.asset,side:s.side,timeframe:s.timeframe,ny_session:s.ny_session,entry_zone:s.entry_zone,stop_level:s.stop_level,target_1:s.target_1,target_2:s.target_2,status:s.status,result_r:s.result_r,created_at:s.created_at,rationale:s.rationale}))}">⚖️ Calc Risk</button>
+  <button type="button" class="qtb-act-btn jrn" data-qtb-action="journal" data-qtb-sig="${encodeURIComponent(JSON.stringify({asset:s.asset,side:s.side,timeframe:s.timeframe,ny_session:s.ny_session,entry_zone:s.entry_zone,stop_level:s.stop_level,target_1:s.target_1,target_2:s.target_2,status:s.status,result_r:s.result_r,created_at:s.created_at,rationale:s.rationale}))}">📒 Log to Journal</button>
+</div>
+<!-- /QTB_ACT_BTNS -->
         </div>`;
     }).join("");
   }
@@ -981,3 +995,184 @@
     boot();
   }
 })();
+
+// === QTB_ACTION_HANDLERS_START ===
+(function initQtbActionHandlers() {
+  if (window.__qtbActionHandlersReady) return;
+  window.__qtbActionHandlersReady = true;
+
+  const J_OPEN_IDS = ["btnSmtTab", "btnCalcTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "j11ImportBtn", "j11NowBtn", "j11SubmitBtn"];
+  const QTB_CLOSE_IDS = [];
+
+  function parsePrice(val) {
+    if (val == null) return NaN;
+    const nums = String(val).replace(/,/g, "").match(/-?\d+(?:\.\d+)?/g);
+    if (!nums || !nums.length) return NaN;
+    if (nums.length >= 2) return (parseFloat(nums[0]) + parseFloat(nums[1])) / 2;
+    return parseFloat(nums[0]);
+  }
+
+  function closeQtbOverlayIfModal() {
+    for (const id of QTB_CLOSE_IDS) {
+      const el = document.getElementById(id);
+      if (el && el.offsetParent !== null) { el.click(); return; }
+    }
+    const closeBtn = document.querySelector("#qtbModal .qtb-close, .qtb-modal .qtb-close, [data-qtb-close]");
+    if (closeBtn && closeBtn.offsetParent !== null) closeBtn.click();
+  }
+
+  function matchSelectOption(sel, assetRaw) {
+    if (!sel || !sel.options) return false;
+    const a = String(assetRaw || "").toUpperCase().trim();
+    const aliases = {
+      NAS100: ["NAS100", "US100", "NQ", "NDX", "NASDAQ"],
+      SPX500: ["SPX500", "US500", "ES", "SPX", "SP500"],
+      US30:   ["US30", "YM", "DJI", "DOW"],
+      XAUUSD: ["XAUUSD", "XAU", "GOLD", "GC"],
+      XAGUSD: ["XAGUSD", "XAG", "SILVER", "SI"],
+      EURUSD: ["EURUSD", "EUR/USD", "6E"],
+      GBPUSD: ["GBPUSD", "GBP/USD", "6B"]
+    };
+    const list = aliases[a] || [a];
+    const opts = Array.from(sel.options);
+    for (const key of list) {
+      const hit = opts.find(o => o.value.toUpperCase() === key || o.textContent.toUpperCase().includes(key));
+      if (hit) {
+        sel.value = hit.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        sel.dispatchEvent(new Event("input", { bubbles: true }));
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function flashEl(el) {
+    if (!el) return;
+    el.classList.add("qtb-flash");
+    setTimeout(() => el.classList.remove("qtb-flash"), 1400);
+  }
+
+  function openRiskWithSignal(sig) {
+    closeQtbOverlayIfModal();
+    if (typeof window.v89OpenCalc === "function") {
+      window.v89OpenCalc();
+    } else if (typeof window.openRiskCalcTab === "function") {
+      window.openRiskCalcTab();
+    } else {
+      const tabBtn = document.getElementById("v87BtnTabRisk");
+      if (tabBtn) tabBtn.click();
+    }
+
+    setTimeout(() => {
+      const symEl = document.getElementById("v87RcSym");
+      const slEl  = document.getElementById("v87RcSl");
+      if (symEl) matchSelectOption(symEl, sig.asset);
+
+      const entry = parsePrice(sig.entry_zone);
+      const stop  = parsePrice(sig.stop_level);
+      if (slEl && Number.isFinite(entry) && Number.isFinite(stop)) {
+        let dist = Math.abs(entry - stop);
+        const a = String(sig.asset || "").toUpperCase();
+        const isFx = a === "EURUSD" || a === "GBPUSD" || (a.endsWith("USD") && dist > 0 && dist < 0.25 && a !== "XAGUSD");
+        const ptLbl = (document.getElementById("v87RcPerLotLbl")?.textContent || "").toLowerCase();
+        const ptVal = parseFloat(document.getElementById("v87RcPtVal")?.value || "0");
+        if (isFx && (ptLbl.includes("pip") || ptVal >= 1 || dist < 0.1)) {
+          dist = dist * 10000;
+        }
+        const dec = dist >= 100 ? 1 : (dist >= 10 ? 1 : 2);
+        slEl.value = Number(dist.toFixed(dec));
+        slEl.dispatchEvent(new Event("input", { bubbles: true }));
+        slEl.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      if (typeof window.computeRisk === "function") {
+        try { window.computeRisk(); } catch (_) {}
+      }
+      const lotsEl = document.getElementById("v87RcLots") || slEl;
+      if (lotsEl) {
+        lotsEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        flashEl(lotsEl);
+      }
+    }, 120);
+  }
+
+  function openJournalWithSignal(sig) {
+    closeQtbOverlayIfModal();
+    const jView = document.getElementById("v11JournalView");
+    if (jView && !jView.classList.contains("open")) {
+      let opened = false;
+      for (const id of J_OPEN_IDS) {
+        const btn = document.getElementById(id);
+        if (btn) { btn.click(); opened = true; break; }
+      }
+      if (!opened) {
+        const guess = Array.from(document.querySelectorAll("button, a")).find(el => /journal/i.test(el.textContent || ""));
+        if (guess) guess.click();
+      }
+    }
+
+    setTimeout(() => {
+      const dateEl  = document.getElementById("j11Date");
+      const assetEl = document.getElementById("j11Asset");
+      const notesEl = document.getElementById("j11Notes");
+
+      if (dateEl) {
+        const d = sig.created_at ? new Date(sig.created_at) : new Date();
+        const iso = Number.isNaN(d.getTime()) ? new Date().toISOString().slice(0, 10) : d.toISOString().slice(0, 10);
+        dateEl.value = iso;
+        dateEl.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      if (assetEl) {
+        if (assetEl.tagName === "SELECT") {
+          matchSelectOption(assetEl, sig.asset);
+        } else {
+          assetEl.value = sig.asset || "";
+          assetEl.dispatchEvent(new Event("input", { bubbles: true }));
+          assetEl.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+
+      const side = String(sig.side || "LONG").toUpperCase();
+      const dirBtn = document.querySelector(`#v11JournalView [data-dir="${side}"]`);
+      if (dirBtn) dirBtn.click();
+
+      const st = String(sig.status || "").toUpperCase();
+      let resKey = null;
+      if (st.includes("TP")) resKey = "WIN";
+      else if (st.includes("INVALID") || st.includes("SL") || st.includes("LOSS")) resKey = "LOSS";
+      else if (st === "BE" || st.includes("BREAK")) resKey = "BE";
+      if (resKey) {
+        const resBtn = document.querySelector(`#v11JournalView [data-res="${resKey}"]`);
+        if (resBtn) resBtn.click();
+      }
+
+      if (notesEl) {
+        const lines = [
+          `[QT ${sig.timeframe || ""} · Pepperstone] ${sig.asset || ""} ${side} (${sig.ny_session || "NY"})`,
+          `Entry: ${sig.entry_zone || "--"} | SL: ${sig.stop_level || "--"} | TP1: ${sig.target_1 || "--"} | TP2: ${sig.target_2 || "--"}`,
+        ];
+        if (sig.result_r) lines.push(`Status: ${sig.status} (${sig.result_r})`);
+        if (sig.rationale) lines.push(sig.rationale);
+        notesEl.value = lines.join("\n");
+        notesEl.dispatchEvent(new Event("input", { bubbles: true }));
+        notesEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        flashEl(notesEl);
+      }
+    }, 140);
+  }
+
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest("[data-qtb-action]") : null;
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    let sig = {};
+    try { sig = JSON.parse(decodeURIComponent(btn.getAttribute("data-qtb-sig") || "%7B%7D")); } catch (_) {}
+    const act = btn.getAttribute("data-qtb-action");
+    if (act === "calc") openRiskWithSignal(sig);
+    else if (act === "journal") openJournalWithSignal(sig);
+  });
+})();
+// === QTB_ACTION_HANDLERS_END ===
