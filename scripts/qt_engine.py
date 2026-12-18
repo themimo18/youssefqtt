@@ -6,6 +6,7 @@ import socket
 import ssl
 import string
 import struct
+import time
 import json
 import os
 import urllib.request
@@ -111,7 +112,7 @@ PEPPERSTONE_MAP = {
     "XAUUSD": "PEPPERSTONE:XAUUSD",
     "XAGUSD": "PEPPERSTONE:XAGUSD",
     "EURUSD": "PEPPERSTONE:EURUSD",
-    "GBPUSD": "PEPPERSTONE:GBPUSD"
+    "GBPUSD": "PEPPERSTONE:GBPUSD",
 }
 
 
@@ -123,22 +124,20 @@ def _tv_msg(func, params):
     return _tv_frame(json.dumps({"m": func, "p": params}, separators=(",", ":")))
 
 
-def fetch_tv_ohlc(symbol, interval="15m", range_str="10d"):
-    tf_map = {"15m": ("15", 800), "60m": ("60", 320), "1d": ("1D", 10)}
-    tf, bars_n = tf_map.get(interval, ("15", 400))
+def _fetch_tv_once(host, symbol, tf, bars_n):
     ctx = ssl.create_default_context()
     for ca in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt"):
         if os.path.exists(ca):
             ctx.load_verify_locations(ca)
             break
-    raw = socket.create_connection(("data.tradingview.com", 443), timeout=15)
-    sock = ctx.wrap_socket(raw, server_hostname="data.tradingview.com")
+    raw = socket.create_connection((host, 443), timeout=15)
+    sock = ctx.wrap_socket(raw, server_hostname=host)
     sock.settimeout(15)
     try:
         key = base64.b64encode(os.urandom(16)).decode()
         req = (
             "GET /socket.io/websocket HTTP/1.1\r\n"
-            "Host: data.tradingview.com\r\n"
+            f"Host: {host}\r\n"
             "Upgrade: websocket\r\n"
             "Connection: Upgrade\r\n"
             "Origin: https://www.tradingview.com\r\n"
@@ -207,7 +206,7 @@ def fetch_tv_ohlc(symbol, interval="15m", range_str="10d"):
         send_ws(_tv_msg("create_series", [cs, "sds_1", "s1", "sds_sym_1", str(tf), int(bars_n)]))
 
         by_t = {}
-        for _ in range(80):
+        for _ in range(85):
             txt = recv_ws()
             if txt is None:
                 break
@@ -245,15 +244,29 @@ def fetch_tv_ohlc(symbol, interval="15m", range_str="10d"):
         sock.close()
 
 
+def fetch_tv_ohlc(symbol, interval="15m", range_str="10d"):
+    tf_map = {"15m": ("15", 800), "60m": ("60", 320), "1d": ("1D", 10)}
+    tf, bars_n = tf_map.get(interval, ("15", 400))
+    for attempt, host in enumerate(("data.tradingview.com", "data.tradingview.com", "prodata.tradingview.com")):
+        try:
+            res = _fetch_tv_once(host, symbol, tf, bars_n)
+            if res and res.get("bars"):
+                return res
+        except Exception as e:
+            print(f"[PEPPERSTONE RETRY {attempt + 1}] {symbol} ({interval}) on {host}: {e}")
+        time.sleep(1.5)
+    return None
+
+
 def fetch_candles(sym, interval="15m", range_str="10d"):
-    if sym.startswith("PEPPERSTONE:"):
+    if sym and sym.startswith("PEPPERSTONE:"):
         return fetch_tv_ohlc(sym, interval=interval, range_str=range_str)
-    return fetch_yahoo(sym, interval=interval, range_str=range_str)
+    return None
 # === PEPPERSTONE_TV_END ===
 
 
 def get_asset_data(item):
-    for sym in [PEPPERSTONE_MAP.get(item["key"]), item["symbol"], item.get("fallback")]:
+    for sym in [PEPPERSTONE_MAP.get(item["key"])]:
         if not sym:
             continue
         try:
@@ -814,12 +827,19 @@ def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload
     if not os.environ.get("TELEGRAM_BOT_TOKEN") or not os.environ.get("TELEGRAM_CHAT_ID"):
         return
 
+    pep_ok = {
+        str(a.get("key", "")).strip().upper()
+        for a in (evaluated_list or [])
+        if str(a.get("symbol", "")).startswith("PEPPERSTONE:")
+    }
+
     for sig in signals:
         sid = sig.get("id")
-        if not sid:
+        asset_key = str(sig.get("asset", "")).strip().upper()
+        if not sid or asset_key not in pep_ok:
             continue
 
-        asset = html.escape(str(sig.get("asset", "")).strip().upper())
+        asset = html.escape(asset_key)
         side = html.escape(str(sig.get("side", "")).upper())
         tf = html.escape(str(sig.get("timeframe", "")))
         t_ny = html.escape(str(
@@ -837,7 +857,7 @@ def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload
         if sid not in prev_sig_snap:
             icon = "🟢" if side == "LONG" else "🔴"
             send_telegram(
-                f"{icon} <b>{asset} · {side}</b> ({tf})\n\n"
+                f"{icon} <b>{asset} · {side}</b> ({tf} · Pepperstone)\n\n"
                 f"<b>Entry:</b> <code>{entry}</code> · <code>{t_ny}</code>\n"
                 f"<b>Stop:</b> <code>{stop}</code>\n"
                 f"<b>TP1:</b> <code>{tp1}</code>\n"
@@ -851,12 +871,12 @@ def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload
                 icon = "✅" if "TP" in str(st) else "❌"
                 send_telegram(
                     f"{icon} <b>{asset} {side} · {html.escape(str(st))} ({res_r})</b>\n"
-                    f"Entry <code>{entry}</code> · {tf}"
+                    f"Entry <code>{entry}</code> · {tf} · Pepperstone"
                 )
             elif old_st == "ACTIVE" and st == "ACTIVE" and (not old_tp1) and tp1_r:
                 send_telegram(
                     f"🎯 <b>{asset} {side} · TP1 HIT (+1.5R)</b>\n"
-                    f"SL → BE (<code>{entry}</code>) · TP2 <code>{tp2}</code>"
+                    f"SL → BE (<code>{entry}</code>) · TP2 <code>{tp2}</code> · Pepperstone"
                 )
 # === TELEGRAM_ALERTS_END ===
 
