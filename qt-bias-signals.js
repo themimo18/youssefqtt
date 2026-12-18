@@ -88,6 +88,7 @@
     return ids.map(id => document.getElementById(id)).filter(Boolean);
   }
 
+  window.__qtbClose = openQtView;
   function openQtView() {
     state.isOpen = true;
     const root = document.getElementById("qtt-bias-root");
@@ -1001,7 +1002,7 @@
   if (window.__qtbActionHandlersReady) return;
   window.__qtbActionHandlersReady = true;
 
-  const J_OPEN_IDS = ["btnSmtTab", "btnCalcTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "j11ImportBtn", "j11NowBtn", "j11SubmitBtn"];
+  const J_OPEN_IDS = ["j11SubmitBtn", "j11NowBtn"];
   const QTB_CLOSE_IDS = [];
 
   function parsePrice(val) {
@@ -1013,6 +1014,7 @@
   }
 
   function closeQtbOverlayIfModal() {
+    if (typeof window.__qtbClose === "function") { try { window.__qtbClose(); return; } catch (_) {} }
     for (const id of QTB_CLOSE_IDS) {
       const el = document.getElementById(id);
       if (el && el.offsetParent !== null) { el.click(); return; }
@@ -1107,7 +1109,7 @@
         if (btn) { btn.click(); opened = true; break; }
       }
       if (!opened) {
-        const guess = Array.from(document.querySelectorAll("button, a")).find(el => /journal/i.test(el.textContent || ""));
+        const guess = Array.from(document.querySelectorAll("button, a")).find(el => /journal/i.test(el.textContent || "") && !/log to|import|export|close|save|clear/i.test(el.textContent || ""));
         if (guess) guess.click();
       }
     }
