@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18 00:06 ET",
+  "updated": "2026-12-18 12:31 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 13 - 18, 2026",
   "events": [
@@ -1061,7 +1061,7 @@
       "title": "Unemployment Claims",
       "forecast": "195K",
       "previous": "193K",
-      "actual": ""
+      "actual": "181K"
     },
     {
       "date": "2026-12-17",
