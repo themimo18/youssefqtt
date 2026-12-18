@@ -88,7 +88,6 @@
     return ids.map(id => document.getElementById(id)).filter(Boolean);
   }
 
-  window.__qtbClose = openQtView;
   function openQtView() {
     state.isOpen = true;
     const root = document.getElementById("qtt-bias-root");
@@ -109,6 +108,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  window.__qtbClose = closeQtView;
   function closeQtView(restoreMain) {
     if (!state.isOpen) return;
     state.isOpen = false;
