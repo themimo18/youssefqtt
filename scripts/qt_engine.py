@@ -105,6 +105,8 @@ def fetch_yahoo(symbol, interval="15m", range_str="10d"):
 
 
 # === PEPPERSTONE_TV_START ===
+LIVE_PEPPERSTONE_SYMS = set()
+
 PEPPERSTONE_MAP = {
     "NAS100": "PEPPERSTONE:NAS100",
     "SPX500": "PEPPERSTONE:US500",
@@ -251,6 +253,7 @@ def fetch_tv_ohlc(symbol, interval="15m", range_str="10d"):
         try:
             res = _fetch_tv_once(host, symbol, tf, bars_n)
             if res and res.get("bars"):
+                LIVE_PEPPERSTONE_SYMS.add(symbol)
                 return res
         except Exception as e:
             print(f"[PEPPERSTONE RETRY {attempt + 1}] {symbol} ({interval}) on {host}: {e}")
@@ -827,11 +830,7 @@ def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload
     if not os.environ.get("TELEGRAM_BOT_TOKEN") or not os.environ.get("TELEGRAM_CHAT_ID"):
         return
 
-    pep_ok = {
-        str(a.get("key", "")).strip().upper()
-        for a in (evaluated_list or [])
-        if str(a.get("symbol", "")).startswith("PEPPERSTONE:")
-    }
+    pep_ok = {k for k, v in PEPPERSTONE_MAP.items() if v in LIVE_PEPPERSTONE_SYMS}
 
     for sig in signals:
         sid = sig.get("id")
