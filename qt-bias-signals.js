@@ -1002,7 +1002,7 @@
   if (window.__qtbActionHandlersReady) return;
   window.__qtbActionHandlersReady = true;
 
-  const J_OPEN_IDS = ["j11SubmitBtn", "j11NowBtn"];
+  const J_OPEN_IDS = ["btnJournalTab"];
   const QTB_CLOSE_IDS = [];
 
   function parsePrice(val) {
@@ -1103,6 +1103,7 @@
     closeQtbOverlayIfModal();
     const jView = document.getElementById("v11JournalView");
     if (jView && !jView.classList.contains("open")) {
+      if (typeof window.__qtbOpenJournal === "function") { window.__qtbOpenJournal(); } else {
       let opened = false;
       for (const id of J_OPEN_IDS) {
         const btn = document.getElementById(id);
@@ -1111,6 +1112,7 @@
       if (!opened) {
         const guess = Array.from(document.querySelectorAll("button, a")).find(el => /journal/i.test(el.textContent || "") && !/log to|import|export|close|save|clear/i.test(el.textContent || ""));
         if (guess) guess.click();
+      }
       }
     }
 
