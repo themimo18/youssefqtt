@@ -1014,7 +1014,7 @@
   }
 
   function closeQtbOverlayIfModal() {
-    if (typeof window.__qtbClose === "function") { try { window.__qtbClose(); return; } catch (_) {} }
+    if (typeof window.__qtbClose === "function") { try { window.__qtbClose(true); return; } catch (_) {} }
     for (const id of QTB_CLOSE_IDS) {
       const el = document.getElementById(id);
       if (el && el.offsetParent !== null) { el.click(); return; }
@@ -1069,6 +1069,12 @@
     setTimeout(() => {
       const symEl = document.getElementById("v87RcSym");
       const slEl  = document.getElementById("v87RcSl");
+      /* QTB_CALC_VIS_GUARD */
+      if (symEl && symEl.offsetParent === null) {
+        for (let p = symEl; p && p !== document.body; p = p.parentElement) {
+          if (p.style && p.style.display === "none") p.style.display = "";
+        }
+      }
       if (symEl) matchSelectOption(symEl, sig.asset);
 
       const entry = parsePrice(sig.entry_zone);
@@ -1117,6 +1123,9 @@
     }
 
     setTimeout(() => {
+      /* QTB_JRN_VIS_GUARD */
+      const jv = document.getElementById("v11JournalView");
+      if (jv) { if (jv.style.display === "none") jv.style.display = ""; jv.classList.add("open"); }
       const dateEl  = document.getElementById("j11Date");
       const assetEl = document.getElementById("j11Asset");
       const notesEl = document.getElementById("j11Notes");
