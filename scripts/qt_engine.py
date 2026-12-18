@@ -634,9 +634,6 @@ def compute_stats(signals):
 
 
 # === TELEGRAM_ALERTS_START ===
-TG_ONLY_ASSETS = {"NAS100", "NQ", "US100"}
-
-
 def send_telegram(text):
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -663,11 +660,10 @@ def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload
 
     for sig in signals:
         sid = sig.get("id")
-        raw_asset = str(sig.get("asset", "")).strip().upper()
-        if not sid or not any(k in raw_asset for k in TG_ONLY_ASSETS):
+        if not sid:
             continue
 
-        asset = html.escape(raw_asset)
+        asset = html.escape(str(sig.get("asset", "")).strip().upper())
         side = html.escape(str(sig.get("side", "")).upper())
         tf = html.escape(str(sig.get("timeframe", "")))
         t_ny = html.escape(str(
