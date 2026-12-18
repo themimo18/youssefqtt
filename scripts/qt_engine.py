@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+import html
 import json
+import os
 import urllib.request
 import urllib.parse
 from datetime import datetime, timedelta, timezone
@@ -630,6 +632,94 @@ def compute_stats(signals):
     return {"total": len(signals), "active": active, "wins": wins, "losses": losses, "closed": closed, "win_rate": wr}
 
 
+
+# === TELEGRAM_ALERTS_START ===
+def send_telegram(text):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return
+    try:
+        url = f"https://api.telegram.org/bot{token}/sendMessage"
+        body = json.dumps({
+            "chat_id": chat_id,
+            "text": text,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }).encode("utf-8")
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            resp.read()
+    except Exception as e:
+        print(f"[TG WARN] {e}")
+
+
+def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload):
+    if not os.environ.get("TELEGRAM_BOT_TOKEN") or not os.environ.get("TELEGRAM_CHAT_ID"):
+        return
+
+    for sig in signals:
+        sid = sig.get("id")
+        if not sid:
+            continue
+        asset = html.escape(str(sig.get("asset", "")))
+        side = html.escape(str(sig.get("side", "")))
+        tf = html.escape(str(sig.get("timeframe", "")))
+        sess = html.escape(str(sig.get("ny_session", "NY")))
+        entry = html.escape(str(sig.get("entry_zone", "--")))
+        stop = html.escape(str(sig.get("stop_level", "--")))
+        tp1 = html.escape(str(sig.get("target_1", "--")))
+        tp2 = html.escape(str(sig.get("target_2", "--")))
+        rat = html.escape(str(sig.get("rationale", "")))
+        st = sig.get("status")
+        tp1_r = bool(sig.get("tp1_reached"))
+
+        if sid not in prev_sig_snap:
+            icon = "🟢" if side == "LONG" else "🔴"
+            send_telegram(
+                f"{icon} <b>QT {side} · {asset}</b> ({tf})\n"
+                f"🕒 {sess} · {html.escape(payload.get('updated_ny_display', ''))}\n\n"
+                f"<b>Entry:</b> <code>{entry}</code>\n"
+                f"<b>SL:</b> <code>{stop}</code>\n"
+                f"<b>TP1 (1.5R):</b> <code>{tp1}</code>\n"
+                f"<b>TP2 (2.5R):</b> <code>{tp2}</code>\n\n"
+                f"📌 {rat}\n"
+                f"🔗 https://themimo18.github.io/youssefqtt/"
+            )
+        else:
+            old_st, old_tp1 = prev_sig_snap[sid]
+            if old_st == "ACTIVE" and st != "ACTIVE":
+                res_r = html.escape(str(sig.get("result_r") or ""))
+                icon = "✅" if "TP" in str(st) else "❌"
+                send_telegram(
+                    f"{icon} <b>{html.escape(str(st))} ({res_r}) · {asset} {side}</b>\n"
+                    f"Entry <code>{entry}</code> · {tf}"
+                )
+            elif old_st == "ACTIVE" and st == "ACTIVE" and (not old_tp1) and tp1_r:
+                send_telegram(
+                    f"🎯 <b>TP1 HIT (+1.5R) · {asset} {side}</b>\n"
+                    f"TP1 <code>{tp1}</code> reached — SL locked at BE (<code>{entry}</code>). Running for TP2 <code>{tp2}</code>."
+                )
+
+    shifts = []
+    for a in evaluated_list:
+        k = a.get("key")
+        old_b = (prev_assets.get(k) or {}).get("bias")
+        new_b = a.get("bias")
+        if old_b and old_b != new_b and new_b in ("BULLISH", "BEARISH"):
+            arrow = "🟢 BULLISH ▲" if new_b == "BULLISH" else "🔴 BEARISH ▼"
+            shifts.append(f"• <b>{html.escape(k)}</b>: {arrow} ({html.escape(str(a.get('summary', '')))})")
+
+    if shifts:
+        q = payload.get("current_quarter") or {}
+        q_lbl = html.escape(f"{q.get('q6_label', '')} · {q.get('q90_label', '')}")
+        send_telegram(
+            f"⚡ <b>YoussefQTt HTF Bias Shift</b>\n"
+            f"🕒 {q_lbl}\n\n" + "\n".join(shifts)
+        )
+# === TELEGRAM_ALERTS_END ===
+
+
 def main():
     now_utc = datetime.now(timezone.utc)
     now_ny = to_ny(now_utc)
@@ -642,6 +732,7 @@ def main():
             prev = {}
 
     prev_assets = {a["key"]: a for a in (prev.get("assets") or []) if isinstance(a, dict) and "key" in a}
+    prev_sig_snap = {s["id"]: (s.get("status"), bool(s.get("tp1_reached"))) for s in (prev.get("signals") or []) if isinstance(s, dict) and s.get("id")}
 
     assets_map = {}
     for item in ALL_ASSETS:
