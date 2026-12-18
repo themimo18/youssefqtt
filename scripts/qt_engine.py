@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 import html
+import base64
+import random
+import socket
+import ssl
+import string
+import struct
 import json
 import os
 import urllib.request
@@ -96,14 +102,164 @@ def fetch_yahoo(symbol, interval="15m", range_str="10d"):
     return {"meta": meta, "bars": bars}
 
 
+
+# === PEPPERSTONE_TV_START ===
+PEPPERSTONE_MAP = {
+    "NAS100": "PEPPERSTONE:NAS100",
+    "SPX500": "PEPPERSTONE:US500",
+    "US30": "PEPPERSTONE:US30",
+    "XAUUSD": "PEPPERSTONE:XAUUSD",
+    "XAGUSD": "PEPPERSTONE:XAGUSD",
+    "EURUSD": "PEPPERSTONE:EURUSD",
+    "GBPUSD": "PEPPERSTONE:GBPUSD"
+}
+
+
+def _tv_frame(msg):
+    return f"~m~{len(msg)}~m~{msg}".encode("utf-8")
+
+
+def _tv_msg(func, params):
+    return _tv_frame(json.dumps({"m": func, "p": params}, separators=(",", ":")))
+
+
+def fetch_tv_ohlc(symbol, interval="15m", range_str="10d"):
+    tf_map = {"15m": ("15", 800), "60m": ("60", 320), "1d": ("1D", 10)}
+    tf, bars_n = tf_map.get(interval, ("15", 400))
+    ctx = ssl.create_default_context()
+    for ca in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt"):
+        if os.path.exists(ca):
+            ctx.load_verify_locations(ca)
+            break
+    raw = socket.create_connection(("data.tradingview.com", 443), timeout=15)
+    sock = ctx.wrap_socket(raw, server_hostname="data.tradingview.com")
+    sock.settimeout(15)
+    try:
+        key = base64.b64encode(os.urandom(16)).decode()
+        req = (
+            "GET /socket.io/websocket HTTP/1.1\r\n"
+            "Host: data.tradingview.com\r\n"
+            "Upgrade: websocket\r\n"
+            "Connection: Upgrade\r\n"
+            "Origin: https://www.tradingview.com\r\n"
+            "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)\r\n"
+            f"Sec-WebSocket-Key: {key}\r\n"
+            "Sec-WebSocket-Version: 13\r\n\r\n"
+        )
+        sock.sendall(req.encode("ascii"))
+        buf = bytearray()
+        while b"\r\n\r\n" not in buf:
+            chunk = sock.recv(4096)
+            if not chunk:
+                return None
+            buf.extend(chunk)
+        del buf[:buf.index(b"\r\n\r\n") + 4]
+
+        def send_ws(data, opcode=0x1):
+            n = len(data)
+            if n < 126:
+                hdr = struct.pack("!BB", 0x80 | opcode, 0x80 | n)
+            elif n < 65536:
+                hdr = struct.pack("!BBH", 0x80 | opcode, 0x80 | 126, n)
+            else:
+                hdr = struct.pack("!BBQ", 0x80 | opcode, 0x80 | 127, n)
+            mask = os.urandom(4)
+            sock.sendall(hdr + mask + bytes(b ^ mask[i & 3] for i, b in enumerate(data)))
+
+        def read_exact(n):
+            while len(buf) < n:
+                chunk = sock.recv(65536)
+                if not chunk:
+                    raise EOFError("Socket closed")
+                buf.extend(chunk)
+            out = bytes(buf[:n])
+            del buf[:n]
+            return out
+
+        def recv_ws():
+            chunks = []
+            while True:
+                b1, b2 = read_exact(2)
+                fin, op, masked, ln = bool(b1 & 0x80), b1 & 0x0F, bool(b2 & 0x80), b2 & 0x7F
+                if ln == 126:
+                    ln = struct.unpack("!H", read_exact(2))[0]
+                elif ln == 127:
+                    ln = struct.unpack("!Q", read_exact(8))[0]
+                mkey = read_exact(4) if masked else None
+                pl = read_exact(ln)
+                if masked:
+                    pl = bytes(b ^ mkey[i & 3] for i, b in enumerate(pl))
+                if op == 0x8:
+                    return None
+                if op == 0x9:
+                    send_ws(pl, 0xA)
+                    continue
+                if op == 0xA:
+                    continue
+                chunks.append(pl)
+                if fin:
+                    return b"".join(chunks).decode("utf-8", "ignore")
+
+        cs = "cs_" + "".join(random.choices(string.ascii_lowercase + string.digits, k=12))
+        send_ws(_tv_msg("set_auth_token", ["unauthorized_user_token"]))
+        send_ws(_tv_msg("chart_create_session", [cs, ""]))
+        send_ws(_tv_msg("resolve_symbol", [cs, "sds_sym_1", "=" + json.dumps({"symbol": symbol, "adjustment": "splits"})]))
+        send_ws(_tv_msg("create_series", [cs, "sds_1", "s1", "sds_sym_1", str(tf), int(bars_n)]))
+
+        by_t = {}
+        for _ in range(80):
+            txt = recv_ws()
+            if txt is None:
+                break
+            i = 0
+            while i < len(txt) and txt.startswith("~m~", i):
+                j = txt.find("~m~", i + 3)
+                if j < 0:
+                    break
+                plen = int(txt[i + 3:j])
+                pkt = txt[j + 3:j + 3 + plen]
+                i = j + 3 + plen
+                if pkt.startswith("~h~"):
+                    send_ws(_tv_frame(pkt))
+                elif pkt.startswith("{"):
+                    obj = json.loads(pkt)
+                    m = obj.get("m")
+                    if m in ("timescale_update", "du"):
+                        for row in ((obj.get("p") or [None, {}])[1].get("sds_1", {}).get("s") or []):
+                            v = row.get("v")
+                            if v and len(v) >= 5 and None not in v[:5]:
+                                t = int(v[0])
+                                by_t[t] = {"t": t, "o": float(v[1]), "h": float(v[2]), "l": float(v[3]), "c": float(v[4])}
+                    elif m == "symbol_error":
+                        return None
+                    elif m == "series_completed":
+                        bars = [by_t[k] for k in sorted(by_t)]
+                        if not bars:
+                            return None
+                        return {"meta": {"regularMarketPrice": bars[-1]["c"], "source": "PEPPERSTONE"}, "bars": bars}
+        bars = [by_t[k] for k in sorted(by_t)]
+        if not bars:
+            return None
+        return {"meta": {"regularMarketPrice": bars[-1]["c"], "source": "PEPPERSTONE"}, "bars": bars}
+    finally:
+        sock.close()
+
+
+def fetch_candles(sym, interval="15m", range_str="10d"):
+    if sym.startswith("PEPPERSTONE:"):
+        return fetch_tv_ohlc(sym, interval=interval, range_str=range_str)
+    return fetch_yahoo(sym, interval=interval, range_str=range_str)
+# === PEPPERSTONE_TV_END ===
+
+
 def get_asset_data(item):
-    for sym in [item["symbol"], item.get("fallback")]:
+    for sym in [PEPPERSTONE_MAP.get(item["key"]), item["symbol"], item.get("fallback")]:
         if not sym:
             continue
         try:
-            m15 = fetch_yahoo(sym, interval="15m", range_str="10d")
-            h1 = fetch_yahoo(sym, interval="60m", range_str="14d")
-            d1 = fetch_yahoo(sym, interval="1d", range_str="5d")
+            m15 = fetch_candles(sym, interval="15m", range_str="10d")
+            h1 = fetch_candles(sym, interval="60m", range_str="14d")
+            d1 = fetch_candles(sym, interval="1d", range_str="5d")
             if h1 and len(h1["bars"]) >= 12:
                 bars_15m = (m15 or {}).get("bars") or h1["bars"]
                 bars_1d = (d1 or {}).get("bars") or []
