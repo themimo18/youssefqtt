@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17 16:53 ET",
+  "updated": "2026-12-18 00:06 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 13 - 18, 2026",
   "events": [
@@ -1155,7 +1155,7 @@
     },
     {
       "date": "2026-12-17",
-      "timeET": "22:30",
+      "timeET": "21:53",
       "currency": "JPY",
       "impact": "High",
       "title": "BOJ Policy Rate",
@@ -1165,7 +1165,7 @@
     },
     {
       "date": "2026-12-17",
-      "timeET": "22:30",
+      "timeET": "21:53",
       "currency": "JPY",
       "impact": "High",
       "title": "Monetary Policy Statement",
