@@ -297,6 +297,48 @@
     color: #a1a1aa;
     line-height: 1.5;
   }
+
+  /* QTT_LOGO_LOOP_START */
+  .qtt-loop-svg { overflow: visible; }
+  .brand svg.qtt-loop-svg { width: 32px; height: 24px; }
+  .qtt-loop-svg .fib-frame {
+    animation: fibFramePulse 2.8s ease-in-out infinite;
+  }
+  .qtt-loop-svg .fib-loop {
+    stroke-dasharray: 34 66;
+    stroke-dashoffset: 0;
+    filter: drop-shadow(0 0 4px rgba(0, 255, 157, 0.92));
+    animation: fibSpiralLoop 2.8s linear infinite;
+  }
+  .qtt-loop-svg .fib-core {
+    stroke-dasharray: 10 90;
+    stroke-dashoffset: -24;
+    animation: fibSpiralCore 2.8s linear infinite;
+  }
+  .qtt-loop-svg .fib-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    filter: drop-shadow(0 0 5px #00ff9d);
+    animation: fibDotPulse 2.8s ease-in-out infinite;
+  }
+  @keyframes fibSpiralLoop {
+    0%   { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -100; }
+  }
+  @keyframes fibSpiralCore {
+    0%   { stroke-dashoffset: -24; }
+    100% { stroke-dashoffset: -124; }
+  }
+  @keyframes fibDotPulse {
+    0%, 70%, 100% { opacity: 0.42; transform: scale(0.82); }
+    86%           { opacity: 1;    transform: scale(1.42); }
+  }
+  @keyframes fibFramePulse {
+    0%, 100% { stroke: rgba(255, 255, 255, 0.20); }
+    50%      { stroke: rgba(0, 255, 157, 0.45); }
+  }
+  /* QTT_LOGO_LOOP_END */
+
 </style>
 
 <!-- QTT_SEO_START -->
@@ -323,9 +365,12 @@
 
 <div class="curtain" id="introCurtain" role="dialog" aria-modal="true" aria-label="Enter YoussefQTt">
   <div class="curtain-inner">
-    <svg class="curtain-logo" viewBox="0 0 100 72" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round">
-      <rect x="4" y="6" width="92" height="60" rx="6" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
-      <path d="M4 66 A60 60 0 0 1 64 6 A32 32 0 0 1 96 38 A28 28 0 0 1 68 66 A18 18 0 0 1 50 48 A11 11 0 0 1 61 37 A6 6 0 0 1 67 43"/>
+    <svg class="curtain-logo qtt-loop-svg" viewBox="0 0 100 72" fill="none" stroke-linecap="round">
+      <rect class="fib-frame" x="4" y="6" width="92" height="60" rx="6" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+      <path class="fib-base" d="M4 66 A60 60 0 0 1 64 6 A32 32 0 0 1 96 38 A28 28 0 0 1 68 66 A18 18 0 0 1 50 48 A11 11 0 0 1 61 37 A6 6 0 0 1 67 43" stroke="rgba(255,255,255,0.34)" stroke-width="3.2"/>
+      <path class="fib-loop" pathLength="100" d="M4 66 A60 60 0 0 1 64 6 A32 32 0 0 1 96 38 A28 28 0 0 1 68 66 A18 18 0 0 1 50 48 A11 11 0 0 1 61 37 A6 6 0 0 1 67 43" stroke="#00ff9d" stroke-width="3.6"/>
+      <path class="fib-core" pathLength="100" d="M4 66 A60 60 0 0 1 64 6 A32 32 0 0 1 96 38 A28 28 0 0 1 68 66 A18 18 0 0 1 50 48 A11 11 0 0 1 61 37 A6 6 0 0 1 67 43" stroke="#d8fff1" stroke-width="1.6"/>
+      <circle class="fib-dot" cx="67" cy="43" r="3" fill="#00ff9d"/>
     </svg>
     <div class="curtain-brand">YOUSSEFQTT</div>
     <div class="curtain-tag">Decoding Market Maker Time</div>
@@ -340,10 +385,13 @@
 <header>
   <div class="wrap nav">
     <a href="#" class="brand">
-      <svg viewBox="0 0 100 72" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round">
-        <rect x="4" y="6" width="92" height="60" rx="6" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
-        <path d="M4 66 A60 60 0 0 1 64 6 A32 32 0 0 1 96 38 A28 28 0 0 1 68 66 A18 18 0 0 1 50 48 A11 11 0 0 1 61 37 A6 6 0 0 1 67 43"/>
-      </svg>
+      <svg class="qtt-loop-svg" viewBox="0 0 100 72" fill="none" stroke-linecap="round">
+      <rect class="fib-frame" x="4" y="6" width="92" height="60" rx="6" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+      <path class="fib-base" d="M4 66 A60 60 0 0 1 64 6 A32 32 0 0 1 96 38 A28 28 0 0 1 68 66 A18 18 0 0 1 50 48 A11 11 0 0 1 61 37 A6 6 0 0 1 67 43" stroke="rgba(255,255,255,0.34)" stroke-width="3.2"/>
+      <path class="fib-loop" pathLength="100" d="M4 66 A60 60 0 0 1 64 6 A32 32 0 0 1 96 38 A28 28 0 0 1 68 66 A18 18 0 0 1 50 48 A11 11 0 0 1 61 37 A6 6 0 0 1 67 43" stroke="#00ff9d" stroke-width="3.6"/>
+      <path class="fib-core" pathLength="100" d="M4 66 A60 60 0 0 1 64 6 A32 32 0 0 1 96 38 A28 28 0 0 1 68 66 A18 18 0 0 1 50 48 A11 11 0 0 1 61 37 A6 6 0 0 1 67 43" stroke="#d8fff1" stroke-width="1.6"/>
+      <circle class="fib-dot" cx="67" cy="43" r="3" fill="#00ff9d"/>
+    </svg>
       <span>YOUSSEFQTT</span>
     </a>
     <nav class="nav-links">
