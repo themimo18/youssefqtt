@@ -461,6 +461,53 @@
   }
   /* QTT_FOUNDER_CSS_END */
 
+
+  /* QTT_FOUNDER_BLUE_GREEN_START */
+  .founder-card {
+    position: relative !important;
+    overflow: hidden !important;
+    border: 1px solid transparent !important;
+    border-color: rgba(0, 255, 157, 0.18) !important;
+    box-shadow: 0 0 28px rgba(0, 255, 157, 0.08), 0 0 28px rgba(0, 112, 255, 0.08) !important;
+  }
+  .founder-card::before {
+    content: "" !important;
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    width: max(180%, 820px) !important;
+    height: max(180%, 820px) !important;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 140deg,
+      rgba(0, 112, 255, 0.28) 180deg,
+      #0070ff 230deg,
+      #00d2ff 260deg,
+      #00ff9d 315deg,
+      #d4fff0 345deg,
+      transparent 360deg
+    ) !important;
+    animation: neonOrbit 5s linear infinite !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    will-change: transform !important;
+  }
+  .founder-card::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 2px !important;
+    border-radius: 16px !important;
+    background: #090b0f !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+  }
+  .founder-card > * {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+  /* QTT_FOUNDER_BLUE_GREEN_END */
+
 </style>
 
 <!-- QTT_SEO_START -->
