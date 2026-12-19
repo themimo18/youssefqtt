@@ -3701,6 +3701,64 @@
 </style>
 <!-- QTT_UNIFIED_STYLE_END -->
 
+
+<!-- QTT_BACK_CSS_START -->
+<style>
+  .qtt-back-btn {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    z-index: 9995;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(6, 8, 11, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(0, 255, 157, 0.45);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(0, 255, 157, 0.16);
+    color: #ffffff;
+    text-decoration: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .qtt-back-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.16s ease;
+  }
+  .qtt-back-btn:hover {
+    background: #00ff9d;
+    color: #000000;
+    border-color: #00ff9d;
+    box-shadow: 0 8px 28px rgba(0, 255, 157, 0.35);
+    transform: translateY(-1px);
+  }
+  .qtt-back-btn:hover svg {
+    transform: translateX(-2px);
+  }
+  @media (max-width: 640px) {
+    .qtt-back-btn {
+      top: 12px;
+      right: 12px;
+      padding: 7px 12px;
+      font-size: 10.5px;
+    }
+  }
+</style>
+<!-- QTT_BACK_CSS_END -->
+
 </head>
 <body>
 
@@ -10823,12 +10881,12 @@
 
 <script src="qt-bias-signals.js?v=1797704937"></script>
 
-<!-- QTT_HOME_DOCK_START -->
-<div class="qtt-home-dock" role="navigation" aria-label="YoussefQTt Navigation">
-  <a href="./" class="primary">← Home</a>
-  <span class="sep"></span>
-  <a href="./geo.html">Geo-Macro ↗</a>
-</div>
-<!-- QTT_HOME_DOCK_END -->
+<!-- QTT_BACK_BTN_START -->
+<a href="./" class="qtt-back-btn" aria-label="Back to Landing Page">
+  <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+  <span>Back</span>
+</a>
+<!-- QTT_BACK_BTN_END -->
+
 </body>
 </html>
