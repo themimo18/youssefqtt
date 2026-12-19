@@ -595,7 +595,7 @@
 
             <div id="qtb-sig-list" class="qtb-sig-list"></div>
             <div class="qtb-mini-foot">
-              <span>1H C2 &amp; 15m C2 · R:R Max 1:2.5 · Intraday EOD 16:45 NY</span>
+              <span>SSMT Mandatory (6H DC / 90m / 1H) · 1H/15m C2 · R:R Max 1:2.5 · EOD 16:45 NY</span>
             </div>
           </div>
         </div>

@@ -725,13 +725,15 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
         dc_hit = meta.get("dc_ssmt") == bias
         m90_hit = meta.get("m90_ssmt") == bias
         h1_hit = meta.get("h1_ssmt") == bias
+        if not (dc_hit or m90_hit or h1_hit):
+            continue  # SSMT_MANDATORY: high-probability filter
 
         chosen = None
         c2_1h = meta.get("latest_1h_c2")
         if c2_1h and c2_1h["side"] == bias:
             bar = c2_1h["c2"]
             to_rec = check_to_reclaim(bar, bias, levels)
-            if dc_hit or m90_hit or h1_hit or to_rec:
+            if dc_hit or m90_hit or h1_hit:
                 chosen = ("1H C2 · QT", c2_1h, to_rec, False)
 
         if chosen is None:
@@ -741,7 +743,7 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
                 bar = c2_15["c2"]
                 sw_ok = is_swing_sweep(closed_15m, len(closed_15m) - 1, bias, lookback=6)
                 to_rec = check_to_reclaim(bar, bias, levels)
-                if sw_ok and (dc_hit or m90_hit or to_rec):
+                if sw_ok and (dc_hit or m90_hit):
                     chosen = ("15m C2 · QT", c2_15, to_rec, True)
 
         if chosen is None:
