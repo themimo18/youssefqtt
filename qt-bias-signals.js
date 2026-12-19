@@ -538,6 +538,47 @@
         #qtt-bias-section.mode-bias .qtb-grid, #qtt-bias-section.mode-signals .qtb-grid { grid-template-columns: 1fr; }
         #qtt-bias-section.mode-bias #qtb-panel-signals, #qtt-bias-section.mode-signals #qtb-panel-bias { display: none; }
         #qtt-bias-section.mode-bias #qtb-toggle-admin, #qtt-bias-section.mode-bias #qtb-admin, #qtt-bias-section.mode-bias #qtb-record-pill { display: none !important; }
+
+/* QTB_INST_WIDGETS */
+#qtt-bias-section.mode-bias #qtb-perf-grid,#qtt-bias-section.mode-signals #qtb-cycle-wrap{display:none!important}
+.qtb-icard{background:#090b0f;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.qtb-icard-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
+.qtb-icard-title{font-size:15px;font-weight:700;color:#f8fafc;letter-spacing:-.01em}
+.qtb-icard-sub{font-size:11px;color:#64748b;font-family:ui-monospace,Menlo,monospace}
+.qtb-cycle-body{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:center}
+@media(max-width:760px){.qtb-cycle-body{grid-template-columns:1fr;justify-items:center}}
+.qtb-cycle-dial{width:220px;height:220px;display:block}
+.qtb-sess-list{display:flex;flex-direction:column;gap:8px;width:100%}
+.qtb-sess-row{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;border-radius:11px;background:#0d1016;border:1px solid rgba(255,255,255,.05);color:#64748b;font-size:13.5px;transition:.15s}
+.qtb-sess-row.now{background:#121720;border-color:rgba(255,255,255,.22);color:#fff;font-weight:700}
+.qtb-sess-now{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#f8fafc;font-weight:600}
+.qtb-sess-now i{width:6px;height:6px;border-radius:50%;background:#00ff9d;box-shadow:0 0 8px #00ff9d;display:inline-block}
+.qtb-perf-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;margin-bottom:14px}
+@media(max-width:860px){.qtb-perf-grid{grid-template-columns:1fr}}
+.qtb-perf-rows{display:flex;flex-direction:column;gap:7px}
+.qtb-perf-row{display:flex;justify-content:space-between;align-items:center;padding:10px 13px;border-radius:10px;background:#0d1016;border:1px solid rgba(255,255,255,.05);font-size:12.5px}
+.qtb-perf-row span{color:#cbd5e1}
+.qtb-perf-row strong{color:#fff;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.qtb-perf-row strong.up{color:#00ff9d}.qtb-perf-row strong.dn{color:#fb7185}.qtb-perf-row strong.mid{color:#fbbf24}
+.qtb-eq-box{background:#06080b;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px 14px 10px}
+.qtb-eq-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.qtb-eq-big{font-size:28px;font-weight:800;color:#fff;letter-spacing:-.02em;font-family:ui-monospace,Menlo,monospace}
+.qtb-eq-big.up{color:#00ff9d}.qtb-eq-big.dn{color:#fb7185}
+.qtb-eq-svg{width:100%;height:150px;display:block}
+.qtb-hist-row{background:#0b0e14;border:1px solid rgba(255,255,255,.06);border-radius:11px;padding:10px 13px;cursor:pointer;transition:.15s}
+.qtb-hist-row:hover{border-color:rgba(255,255,255,.16);background:#0f131b}
+.qtb-hist-main{display:grid;grid-template-columns:22px 92px 60px 76px 46px 1fr auto;align-items:center;gap:8px;font-size:12.5px}
+@media(max-width:680px){.qtb-hist-main{grid-template-columns:20px 74px 52px 68px 1fr auto}.qtb-hist-side{display:none}}
+.qtb-hist-arr{font-size:13px;color:#64748b;text-align:center}.qtb-hist-arr.up{color:#00ff9d}.qtb-hist-arr.dn{color:#fb7185}
+.qtb-hist-dt{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#64748b}
+.qtb-hist-tf{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:#f8fafc;font-size:11.5px}
+.qtb-hist-sym{font-weight:700;color:#e2e8f0}
+.qtb-hist-side{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#94a3b8}
+.qtb-hist-px{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#94a3b8;text-align:right}
+.qtb-hist-r{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:12.5px;min-width:54px;text-align:right;color:#94a3b8}
+.qtb-hist-r.up{color:#fff}.qtb-hist-r.dn{color:#64748b}
+.qtb-hist-exp{display:none;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.06)}
+.qtb-hist-row.open .qtb-hist-exp{display:block}
       </style>
 
       <section id="qtt-bias-section" class="mode-bias">
@@ -566,6 +607,8 @@
           <div id="qtb-mkt-hint" class="qtb-mkt-hint">NAS100 · SPX500 · US30</div>
         </div>
 
+        <div id="qtb-cycle-wrap"></div>
+        <div id="qtb-perf-grid" class="qtb-perf-grid"></div>
         <div class="qtb-grid">
           <div id="qtb-panel-bias" class="qtb-panel">
             <div class="qtb-panel-hd">
@@ -890,11 +933,14 @@
                 : state.sigFilter === "HISTORY" ? historyList
                 : scoped;
 
+    renderCycleMap();
+    renderPerfAndEquity(scoped, tabMeta.label);
+
     const listEl = document.getElementById("qtb-sig-list");
     if (!shown.length) {
       const msg = state.sigFilter === "HISTORY"
         ? `No closed ${tabMeta.label} setups in history yet.`
-        : `No active ${tabMeta.label} QT setup right now. Scanning every 5 min for clean 1H/15m C2 + SSMT / True Open setups.`;
+        : `No active ${tabMeta.label} QT setup right now. Scanning every 5 min · SSMT Mandatory (6H DC / 90m / 1H) · 00:00–14:30 NY.`;
       listEl.innerHTML = `<div class="qtb-sig-empty">${msg}</div>`;
       return;
     }
@@ -932,6 +978,165 @@
 <!-- /QTB_ACT_BTNS -->
         </div>`;
     }).join("");
+  }
+
+
+  /* QTB_INST_HELPERS */
+  function parseSigR(s) {
+    if (s && s.result_r) {
+      const n = parseFloat(String(s.result_r).replace(/[^0-9.\-+]/g, ""));
+      if (Number.isFinite(n)) return n;
+    }
+    if (s?.status === "TP2 HIT") return 2.5;
+    if (s?.status === "TP1 HIT" || s?.status === "TP HIT") return 1.5;
+    if (s?.status === "INVALIDATED") return -1.0;
+    return 0;
+  }
+
+  function renderCycleMap() {
+    const el = document.getElementById("qtb-cycle-wrap");
+    if (!el) return;
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false
+    }).formatToParts(new Date());
+    const h = parseInt(parts.find(p => p.type === "hour")?.value || "0", 10) % 24;
+    const m = parseInt(parts.find(p => p.type === "minute")?.value || "0", 10);
+    const mins = ((h * 60 + m) - 1080 + 1440) % 1440;
+    const frac = mins / 1440;
+    const R = 78, C = 2 * Math.PI * R;
+    const arc = Math.max(4, frac * C);
+    const rad = frac * 2 * Math.PI - Math.PI / 2;
+    const dx = (110 + R * Math.cos(rad)).toFixed(1);
+    const dy = (110 + R * Math.sin(rad)).toFixed(1);
+    const activeIdx = h >= 18 ? 0 : h < 6 ? 1 : h < 12 ? 2 : 3;
+    const sessions = [
+      ["Asian · 18–00", "Q1"],
+      ["London · 00–06", "Q2"],
+      ["New York · 06–12", "Q3"],
+      ["PM · 12–18", "Q4"]
+    ];
+    const hhmm = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} NY`;
+    el.innerHTML = `
+      <div class="qtb-icard">
+        <div class="qtb-icard-hd">
+          <div class="qtb-icard-title">Cycle Map</div>
+          <div class="qtb-icard-sub">Entry Window 00:00–14:30 NY · Now ${hhmm}</div>
+        </div>
+        <div class="qtb-cycle-body">
+          <svg class="qtb-cycle-dial" viewBox="0 0 220 220" aria-label="24H Quarterly Cycle Map">
+            <text x="110" y="16" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="ui-monospace,Menlo,monospace">18:00</text>
+            <text x="205" y="113" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="ui-monospace,Menlo,monospace">00:00</text>
+            <text x="110" y="211" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="ui-monospace,Menlo,monospace">06:00</text>
+            <text x="15" y="113" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="ui-monospace,Menlo,monospace">12:00</text>
+            <circle cx="110" cy="110" r="${R}" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1.5"/>
+            <circle cx="110" cy="110" r="56" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+            <circle cx="110" cy="110" r="${R}" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"
+              stroke-dasharray="${arc.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)"/>
+            <circle cx="${dx}" cy="${dy}" r="5.5" fill="rgba(255,255,255,0.2)"/>
+            <circle cx="${dx}" cy="${dy}" r="3.2" fill="#fff"/>
+            <circle cx="110" cy="110" r="36" fill="#0d1117" stroke="rgba(0,255,157,0.35)" stroke-width="1.2"/>
+            <g transform="translate(86,86) scale(0.48)" fill="none" stroke="#00ff9d" stroke-width="2.6" stroke-linecap="round">
+              <rect x="6" y="14" width="88" height="56" rx="4" stroke="rgba(255,255,255,0.22)" stroke-width="1.8"/>
+              <path d="M6 70 A56 56 0 0 1 62 14 A32 32 0 0 1 94 46 A24 24 0 0 1 70 70 A16 16 0 0 1 54 54 A10 10 0 0 1 64 44 A6 6 0 0 1 70 50"/>
+            </g>
+          </svg>
+          <div class="qtb-sess-list">
+            ${sessions.map(([label, q], idx) => `
+              <div class="qtb-sess-row ${idx === activeIdx ? "now" : ""}">
+                <span>${label}</span>
+                ${idx === activeIdx ? `<span class="qtb-sess-now"><i></i>now · ${q}</span>` : `<span style="font-size:11px;font-family:ui-monospace,Menlo,monospace;opacity:.55;">${q}</span>`}
+              </div>`).join("")}
+          </div>
+        </div>
+      </div>`;
+  }
+  window.__qtbRenderCycle = renderCycleMap;
+
+  function renderPerfAndEquity(scoped, tabLabel) {
+    const el = document.getElementById("qtb-perf-grid");
+    if (!el) return;
+    const openCnt = scoped.filter(s => s.status === "ACTIVE").length;
+    const closed = scoped.filter(s => s.status !== "ACTIVE")
+      .slice().sort((a, b) => new Date(a.closed_at || a.created_at || 0) - new Date(b.closed_at || b.created_at || 0));
+    const n = closed.length;
+    const rs = closed.map(parseSigR);
+    const totalR = rs.reduce((a, b) => a + b, 0);
+    const winCnt = rs.filter(r => r > 0).length;
+    const acc = n ? (winCnt / n) * 100 : null;
+    const avgR = n ? totalR / n : null;
+    const fmtR = (v) => (v > 0 ? "+" : "") + v.toFixed(1).replace(/\.0$/, "") + "R";
+    const bucket = (sub) => {
+      const arr = closed.filter(s => String(s.timeframe || "").includes(sub));
+      if (!arr.length) return "0 trades";
+      const br = arr.reduce((a, s) => a + parseSigR(s), 0);
+      const bw = arr.filter(s => parseSigR(s) > 0).length;
+      return `${fmtR(br)} · ${((bw / arr.length) * 100).toFixed(0)}%`;
+    };
+    const [healthTxt, healthCls] = n < 5 ? ["Warming Up", "mid"]
+      : (totalR > 0 && acc >= 40) ? ["Healthy", "up"]
+      : totalR >= 0 ? ["Stable", "mid"] : ["Drawdown", "dn"];
+
+    const pts = [0];
+    let run = 0;
+    rs.forEach(r => { run += r; pts.push(Number(run.toFixed(2))); });
+    const W = 360, H = 148, padL = 10, padR = 10, padT = 16, padB = 22;
+    const minV = Math.min(0, ...pts), maxV = Math.max(1, ...pts);
+    const span = Math.max(1, maxV - minV);
+    const sx = (i) => pts.length <= 1 ? padL : padL + (i / (pts.length - 1)) * (W - padL - padR);
+    const sy = (v) => pts.length <= 1 ? H / 2 : (H - padB) - ((v - minV) / span) * (H - padT - padB);
+    const poly = pts.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+    const area = pts.length > 1
+      ? `M ${sx(0).toFixed(1)},${H - padB} L ${poly.replace(/ /g, " L ")} L ${sx(pts.length - 1).toFixed(1)},${H - padB} Z`
+      : "";
+    const lastX = sx(pts.length - 1).toFixed(1), lastY = sy(pts[pts.length - 1]).toFixed(1);
+    const rCls = totalR > 0 ? "up" : totalR < 0 ? "dn" : "";
+
+    el.innerHTML = `
+      <div class="qtb-icard" style="margin-bottom:0;">
+        <div class="qtb-icard-hd">
+          <div>
+            <div class="qtb-icard-title">Performance · ${esc(tabLabel)}</div>
+            <div class="qtb-icard-sub">${n} closed · ${openCnt} open</div>
+          </div>
+          <div class="qtb-icard-sub">SSMT Mandatory</div>
+        </div>
+        <div class="qtb-perf-rows">
+          <div class="qtb-perf-row"><span>Forward Live R</span><strong class="${rCls}">${n ? fmtR(totalR) : "0R"}</strong></div>
+          <div class="qtb-perf-row"><span>Accuracy</span><strong>${acc == null ? "--" : acc.toFixed(1) + "%"}</strong></div>
+          <div class="qtb-perf-row"><span>Avg R Per Trade</span><strong class="${rCls}">${avgR == null ? "--" : (avgR >= 0 ? "+" : "") + avgR.toFixed(2) + "R"}</strong></div>
+          <div class="qtb-perf-row"><span>1H C2 Setups</span><strong>${bucket("1H")}</strong></div>
+          <div class="qtb-perf-row"><span>15m C2 Setups</span><strong>${bucket("15m")}</strong></div>
+          <div class="qtb-perf-row"><span>Edge Health</span><strong class="${healthCls}">${healthTxt}</strong></div>
+        </div>
+      </div>
+      <div class="qtb-icard" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;">
+        <div class="qtb-icard-hd">
+          <div>
+            <div class="qtb-icard-title">Forward Growth · Live</div>
+            <div class="qtb-icard-sub">real-time cumulative R</div>
+          </div>
+          <div class="qtb-icard-sub">RR max 1:2.5</div>
+        </div>
+        <div class="qtb-eq-box">
+          <div class="qtb-eq-top">
+            <div class="qtb-eq-big ${rCls}">${n ? fmtR(totalR) : "0R"}</div>
+            <div class="qtb-icard-sub">${n ? `${n} trade${n > 1 ? "s" : ""} tracked` : "Starts at 0R"}</div>
+          </div>
+          <svg class="qtb-eq-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="qtbEqGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${totalR < 0 ? "#fb7185" : "#00ff9d"}" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="${totalR < 0 ? "#fb7185" : "#00ff9d"}" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            ${[0.25, 0.5, 0.75].map(f => `<line x1="0" y1="${(H * f).toFixed(0)}" x2="${W}" y2="${(H * f).toFixed(0)}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>`).join("")}
+            ${pts.length > 1
+              ? `<path d="${area}" fill="url(#qtbEqGrad)"/><polyline points="${poly}" fill="none" stroke="${totalR < 0 ? "#fb7185" : "#f8fafc"}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lastX}" cy="${lastY}" r="3.5" fill="${totalR < 0 ? "#fb7185" : "#00ff9d"}"/>`
+              : `<line x1="${padL}" y1="${H / 2}" x2="${W - padR}" y2="${H / 2}" stroke="rgba(255,255,255,0.18)" stroke-dasharray="4 4" stroke-width="1.5"/><circle cx="${padL}" cy="${H / 2}" r="3.2" fill="#00ff9d"/><text x="${W / 2}" y="${H / 2 - 12}" text-anchor="middle" fill="#64748b" font-size="11" font-family="ui-monospace,Menlo,monospace">Awaiting first closed trade · 0.0R baseline</text>`
+            }
+          </svg>
+        </div>
+      </div>`;
   }
 
   async function fetchEngine() {
@@ -1239,3 +1444,6 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
   else apply();
 })();
+
+/* QTB_CYCLE_TICK */
+setInterval(() => { if (window.__qtbRenderCycle) window.__qtbRenderCycle(); }, 30000);
