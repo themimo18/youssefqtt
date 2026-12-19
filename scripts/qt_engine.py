@@ -803,6 +803,8 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
             "c2_ts": c2_ts,
             "ny_session": Q6_NAMES[q6],
             "rationale": " + ".join(tags),
+            "time_ny": now_ny.strftime("%H:%M NY"),
+            "entry_time": now_ny.strftime("%b %d · %H:%M NY"),
             "created_at": now_utc.isoformat(),
             "closed_at": None,
             "source": "QT-AUTO",
@@ -860,7 +862,7 @@ def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload
         side = html.escape(str(sig.get("side", "")).upper())
         tf = html.escape(str(sig.get("timeframe", "")))
         t_ny = html.escape(str(
-            sig.get("time_ny")
+            sig.get("entry_time") or sig.get("time_ny")
             or sig.get("created_ny")
             or payload.get("updated_ny_display", "")
         ))
@@ -888,7 +890,7 @@ def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload
                 icon = "✅" if "TP" in str(st) else ("⏱️" if "EOD" in str(st) else "❌")
                 send_telegram(
                     f"{icon} <b>{asset} {side} · {html.escape(str(st))} ({res_r})</b>\n"
-                    f"Entry <code>{entry}</code> · {tf} · Pepperstone"
+                    f"Entry <code>{entry}</code> ({t_ny}) · {tf} · Pepperstone"
                 )
             elif old_st == "ACTIVE" and st == "ACTIVE" and (not old_tp1) and tp1_r:
                 send_telegram(
