@@ -155,14 +155,14 @@
     qtTab.type = "button";
     qtTab.title = "YoussefQTt Bias · HTF Daily Bias";
     qtTab.className = baseCls;
-    qtTab.innerHTML = "⚡ YoussefQTt Bias";
+    qtTab.innerHTML = "<svg class=\"qnav-ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><polygon points=\"16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8\"/></svg><span>YoussefQTt Bias</span>";
 
     const sigTab = document.createElement("button");
     sigTab.id = "btnQtSignalsTab";
     sigTab.type = "button";
     sigTab.title = "YoussefQTt Signals · Intraday QT Setups";
     sigTab.className = baseCls;
-    sigTab.innerHTML = "🎯 YoussefQTt Signals";
+    sigTab.innerHTML = "<svg class=\"qnav-ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M16.2 7.8a6 6 0 0 1 0 8.4\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/></svg><span>YoussefQTt Signals</span>";
 
     calcTab.insertAdjacentElement("afterend", qtTab);
     qtTab.insertAdjacentElement("afterend", sigTab);
@@ -1217,3 +1217,25 @@
   });
 })();
 // === QTB_ACTION_HANDLERS_END ===
+
+/* QNAV_SVG_ICONS */
+(() => {
+  const MAP = {"tabDaily": ["DAILY RADAR", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 12l6.3-6.3\"/>"], "tabHeatmap": ["WEEKLY HEATMAP", "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>"], "btnSmtTab": ["INDICES CHART", "<path d=\"M7 4v16M17 4v16\"/><rect x=\"5\" y=\"8\" width=\"4\" height=\"7\" rx=\"1\" fill=\"currentColor\" fill-opacity=\"0.22\"/><rect x=\"15\" y=\"6\" width=\"4\" height=\"9\" rx=\"1\" fill=\"currentColor\" fill-opacity=\"0.22\"/>"], "btnCalcTab": ["CALCULATOR", "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/><path d=\"M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4\"/>"], "btnQtBiasTab": ["YoussefQTt Bias", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><polygon points=\"16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8\"/>"], "btnQtSignalsTab": ["YoussefQTt Signals", "<path d=\"M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M16.2 7.8a6 6 0 0 1 0 8.4\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/>"], "btnJournalTab": ["JOURNAL", "<path d=\"M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5zM22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 0 2.5-2.5z\"/>"], "btnNewsPlan": ["NEWS PLAN", "<path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2M10 6h8M10 10h8M10 14h5\"/>"], "btnGeoMacro": ["GEO-MACRO", "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M2.5 12h19M12 2.5a14 14 0 0 1 0 19M12 2.5a14 14 0 0 0 0 19\"/>"]};
+  const apply = () => {
+    let ok = 0;
+    for (const [id, [label, path]] of Object.entries(MAP)) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      if (el.dataset.svgIcon !== "1") {
+        el.innerHTML = `<svg class="qnav-ico" viewBox="0 0 24 24" aria-hidden="true">${path}</svg><span>${label}</span>`;
+        el.dataset.svgIcon = "1";
+      }
+      ok++;
+    }
+    return ok === Object.keys(MAP).length;
+  };
+  let n = 0;
+  const t = setInterval(() => { if (apply() || ++n > 50) clearInterval(t); }, 150);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+  else apply();
+})();
