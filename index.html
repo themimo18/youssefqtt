@@ -271,6 +271,32 @@
   .metrics::after { border-radius: 14px; }
   .card:hover::after { background: var(--surface-2); }
   .metrics > *, .card > * { position: relative; z-index: 1; }
+
+  /* Founder Reply inside Reviews */
+  .rev-reply {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-left: 2px solid #00ff9d;
+  }
+  .rev-reply-hd {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #00ff9d;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .rev-reply-txt {
+    font-size: 12.5px;
+    color: #a1a1aa;
+    line-height: 1.5;
+  }
 </style>
 </head>
 <body>
@@ -527,25 +553,25 @@
     reviews: [
       {
         quote: "Trading strictly around the exact time windows completely removed my overtrading. Seeing the precise NY timestamps and session flow keeps me patient until real institutional moves unfold.",
-        name: "Karim A.",
+        name: "Karim A.", reply: "Patience is the real edge. Glad the time windows are keeping you locked in.",
         role: "NAS100 & Gold Intraday Trader",
         tag: "VERIFIED VIP"
       },
       {
         quote: "Having daily directional bias, Geo-Macro risk radar, and disciplined end-of-day close rules in one minimal terminal transformed how I approach London and NY.",
-        name: "Mehdi R.",
+        name: "Mehdi R.", reply: "Appreciate you Mehdi. Discipline around the NY cutoff protects the whole week.",
         role: "Funded Futures Trader",
         tag: "VERIFIED VIP"
       },
       {
         quote: "Zero noise, zero retail clutter — just pure timing and execution. The Telegram alerts with exact NY timestamps make it effortless to stay aligned every session.",
-        name: "Samir B.",
+        name: "Samir B.", reply: "Respect Samir. Zero noise, just execution when the window opens.",
         role: "FX & Indices Trader",
         tag: "VERIFIED VIP"
       },
-      {"quote": "khoya Youssef chokran lik bzzf wllh maknt mtweq3 bli rak harb l had daraja wooow 7liti lia 3iniya", "name": "Abdelkrim S.", "role": "Indices & Gold Trader", "tag": "VERIFIED VIP"},
-      {"quote": "jbt test f 2 jrs hhhh maimknch abro l3eeeez", "name": "Abdo", "role": "Funded Account Trader", "tag": "VERIFIED VIP"},
-      {"quote": "yarbi mai3rfokch nbqaw khdamin ghi 7na ...", "name": "Meryem", "role": "NY Session Trader", "tag": "VERIFIED VIP"}
+      {"quote": "khoya Youssef chokran lik bzzf wllh maknt mtweq3 bli rak harb l had daraja wooow 7liti lia 3iniya", "name": "Abdelkrim S.", reply: "Lah y-bark fik khoya Abdelkrim, mazal l-kheir qddam — stay disciplined.", "role": "Indices & Gold Trader", "tag": "VERIFIED VIP"},
+      {"quote": "jbt test f 2 jrs hhhh maimknch abro l3eeeez", "name": "Abdo", reply: "Bsse7a w ra7a abro! Daba rrekkez 3la risk management w l-payout jay inchaAllah.", "role": "Funded Account Trader", "tag": "VERIFIED VIP"},
+      {"quote": "yarbi mai3rfokch nbqaw khdamin ghi 7na ...", "name": "Meryem", reply: "Hhh t-hennay, l-desk ghadi y-bqa nqi w private. Bsse7a l-profits!", "role": "NY Session Trader", "tag": "VERIFIED VIP"}
     ]
   };
 
