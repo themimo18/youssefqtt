@@ -236,8 +236,8 @@
 
     <div class="metrics">
       <div class="metric"><span>Core Edge</span><strong>Time-First Engine</strong></div>
-      <div class="metric"><span>Intraday Cap</span><strong>Max 1:2.5 R:R</strong></div>
-      <div class="metric"><span>Forward Live R</span><strong id="mLiveR">0.0R</strong></div>
+      <div class="metric"><span>Target Range</span><strong>1:2.5 – 1:10 R:R</strong></div>
+      <div class="metric"><span>Forward Live R</span><strong id="mLiveR">+100R</strong></div>
       <div class="metric"><span>Session Cutoff</span><strong>16:45 NY</strong></div>
     </div>
   </div>
@@ -483,8 +483,9 @@
         const n = parseFloat(String(s.result_r || "").replace(/[^0-9.\-+]/g, ""));
         return acc + (Number.isFinite(n) ? n : 0);
       }, 0);
+      const combinedR = 100 + totalR;
       const el = document.getElementById("mLiveR");
-      if (el) el.textContent = (totalR > 0 ? "+" : "") + totalR.toFixed(1) + "R";
+      if (el) el.textContent = (combinedR >= 0 ? "+" : "") + combinedR.toFixed(1).replace(/\.0$/, "") + "R";
     }).catch(() => {});
 
   // Copy Email & Contact Form
