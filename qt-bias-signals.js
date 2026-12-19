@@ -83,13 +83,29 @@
   function getAllNavButtons() {
     const ids = [
       "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
-      "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "btnQtBiasTab"
+      "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "btnGeoMacro", "btnQtBiasTab", "btnQtSignalsTab"
     ];
     return ids.map(id => document.getElementById(id)).filter(Boolean);
   }
 
-  function openQtView() {
+  function applyViewMode() {
+    const mode = state.viewMode === "signals" ? "signals" : "bias";
+    const sec = document.getElementById("qtt-bias-section");
+    if (sec) {
+      sec.classList.toggle("mode-bias", mode === "bias");
+      sec.classList.toggle("mode-signals", mode === "signals");
+    }
+    const titleEl = document.getElementById("qtb-main-title");
+    const subEl = document.getElementById("qtb-main-sub");
+    if (titleEl) titleEl.textContent = mode === "signals" ? "YoussefQTt Signals" : "YoussefQTt Bias";
+    if (subEl) subEl.textContent = mode === "signals"
+      ? "Pure Intraday Quarterly Theory · R:R Max 1:2.5 · EOD Auto-Close 16:45 NY"
+      : "Pure Quarterly Theory · HTF Stable Daily Bias (TWO / TDO / TSO & SSMT)";
+  }
+
+  function openQtView(mode = "bias") {
     state.isOpen = true;
+    state.viewMode = mode === "signals" ? "signals" : "bias";
     const root = document.getElementById("qtt-bias-root");
     const mainEl = document.querySelector("main");
     const ctrlEl = document.querySelector(".controls");
@@ -102,9 +118,10 @@
     if (ctrlEl) ctrlEl.style.display = "none";
 
     getAllNavButtons().forEach(b => b.classList.remove("active"));
-    document.getElementById("btnQtBiasTab")?.classList.add("active");
+    const activeId = state.viewMode === "signals" ? "btnQtSignalsTab" : "btnQtBiasTab";
+    document.getElementById(activeId)?.classList.add("active");
 
-    if (root) { root.style.display = "block"; renderAll(); }
+    if (root) { root.style.display = "block"; applyViewMode(); renderAll(); }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -115,6 +132,7 @@
     const root = document.getElementById("qtt-bias-root");
     if (root) root.style.display = "none";
     document.getElementById("btnQtBiasTab")?.classList.remove("active");
+    document.getElementById("btnQtSignalsTab")?.classList.remove("active");
     if (restoreMain) {
       const mainEl = document.querySelector("main");
       const ctrlEl = document.querySelector(".controls");
@@ -129,29 +147,36 @@
     const hmBtn = document.getElementById("tabHeatmap");
     if (!calcTab) return false;
 
+    const baseCls = (calcTab.className || (hmBtn && hmBtn.className) || "page-tab")
+      .replace(/\bactive\b/g, "").trim();
+
     const qtTab = document.createElement("button");
     qtTab.id = "btnQtBiasTab";
     qtTab.type = "button";
-    qtTab.title = "YoussefQTt Bias · Pure Quarterly Theory";
-    const baseCls = (calcTab.className || (hmBtn && hmBtn.className) || "page-tab")
-      .replace(/\bactive\b/g, "").trim();
+    qtTab.title = "YoussefQTt Bias · HTF Daily Bias";
     qtTab.className = baseCls;
     qtTab.innerHTML = "⚡ YoussefQTt Bias";
 
+    const sigTab = document.createElement("button");
+    sigTab.id = "btnQtSignalsTab";
+    sigTab.type = "button";
+    sigTab.title = "YoussefQTt Signals · Intraday QT Setups";
+    sigTab.className = baseCls;
+    sigTab.innerHTML = "🎯 YoussefQTt Signals";
+
     calcTab.insertAdjacentElement("afterend", qtTab);
-    qtTab.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openQtView();
-    });
+    qtTab.insertAdjacentElement("afterend", sigTab);
+
+    qtTab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openQtView("bias"); });
+    sigTab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openQtView("signals"); });
 
     const mainTabs = new Set(["tabDaily", "tabHeatmap"]);
     document.addEventListener("click", (e) => {
       const btn = e.target && e.target.closest ? e.target.closest("button") : null;
-      if (!btn || btn.id === "btnQtBiasTab") return;
+      if (!btn || btn.id === "btnQtBiasTab" || btn.id === "btnQtSignalsTab") return;
       const knownIds = new Set([
         "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
-        "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed"
+        "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "btnGeoMacro"
       ]);
       if (knownIds.has(btn.id)) closeQtView(mainTabs.has(btn.id));
     }, true);
@@ -510,13 +535,16 @@
           padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
         }
         .qtb-msg { font-size: 11px; color: #00ff9d; font-family: ui-monospace, Menlo, monospace; margin-top: 6px; min-height: 14px; }
+        #qtt-bias-section.mode-bias .qtb-grid, #qtt-bias-section.mode-signals .qtb-grid { grid-template-columns: 1fr; }
+        #qtt-bias-section.mode-bias #qtb-panel-signals, #qtt-bias-section.mode-signals #qtb-panel-bias { display: none; }
+        #qtt-bias-section.mode-bias #qtb-toggle-admin, #qtt-bias-section.mode-bias #qtb-admin, #qtt-bias-section.mode-bias #qtb-record-pill { display: none !important; }
       </style>
 
-      <section id="qtt-bias-section">
+      <section id="qtt-bias-section" class="mode-bias">
         <div class="qtb-head">
           <div>
-            <div class="qtb-title">YoussefQTt Bias</div>
-            <div class="qtb-sub">Pure Quarterly Theory · HTF Stable Daily Bias &amp; Intraday Setups</div>
+            <div id="qtb-main-title" class="qtb-title">YoussefQTt Bias</div>
+            <div id="qtb-main-sub" class="qtb-sub">Pure Quarterly Theory · HTF Stable Daily Bias</div>
           </div>
           <div class="qtb-head-right">
             <span id="qtb-quarter-pill" class="qtb-pill qt">● QT ENGINE</span>
@@ -539,7 +567,7 @@
         </div>
 
         <div class="qtb-grid">
-          <div class="qtb-panel">
+          <div id="qtb-panel-bias" class="qtb-panel">
             <div class="qtb-panel-hd">
               <span id="qtb-left-title">Daily Bias · Indexes</span>
               <span id="qtb-updated-ts">Syncing...</span>
@@ -550,9 +578,9 @@
             </div>
           </div>
 
-          <div class="qtb-panel">
+          <div id="qtb-panel-signals" class="qtb-panel">
             <div class="qtb-panel-hd">
-              <span id="qtb-right-title">Intraday Setups · Indexes</span>
+              <span id="qtb-right-title">YoussefQTt Signals · Indexes</span>
               <span id="qtb-active-count">0 active</span>
             </div>
 
@@ -567,7 +595,7 @@
 
             <div id="qtb-sig-list" class="qtb-sig-list"></div>
             <div class="qtb-mini-foot">
-              <span>1H C2 &amp; 15m C2 · Q2/Q3 SSMT / True Open · History never deleted</span>
+              <span>1H C2 &amp; 15m C2 · R:R Max 1:2.5 · Intraday EOD 16:45 NY</span>
             </div>
           </div>
         </div>
@@ -751,7 +779,7 @@
     }[state.marketTab] || { label: "Indexes", hint: "" };
 
     if (leftTitle) leftTitle.textContent = `Daily Bias · ${tabMeta.label}`;
-    if (rightTitle) rightTitle.textContent = `Intraday Setups · ${tabMeta.label}`;
+    if (rightTitle) rightTitle.textContent = `YoussefQTt Signals · ${tabMeta.label}`;
     if (mktHint) mktHint.textContent = tabMeta.hint;
 
     if (eng?.current_quarter && qPill) {
