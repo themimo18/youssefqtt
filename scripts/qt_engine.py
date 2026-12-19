@@ -629,13 +629,20 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
     for sig in signals:
         if sig.get("status") != "ACTIVE":
             continue
+        # INTRADAY_EOD_PATCH
         adata = assets_map.get(sig.get("asset_key"))
-        if not adata:
-            continue
+        bars_15m = (adata or {}).get("bars_15m") or []
         c2_ts = sig.get("c2_ts", 0)
-        later = [b for b in adata["bars_15m"] if b["t"] > c2_ts]
-        if not later:
-            continue
+        eod_ny = None
+        try:
+            op_ny = to_ny(datetime.fromisoformat(str(sig.get("created_at") or "").replace("Z", "+00:00")))
+            eod_ny = op_ny.replace(hour=16, minute=45, second=0, microsecond=0)
+            if op_ny >= eod_ny:
+                eod_ny = op_ny.replace(hour=17, minute=0, second=0, microsecond=0)
+        except Exception:
+            pass
+        eod_ts = eod_ny.timestamp() if eod_ny else None
+        later = [b for b in bars_15m if b["t"] > c2_ts and (eod_ts is None or b["t"] <= eod_ts)]
 
         entry_v = float(sig.get("entry_num") or 0)
         stop_v = float(sig["stop_num"])
@@ -672,7 +679,18 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
                     if entry_v > 0 and b["h"] >= entry_v:
                         sig["status"] = "TP1 HIT"; sig["result_r"] = "+1.5R"; sig["closed_at"] = now_utc.isoformat(); break
 
-    if now_ny.weekday() >= 5:
+        if sig.get("status") == "ACTIVE" and eod_ny is not None and now_ny >= eod_ny:
+            close_p = later[-1]["c"] if later else (bars_15m[-1]["c"] if bars_15m else entry_v)
+            risk = abs(entry_v - stop_v)
+            raw_r = (((close_p - entry_v) / risk) if side == "LONG" else ((entry_v - close_p) / risk)) if risk > 0 else 0.0
+            if tp1_hit:
+                sig["status"], sig["result_r"] = "TP1 HIT", f"+{max(1.5, min(2.5, round(raw_r, 1))):.1f}R"
+            else:
+                rv = max(-1.0, min(2.5, round(raw_r, 1)))
+                sig["status"], sig["result_r"] = "EOD CLOSE", (f"{rv:+.1f}R" if abs(rv) >= 0.05 else "0.0R")
+            sig["closed_at"] = now_utc.isoformat()
+
+    if now_ny.weekday() >= 5 or now_ny.hour > 14 or (now_ny.hour == 14 and now_ny.minute >= 30):
         return signals, compute_stats(signals)
 
     fired_group_candles = set()
@@ -859,15 +877,15 @@ def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload
                 f"{icon} <b>{asset} · {side}</b> ({tf} · Pepperstone)\n\n"
                 f"<b>Entry:</b> <code>{entry}</code> · <code>{t_ny}</code>\n"
                 f"<b>Stop:</b> <code>{stop}</code>\n"
-                f"<b>TP1:</b> <code>{tp1}</code>\n"
-                f"<b>TP2:</b> <code>{tp2}</code>\n\n"
+                f"<b>TP1:</b> <code>{tp1}</code> (1:1.5)\n"
+                f"<b>TP2:</b> <code>{tp2}</code> (1:2.5)\n\n"
                 f'🔗 <a href="https://themimo18.github.io/youssefqtt/">Full Analysis on YoussefQTt</a>'
             )
         else:
             old_st, old_tp1 = prev_sig_snap[sid]
             if old_st == "ACTIVE" and st != "ACTIVE":
                 res_r = html.escape(str(sig.get("result_r") or ""))
-                icon = "✅" if "TP" in str(st) else "❌"
+                icon = "✅" if "TP" in str(st) else ("⏱️" if "EOD" in str(st) else "❌")
                 send_telegram(
                     f"{icon} <b>{asset} {side} · {html.escape(str(st))} ({res_r})</b>\n"
                     f"Entry <code>{entry}</code> · {tf} · Pepperstone"

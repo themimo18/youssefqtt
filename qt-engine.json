@@ -11,7 +11,7 @@
   },
   "stats": {
     "total": 5,
-    "active": 1,
+    "active": 0,
     "wins": 2,
     "losses": 2,
     "closed": 4,
@@ -232,9 +232,9 @@
       "asset": "XAUUSD",
       "timeframe": "1H C2 \u00b7 QT",
       "side": "SHORT",
-      "status": "ACTIVE",
+      "status": "EOD CLOSE",
       "tp1_reached": false,
-      "result_r": null,
+      "result_r": "-0.3R",
       "entry_zone": "3,655.50",
       "stop_level": "3,663.71",
       "target_1": "3,643.18",
@@ -247,7 +247,7 @@
       "ny_session": "Q4 NY PM",
       "rationale": "Q4 NY PM \u00b7 Q2 Manip + 1H C2 + True Open Reclaim",
       "created_at": "2026-12-18T19:31:22.964720+00:00",
-      "closed_at": null,
+      "closed_at": "2026-12-19T17:52:07.479700+00:00",
       "source": "QT-AUTO"
     },
     {
