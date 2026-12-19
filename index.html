@@ -214,6 +214,63 @@
     font-size: 11px; letter-spacing: 0.08em; cursor: pointer; padding: 6px 10px; transition: color 0.18s;
   }
   .curtain-mute:hover { color: #d4d4d8; }
+
+  /* NEON_BORDER_ORBIT */
+  @keyframes neonOrbit {
+    0%   { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  .metrics, .card {
+    position: relative !important;
+    overflow: hidden !important;
+    border-color: rgba(0, 255, 157, 0.22) !important;
+    box-shadow: 0 0 26px rgba(0, 255, 157, 0.08);
+  }
+  .card:hover {
+    border-color: rgba(0, 255, 157, 0.45) !important;
+    box-shadow: 0 0 36px rgba(0, 255, 157, 0.20);
+  }
+  .metrics::before, .card::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(180%, 780px);
+    height: max(180%, 780px);
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 265deg,
+      rgba(0, 255, 157, 0.28) 300deg,
+      #00ff9d 342deg,
+      #d6fff0 354deg,
+      transparent 360deg
+    );
+    animation: neonOrbit 5s linear infinite;
+    z-index: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .metrics::before {
+    width: max(150%, 1400px);
+    height: max(150%, 1400px);
+    animation-duration: 7s;
+  }
+  .card:nth-child(2)::before { animation-delay: -2s; }
+  .card:nth-child(3)::before { animation-delay: -4s; }
+  .metrics::after, .card::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 16px;
+    background: var(--surface);
+    z-index: 0;
+    pointer-events: none;
+    transition: background 0.22s ease;
+  }
+  .metrics::after { border-radius: 14px; }
+  .card:hover::after { background: var(--surface-2); }
+  .metrics > *, .card > * { position: relative; z-index: 1; }
 </style>
 </head>
 <body>
@@ -417,8 +474,8 @@
           <p style="margin-top:8px;">Fastest response via direct Telegram DM. Typical reply within a few hours during London / NY sessions.</p>
         </div>
         <div style="display:flex;flex-direction:column;gap:10px;">
-          <a id="contactTgBtn" href="https://t.me/yyyy0025" target="_blank" rel="noopener" class="btn btn-primary" style="justify-content:space-between;">
-            <span>Message @yyyy0025 on Telegram</span>
+          <a id="contactTgBtn" href="https://t.me/yyy0025" target="_blank" rel="noopener" class="btn btn-primary" style="justify-content:space-between;">
+            <span>Message @yyy0025 on Telegram</span>
             <svg class="ico" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg>
           </a>
           <a id="contactSignalsBtn" href="https://t.me/+05aynz7RBaE1OWJk" target="_blank" rel="noopener" class="btn" style="justify-content:space-between;">
@@ -463,7 +520,7 @@
   const CONFIG = {
     telegramUrl: "https://t.me/+05aynz7RBaE1OWJk",
     telegramHandle: "VIP SIGNALS DESK",
-    contactTelegramUrl: "https://t.me/yyyy0025",
+    contactTelegramUrl: "https://t.me/yyy0025",
     tiktokUrl: "https://www.tiktok.com/@youssefqt25",
     tiktokHandle: "@youssefqt25",
     customAudioFile: "./ambient.mp3", // Drop an ambient.mp3 in repo to override built-in dark ambient synth
@@ -492,7 +549,7 @@
   // Hydrate Links & Reviews
   document.getElementById("yr").textContent = new Date().getFullYear();
   document.getElementById("linkTelegram").href = CONFIG.telegramUrl;
-  document.getElementById("contactTgBtn").href = CONFIG.telegramUrl;
+  document.getElementById("contactTgBtn").href = "https://t.me/yyy0025";
   document.getElementById("tgHandleTxt").textContent = CONFIG.telegramHandle;
   document.getElementById("linkTiktok").href = CONFIG.tiktokUrl;
   document.getElementById("ttHandleTxt").textContent = CONFIG.tiktokHandle;
@@ -538,7 +595,7 @@
       if (el) el.textContent = (combinedR >= 0 ? "+" : "") + combinedR.toFixed(1).replace(/\.0$/, "") + "R";
     }).catch(() => {});
 
-  // Contact Form -> Direct Telegram DM to @yyyy0025
+  // Contact Form -> Direct Telegram DM to @yyy0025
   document.getElementById("contactForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const n = document.getElementById("cfName").value.trim();
@@ -548,7 +605,7 @@
 
 ${m}`);
     window.open(`${CONFIG.contactTelegramUrl}?text=${text}`, "_blank", "noopener");
-    document.getElementById("cfStatus").textContent = "Opening Telegram DM (@yyyy0025)...";
+    document.getElementById("cfStatus").textContent = "Opening Telegram DM (@yyy0025)...";
   });
 
   // Dark Ambient Background Audio (Safari-safe sync start; auto-uses ./ambient.mp3 if present)
