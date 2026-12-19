@@ -340,6 +340,127 @@
   }
   /* QTT_LOGO_LOOP_END */
 
+
+  /* QTT_FOUNDER_CSS_START */
+  .founder-card {
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr;
+    gap: 28px;
+    padding: 32px !important;
+    align-items: stretch;
+  }
+  .founder-note-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 255, 157, 0.30);
+    background: rgba(0, 255, 157, 0.06);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    color: #00ff9d;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .founder-note-badge i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #00ff9d;
+    box-shadow: 0 0 8px #00ff9d;
+    display: inline-block;
+  }
+  .founder-lead {
+    font-size: clamp(18px, 2.2vw, 22px);
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+    margin: 0 0 16px;
+  }
+  .founder-body {
+    font-size: 14.5px;
+    color: #a1a1aa;
+    line-height: 1.75;
+    margin: 0 0 14px;
+  }
+  .founder-body strong {
+    color: #e4e4e7;
+    font-weight: 600;
+  }
+  .founder-sign {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .founder-sign-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+  }
+  .founder-sign-role {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #71717a;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .founder-dossier {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 22px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .dossier-row {
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .dossier-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .dossier-k {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: #71717a;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .dossier-v {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #f4f4f5;
+    line-height: 1.4;
+  }
+  .dossier-v.accent {
+    color: #00ff9d;
+    font-family: var(--mono);
+  }
+  @media (max-width: 820px) {
+    .founder-card {
+      grid-template-columns: 1fr;
+      padding: 22px !important;
+      gap: 20px;
+    }
+  }
+  /* QTT_FOUNDER_CSS_END */
+
 </style>
 
 <!-- QTT_SEO_START -->
@@ -396,6 +517,7 @@
       <span>YOUSSEFQTT</span>
     </a>
     <nav class="nav-links">
+      <a href="#founder">Founder</a>
       <a href="#ecosystem">Ecosystem</a>
       <a href="#community">Community</a>
       <a href="#reviews">Reviews</a>
@@ -444,7 +566,58 @@
   </div>
 
   <!-- 01 ECOSYSTEM -->
-  <section id="ecosystem" class="reveal">
+  <!-- QTT_FOUNDER_START -->
+<section class="reveal" id="founder">
+  <div class="sec-head">
+      <div>
+        <div class="eyebrow">00 / THE ARCHITECT</div>
+        <h2>Who is YoussefQTt.</h2>
+      </div>
+      <p>The mind, engineering discipline, and time-first philosophy behind the desk.</p>
+    </div>
+
+    <div class="card founder-card">
+      <div>
+        <div class="founder-note-badge"><i></i><span>Founder's Note</span></div>
+        <p class="founder-lead">“Price is just the symptom. Institutional time is the mechanism — once you see when liquidity moves, the noise disappears.”</p>
+        <p class="founder-body">
+          <strong>YoussefQTt</strong> was built by <strong>Youssef</strong> — an independent trader and systems architect who got tired of watching traders drown in lagging indicators, retail noise, and random all-day screen time.
+        </p>
+        <p class="founder-body">
+          Instead of teaching recycled chart patterns, I engineered a private <strong>time-first infrastructure</strong> from the ground up: stripping London &amp; New York sessions down to exact institutional windows, directional bias, and live geopolitical risk — so every trade is taken with cold precision and zero hesitation.
+        </p>
+        <div class="founder-sign">
+          <div>
+            <div class="founder-sign-name">— Youssef</div>
+            <div class="founder-sign-role">Founder &amp; Systems Architect · YoussefQTt</div>
+          </div>
+          <a href="#contact" class="btn" style="padding:9px 16px;font-size:12px;">Direct DM @yyy0025 ↗</a>
+        </div>
+      </div>
+
+      <div class="founder-dossier">
+        <div class="dossier-row">
+          <span class="dossier-k">Identity</span>
+          <span class="dossier-v">Independent Trader &amp; Systems Builder</span>
+        </div>
+        <div class="dossier-row">
+          <span class="dossier-k">Markets Traded</span>
+          <span class="dossier-v">NAS100 · US30 · SPX500 · Gold · Major FX</span>
+        </div>
+        <div class="dossier-row">
+          <span class="dossier-k">Core Philosophy</span>
+          <span class="dossier-v">Time Before Price · Zero Retail Clutter</span>
+        </div>
+        <div class="dossier-row">
+          <span class="dossier-k">Execution Standard</span>
+          <span class="dossier-v accent">1:2.5 – 1:10 R:R · NY Precision</span>
+        </div>
+      </div>
+    </div>
+</section>
+<!-- QTT_FOUNDER_END -->
+
+<section id="ecosystem" class="reveal">
     <div class="sec-hd">
       <div>
         <div class="sec-num">01 / Ecosystem</div>
