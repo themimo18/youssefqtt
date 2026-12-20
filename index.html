@@ -527,6 +527,22 @@
 <meta name="twitter:description" content="Proprietary temporal intelligence desk, precision intraday execution windows, and live geopolitical macro surveillance." />
 <meta name="twitter:image" content="https://themimo18.github.io/youssefqtt/og-card.png?v=1797713635" />
 <!-- QTT_SEO_END -->
+
+<!-- QTT_SILENCE_SYNTH_START -->
+<script>
+(() => {
+  try {
+    if (window.OscillatorNode && OscillatorNode.prototype.start) {
+      OscillatorNode.prototype.start = function() {};
+    }
+    if (window.AudioBufferSourceNode && AudioBufferSourceNode.prototype.start) {
+      AudioBufferSourceNode.prototype.start = function() {};
+    }
+  } catch (e) {}
+})();
+</script>
+<!-- QTT_SILENCE_SYNTH_END -->
+
 </head>
 <body>
 <div class="bg-grid"></div>
@@ -1109,5 +1125,81 @@ ${m}`);
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }), { threshold: 0.08 });
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 </script>
+
+<!-- QTT_CUSTOM_AUDIO_START -->
+<audio id="qttBgAudio" src="./youssefqtt.mp3?v=1797786831" loop preload="auto" playsinline></audio>
+<script>
+(() => {
+  const audio = document.getElementById("qttBgAudio");
+  if (!audio) return;
+  const TARGET_VOL = 0.45;
+  let fadeTimer = null;
+
+  function fadeTo(target, ms, pauseAfter) {
+    if (fadeTimer) clearInterval(fadeTimer);
+    const start = Number.isFinite(audio.volume) ? audio.volume : 1;
+    const steps = Math.max(1, Math.round(ms / 30));
+    let i = 0;
+    fadeTimer = setInterval(() => {
+      i++;
+      try { audio.volume = Math.max(0, Math.min(1, start + (target - start) * (i / steps))); } catch (_) {}
+      if (i >= steps) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+        if (pauseAfter) audio.pause();
+      }
+    }, 30);
+  }
+
+  function playMusic() {
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    if (audio.paused) { try { audio.volume = 0.02; } catch (_) {} }
+    const pr = audio.play();
+    if (pr && typeof pr.then === "function") {
+      pr.then(() => fadeTo(TARGET_VOL, 1200, false)).catch(() => {});
+    } else {
+      fadeTo(TARGET_VOL, 1200, false);
+    }
+  }
+
+  function pauseMusic() {
+    if (audio.paused) return;
+    fadeTo(0, 220, true);
+  }
+
+  // Capture phase: reads button state BEFORE existing handler flips ON <-> OFF (Safari gesture-safe)
+  document.addEventListener("click", (e) => {
+    const el = e.target && e.target.closest
+      ? e.target.closest("button, a, [role='button'], [id*='enter'], [id*='sound'], [id*='ambient']")
+      : null;
+    if (!el) return;
+    const txt = (el.textContent || "").trim().toUpperCase();
+    const id = (el.id || "").toLowerCase();
+    const cls = (typeof el.className === "string" ? el.className : "").toLowerCase();
+
+    if (txt.includes("SOUND OFF") || txt.includes("AMBIENT OFF")) {
+      playMusic();
+      return;
+    }
+    if (txt.includes("SOUND ON") || txt.includes("AMBIENT ON")) {
+      pauseMusic();
+      return;
+    }
+
+    const inCurtain = !!(el.closest && el.closest("#curtain, .curtain, [id*='curtain'], [class*='curtain'], [id*='intro'], [class*='intro']"));
+    if (inCurtain || id.includes("enter") || cls.includes("enter")) {
+      if (txt.includes("SILENT") || txt.includes("MUTE") || txt.includes("NO SOUND") || txt.includes("WITHOUT")) {
+        pauseMusic();
+      } else {
+        playMusic();
+      }
+    }
+  }, true);
+
+  window.__qttAudio = { play: playMusic, pause: pauseMusic, el: audio };
+})();
+</script>
+<!-- QTT_CUSTOM_AUDIO_END -->
+
 </body>
 </html>
