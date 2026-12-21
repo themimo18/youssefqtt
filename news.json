@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21 00:20 ET",
+  "updated": "2026-12-21 15:55 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 20 - 25, 2026",
   "events": [
@@ -81,6 +81,16 @@
       "title": "Monetary Policy Meeting Minutes",
       "forecast": "",
       "previous": "",
+      "actual": ""
+    },
+    {
+      "date": "2026-12-22",
+      "timeET": "00:00",
+      "currency": "JPY",
+      "impact": "Low",
+      "title": "BOJ Core CPI y/y",
+      "forecast": "",
+      "previous": "2.3%",
       "actual": ""
     },
     {
