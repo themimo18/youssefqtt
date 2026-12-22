@@ -1,13 +1,13 @@
 {
   "engine": "YoussefQTT Pure QT Engine v7 (HTF Stable Daily Bias + Intraday History)",
-  "updated_at": "2026-12-22T09:39:12.440792+00:00",
-  "updated_ny_display": "Tue 22 Dec 04:39 NY",
+  "updated_at": "2026-12-22T17:16:37.050989+00:00",
+  "updated_ny_display": "Tue 22 Dec 12:16 NY",
   "current_quarter": {
     "trading_day": "2026-12-22",
-    "q6": 2,
-    "q6_label": "Q2 London",
-    "q90": 4,
-    "q90_label": "Q4 X/Cont"
+    "q6": 4,
+    "q6_label": "Q4 NY PM",
+    "q90": 1,
+    "q90_label": "Q1 Accum"
   },
   "stats": {
     "total": 0,
@@ -24,18 +24,18 @@
       "group": "INDEXES",
       "bias": "BEARISH",
       "bias_day": "2026-12-22",
-      "mode": "HTF Rev + Exp",
-      "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 4H C2",
-      "score": -8.5,
-      "price": 27626.9,
-      "change_pct": -1.0,
+      "mode": "HTF Expansion",
+      "summary": "HTF Expansion \u00b7 < TDO/TWO",
+      "score": -8.0,
+      "price": 27382.8,
+      "change_pct": -1.87,
       "active_since": "2026-12-22T09:39:12.440792+00:00",
       "true_opens": {
         "two": "27,901.80",
         "two_pos": "BELOW",
         "tdo": "27,819.40",
         "tdo_pos": "BELOW",
-        "tso": "27,765.00",
+        "tso": "27,564.70",
         "tso_pos": "BELOW"
       },
       "ssmt": {
@@ -52,16 +52,16 @@
       "bias_day": "2026-12-22",
       "mode": "HTF Expansion",
       "summary": "HTF Expansion \u00b7 < TDO/TWO \u00b7 4H C2",
-      "score": -4.5,
-      "price": 7334.0,
-      "change_pct": -0.3,
+      "score": -6.0,
+      "price": 7295.3,
+      "change_pct": -0.83,
       "active_since": "2026-12-22T09:39:12.440792+00:00",
       "true_opens": {
         "two": "7,356.20",
         "two_pos": "BELOW",
         "tdo": "7,352.80",
         "tdo_pos": "BELOW",
-        "tso": "7,350.60",
+        "tso": "7,329.90",
         "tso_pos": "BELOW"
       },
       "ssmt": {
@@ -74,20 +74,20 @@
       "key": "US30",
       "label": "US30",
       "group": "INDEXES",
-      "bias": "BULLISH",
+      "bias": "BEARISH",
       "bias_day": "2026-12-22",
-      "mode": "HTF Expansion",
-      "summary": "HTF Expansion \u00b7 > TDO/TWO \u00b7 4H C2",
-      "score": 4.5,
-      "price": 49950.1,
-      "change_pct": 0.12,
-      "active_since": "2026-12-18T13:16:47.525082+00:00",
+      "mode": "HTF Rev + Exp",
+      "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 4H C2",
+      "score": -10.0,
+      "price": 49684.7,
+      "change_pct": -0.41,
+      "active_since": "2026-12-22T17:16:37.050989+00:00",
       "true_opens": {
         "two": "49,887.50",
-        "two_pos": "ABOVE",
+        "two_pos": "BELOW",
         "tdo": "49,936.50",
-        "tdo_pos": "ABOVE",
-        "tso": "49,976.10",
+        "tdo_pos": "BELOW",
+        "tso": "49,976.80",
         "tso_pos": "BELOW"
       },
       "ssmt": {
@@ -102,24 +102,24 @@
       "group": "METALS",
       "bias": "BEARISH",
       "bias_day": "2026-12-22",
-      "mode": "HTF Expansion",
-      "summary": "HTF Expansion \u00b7 < TDO/TWO \u00b7 4H C2",
-      "score": -6.0,
-      "price": 3588.67,
-      "change_pct": -0.83,
+      "mode": "HTF Rev + Exp",
+      "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 6H DC SSMT",
+      "score": -8.5,
+      "price": 3591.8,
+      "change_pct": -0.74,
       "active_since": "2026-12-21T12:49:19.272594+00:00",
       "true_opens": {
         "two": "3,619.92",
         "two_pos": "BELOW",
         "tdo": "3,597.14",
         "tdo_pos": "BELOW",
-        "tso": "3,600.26",
-        "tso_pos": "BELOW"
+        "tso": "3,587.84",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
-        "dc_6h": "NONE",
+        "dc_6h": "BEARISH",
         "m90": "NONE",
-        "h1": "BULLISH"
+        "h1": "NONE"
       }
     },
     {
@@ -129,23 +129,23 @@
       "bias": "BEARISH",
       "bias_day": "2026-12-22",
       "mode": "HTF Rev + Exp",
-      "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 4H C2",
-      "score": -10.0,
-      "price": 41.24,
-      "change_pct": -2.01,
+      "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 6H DC SSMT",
+      "score": -10.5,
+      "price": 41.183,
+      "change_pct": -2.15,
       "active_since": "2026-12-22T02:48:33.651874+00:00",
       "true_opens": {
         "two": "42.080",
         "two_pos": "BELOW",
         "tdo": "41.543",
         "tdo_pos": "BELOW",
-        "tso": "41.678",
-        "tso_pos": "BELOW"
+        "tso": "41.055",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
-        "dc_6h": "NONE",
+        "dc_6h": "BEARISH",
         "m90": "NONE",
-        "h1": "BULLISH"
+        "h1": "NONE"
       }
     },
     {
@@ -154,23 +154,23 @@
       "group": "FX",
       "bias": "BULLISH",
       "bias_day": "2026-12-22",
-      "mode": "HTF Rev + Exp",
-      "summary": "HTF Rev + Exp \u00b7 > TDO/TWO \u00b7 6H DC SSMT",
-      "score": 7.5,
-      "price": 1.07074,
-      "change_pct": 0.08,
+      "mode": "HTF Hold > TDO",
+      "summary": "HTF Hold > TDO \u00b7 > TDO \u00b7 6H DC SSMT",
+      "score": 2.5,
+      "price": 1.06986,
+      "change_pct": 0.0,
       "active_since": "2026-12-22T09:39:12.440792+00:00",
       "true_opens": {
         "two": "1.07009",
-        "two_pos": "ABOVE",
+        "two_pos": "BELOW",
         "tdo": "1.06850",
         "tdo_pos": "ABOVE",
-        "tso": "1.06831",
-        "tso_pos": "ABOVE"
+        "tso": "1.07007",
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "NONE",
+        "m90": "BULLISH",
         "h1": "NONE"
       }
     },
@@ -183,20 +183,20 @@
       "mode": "HTF Range",
       "summary": "HTF Range \u00b7 6H DC SSMT",
       "score": 1.5,
-      "price": 1.27713,
-      "change_pct": -0.01,
+      "price": 1.27816,
+      "change_pct": 0.07,
       "active_since": "2026-12-22T09:39:12.440792+00:00",
       "true_opens": {
         "two": "1.27717",
-        "two_pos": "BELOW",
+        "two_pos": "ABOVE",
         "tdo": "1.27595",
         "tdo_pos": "ABOVE",
-        "tso": "1.27575",
-        "tso_pos": "ABOVE"
+        "tso": "1.27997",
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "NONE",
+        "m90": "BULLISH",
         "h1": "NONE"
       }
     }
