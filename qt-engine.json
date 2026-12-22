@@ -1,13 +1,13 @@
 {
   "engine": "YoussefQTT Pure QT Engine v7 (HTF Stable Daily Bias + Intraday History)",
-  "updated_at": "2026-12-22T17:16:37.050989+00:00",
-  "updated_ny_display": "Tue 22 Dec 12:16 NY",
+  "updated_at": "2026-12-22T22:13:02.369858+00:00",
+  "updated_ny_display": "Tue 22 Dec 17:13 NY",
   "current_quarter": {
     "trading_day": "2026-12-22",
     "q6": 4,
     "q6_label": "Q4 NY PM",
-    "q90": 1,
-    "q90_label": "Q1 Accum"
+    "q90": 4,
+    "q90_label": "Q4 X/Cont"
   },
   "stats": {
     "total": 0,
@@ -25,23 +25,23 @@
       "bias": "BEARISH",
       "bias_day": "2026-12-22",
       "mode": "HTF Expansion",
-      "summary": "HTF Expansion \u00b7 < TDO/TWO",
-      "score": -8.0,
-      "price": 27382.8,
-      "change_pct": -1.87,
+      "summary": "HTF Expansion \u00b7 < TDO/TWO \u00b7 4H C2",
+      "score": -4.0,
+      "price": 27620.2,
+      "change_pct": -1.02,
       "active_since": "2026-12-22T09:39:12.440792+00:00",
       "true_opens": {
         "two": "27,901.80",
         "two_pos": "BELOW",
         "tdo": "27,819.40",
         "tdo_pos": "BELOW",
-        "tso": "27,564.70",
-        "tso_pos": "BELOW"
+        "tso": "27,456.50",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "NONE",
-        "h1": "NONE"
+        "m90": "BEARISH",
+        "h1": "BULLISH"
       }
     },
     {
@@ -52,22 +52,22 @@
       "bias_day": "2026-12-22",
       "mode": "HTF Expansion",
       "summary": "HTF Expansion \u00b7 < TDO/TWO \u00b7 4H C2",
-      "score": -6.0,
-      "price": 7295.3,
-      "change_pct": -0.83,
+      "score": -4.0,
+      "price": 7330.5,
+      "change_pct": -0.35,
       "active_since": "2026-12-22T09:39:12.440792+00:00",
       "true_opens": {
         "two": "7,356.20",
         "two_pos": "BELOW",
         "tdo": "7,352.80",
         "tdo_pos": "BELOW",
-        "tso": "7,329.90",
-        "tso_pos": "BELOW"
+        "tso": "7,311.90",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "NONE",
-        "h1": "NONE"
+        "m90": "BEARISH",
+        "h1": "BULLISH"
       }
     },
     {
@@ -76,49 +76,49 @@
       "group": "INDEXES",
       "bias": "BEARISH",
       "bias_day": "2026-12-22",
-      "mode": "HTF Rev + Exp",
-      "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 4H C2",
-      "score": -10.0,
-      "price": 49684.7,
-      "change_pct": -0.41,
+      "mode": "HTF Hold < TDO",
+      "summary": "HTF Hold < TDO \u00b7 < TDO/TWO \u00b7 4H C2",
+      "score": -1.0,
+      "price": 49856.0,
+      "change_pct": -0.07,
       "active_since": "2026-12-22T17:16:37.050989+00:00",
       "true_opens": {
         "two": "49,887.50",
         "two_pos": "BELOW",
         "tdo": "49,936.50",
         "tdo_pos": "BELOW",
-        "tso": "49,976.80",
-        "tso_pos": "BELOW"
+        "tso": "49,786.80",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "NONE",
-        "h1": "NONE"
+        "m90": "BEARISH",
+        "h1": "BULLISH"
       }
     },
     {
       "key": "XAUUSD",
       "label": "XAUUSD",
       "group": "METALS",
-      "bias": "BEARISH",
+      "bias": "NEUTRAL",
       "bias_day": "2026-12-22",
-      "mode": "HTF Rev + Exp",
-      "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 6H DC SSMT",
-      "score": -8.5,
-      "price": 3591.8,
-      "change_pct": -0.74,
-      "active_since": "2026-12-21T12:49:19.272594+00:00",
+      "mode": "HTF Range",
+      "summary": "HTF Range \u00b7 6H DC SSMT",
+      "score": 1.5,
+      "price": 3599.4,
+      "change_pct": -0.53,
+      "active_since": "2026-12-22T22:13:02.369858+00:00",
       "true_opens": {
         "two": "3,619.92",
         "two_pos": "BELOW",
         "tdo": "3,597.14",
-        "tdo_pos": "BELOW",
-        "tso": "3,587.84",
+        "tdo_pos": "ABOVE",
+        "tso": "3,590.13",
         "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "NONE",
+        "m90": "BEARISH",
         "h1": "NONE"
       }
     },
@@ -126,25 +126,25 @@
       "key": "XAGUSD",
       "label": "XAGUSD",
       "group": "METALS",
-      "bias": "BEARISH",
+      "bias": "NEUTRAL",
       "bias_day": "2026-12-22",
-      "mode": "HTF Rev + Exp",
-      "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 6H DC SSMT",
-      "score": -10.5,
-      "price": 41.183,
-      "change_pct": -2.15,
-      "active_since": "2026-12-22T02:48:33.651874+00:00",
+      "mode": "HTF Range",
+      "summary": "HTF Range \u00b7 6H DC SSMT",
+      "score": -0.5,
+      "price": 41.549,
+      "change_pct": -1.28,
+      "active_since": "2026-12-22T22:13:02.369858+00:00",
       "true_opens": {
         "two": "42.080",
         "two_pos": "BELOW",
         "tdo": "41.543",
-        "tdo_pos": "BELOW",
-        "tso": "41.055",
+        "tdo_pos": "ABOVE",
+        "tso": "41.139",
         "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "NONE",
+        "m90": "BEARISH",
         "h1": "NONE"
       }
     },
@@ -152,25 +152,25 @@
       "key": "EURUSD",
       "label": "EURUSD",
       "group": "FX",
-      "bias": "BULLISH",
+      "bias": "NEUTRAL",
       "bias_day": "2026-12-22",
-      "mode": "HTF Hold > TDO",
-      "summary": "HTF Hold > TDO \u00b7 > TDO \u00b7 6H DC SSMT",
-      "score": 2.5,
-      "price": 1.06986,
-      "change_pct": 0.0,
-      "active_since": "2026-12-22T09:39:12.440792+00:00",
+      "mode": "HTF Range",
+      "summary": "HTF Range \u00b7 6H DC SSMT",
+      "score": -0.5,
+      "price": 1.06972,
+      "change_pct": -0.03,
+      "active_since": "2026-12-22T22:13:02.369858+00:00",
       "true_opens": {
         "two": "1.07009",
         "two_pos": "BELOW",
         "tdo": "1.06850",
         "tdo_pos": "ABOVE",
-        "tso": "1.07007",
+        "tso": "1.07020",
         "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "BULLISH",
+        "m90": "BEARISH",
         "h1": "NONE"
       }
     },
@@ -178,25 +178,25 @@
       "key": "GBPUSD",
       "label": "GBPUSD",
       "group": "FX",
-      "bias": "NEUTRAL",
+      "bias": "BULLISH",
       "bias_day": "2026-12-22",
-      "mode": "HTF Range",
-      "summary": "HTF Range \u00b7 6H DC SSMT",
-      "score": 1.5,
-      "price": 1.27816,
-      "change_pct": 0.07,
-      "active_since": "2026-12-22T09:39:12.440792+00:00",
+      "mode": "HTF Rev + Exp",
+      "summary": "HTF Rev + Exp \u00b7 > TDO/TWO \u00b7 6H DC SSMT",
+      "score": 5.5,
+      "price": 1.27839,
+      "change_pct": -0.09,
+      "active_since": "2026-12-22T22:13:02.369858+00:00",
       "true_opens": {
         "two": "1.27717",
         "two_pos": "ABOVE",
         "tdo": "1.27595",
         "tdo_pos": "ABOVE",
-        "tso": "1.27997",
+        "tso": "1.27941",
         "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "BULLISH",
+        "m90": "BEARISH",
         "h1": "NONE"
       }
     }
