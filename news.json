@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22 01:35 ET",
+  "updated": "2026-12-22 13:57 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 20 - 25, 2026",
   "events": [
@@ -135,16 +135,6 @@
     },
     {
       "date": "2026-12-22",
-      "timeET": "02:02",
-      "currency": "CNY",
-      "impact": "Low",
-      "title": "Foreign Direct Investment ytd/y",
-      "forecast": "",
-      "previous": "-2.4%",
-      "actual": ""
-    },
-    {
-      "date": "2026-12-22",
       "timeET": "08:15",
       "currency": "USD",
       "impact": "Low",
@@ -181,7 +171,7 @@
       "title": "CB Consumer Confidence",
       "forecast": "101.6",
       "previous": "103.3",
-      "actual": ""
+      "actual": "92.2"
     },
     {
       "date": "2026-12-22",
@@ -211,6 +201,26 @@
       "title": "Monetary Policy Meeting Minutes",
       "forecast": "",
       "previous": "",
+      "actual": ""
+    },
+    {
+      "date": "2026-12-23",
+      "timeET": "02:00",
+      "currency": "EUR",
+      "impact": "Low",
+      "title": "German Import Prices m/m",
+      "forecast": "-0.4%",
+      "previous": "1.8%",
+      "actual": ""
+    },
+    {
+      "date": "2026-12-23",
+      "timeET": "02:02",
+      "currency": "CNY",
+      "impact": "Low",
+      "title": "Foreign Direct Investment ytd/y",
+      "forecast": "",
+      "previous": "-2.4%",
       "actual": ""
     },
     {
@@ -249,7 +259,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Durable Goods Orders m/m",
-      "forecast": "-0.5%",
+      "forecast": "-0.7%",
       "previous": "0.2%",
       "actual": ""
     },
@@ -319,7 +329,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Crude Oil Inventories",
-      "forecast": "",
+      "forecast": "-0.9M",
       "previous": "-2.1M",
       "actual": ""
     },
@@ -329,7 +339,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Natural Gas Storage",
-      "forecast": "",
+      "forecast": "-100B",
       "previous": "-55B",
       "actual": ""
     },
