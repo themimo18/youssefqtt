@@ -717,34 +717,38 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
 
         meta = ev.get("_internal") or {}
         q6, q90 = meta.get("q6"), meta.get("q90")
-        if q6 not in (2, 3, 4) or q90 not in (2, 3):
+        if q6 not in (2, 3, 4):
             continue
 
         bias = ev["bias"]
+        score = abs(float(ev.get("score") or 0))
         levels = (meta.get("two_val"), meta.get("tdo_val"), meta.get("tso_val"))
         dc_hit = meta.get("dc_ssmt") == bias
         m90_hit = meta.get("m90_ssmt") == bias
         h1_hit = meta.get("h1_ssmt") == bias
-        if not (dc_hit or m90_hit or h1_hit):
-            continue  # SSMT_MANDATORY: high-probability filter
+        has_ssmt = dc_hit or m90_hit or h1_hit
+        strong_htf = score >= 3.5
+
+        if not (has_ssmt or strong_htf):
+            continue  # Require SSMT or high-conviction HTF score
 
         chosen = None
         c2_1h = meta.get("latest_1h_c2")
         if c2_1h and c2_1h["side"] == bias:
             bar = c2_1h["c2"]
             to_rec = check_to_reclaim(bar, bias, levels)
-            if dc_hit or m90_hit or h1_hit:
+            if has_ssmt or (strong_htf and (to_rec or score >= 4.0)):
                 chosen = ("1H C2 · QT", c2_1h, to_rec, False)
 
-        if chosen is None:
+        if chosen is None and q90 in (2, 3, 4):
             c2_15 = meta.get("latest_15m_c2")
             closed_15m = meta.get("closed_15m") or []
             if c2_15 and c2_15["side"] == bias and len(closed_15m) >= 8:
                 bar = c2_15["c2"]
-                sw_ok = is_swing_sweep(closed_15m, len(closed_15m) - 1, bias, lookback=6)
+                sw_ok = is_swing_sweep(closed_15m, len(closed_15m) - 1, bias, lookback=4)
                 to_rec = check_to_reclaim(bar, bias, levels)
-                if sw_ok and (dc_hit or m90_hit):
-                    chosen = ("15m C2 · QT", c2_15, to_rec, True)
+                if (has_ssmt and (sw_ok or to_rec or score >= 4.0)) or (strong_htf and sw_ok and to_rec):
+                    chosen = ("15m C2 · QT", c2_15, to_rec, sw_ok)
 
         if chosen is None:
             continue
@@ -782,6 +786,7 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
         if dc_hit: tags.append("6H DC SSMT")
         if m90_hit: tags.append("90m SSMT")
         if h1_hit and not (dc_hit or m90_hit): tags.append("1H SSMT")
+        if not has_ssmt: tags.append("HTF Alignment")
         if to_rec: tags.append("True Open Reclaim")
         if is_sw: tags.append("Swing Sweep")
 

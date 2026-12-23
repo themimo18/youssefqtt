@@ -2,7 +2,7 @@ name: QT Algorithmic Bias & Signals Engine
 
 on:
   schedule:
-    - cron: '*/5 * * * 1-5'
+    - cron: '3,18,33,48 6-20 * * 1-5'
   workflow_dispatch:
 
 permissions:
