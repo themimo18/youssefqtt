@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Pure QT Engine v7 (HTF Stable Daily Bias + Intraday History)",
-  "updated_at": "2026-12-23T11:17:26.209471+00:00",
-  "updated_ny_display": "Wed 23 Dec 06:17 NY",
+  "updated_at": "2026-12-23T11:32:33.916827+00:00",
+  "updated_ny_display": "Wed 23 Dec 06:32 NY",
   "current_quarter": {
     "trading_day": "2026-12-23",
     "q6": 3,
@@ -27,8 +27,8 @@
       "mode": "HTF Range",
       "summary": "HTF Range \u00b7 6H DC SSMT",
       "score": -2.5,
-      "price": 27566.2,
-      "change_pct": -0.2,
+      "price": 27552.5,
+      "change_pct": -0.25,
       "active_since": "2026-12-23T09:05:19.428830+00:00",
       "true_opens": {
         "two": "27,901.80",
@@ -53,8 +53,8 @@
       "mode": "HTF Range",
       "summary": "HTF Range \u00b7 6H DC SSMT",
       "score": 0.5,
-      "price": 7336.0,
-      "change_pct": 0.08,
+      "price": 7333.2,
+      "change_pct": 0.04,
       "active_since": "2026-12-23T09:05:19.428830+00:00",
       "true_opens": {
         "two": "7,356.20",
@@ -79,8 +79,8 @@
       "mode": "HTF Expansion",
       "summary": "HTF Expansion \u00b7 > TDO/TWO \u00b7 6H DC SSMT",
       "score": 3.5,
-      "price": 50022.0,
-      "change_pct": 0.33,
+      "price": 50008.8,
+      "change_pct": 0.31,
       "active_since": "2026-12-23T09:05:19.428830+00:00",
       "true_opens": {
         "two": "49,887.50",
@@ -105,8 +105,8 @@
       "mode": "HTF Range",
       "summary": "HTF Range \u00b7 6H DC SSMT",
       "score": 0.5,
-      "price": 3608.66,
-      "change_pct": 0.26,
+      "price": 3605.94,
+      "change_pct": 0.18,
       "active_since": "2026-12-23T11:17:26.209471+00:00",
       "true_opens": {
         "two": "3,619.92",
@@ -131,8 +131,8 @@
       "mode": "HTF Hold > TDO",
       "summary": "HTF Hold > TDO \u00b7 > TDO \u00b7 6H DC SSMT",
       "score": 1.5,
-      "price": 41.509,
-      "change_pct": -0.1,
+      "price": 41.41,
+      "change_pct": -0.33,
       "active_since": "2026-12-23T02:34:36.148741+00:00",
       "true_opens": {
         "two": "42.080",
@@ -156,9 +156,9 @@
       "bias_day": "2026-12-23",
       "mode": "HTF Range",
       "summary": "HTF Range \u00b7 4H C2",
-      "score": 2.5,
-      "price": 1.06844,
-      "change_pct": -0.15,
+      "score": 0.5,
+      "price": 1.06812,
+      "change_pct": -0.18,
       "active_since": "2026-12-22T22:13:02.369858+00:00",
       "true_opens": {
         "two": "1.07009",
@@ -183,8 +183,8 @@
       "mode": "HTF Expansion",
       "summary": "HTF Expansion \u00b7 < TDO/TWO \u00b7 4H C2",
       "score": -4.5,
-      "price": 1.2761,
-      "change_pct": -0.27,
+      "price": 1.27585,
+      "change_pct": -0.29,
       "active_since": "2026-12-23T11:17:26.209471+00:00",
       "true_opens": {
         "two": "1.27717",
@@ -192,7 +192,7 @@
         "tdo": "1.27616",
         "tdo_pos": "BELOW",
         "tso": "1.27601",
-        "tso_pos": "ABOVE"
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "NONE",
