@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Pure QT Engine v7 (HTF Stable Daily Bias + Intraday History)",
-  "updated_at": "2026-12-23T17:17:29.526657+00:00",
-  "updated_ny_display": "Wed 23 Dec 12:17 NY",
+  "updated_at": "2026-12-23T17:32:40.587831+00:00",
+  "updated_ny_display": "Wed 23 Dec 12:32 NY",
   "current_quarter": {
     "trading_day": "2026-12-23",
     "q6": 4,
@@ -10,8 +10,8 @@
     "q90_label": "Q1 Accum"
   },
   "stats": {
-    "total": 12,
-    "active": 2,
+    "total": 13,
+    "active": 3,
     "wins": 0,
     "losses": 10,
     "closed": 10,
@@ -27,8 +27,8 @@
       "mode": "HTF Rev + Exp",
       "summary": "HTF Rev + Exp \u00b7 > TDO \u00b7 4H C2",
       "score": 7.0,
-      "price": 27677.9,
-      "change_pct": 0.21,
+      "price": 27698.0,
+      "change_pct": 0.28,
       "active_since": "2026-12-23T17:02:33.920707+00:00",
       "true_opens": {
         "two": "27,901.80",
@@ -53,8 +53,8 @@
       "mode": "HTF Range",
       "summary": "HTF Range \u00b7 4H C2",
       "score": 3.0,
-      "price": 7342.0,
-      "change_pct": 0.16,
+      "price": 7345.5,
+      "change_pct": 0.2,
       "active_since": "2026-12-23T14:32:34.038187+00:00",
       "true_opens": {
         "two": "7,356.20",
@@ -105,8 +105,8 @@
       "mode": "HTF Range",
       "summary": "HTF Range \u00b7 6H DC SSMT",
       "score": 0.5,
-      "price": 3600.54,
-      "change_pct": 0.03,
+      "price": 3601.82,
+      "change_pct": 0.07,
       "active_since": "2026-12-23T17:02:33.920707+00:00",
       "true_opens": {
         "two": "3,619.92",
@@ -131,8 +131,8 @@
       "mode": "HTF Rev + Exp",
       "summary": "HTF Rev + Exp \u00b7 > TDO \u00b7 6H DC SSMT",
       "score": 4.5,
-      "price": 41.637,
-      "change_pct": 0.21,
+      "price": 41.597,
+      "change_pct": 0.12,
       "active_since": "2026-12-23T17:17:29.526657+00:00",
       "true_opens": {
         "two": "42.080",
@@ -157,8 +157,8 @@
       "mode": "HTF Expansion",
       "summary": "HTF Expansion \u00b7 < TDO/TWO \u00b7 4H C2",
       "score": -6.0,
-      "price": 1.06731,
-      "change_pct": -0.26,
+      "price": 1.06739,
+      "change_pct": -0.25,
       "active_since": "2026-12-23T12:17:28.917866+00:00",
       "true_opens": {
         "two": "1.07009",
@@ -183,8 +183,8 @@
       "mode": "HTF Expansion",
       "summary": "HTF Expansion \u00b7 < TDO/TWO \u00b7 4H C2",
       "score": -6.0,
-      "price": 1.27456,
-      "change_pct": -0.39,
+      "price": 1.27462,
+      "change_pct": -0.38,
       "active_since": "2026-12-23T13:17:27.150401+00:00",
       "true_opens": {
         "two": "1.27717",
@@ -202,6 +202,32 @@
     }
   ],
   "signals": [
+    {
+      "id": "qt-US30-1H-1798041600",
+      "asset_key": "US30",
+      "asset": "US30",
+      "timeframe": "1H C2 \u00b7 QT",
+      "side": "LONG",
+      "status": "ACTIVE",
+      "tp1_reached": false,
+      "result_r": null,
+      "entry_zone": "49,933.10",
+      "stop_level": "49,850.90",
+      "target_1": "50,056.40",
+      "target_2": "50,138.60",
+      "entry_num": 49933.1,
+      "stop_num": 49850.9,
+      "tp1_num": 50056.4,
+      "tp2_num": 50138.6,
+      "c2_ts": 1798041600,
+      "ny_session": "Q4 NY PM",
+      "rationale": "Q4 NY PM \u00b7 Q1 Accum + 1H C2 + 1H SSMT + True Open Reclaim",
+      "time_ny": "12:32 NY",
+      "entry_time": "Dec 23 \u00b7 12:32 NY",
+      "created_at": "2026-12-23T17:32:40.587831+00:00",
+      "closed_at": null,
+      "source": "QT-AUTO"
+    },
     {
       "id": "qt-EURUSD-1H-1798038000",
       "asset_key": "EURUSD",
