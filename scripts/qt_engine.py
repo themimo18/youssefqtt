@@ -340,18 +340,48 @@ def resample_4h(bars_1h):
     return [buckets[k] for k in sorted(buckets.keys())]
 
 
-def detect_c2(bars, idx=-1):
+def detect_c2(bars, idx=-1, strict=False):
     if len(bars) < abs(idx) + 2:
         return None
     c2 = bars[idx]
     c1 = bars[idx - 1]
     bull = (c2["l"] < c1["l"]) and (c2["c"] > c1["l"])
     bear = (c2["h"] > c1["h"]) and (c2["c"] < c1["h"])
+    if strict:
+        rng = c2["h"] - c2["l"]
+        if rng <= 0:
+            return None
+        bull_pos = (c2["c"] - c2["l"]) / rng
+        bear_pos = (c2["h"] - c2["c"]) / rng
+        bull_cisd = (c2["c"] > c1["o"]) or (bull_pos >= 0.60)
+        bear_cisd = (c2["c"] < c1["o"]) or (bear_pos >= 0.60)
+        bull = bull and (c2["c"] > c2["o"]) and (bull_pos >= 0.50) and bull_cisd
+        bear = bear and (c2["c"] < c2["o"]) and (bear_pos >= 0.50) and bear_cisd
     if bull and not bear:
         return {"side": "BULLISH", "c1": c1, "c2": c2}
     if bear and not bull:
         return {"side": "BEARISH", "c1": c1, "c2": c2}
     return None
+
+
+def compute_atr(bars, period=14):
+    if not bars or len(bars) < 3:
+        return 0.0
+    slice_b = bars[-(period + 1):]
+    trs = []
+    for i in range(1, len(slice_b)):
+        cur, prev = slice_b[i], slice_b[i - 1]
+        trs.append(max(cur["h"] - cur["l"], abs(cur["h"] - prev["c"]), abs(cur["l"] - prev["c"])))
+    return (sum(trs) / len(trs)) if trs else 0.0
+
+
+def in_value_zone(bar, bias, tdo, tso, prev_6h_eq):
+    lvls = [lv for lv in (tso, tdo, prev_6h_eq) if lv is not None]
+    if not lvls:
+        return True
+    if bias == "BULLISH":
+        return any(bar["l"] <= lv for lv in lvls)
+    return any(bar["h"] >= lv for lv in lvls)
 
 
 def is_swing_sweep(bars, idx, bias, lookback=6):
@@ -503,8 +533,8 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
         if hit:
             c2_4h = hit
             break
-    c2_1h_latest = detect_c2(closed_1h, -1)
-    c2_15m_latest = detect_c2(closed_15m, -1)
+    c2_1h_latest = detect_c2(closed_1h, -1, strict=True)
+    c2_15m_latest = detect_c2(closed_15m, -1, strict=True)
 
     above_two    = (to["two"] is not None) and (price > to["two"])
     above_tdo    = (to["tdo"] is not None) and (price > to["tdo"])
@@ -602,7 +632,9 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
             "h1": h1_ssmt or "NONE",
         },
         "_internal": {
+            "closed_1h": closed_1h,
             "closed_15m": closed_15m,
+            "prev_6h_eq": prev_6h_eq,
             "latest_1h_c2": c2_1h_latest,
             "latest_15m_c2": c2_15m_latest,
             "dc_ssmt": dc_ssmt, "m90_ssmt": m90_ssmt, "h1_ssmt": h1_ssmt,
@@ -625,14 +657,16 @@ def check_to_reclaim(bar, bias, levels):
 
 def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now_utc, now_ny):
     signals = list(existing_signals or [])
+    now_ts = int(now_utc.timestamp())
 
     for sig in signals:
         if sig.get("status") != "ACTIVE":
             continue
-        # INTRADAY_EOD_PATCH
         adata = assets_map.get(sig.get("asset_key"))
         bars_15m = (adata or {}).get("bars_15m") or []
-        c2_ts = sig.get("c2_ts", 0)
+        c2_ts = int(sig.get("c2_ts") or 0)
+        tf_sec = 3600 if "1H" in str(sig.get("timeframe", "")) else 900
+        entry_ts = int(sig.get("entry_ts") or (c2_ts + tf_sec))
         eod_ny = None
         try:
             op_ny = to_ny(datetime.fromisoformat(str(sig.get("created_at") or "").replace("Z", "+00:00")))
@@ -642,7 +676,7 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
         except Exception:
             pass
         eod_ts = eod_ny.timestamp() if eod_ny else None
-        later = [b for b in bars_15m if b["t"] > c2_ts and (eod_ts is None or b["t"] <= eod_ts)]
+        later = [b for b in bars_15m if b["t"] >= entry_ts and (eod_ts is None or b["t"] <= eod_ts)]
 
         entry_v = float(sig.get("entry_num") or 0)
         stop_v = float(sig["stop_num"])
@@ -697,7 +731,8 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
 
     for key in ["NAS100", "XAUUSD", "EURUSD", "GBPUSD", "SPX500", "US30", "XAGUSD"]:
         ev = evaluated_map.get(key)
-        if not ev or ev["bias"] not in ("BULLISH", "BEARISH"):
+        adata = assets_map.get(key)
+        if not ev or not adata or ev["bias"] not in ("BULLISH", "BEARISH"):
             continue
         if any(s.get("status") == "ACTIVE" and s.get("asset_key") == key for s in signals):
             continue
@@ -717,45 +752,56 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
 
         meta = ev.get("_internal") or {}
         q6, q90 = meta.get("q6"), meta.get("q90")
-        if q6 not in (2, 3, 4):
+        # Strict Quarterly Theory window: London / NY AM / NY PM AND only Q2 Manip or Q3 Distrib
+        if q6 not in (2, 3, 4) or q90 not in (2, 3):
             continue
 
         bias = ev["bias"]
         score = abs(float(ev.get("score") or 0))
-        levels = (meta.get("two_val"), meta.get("tdo_val"), meta.get("tso_val"))
+        if score < 3.5:
+            continue
+
+        # SSMT Mandatory (6H Daily Cycle or 90m Quarter SSMT aligned with HTF bias)
         dc_hit = meta.get("dc_ssmt") == bias
         m90_hit = meta.get("m90_ssmt") == bias
-        h1_hit = meta.get("h1_ssmt") == bias
-        has_ssmt = dc_hit or m90_hit or h1_hit
-        strong_htf = score >= 3.5
+        if not (dc_hit or m90_hit):
+            continue
 
-        if not (has_ssmt or strong_htf):
-            continue  # Require SSMT or high-conviction HTF score
+        levels = (meta.get("two_val"), meta.get("tdo_val"), meta.get("tso_val"))
+        tdo_val, tso_val, prev_6h_eq = meta.get("tdo_val"), meta.get("tso_val"), meta.get("prev_6h_eq")
+        closed_1h = meta.get("closed_1h") or []
+        closed_15m = meta.get("closed_15m") or []
 
         chosen = None
         c2_1h = meta.get("latest_1h_c2")
-        if c2_1h and c2_1h["side"] == bias:
+        if c2_1h and c2_1h["side"] == bias and len(closed_1h) >= 6:
             bar = c2_1h["c2"]
-            to_rec = check_to_reclaim(bar, bias, levels)
-            if has_ssmt or (strong_htf and (to_rec or score >= 4.0)):
-                chosen = ("1H C2 · QT", c2_1h, to_rec, False)
+            entry_ts_cand = int(bar["t"]) + 3600
+            if 0 <= (now_ts - entry_ts_cand) <= 900:
+                sw_ok = is_swing_sweep(closed_1h, len(closed_1h) - 1, bias, lookback=4)
+                to_rec = check_to_reclaim(bar, bias, levels)
+                val_ok = in_value_zone(bar, bias, tdo_val, tso_val, prev_6h_eq)
+                if (sw_ok or to_rec) and (val_ok or to_rec):
+                    chosen = ("1H C2 · QT", c2_1h, to_rec, sw_ok, entry_ts_cand, closed_1h)
 
-        if chosen is None and q90 in (2, 3, 4):
+        if chosen is None:
             c2_15 = meta.get("latest_15m_c2")
-            closed_15m = meta.get("closed_15m") or []
             if c2_15 and c2_15["side"] == bias and len(closed_15m) >= 8:
                 bar = c2_15["c2"]
-                sw_ok = is_swing_sweep(closed_15m, len(closed_15m) - 1, bias, lookback=4)
-                to_rec = check_to_reclaim(bar, bias, levels)
-                if (has_ssmt and (sw_ok or to_rec or score >= 4.0)) or (strong_htf and sw_ok and to_rec):
-                    chosen = ("15m C2 · QT", c2_15, to_rec, sw_ok)
+                entry_ts_cand = int(bar["t"]) + 900
+                if 0 <= (now_ts - entry_ts_cand) <= 600:
+                    sw_ok = is_swing_sweep(closed_15m, len(closed_15m) - 1, bias, lookback=6)
+                    to_rec = check_to_reclaim(bar, bias, levels)
+                    val_ok = in_value_zone(bar, bias, tdo_val, tso_val, prev_6h_eq)
+                    if sw_ok and (val_ok or to_rec):
+                        chosen = ("15m C2 · QT", c2_15, to_rec, sw_ok, entry_ts_cand, closed_15m)
 
         if chosen is None:
             continue
 
-        tf_label, c2, to_rec, is_sw = chosen
+        tf_label, c2, to_rec, is_sw, entry_ts, tf_bars = chosen
         c2_bar = c2["c2"]
-        c2_ts = c2_bar["t"]
+        c2_ts = int(c2_bar["t"])
 
         if any(s.get("asset_key") == key and s.get("c2_ts") == c2_ts and s.get("timeframe") == tf_label for s in signals):
             continue
@@ -764,29 +810,40 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
             continue
 
         side = "LONG" if bias == "BULLISH" else "SHORT"
-        entry = c2_bar["c"]
+        entry = float(c2_bar["c"])
+        atr = compute_atr(tf_bars, period=14)
+        min_buf_pct = 0.00015 if ev["group"] == "FX" else 0.0003
+        buf = max(atr * 0.15, entry * min_buf_pct)
+
         if side == "LONG":
-            stop = min(c2_bar["l"], c2["c1"]["l"])
+            stop = min(c2_bar["l"], c2["c1"]["l"]) - buf
             risk = entry - stop
             if risk <= 0:
                 continue
             tp1, tp2 = entry + risk * 1.5, entry + risk * 2.5
         else:
-            stop = max(c2_bar["h"], c2["c1"]["h"])
+            stop = max(c2_bar["h"], c2["c1"]["h"]) + buf
             risk = stop - entry
             if risk <= 0:
                 continue
             tp1, tp2 = entry - risk * 1.5, entry - risk * 2.5
 
-        min_risk_pct = 0.0004 if ev["group"] == "FX" else 0.0006
+        min_risk_pct = 0.0008 if ev["group"] == "FX" else (0.0018 if key == "XAGUSD" else 0.0012)
         if (risk / entry) < min_risk_pct:
             continue
+        if atr > 0 and risk > atr * 2.8:
+            continue
 
-        tags = [f"{Q6_NAMES[q6]} · {Q90_PHASES[q90]}", tf_label.split(" · ")[0]]
+        # Live price sanity: never open if already hit SL or ran >75% to TP1
+        live_p = float(adata["price"])
+        if side == "LONG" and (live_p <= stop or live_p >= entry + risk * 0.75):
+            continue
+        if side == "SHORT" and (live_p >= stop or live_p <= entry - risk * 0.75):
+            continue
+
+        tags = [f"{Q6_NAMES[q6]} · {Q90_PHASES[q90]}", tf_label.split(" · ")[0] + " CISD"]
         if dc_hit: tags.append("6H DC SSMT")
         if m90_hit: tags.append("90m SSMT")
-        if h1_hit and not (dc_hit or m90_hit): tags.append("1H SSMT")
-        if not has_ssmt: tags.append("HTF Alignment")
         if to_rec: tags.append("True Open Reclaim")
         if is_sw: tags.append("Swing Sweep")
 
@@ -808,6 +865,7 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
             "tp1_num": round(tp1, 5),
             "tp2_num": round(tp2, 5),
             "c2_ts": c2_ts,
+            "entry_ts": entry_ts,
             "ny_session": Q6_NAMES[q6],
             "rationale": " + ".join(tags),
             "time_ny": now_ny.strftime("%H:%M NY"),
@@ -837,7 +895,8 @@ def send_telegram(text):
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
-        return
+        print("[TG SKIP] Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID")
+        return False
     try:
         url = f"https://api.telegram.org/bot{token}/sendMessage"
         body = json.dumps({
@@ -849,8 +908,19 @@ def send_telegram(text):
         req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             resp.read()
+        print("[TG OK] Alert delivered")
+        return True
+    except urllib.error.HTTPError as e:
+        err_body = ""
+        try:
+            err_body = e.read().decode("utf-8", "ignore")
+        except Exception:
+            pass
+        print(f"[TG HTTP ERR] {e.code} {e.reason} | {err_body}")
+        return False
     except Exception as e:
         print(f"[TG WARN] {e}")
+        return False
 
 
 def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload):
@@ -945,7 +1015,7 @@ def main():
     tday_now, q6_now, q90_now = qt_coords(now_ny)
 
     payload = {
-        "engine": "YoussefQTT Pure QT Engine v7 (HTF Stable Daily Bias + Intraday History)",
+        "engine": "YoussefQTT Pure QT Engine v8 (Strict SSMT + C2 CISD + Fixed Tracking)",
         "updated_at": now_utc.isoformat(),
         "updated_ny_display": now_ny.strftime("%a %d %b %H:%M") + " NY",
         "current_quarter": {
@@ -959,8 +1029,9 @@ def main():
     }
 
     OUT_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload)
     summary = " | ".join(f"{a['key']}={a['bias']}({a['score']})" for a in evaluated_list)
-    print(f"[QT v7 HTF-STABLE] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
+    print(f"[QT v8 PURE-QT] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
 
 
 if __name__ == "__main__":

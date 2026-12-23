@@ -1,8 +1,6 @@
 name: QT Algorithmic Bias & Signals Engine
 
 on:
-  schedule:
-    - cron: '3,18,33,48 6-20 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -10,7 +8,7 @@ permissions:
 
 concurrency:
   group: qt-engine-update
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
