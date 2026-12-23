@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Pure QT Engine v8.1 (7H Daily Profile Lock + Strict SSMT + C2 CISD)",
-  "updated_at": "2026-12-23T20:54:40.821280+00:00",
-  "updated_ny_display": "Wed 23 Dec 15:54 NY",
+  "updated_at": "2026-12-23T21:02:29.238063+00:00",
+  "updated_ny_display": "Wed 23 Dec 16:02 NY",
   "current_quarter": {
     "trading_day": "2026-12-23",
     "q6": 4,
@@ -26,17 +26,17 @@
       "bias_day": "2026-12-23",
       "bias_locked": true,
       "bias_locked_at": "15:54 NY",
-      "profile_hours": 21.9,
+      "profile_hours": 22.0,
       "mode": "HTF Rev + Exp",
       "summary": "Lock 15:54 NY \u00b7 > TDO \u00b7 4H C2",
       "score": 7.0,
-      "live_score": 7.0,
-      "price": 27875.0,
-      "change_pct": 0.92,
+      "live_score": 10.0,
+      "price": 27908.0,
+      "change_pct": 1.04,
       "active_since": "2026-12-23T20:54:40.821280+00:00",
       "true_opens": {
         "two": "27,901.80",
-        "two_pos": "BELOW",
+        "two_pos": "ABOVE",
         "tdo": "27,452.80",
         "tdo_pos": "ABOVE",
         "tso": "27,783.30",
@@ -45,7 +45,7 @@
       "ssmt": {
         "dc_6h": "NONE",
         "m90": "BULLISH",
-        "h1": "BEARISH"
+        "h1": "BULLISH"
       }
     },
     {
@@ -56,13 +56,13 @@
       "bias_day": "2026-12-23",
       "bias_locked": true,
       "bias_locked_at": "15:54 NY",
-      "profile_hours": 21.9,
+      "profile_hours": 22.0,
       "mode": "HTF Expansion",
       "summary": "Lock 15:54 NY \u00b7 > TDO/TWO \u00b7 4H C2",
       "score": 6.0,
       "live_score": 6.0,
-      "price": 7382.1,
-      "change_pct": 0.7,
+      "price": 7386.5,
+      "change_pct": 0.76,
       "active_since": "2026-12-23T20:54:40.821280+00:00",
       "true_opens": {
         "two": "7,356.20",
@@ -75,7 +75,7 @@
       "ssmt": {
         "dc_6h": "NONE",
         "m90": "BULLISH",
-        "h1": "BEARISH"
+        "h1": "BULLISH"
       }
     },
     {
@@ -86,13 +86,13 @@
       "bias_day": "2026-12-23",
       "bias_locked": true,
       "bias_locked_at": "15:54 NY",
-      "profile_hours": 21.9,
+      "profile_hours": 22.0,
       "mode": "HTF Expansion",
       "summary": "Lock 15:54 NY \u00b7 > TDO/TWO \u00b7 4H C2",
       "score": 6.0,
       "live_score": 6.0,
-      "price": 50157.9,
-      "change_pct": 0.61,
+      "price": 50175.0,
+      "change_pct": 0.64,
       "active_since": "2026-12-23T20:54:40.821280+00:00",
       "true_opens": {
         "two": "49,887.50",
@@ -105,7 +105,7 @@
       "ssmt": {
         "dc_6h": "NONE",
         "m90": "BULLISH",
-        "h1": "BEARISH"
+        "h1": "BULLISH"
       }
     },
     {
@@ -116,13 +116,13 @@
       "bias_day": "2026-12-23",
       "bias_locked": true,
       "bias_locked_at": "15:54 NY",
-      "profile_hours": 21.9,
+      "profile_hours": 22.0,
       "mode": "HTF Rev + Exp",
       "summary": "Lock 15:54 NY \u00b7 > TDO/TWO \u00b7 6H DC SSMT",
       "score": 5.0,
       "live_score": 5.0,
-      "price": 3620.69,
-      "change_pct": 0.59,
+      "price": 3623.88,
+      "change_pct": 0.68,
       "active_since": "2026-12-23T20:54:40.821280+00:00",
       "true_opens": {
         "two": "3,619.92",
@@ -135,7 +135,7 @@
       "ssmt": {
         "dc_6h": "BEARISH",
         "m90": "BEARISH",
-        "h1": "BEARISH"
+        "h1": "NONE"
       }
     },
     {
@@ -146,13 +146,13 @@
       "bias_day": "2026-12-23",
       "bias_locked": true,
       "bias_locked_at": "15:54 NY",
-      "profile_hours": 21.9,
+      "profile_hours": 22.0,
       "mode": "HTF Rev + Exp",
       "summary": "Lock 15:54 NY \u00b7 > TDO \u00b7 6H DC SSMT",
       "score": 7.5,
       "live_score": 7.5,
-      "price": 41.977,
-      "change_pct": 1.03,
+      "price": 42.029,
+      "change_pct": 1.16,
       "active_since": "2026-12-23T20:54:40.821280+00:00",
       "true_opens": {
         "two": "42.080",
@@ -165,7 +165,7 @@
       "ssmt": {
         "dc_6h": "BEARISH",
         "m90": "BEARISH",
-        "h1": "BEARISH"
+        "h1": "NONE"
       }
     },
     {
@@ -176,14 +176,14 @@
       "bias_day": "2026-12-23",
       "bias_locked": false,
       "bias_locked_at": null,
-      "profile_hours": 21.9,
+      "profile_hours": 22.0,
       "mode": "HTF Range (7H+)",
       "summary": "HTF Range (7H+) \u00b7 4H C2",
       "score": -2.5,
       "live_score": -2.5,
-      "price": 1.06773,
-      "change_pct": -0.22,
-      "active_since": "2026-12-23T20:54:40.821280+00:00",
+      "price": 1.06762,
+      "change_pct": -0.23,
+      "active_since": "2026-12-23T21:02:29.238063+00:00",
       "true_opens": {
         "two": "1.07009",
         "two_pos": "BELOW",
@@ -206,14 +206,14 @@
       "bias_day": "2026-12-23",
       "bias_locked": false,
       "bias_locked_at": null,
-      "profile_hours": 21.9,
+      "profile_hours": 22.0,
       "mode": "HTF Range (7H+)",
       "summary": "HTF Range (7H+) \u00b7 4H C2",
       "score": -2.5,
       "live_score": -2.5,
-      "price": 1.27518,
+      "price": 1.27517,
       "change_pct": -0.34,
-      "active_since": "2026-12-23T20:54:40.821280+00:00",
+      "active_since": "2026-12-23T21:02:29.238063+00:00",
       "true_opens": {
         "two": "1.27717",
         "two_pos": "BELOW",
