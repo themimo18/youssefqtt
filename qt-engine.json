@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Pure QT Engine v7 (HTF Stable Daily Bias + Intraday History)",
-  "updated_at": "2026-12-23T16:17:40.179054+00:00",
-  "updated_ny_display": "Wed 23 Dec 11:17 NY",
+  "updated_at": "2026-12-23T16:32:29.845717+00:00",
+  "updated_ny_display": "Wed 23 Dec 11:32 NY",
   "current_quarter": {
     "trading_day": "2026-12-23",
     "q6": 3,
@@ -11,10 +11,10 @@
   },
   "stats": {
     "total": 12,
-    "active": 3,
+    "active": 2,
     "wins": 0,
-    "losses": 9,
-    "closed": 9,
+    "losses": 10,
+    "closed": 10,
     "win_rate": 0.0
   },
   "assets": [
@@ -26,9 +26,9 @@
       "bias_day": "2026-12-23",
       "mode": "HTF Range",
       "summary": "HTF Range \u00b7 6H DC SSMT",
-      "score": -2.5,
-      "price": 27654.8,
-      "change_pct": 0.13,
+      "score": 0.5,
+      "price": 27690.6,
+      "change_pct": 0.25,
       "active_since": "2026-12-23T14:32:34.038187+00:00",
       "true_opens": {
         "two": "27,901.80",
@@ -53,8 +53,8 @@
       "mode": "HTF Range",
       "summary": "HTF Range \u00b7 6H DC SSMT",
       "score": 0.5,
-      "price": 7330.0,
-      "change_pct": -0.01,
+      "price": 7337.8,
+      "change_pct": 0.1,
       "active_since": "2026-12-23T14:32:34.038187+00:00",
       "true_opens": {
         "two": "7,356.20",
@@ -62,7 +62,7 @@
         "tdo": "7,312.00",
         "tdo_pos": "ABOVE",
         "tso": "7,334.20",
-        "tso_pos": "BELOW"
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
@@ -78,13 +78,13 @@
       "bias_day": "2026-12-23",
       "mode": "HTF Range",
       "summary": "HTF Range \u00b7 6H DC SSMT",
-      "score": -1.5,
-      "price": 49861.9,
-      "change_pct": 0.01,
+      "score": 1.5,
+      "price": 49911.2,
+      "change_pct": 0.11,
       "active_since": "2026-12-23T16:02:33.193994+00:00",
       "true_opens": {
         "two": "49,887.50",
-        "two_pos": "BELOW",
+        "two_pos": "ABOVE",
         "tdo": "49,828.00",
         "tdo_pos": "ABOVE",
         "tso": "50,019.90",
@@ -102,23 +102,23 @@
       "group": "METALS",
       "bias": "BEARISH",
       "bias_day": "2026-12-23",
-      "mode": "HTF Rev + Exp",
-      "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 6H DC SSMT",
-      "score": -11.0,
-      "price": 3577.48,
-      "change_pct": -0.61,
+      "mode": "HTF Reversal",
+      "summary": "HTF Reversal \u00b7 HTF SSMT/C2 \u00b7 6H DC SSMT",
+      "score": -4.5,
+      "price": 3588.83,
+      "change_pct": -0.29,
       "active_since": "2026-12-23T13:47:26.301201+00:00",
       "true_opens": {
         "two": "3,619.92",
         "two_pos": "BELOW",
         "tdo": "3,583.79",
-        "tdo_pos": "BELOW",
+        "tdo_pos": "ABOVE",
         "tso": "3,600.01",
         "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "NONE",
+        "m90": "BEARISH",
         "h1": "BULLISH"
       }
     },
@@ -126,14 +126,14 @@
       "key": "XAGUSD",
       "label": "XAGUSD",
       "group": "METALS",
-      "bias": "BEARISH",
+      "bias": "NEUTRAL",
       "bias_day": "2026-12-23",
-      "mode": "HTF Reversal",
-      "summary": "HTF Reversal \u00b7 HTF SSMT/C2 \u00b7 6H DC SSMT",
-      "score": -6.0,
-      "price": 41.063,
-      "change_pct": -1.17,
-      "active_since": "2026-12-23T13:47:26.301201+00:00",
+      "mode": "HTF Range",
+      "summary": "HTF Range \u00b7 6H DC SSMT",
+      "score": -2.5,
+      "price": 41.324,
+      "change_pct": -0.54,
+      "active_since": "2026-12-23T16:32:29.845717+00:00",
       "true_opens": {
         "two": "42.080",
         "two_pos": "BELOW",
@@ -144,7 +144,7 @@
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "NONE",
+        "m90": "BEARISH",
         "h1": "BULLISH"
       }
     },
@@ -157,8 +157,8 @@
       "mode": "HTF Rev + Exp",
       "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 4H C2",
       "score": -10.0,
-      "price": 1.06677,
-      "change_pct": -0.31,
+      "price": 1.06751,
+      "change_pct": -0.24,
       "active_since": "2026-12-23T12:17:28.917866+00:00",
       "true_opens": {
         "two": "1.07009",
@@ -166,11 +166,11 @@
         "tdo": "1.06793",
         "tdo_pos": "BELOW",
         "tso": "1.06726",
-        "tso_pos": "BELOW"
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "BEARISH",
+        "m90": "NONE",
         "h1": "NONE"
       }
     },
@@ -183,8 +183,8 @@
       "mode": "HTF Expansion",
       "summary": "HTF Expansion \u00b7 < TDO/TWO \u00b7 4H C2",
       "score": -6.0,
-      "price": 1.27402,
-      "change_pct": -0.43,
+      "price": 1.2749,
+      "change_pct": -0.36,
       "active_since": "2026-12-23T13:17:27.150401+00:00",
       "true_opens": {
         "two": "1.27717",
@@ -196,7 +196,7 @@
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "BEARISH",
+        "m90": "NONE",
         "h1": "NONE"
       }
     }
@@ -208,9 +208,9 @@
       "asset": "EURUSD",
       "timeframe": "1H C2 \u00b7 QT",
       "side": "SHORT",
-      "status": "ACTIVE",
+      "status": "INVALIDATED",
       "tp1_reached": false,
-      "result_r": null,
+      "result_r": "-1.0R",
       "entry_zone": "1.06689",
       "stop_level": "1.06735",
       "target_1": "1.06620",
@@ -225,7 +225,7 @@
       "time_ny": "11:17 NY",
       "entry_time": "Dec 23 \u00b7 11:17 NY",
       "created_at": "2026-12-23T16:17:40.179054+00:00",
-      "closed_at": null,
+      "closed_at": "2026-12-23T16:32:29.845717+00:00",
       "source": "QT-AUTO"
     },
     {
