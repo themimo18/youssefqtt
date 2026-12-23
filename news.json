@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23 00:50 ET",
+  "updated": "2026-12-23 13:49 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 20 - 25, 2026",
   "events": [
@@ -215,16 +215,6 @@
     },
     {
       "date": "2026-12-23",
-      "timeET": "02:02",
-      "currency": "CNY",
-      "impact": "Low",
-      "title": "Foreign Direct Investment ytd/y",
-      "forecast": "",
-      "previous": "-2.4%",
-      "actual": ""
-    },
-    {
-      "date": "2026-12-23",
       "timeET": "04:00",
       "currency": "CHF",
       "impact": "Low",
@@ -241,7 +231,7 @@
       "title": "Core Durable Goods Orders m/m",
       "forecast": "0.4%",
       "previous": "0.5%",
-      "actual": ""
+      "actual": "-0.2%"
     },
     {
       "date": "2026-12-23",
@@ -251,7 +241,7 @@
       "title": "Core PCE Price Index m/m",
       "forecast": "0.2%",
       "previous": "0.3%",
-      "actual": ""
+      "actual": "0.2%"
     },
     {
       "date": "2026-12-23",
@@ -261,7 +251,7 @@
       "title": "Durable Goods Orders m/m",
       "forecast": "-0.7%",
       "previous": "0.2%",
-      "actual": ""
+      "actual": "-1.6%"
     },
     {
       "date": "2026-12-23",
@@ -271,7 +261,7 @@
       "title": "Final GDP Price Index q/q",
       "forecast": "1.9%",
       "previous": "1.9%",
-      "actual": ""
+      "actual": "2.1%"
     },
     {
       "date": "2026-12-23",
@@ -281,7 +271,7 @@
       "title": "Final GDP q/q",
       "forecast": "4.3%",
       "previous": "4.3%",
-      "actual": ""
+      "actual": "4.3%"
     },
     {
       "date": "2026-12-23",
@@ -301,7 +291,7 @@
       "title": "Personal Income m/m",
       "forecast": "0.3%",
       "previous": "0.7%",
-      "actual": ""
+      "actual": "0.3%"
     },
     {
       "date": "2026-12-23",
@@ -311,6 +301,16 @@
       "title": "Personal Spending m/m",
       "forecast": "0.3%",
       "previous": "0.3%",
+      "actual": "0.4%"
+    },
+    {
+      "date": "2026-12-23",
+      "timeET": "08:30",
+      "currency": "USD",
+      "impact": "Low",
+      "title": "Unemployment Claims",
+      "forecast": "190K",
+      "previous": "181K",
       "actual": ""
     },
     {
@@ -321,7 +321,7 @@
       "title": "New Home Sales",
       "forecast": "655K",
       "previous": "701K",
-      "actual": ""
+      "actual": "0.562M"
     },
     {
       "date": "2026-12-23",
@@ -331,7 +331,7 @@
       "title": "Crude Oil Inventories",
       "forecast": "-0.9M",
       "previous": "-2.1M",
-      "actual": ""
+      "actual": "0.827M"
     },
     {
       "date": "2026-12-23",
@@ -375,12 +375,12 @@
     },
     {
       "date": "2026-12-24",
-      "timeET": "08:30",
-      "currency": "USD",
+      "timeET": "02:02",
+      "currency": "CNY",
       "impact": "Low",
-      "title": "Unemployment Claims",
-      "forecast": "190K",
-      "previous": "181K",
+      "title": "Foreign Direct Investment ytd/y",
+      "forecast": "",
+      "previous": "-2.4%",
       "actual": ""
     },
     {
