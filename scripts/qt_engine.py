@@ -247,7 +247,7 @@ def _fetch_tv_once(host, symbol, tf, bars_n):
 
 
 def fetch_tv_ohlc(symbol, interval="15m", range_str="10d"):
-    tf_map = {"15m": ("15", 800), "60m": ("60", 320), "1d": ("1D", 10)}
+    tf_map = {"15m": ("15", 800), "60m": ("60", 320), "1d": ("1D", 45)}
     tf, bars_n = tf_map.get(interval, ("15", 400))
     for attempt, host in enumerate(("data.tradingview.com", "data.tradingview.com", "prodata.tradingview.com")):
         try:
@@ -482,6 +482,117 @@ def fmt_price(val, asset_key):
     return f"{val:,.{dec}f}"
 
 
+def compute_pre_day_bias(bars_1d):
+    """AM Trades Daily Framework: 30D Relevant Swings + Yesterday Manipulation / Decisive Close."""
+    if not bars_1d or len(bars_1d) < 4:
+        return "NEUTRAL", "Insufficient 1D", 0.0, 0.0
+
+    closed_1d = bars_1d[:-1]
+    yday = closed_1d[-1]
+    prev_d = closed_1d[-2]
+    hist = closed_1d[-31:-1] if len(closed_1d) >= 5 else closed_1d[:-1]
+
+    adr_slice = closed_1d[-14:]
+    adr_14 = sum(max(0.0, b["h"] - b["l"]) for b in adr_slice) / max(1, len(adr_slice))
+
+    # Relevant (unswept) 3-bar swing highs & lows prior to yesterday
+    rel_highs = []
+    rel_lows = []
+    for i in range(1, len(hist) - 1):
+        h_val, l_val = hist[i]["h"], hist[i]["l"]
+        if h_val > hist[i - 1]["h"] and h_val >= hist[i + 1]["h"]:
+            if all(hist[j]["h"] <= h_val for j in range(i + 1, len(hist))):
+                rel_highs.append(h_val)
+        if l_val < hist[i - 1]["l"] and l_val <= hist[i + 1]["l"]:
+            if all(hist[j]["l"] >= l_val for j in range(i + 1, len(hist))):
+                rel_lows.append(l_val)
+
+    ref_highs = rel_highs + [prev_d["h"]]
+    ref_lows = rel_lows + [prev_d["l"]]
+
+    y_rng = max(yday["h"] - yday["l"], 1e-9)
+    y_pos = (yday["c"] - yday["l"]) / y_rng
+
+    bull_manip = any(yday["l"] < lv and yday["c"] > lv for lv in ref_lows) and (y_pos >= 0.40)
+    bear_manip = any(yday["h"] > lv and yday["c"] < lv for lv in ref_highs) and (y_pos <= 0.60)
+    bull_cont = any(yday["c"] > lv for lv in ref_highs) and (yday["c"] > yday["o"]) and (y_pos >= 0.55)
+    bear_cont = any(yday["c"] < lv for lv in ref_lows) and (yday["c"] < yday["o"]) and (y_pos <= 0.45)
+
+    if bull_manip and bear_manip:
+        return "NEUTRAL", "Pre-Day Outside Day", 0.0, adr_14
+    if bull_manip and not bear_cont:
+        return "BULLISH", "Pre-Day Manipulation", 5.5, adr_14
+    if bear_manip and not bull_cont:
+        return "BEARISH", "Pre-Day Manipulation", -5.5, adr_14
+    if bull_cont and not bear_manip:
+        return "BULLISH", "Pre-Day Continuation", 5.0, adr_14
+    if bear_cont and not bull_manip:
+        return "BEARISH", "Pre-Day Continuation", -5.0, adr_14
+
+    # Inside day / carry from D-2 if not invalidated
+    if len(closed_1d) >= 3:
+        d3 = closed_1d[-3]
+        d2_bull = (prev_d["c"] > d3["h"] and prev_d["c"] > prev_d["o"]) or (prev_d["l"] < d3["l"] and prev_d["c"] > d3["l"])
+        d2_bear = (prev_d["c"] < d3["l"] and prev_d["c"] < prev_d["o"]) or (prev_d["h"] > d3["h"] and prev_d["c"] < d3["h"])
+        if d2_bull and not d2_bear and yday["c"] > prev_d["l"]:
+            return "BULLISH", "Pre-Day Carry", 4.0, adr_14
+        if d2_bear and not d2_bull and yday["c"] < prev_d["h"]:
+            return "BEARISH", "Pre-Day Carry", -4.0, adr_14
+
+    return "NEUTRAL", "Pre-Day Unclear", 0.0, adr_14
+
+
+def resample_7h_day(bars_15m, tday_now):
+    """AM Trades 3x 7H Daily Profile blocks: 1=18:00 NY, 2=01:00 NY, 3=08:00 NY."""
+    blocks = {}
+    for b in bars_15m:
+        dt_ny = to_ny(datetime.fromtimestamp(b["t"], tz=timezone.utc))
+        if qt_coords(dt_ny)[0] != tday_now:
+            continue
+        mins = ((dt_ny.hour - 18) * 60 + dt_ny.minute) if dt_ny.hour >= 18 else ((dt_ny.hour + 6) * 60 + dt_ny.minute)
+        idx = min(3, (mins // 420) + 1)
+        if idx not in blocks:
+            blocks[idx] = {"o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"], "count": 1}
+        else:
+            cur = blocks[idx]
+            cur["h"] = max(cur["h"], b["h"])
+            cur["l"] = min(cur["l"], b["l"])
+            cur["c"] = b["c"]
+            cur["count"] += 1
+    return blocks
+
+
+def check_7h_profile(pre_bias, blocks_7h, price, tdo, pdh, pdl):
+    """Confirms Pre-Day Bias using 18:00 / 01:00 / 08:00 7H candles (never flips bias)."""
+    b1 = blocks_7h.get(1)
+    b2 = blocks_7h.get(2)
+    b3 = blocks_7h.get(3)
+    if not b1 or pre_bias not in ("BULLISH", "BEARISH"):
+        return False, "No 7H Profile"
+
+    b1_eq = (b1["h"] + b1["l"]) / 2.0
+    if pre_bias == "BULLISH":
+        if b2 and b2["l"] < b1["l"] and price > b1["l"]:
+            return True, "01:00 7H Reversal"
+        if b3 and b2 and b3["l"] < b2["l"] and price > b2["l"]:
+            return True, "08:00 7H Reversal"
+        if b1["c"] >= b1_eq and price >= b1["l"] and (tdo is None or price >= tdo or (b2 and b2["c"] >= b1_eq)):
+            return True, "18:00 7H Profile"
+        if tdo is not None and price > tdo and (pdl is None or price > pdl):
+            return True, "7H Aligned > TDO"
+        return False, "Wait 7H Bull Confirm"
+    else:
+        if b2 and b2["h"] > b1["h"] and price < b1["h"]:
+            return True, "01:00 7H Reversal"
+        if b3 and b2 and b3["h"] > b2["h"] and price < b2["h"]:
+            return True, "08:00 7H Reversal"
+        if b1["c"] <= b1_eq and price <= b1["h"] and (tdo is None or price <= tdo or (b2 and b2["c"] <= b1_eq)):
+            return True, "18:00 7H Profile"
+        if tdo is not None and price < tdo and (pdh is None or price < pdh):
+            return True, "7H Aligned < TDO"
+        return False, "Wait 7H Bear Confirm"
+
+
 def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
     key = adata["key"]
     price = adata["price"]
@@ -496,57 +607,33 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
     p_6h = aggregate_quarters(bars_15m, "6H")
     p_90 = aggregate_quarters(bars_15m, "90M")
 
-    # Trading-day profiling clock (starts 18:00 NY; requires >= 7.0h profiling: 6H Asia + 1H London)
+    # 1) Pre-Day Daily Bias (AM Trades Daily Chart - fixed before 18:00 NY)
+    pre_bias, pre_reason, pre_score, adr_14 = compute_pre_day_bias(bars_1d)
+
+    # 2) Trading-day 7H profiling clock (18:00 NY -> 01:00 NY = 7.0h)
     if now_ny.hour >= 18:
         elapsed_h = (now_ny.hour - 18) + (now_ny.minute / 60.0)
     else:
         elapsed_h = (now_ny.hour + 6) + (now_ny.minute / 60.0)
-    tday_1h_bars = [
-        b for b in closed_1h
-        if qt_coords(to_ny(datetime.fromtimestamp(b["t"], tz=timezone.utc)))[0] == to["tday"]
-    ]
-    profile_ready = (elapsed_h >= 7.0) and (len(tday_1h_bars) >= 6)
+    blocks_7h = resample_7h_day(bars_15m, to["tday"])
+    profile_ready = (elapsed_h >= 7.0) and (1 in blocks_7h)
 
-    # HTF 50% Equilibrium Levels (Previous Day 50% EQ + Previous 6H Quarter 50% EQ)
-    prev_day_eq = pdh = pdl = None
-    if len(bars_1d) >= 2:
-        pdh, pdl = bars_1d[-2]["h"], bars_1d[-2]["l"]
-        prev_day_eq = (pdh + pdl) / 2.0
+    # Pre-NY Range Exhaustion check (18:00 + 01:00 7H blocks vs 14-day ADR)
+    pre_ny_blocks = [blocks_7h[k] for k in (1, 2) if k in blocks_7h]
+    pre_ny_adr_pct = 0.0
+    exhausted = False
+    if adr_14 > 0 and pre_ny_blocks:
+        pre_ny_rng = max(b["h"] for b in pre_ny_blocks) - min(b["l"] for b in pre_ny_blocks)
+        pre_ny_adr_pct = round((pre_ny_rng / adr_14) * 100.0, 1)
+        exhausted = pre_ny_adr_pct >= 80.0
 
+    pdh = bars_1d[-2]["h"] if len(bars_1d) >= 2 else None
+    pdl = bars_1d[-2]["l"] if len(bars_1d) >= 2 else None
     p6_keys = sorted(p_6h.keys())
-    prev_6h_eq = None
-    if len(p6_keys) >= 2:
-        prev_blk = p_6h[p6_keys[-2]]
-        prev_6h_eq = (prev_blk["h"] + prev_blk["l"]) / 2.0
+    prev_6h_eq = ((p_6h[p6_keys[-2]]["h"] + p_6h[p6_keys[-2]]["l"]) / 2.0) if len(p6_keys) >= 2 else None
 
-    # Asia Q1 (6H) & Previous Day sweep/reclaim profiling
-    asia_blk = p_6h.get((to["tday"], 1))
-    asia_sweep = None
-    if asia_blk and tday_1h_bars:
-        post_asia = [
-            b for b in tday_1h_bars
-            if qt_coords(to_ny(datetime.fromtimestamp(b["t"], tz=timezone.utc)))[1] >= 2
-        ]
-        if post_asia:
-            swept_al = any(b["l"] < asia_blk["l"] for b in post_asia) and (price > asia_blk["l"])
-            swept_ah = any(b["h"] > asia_blk["h"] for b in post_asia) and (price < asia_blk["h"])
-            if swept_al and not swept_ah:
-                asia_sweep = "BULLISH"
-            elif swept_ah and not swept_al:
-                asia_sweep = "BEARISH"
-
-    pd_sweep = None
-    if pdh is not None and pdl is not None and tday_1h_bars:
-        swept_pdl = any(b["l"] < pdl for b in tday_1h_bars) and (price > pdl)
-        swept_pdh = any(b["h"] > pdh for b in tday_1h_bars) and (price < pdh)
-        if swept_pdl and not swept_pdh:
-            pd_sweep = "BULLISH"
-        elif swept_pdh and not swept_pdl:
-            pd_sweep = "BEARISH"
-
-    # Sequential SMT across Triad / Metals / FX
+    # QT SSMT & Execution Candles (kept intact for signals)
     dc_ssmt = m90_ssmt = h1_ssmt = None
-    sib_tdo_bull = []
     for skey in adata["siblings"]:
         sib = assets_map.get(skey)
         if not sib:
@@ -559,130 +646,86 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
             m90_ssmt = detect_ssmt_blocks(p_90, s_90, min_bars=2)
         if h1_ssmt is None:
             h1_ssmt = detect_1h_ssmt(adata["bars_1h"], sib["bars_1h"])
-        s_to = compute_true_opens(sib["bars_15m"], now_ny)
-        if s_to["tdo"] is not None:
-            sib_tdo_bull.append(sib["price"] > s_to["tdo"])
 
-    # Confirmed HTF 4H C2 + strict LTF 1H / 15m C2
-    c2_4h = None
-    for off in (-1, -2, -3, -4):
-        hit = detect_c2(closed_4h, off)
-        if hit:
-            c2_4h = hit
-            break
     c2_1h_latest = detect_c2(closed_1h, -1, strict=True)
     c2_15m_latest = detect_c2(closed_15m, -1, strict=True)
 
-    above_two    = (to["two"] is not None) and (price > to["two"])
-    above_tdo    = (to["tdo"] is not None) and (price > to["tdo"])
-    above_tso    = (to["tso"] is not None) and (price > to["tso"])
-    above_day_eq = (prev_day_eq is not None) and (price > prev_day_eq)
-    above_6h_eq  = (prev_6h_eq is not None) and (price > prev_6h_eq)
-
-    # ==========================================================================
-    # DAILY PROFILING BIAS (Built on >= 7H session profile + HTF, LOCKED per day)
-    # ==========================================================================
-    live_score = 0.0
-    tags = []
-
-    if to["two"] is not None:
-        live_score += 1.5 if above_two else -1.5
-    if to["tdo"] is not None:
-        live_score += 2.5 if above_tdo else -2.5
-    if prev_day_eq is not None:
-        live_score += 1.5 if above_day_eq else -1.5
-    if prev_6h_eq is not None:
-        live_score += 1.0 if above_6h_eq else -1.0
-
-    if sib_tdo_bull:
-        if above_tdo and all(sib_tdo_bull):
-            live_score += 1.5
-        elif (to["tdo"] is not None and not above_tdo) and all(not x for x in sib_tdo_bull):
-            live_score -= 1.5
-
-    if dc_ssmt:
-        live_score += 2.5 if dc_ssmt == "BULLISH" else -2.5
-        tags.append("6H DC SSMT")
-    if c2_4h:
-        live_score += 2.0 if c2_4h["side"] == "BULLISH" else -2.0
-        tags.append("4H C2")
-    if asia_sweep:
-        live_score += 1.5 if asia_sweep == "BULLISH" else -1.5
-        tags.append("Asia Sweep")
-    if pd_sweep:
-        live_score += 1.5 if pd_sweep == "BULLISH" else -1.5
-        tags.append("PD Sweep")
-
-    live_score = round(live_score, 2)
+    above_two = (to["two"] is not None) and (price > to["two"])
+    above_tdo = (to["tdo"] is not None) and (price > to["tdo"])
+    above_tso = (to["tso"] is not None) and (price > to["tso"])
 
     prev_bias = (prev_item or {}).get("bias")
     prev_day = (prev_item or {}).get("bias_day")
-    prev_locked = bool((prev_item or {}).get("bias_locked"))
+    prev_locked = bool((prev_item or {}).get("bias_locked")) and ((prev_item or {}).get("bias_engine") == "AM_V9")
 
-    if prev_day == to["tday"] and prev_locked and prev_bias in ("BULLISH", "BEARISH"):
-        # HARD DAILY LOCK: never flip BULLISH <-> BEARISH or drop to NEUTRAL on the same day
-        bias = prev_bias
-        score = round(float((prev_item or {}).get("score") or live_score), 2)
-        mode = (prev_item or {}).get("mode") or "Daily Lock"
-        summary = (prev_item or {}).get("summary") or f"Daily Lock · {mode}"
-        active_since = (prev_item or {}).get("active_since") or now_utc.isoformat()
-        bias_locked = True
-        bias_locked_at = (prev_item or {}).get("bias_locked_at") or now_ny.strftime("%H:%M NY")
-    elif not profile_ready:
-        # Pre-Day Profiling (< 7H since 18:00 NY): collect Asia 6H + London Open 1H before locking bias
+    if exhausted:
         bias = "NEUTRAL"
         score = 0.0
-        mode = f"Profiling {elapsed_h:.1f}h/7h"
-        summary = f"Daily Profiling ({elapsed_h:.1f}h / 7.0h)"
-        active_since = (prev_item or {}).get("active_since") if (prev_day == to["tday"] and prev_bias == "NEUTRAL" and (prev_item or {}).get("active_since")) else now_utc.isoformat()
+        mode = f"Exhausted ({pre_ny_adr_pct:.0f}% ADR)"
+        summary = f"Untradeable · {pre_ny_adr_pct:.0f}% ADR Used"
         bias_locked = False
         bias_locked_at = None
+        active_since = now_utc.isoformat()
+    elif prev_day == to["tday"] and prev_locked and prev_bias in ("BULLISH", "BEARISH"):
+        bias = prev_bias
+        score = round(float((prev_item or {}).get("score") or pre_score), 2)
+        mode = (prev_item or {}).get("mode") or "7H Profile Lock"
+        summary = (prev_item or {}).get("summary") or f"AM Lock · {pre_reason}"
+        bias_locked = True
+        bias_locked_at = (prev_item or {}).get("bias_locked_at") or now_ny.strftime("%H:%M NY")
+        active_since = (prev_item or {}).get("active_since") or now_utc.isoformat()
+    elif pre_bias == "NEUTRAL":
+        bias = "NEUTRAL"
+        score = 0.0
+        mode = pre_reason
+        summary = f"{pre_reason} · No Daily Edge"
+        bias_locked = False
+        bias_locked_at = None
+        active_since = (prev_item or {}).get("active_since") if (prev_day == to["tday"] and prev_bias == "NEUTRAL" and (prev_item or {}).get("active_since")) else now_utc.isoformat()
+    elif not profile_ready:
+        bias = "NEUTRAL"
+        score = 0.0
+        mode = f"Pre {pre_bias[:4]} · {elapsed_h:.1f}h/7h"
+        summary = f"Pre-Day {pre_bias} · Wait 7H ({elapsed_h:.1f}h)"
+        bias_locked = False
+        bias_locked_at = None
+        active_since = (prev_item or {}).get("active_since") if (prev_day == to["tday"] and prev_bias == "NEUTRAL" and (prev_item or {}).get("active_since")) else now_utc.isoformat()
     else:
-        bull_rev = (dc_ssmt == "BULLISH") or (c2_4h and c2_4h["side"] == "BULLISH") or (asia_sweep == "BULLISH") or (pd_sweep == "BULLISH")
-        bear_rev = (dc_ssmt == "BEARISH") or (c2_4h and c2_4h["side"] == "BEARISH") or (asia_sweep == "BEARISH") or (pd_sweep == "BEARISH")
-        bull_exp = above_tdo and (above_two or above_day_eq)
-        bear_exp = (to["tdo"] is not None and not above_tdo) and ((to["two"] is not None and not above_two) or (prev_day_eq is not None and not above_day_eq))
-
-        score = live_score
-        if score >= 3.5 and (bull_exp or bull_rev):
-            bias = "BULLISH"
-            mode = "HTF Expansion" if (bull_exp and not bull_rev) else ("HTF Reversal" if not bull_exp else "HTF Rev + Exp")
+        prof_ok, prof_label = check_7h_profile(pre_bias, blocks_7h, price, to["tdo"], pdh, pdl)
+        if prof_ok:
+            bias = pre_bias
+            bonus = 1.0 + (1.0 if dc_ssmt == pre_bias else 0.0)
+            score = round(pre_score + (bonus if pre_bias == "BULLISH" else -bonus), 2)
+            mode = prof_label
             bias_locked = True
             bias_locked_at = now_ny.strftime("%H:%M NY")
-        elif score <= -3.5 and (bear_exp or bear_rev):
-            bias = "BEARISH"
-            mode = "HTF Expansion" if (bear_exp and not bear_rev) else ("HTF Reversal" if not bear_exp else "HTF Rev + Exp")
-            bias_locked = True
-            bias_locked_at = now_ny.strftime("%H:%M NY")
+            summary = f"{pre_reason} · {prof_label}"[:42]
+            active_since = now_utc.isoformat()
         else:
             bias = "NEUTRAL"
-            mode = "HTF Range (7H+)"
+            score = 0.0
+            mode = prof_label
+            summary = f"Pre-Day {pre_bias} · {prof_label}"[:42]
             bias_locked = False
             bias_locked_at = None
-
-        summary_parts = [f"Lock {bias_locked_at}" if bias_locked else mode]
-        if bias == "BULLISH":
-            summary_parts.append("> TDO/TWO" if (above_tdo and above_two) else "> TDO" if above_tdo else "HTF SSMT/C2")
-        elif bias == "BEARISH":
-            summary_parts.append("< TDO/TWO" if (not above_tdo and not above_two) else "< TDO" if not above_tdo else "HTF SSMT/C2")
-        if tags:
-            summary_parts.append(tags[0])
-        summary = " · ".join(dict.fromkeys(summary_parts))[:42]
-        active_since = now_utc.isoformat()
+            active_since = (prev_item or {}).get("active_since") if (prev_day == to["tday"] and prev_bias == "NEUTRAL" and (prev_item or {}).get("active_since")) else now_utc.isoformat()
 
     return {
         "key": key,
         "label": adata["label"],
         "group": adata["group"],
         "bias": bias,
+        "pre_day_bias": pre_bias,
+        "pre_day_reason": pre_reason,
+        "bias_engine": "AM_V9",
         "bias_day": to["tday"],
         "bias_locked": bias_locked,
         "bias_locked_at": bias_locked_at,
         "profile_hours": round(elapsed_h, 1),
+        "pre_ny_adr_pct": pre_ny_adr_pct,
         "mode": mode,
         "summary": summary,
         "score": score,
-        "live_score": live_score,
         "price": price,
         "change_pct": adata["change_pct"],
         "active_since": active_since,
@@ -1080,7 +1123,7 @@ def main():
     tday_now, q6_now, q90_now = qt_coords(now_ny)
 
     payload = {
-        "engine": "YoussefQTT Pure QT Engine v8.1 (7H Daily Profile Lock + Strict SSMT + C2 CISD)",
+        "engine": "YoussefQTT Hybrid Engine v9 (AM Trades Pre-Day + 7H Profile + Pure QT Signals)",
         "updated_at": now_utc.isoformat(),
         "updated_ny_display": now_ny.strftime("%a %d %b %H:%M") + " NY",
         "current_quarter": {
@@ -1096,7 +1139,7 @@ def main():
     OUT_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload)
     summary = " | ".join(f"{a['key']}={a['bias']}({a['score']})" for a in evaluated_list)
-    print(f"[QT v8 PURE-QT] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
+    print(f"[QT v9 HYBRID-AM] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
 
 
 if __name__ == "__main__":
