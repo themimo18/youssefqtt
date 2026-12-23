@@ -1127,13 +1127,50 @@ ${m}`);
 </script>
 
 <!-- QTT_CUSTOM_AUDIO_START -->
-<audio id="qttBgAudio" src="./youssefqtt.mp3?v=1797786831" loop preload="auto" playsinline></audio>
+<audio id="qttBgAudio" preload="auto" playsinline></audio>
 <script>
 (() => {
   const audio = document.getElementById("qttBgAudio");
   if (!audio) return;
   const TARGET_VOL = 0.45;
+  const VER = "20261223";
+  const TRACKS = [
+    "./youssefqtt.mp3",
+    "./lana.mp3",
+    "./Personal.mp3",
+    "./lovesong.mp3",
+    "./Rose.mp3"
+  ];
+  let queue = [];
+  let currentTrack = null;
+  let shouldPlay = false;
   let fadeTimer = null;
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function nextTrack() {
+    if (queue.length === 0) {
+      queue = shuffle(TRACKS);
+      if (queue.length > 1 && queue[0] === currentTrack) {
+        queue.push(queue.shift());
+      }
+    }
+    currentTrack = queue.shift();
+    return currentTrack;
+  }
+
+  function loadTrack(src) {
+    audio.src = src + "?v=" + VER;
+  }
+
+  loadTrack(nextTrack());
 
   function fadeTo(target, ms, pauseAfter) {
     if (fadeTimer) clearInterval(fadeTimer);
@@ -1152,7 +1189,9 @@ ${m}`);
   }
 
   function playMusic() {
+    shouldPlay = true;
     if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    if (!audio.src) loadTrack(nextTrack());
     if (audio.paused) { try { audio.volume = 0.02; } catch (_) {} }
     const pr = audio.play();
     if (pr && typeof pr.then === "function") {
@@ -1162,12 +1201,30 @@ ${m}`);
     }
   }
 
+  function playNext() {
+    loadTrack(nextTrack());
+    if (shouldPlay) {
+      try { audio.volume = 0.02; } catch (_) {}
+      const pr = audio.play();
+      if (pr && typeof pr.then === "function") {
+        pr.then(() => fadeTo(TARGET_VOL, 800, false)).catch(() => {});
+      } else {
+        fadeTo(TARGET_VOL, 800, false);
+      }
+    }
+  }
+
   function pauseMusic() {
+    shouldPlay = false;
     if (audio.paused) return;
     fadeTo(0, 220, true);
   }
 
-  // Capture phase: reads button state BEFORE existing handler flips ON <-> OFF (Safari gesture-safe)
+  audio.addEventListener("ended", playNext);
+  audio.addEventListener("error", () => {
+    if (shouldPlay) setTimeout(playNext, 500);
+  });
+
   document.addEventListener("click", (e) => {
     const el = e.target && e.target.closest
       ? e.target.closest("button, a, [role='button'], [id*='enter'], [id*='sound'], [id*='ambient']")
@@ -1196,7 +1253,7 @@ ${m}`);
     }
   }, true);
 
-  window.__qttAudio = { play: playMusic, pause: pauseMusic, el: audio };
+  window.__qttAudio = { play: playMusic, pause: pauseMusic, next: playNext, el: audio, tracks: TRACKS };
 })();
 </script>
 <!-- QTT_CUSTOM_AUDIO_END -->
