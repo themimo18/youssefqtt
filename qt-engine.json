@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Pure QT Engine v7 (HTF Stable Daily Bias + Intraday History)",
-  "updated_at": "2026-12-23T13:32:30.270897+00:00",
-  "updated_ny_display": "Wed 23 Dec 08:32 NY",
+  "updated_at": "2026-12-23T13:47:26.301201+00:00",
+  "updated_ny_display": "Wed 23 Dec 08:47 NY",
   "current_quarter": {
     "trading_day": "2026-12-23",
     "q6": 3,
@@ -10,8 +10,8 @@
     "q90_label": "Q2 Manip"
   },
   "stats": {
-    "total": 2,
-    "active": 0,
+    "total": 3,
+    "active": 1,
     "wins": 0,
     "losses": 2,
     "closed": 2,
@@ -22,21 +22,21 @@
       "key": "NAS100",
       "label": "NAS100",
       "group": "INDEXES",
-      "bias": "NEUTRAL",
+      "bias": "BEARISH",
       "bias_day": "2026-12-23",
-      "mode": "HTF Range",
-      "summary": "HTF Range \u00b7 6H DC SSMT",
-      "score": -2.5,
-      "price": 27544.7,
-      "change_pct": -0.27,
-      "active_since": "2026-12-23T09:05:19.428830+00:00",
+      "mode": "HTF Reversal",
+      "summary": "HTF Reversal \u00b7 HTF SSMT/C2 \u00b7 6H DC SSMT",
+      "score": -4.5,
+      "price": 27487.6,
+      "change_pct": -0.48,
+      "active_since": "2026-12-23T13:47:26.301201+00:00",
       "true_opens": {
         "two": "27,901.80",
         "two_pos": "BELOW",
         "tdo": "27,452.80",
         "tdo_pos": "ABOVE",
         "tso": "27,543.10",
-        "tso_pos": "ABOVE"
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
@@ -52,9 +52,9 @@
       "bias_day": "2026-12-23",
       "mode": "HTF Range",
       "summary": "HTF Range \u00b7 6H DC SSMT",
-      "score": 0.5,
-      "price": 7336.7,
-      "change_pct": 0.08,
+      "score": -2.5,
+      "price": 7324.5,
+      "change_pct": -0.08,
       "active_since": "2026-12-23T09:05:19.428830+00:00",
       "true_opens": {
         "two": "7,356.20",
@@ -62,7 +62,7 @@
         "tdo": "7,312.00",
         "tdo_pos": "ABOVE",
         "tso": "7,334.20",
-        "tso_pos": "ABOVE"
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
@@ -79,8 +79,8 @@
       "mode": "HTF Expansion",
       "summary": "HTF Expansion \u00b7 > TDO/TWO \u00b7 6H DC SSMT",
       "score": 3.5,
-      "price": 50026.1,
-      "change_pct": 0.34,
+      "price": 49945.3,
+      "change_pct": 0.18,
       "active_since": "2026-12-23T09:05:19.428830+00:00",
       "true_opens": {
         "two": "49,887.50",
@@ -88,7 +88,7 @@
         "tdo": "49,828.00",
         "tdo_pos": "ABOVE",
         "tso": "50,019.90",
-        "tso_pos": "ABOVE"
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
@@ -100,14 +100,14 @@
       "key": "XAUUSD",
       "label": "XAUUSD",
       "group": "METALS",
-      "bias": "NEUTRAL",
+      "bias": "BEARISH",
       "bias_day": "2026-12-23",
-      "mode": "HTF Range",
-      "summary": "HTF Range \u00b7 6H DC SSMT",
-      "score": 0.5,
-      "price": 3599.56,
-      "change_pct": 0.0,
-      "active_since": "2026-12-23T12:47:27.447691+00:00",
+      "mode": "HTF Reversal",
+      "summary": "HTF Reversal \u00b7 HTF SSMT/C2 \u00b7 6H DC SSMT",
+      "score": -6.0,
+      "price": 3584.82,
+      "change_pct": -0.41,
+      "active_since": "2026-12-23T13:47:26.301201+00:00",
       "true_opens": {
         "two": "3,619.92",
         "two_pos": "BELOW",
@@ -126,19 +126,19 @@
       "key": "XAGUSD",
       "label": "XAGUSD",
       "group": "METALS",
-      "bias": "NEUTRAL",
+      "bias": "BEARISH",
       "bias_day": "2026-12-23",
-      "mode": "HTF Range",
-      "summary": "HTF Range \u00b7 6H DC SSMT",
-      "score": -2.5,
-      "price": 41.212,
-      "change_pct": -0.81,
-      "active_since": "2026-12-23T13:02:46.416877+00:00",
+      "mode": "HTF Rev + Exp",
+      "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 6H DC SSMT",
+      "score": -11.0,
+      "price": 40.833,
+      "change_pct": -1.72,
+      "active_since": "2026-12-23T13:47:26.301201+00:00",
       "true_opens": {
         "two": "42.080",
         "two_pos": "BELOW",
         "tdo": "40.950",
-        "tdo_pos": "ABOVE",
+        "tdo_pos": "BELOW",
         "tso": "41.337",
         "tso_pos": "BELOW"
       },
@@ -157,8 +157,8 @@
       "mode": "HTF Rev + Exp",
       "summary": "HTF Rev + Exp \u00b7 < TDO/TWO \u00b7 6H DC SSMT",
       "score": -7.5,
-      "price": 1.06753,
-      "change_pct": -0.24,
+      "price": 1.06754,
+      "change_pct": -0.23,
       "active_since": "2026-12-23T12:17:28.917866+00:00",
       "true_opens": {
         "two": "1.07009",
@@ -170,7 +170,7 @@
       },
       "ssmt": {
         "dc_6h": "BULLISH",
-        "m90": "BEARISH",
+        "m90": "NONE",
         "h1": "BULLISH"
       }
     },
@@ -183,8 +183,8 @@
       "mode": "HTF Expansion",
       "summary": "HTF Expansion \u00b7 < TDO/TWO \u00b7 6H DC SSMT",
       "score": -3.5,
-      "price": 1.27553,
-      "change_pct": -0.31,
+      "price": 1.27539,
+      "change_pct": -0.32,
       "active_since": "2026-12-23T13:17:27.150401+00:00",
       "true_opens": {
         "two": "1.27717",
@@ -196,12 +196,38 @@
       },
       "ssmt": {
         "dc_6h": "BULLISH",
-        "m90": "BEARISH",
+        "m90": "NONE",
         "h1": "BULLISH"
       }
     }
   ],
   "signals": [
+    {
+      "id": "qt-XAUUSD-15-1798032600",
+      "asset_key": "XAUUSD",
+      "asset": "XAUUSD",
+      "timeframe": "15m C2 \u00b7 QT",
+      "side": "SHORT",
+      "status": "ACTIVE",
+      "tp1_reached": false,
+      "result_r": null,
+      "entry_zone": "3,588.41",
+      "stop_level": "3,608.63",
+      "target_1": "3,558.08",
+      "target_2": "3,537.86",
+      "entry_num": 3588.41,
+      "stop_num": 3608.63,
+      "tp1_num": 3558.08,
+      "tp2_num": 3537.86,
+      "c2_ts": 1798032600,
+      "ny_session": "Q3 NY AM",
+      "rationale": "Q3 NY AM \u00b7 Q2 Manip + 15m C2 + 6H DC SSMT + True Open Reclaim + Swing Sweep",
+      "time_ny": "08:47 NY",
+      "entry_time": "Dec 23 \u00b7 08:47 NY",
+      "created_at": "2026-12-23T13:47:26.301201+00:00",
+      "closed_at": null,
+      "source": "QT-AUTO"
+    },
     {
       "id": "qt-XAUUSD-1H-1798020000",
       "asset_key": "XAUUSD",
