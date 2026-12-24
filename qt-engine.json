@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Hybrid Engine v9 (AM Trades Pre-Day + 7H Profile + Pure QT Signals)",
-  "updated_at": "2026-12-24T18:32:28.415953+00:00",
-  "updated_ny_display": "Thu 24 Dec 13:32 NY",
+  "updated_at": "2026-12-24T18:47:28.492295+00:00",
+  "updated_ny_display": "Thu 24 Dec 13:47 NY",
   "current_quarter": {
     "trading_day": "2026-12-24",
     "q6": 4,
@@ -29,7 +29,7 @@
       "bias_day": "2026-12-24",
       "bias_locked": true,
       "bias_locked_at": "01:47 NY",
-      "profile_hours": 19.5,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 28.2,
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned < TDO",
@@ -62,7 +62,7 @@
       "bias_day": "2026-12-24",
       "bias_locked": true,
       "bias_locked_at": "01:02 NY",
-      "profile_hours": 19.5,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 17.8,
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
@@ -95,7 +95,7 @@
       "bias_day": "2026-12-24",
       "bias_locked": true,
       "bias_locked_at": "01:02 NY",
-      "profile_hours": 19.5,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 15.8,
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
@@ -128,13 +128,13 @@
       "bias_day": "2026-12-24",
       "bias_locked": true,
       "bias_locked_at": "05:32 NY",
-      "profile_hours": 19.5,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 60.7,
       "mode": "01:00 7H Reversal",
       "summary": "Pre-Day Carry \u00b7 01:00 7H Reversal",
       "score": -5.0,
-      "price": 3638.78,
-      "change_pct": 0.36,
+      "price": 3636.38,
+      "change_pct": 0.3,
       "active_since": "2026-12-24T10:32:31.923969+00:00",
       "true_opens": {
         "two": "3,619.92",
@@ -142,7 +142,7 @@
         "tdo": "3,641.46",
         "tdo_pos": "BELOW",
         "tso": "3,638.77",
-        "tso_pos": "ABOVE"
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BULLISH",
@@ -161,13 +161,13 @@
       "bias_day": "2026-12-24",
       "bias_locked": true,
       "bias_locked_at": "01:02 NY",
-      "profile_hours": 19.5,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 51.6,
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Manipulation \u00b7 18:00 7H Profile",
       "score": 6.5,
-      "price": 42.609,
-      "change_pct": 1.25,
+      "price": 42.62,
+      "change_pct": 1.27,
       "active_since": "2026-12-24T06:02:29.843235+00:00",
       "true_opens": {
         "two": "42.080",
@@ -194,13 +194,13 @@
       "bias_day": "2026-12-24",
       "bias_locked": true,
       "bias_locked_at": "03:17 NY",
-      "profile_hours": 19.5,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 32.5,
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned < TDO",
       "score": -5.0,
-      "price": 1.07097,
-      "change_pct": 0.32,
+      "price": 1.07065,
+      "change_pct": 0.29,
       "active_since": "2026-12-24T08:17:31.044056+00:00",
       "true_opens": {
         "two": "1.07009",
@@ -208,7 +208,7 @@
         "tdo": "1.06835",
         "tdo_pos": "ABOVE",
         "tso": "1.07095",
-        "tso_pos": "ABOVE"
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "NONE",
@@ -227,13 +227,13 @@
       "bias_day": "2026-12-24",
       "bias_locked": false,
       "bias_locked_at": null,
-      "profile_hours": 19.5,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 47.2,
       "mode": "Pre-Day Unclear",
       "summary": "Pre-Day Unclear \u00b7 No Daily Edge",
       "score": 0.0,
-      "price": 1.28025,
-      "change_pct": 0.38,
+      "price": 1.27988,
+      "change_pct": 0.35,
       "active_since": "2026-12-24T06:02:29.843235+00:00",
       "true_opens": {
         "two": "1.27717",
@@ -241,7 +241,7 @@
         "tdo": "1.27691",
         "tdo_pos": "ABOVE",
         "tso": "1.28022",
-        "tso_pos": "ABOVE"
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "NONE",
