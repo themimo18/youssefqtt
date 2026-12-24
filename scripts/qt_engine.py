@@ -832,17 +832,39 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
                 sig["status"], sig["result_r"] = "EOD CLOSE", (f"{rv:+.1f}R" if abs(rv) >= 0.05 else "0.0R")
             sig["closed_at"] = now_utc.isoformat()
 
-    if now_ny.weekday() >= 5 or now_ny.hour > 14 or (now_ny.hour == 14 and now_ny.minute >= 30):
+    # v9.4 Pure 1H: London & NY AM only (no Q4 NY PM >= 12:00 NY, no weekends)
+    if now_ny.weekday() >= 5 or now_ny.hour >= 12:
         return signals, compute_stats(signals)
 
+    # v9.4 Daily Loss Cap (-2.0R realized on current trading day)
+    tday_now = qt_coords(now_ny)[0]
+    daily_r = 0.0
+    for s in signals:
+        if s.get("status") == "ACTIVE" or not s.get("result_r"):
+            continue
+        try:
+            ref_iso = s.get("closed_at") or s.get("created_at") or ""
+            ref_dt = to_ny(datetime.fromisoformat(str(ref_iso).replace("Z", "+00:00")))
+            if qt_coords(ref_dt)[0] == tday_now:
+                daily_r += float(str(s["result_r"]).replace("R", "").replace("+", "").strip())
+        except Exception:
+            pass
+    if daily_r <= -2.0:
+        return signals, compute_stats(signals)
+
+    asset_group = {a["key"]: a["group"] for a in ALL_ASSETS}
     fired_group_candles = set()
 
-    for key in ["NAS100", "XAUUSD", "EURUSD", "GBPUSD", "SPX500", "US30", "XAGUSD"]:
+    # GBPUSD kept in ALL_ASSETS for EURUSD SSMT, excluded from direct entries
+    for key in ["NAS100", "XAUUSD", "EURUSD", "SPX500", "US30", "XAGUSD"]:
         ev = evaluated_map.get(key)
         adata = assets_map.get(key)
         if not ev or not adata or ev["bias"] not in ("BULLISH", "BEARISH"):
             continue
         if any(s.get("status") == "ACTIVE" and s.get("asset_key") == key for s in signals):
+            continue
+        # v9.4 GroupCap: Max 1 active trade per correlated group (INDEXES / METALS / FX)
+        if any(s.get("status") == "ACTIVE" and asset_group.get(s.get("asset_key")) == ev["group"] for s in signals):
             continue
 
         asset_recent = False
@@ -860,8 +882,8 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
 
         meta = ev.get("_internal") or {}
         q6, q90 = meta.get("q6"), meta.get("q90")
-        # Strict Quarterly Theory window: London / NY AM / NY PM AND only Q2 Manip or Q3 Distrib
-        if q6 not in (2, 3, 4) or q90 not in (2, 3):
+        # v9.4 Strict QT window: London (Q2) & NY AM (Q3) only AND Q2 Manip / Q3 Distrib
+        if q6 not in (2, 3) or q90 not in (2, 3):
             continue
 
         bias = ev["bias"]
@@ -892,17 +914,7 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
                 if (sw_ok or to_rec) and (val_ok or to_rec):
                     chosen = ("1H C2 · QT", c2_1h, to_rec, sw_ok, entry_ts_cand, closed_1h)
 
-        if chosen is None:
-            c2_15 = meta.get("latest_15m_c2")
-            if c2_15 and c2_15["side"] == bias and len(closed_15m) >= 8:
-                bar = c2_15["c2"]
-                entry_ts_cand = int(bar["t"]) + 900
-                if 0 <= (now_ts - entry_ts_cand) <= 600:
-                    sw_ok = is_swing_sweep(closed_15m, len(closed_15m) - 1, bias, lookback=6)
-                    to_rec = check_to_reclaim(bar, bias, levels)
-                    val_ok = in_value_zone(bar, bias, tdo_val, tso_val, prev_6h_eq)
-                    if sw_ok and (val_ok or to_rec):
-                        chosen = ("15m C2 · QT", c2_15, to_rec, sw_ok, entry_ts_cand, closed_15m)
+        # v9.4 Pure 1H: 15m C2 entries disabled (1H C2 CISD only)
 
         if chosen is None:
             continue
@@ -1123,7 +1135,7 @@ def main():
     tday_now, q6_now, q90_now = qt_coords(now_ny)
 
     payload = {
-        "engine": "YoussefQTT Hybrid Engine v9 (AM Trades Pre-Day + 7H Profile + Pure QT Signals)",
+        "engine": "YoussefQTT Hybrid Engine v9.4 (AM Trades 7H + Pure 1H QT · GroupCap · -2R Cap)",
         "updated_at": now_utc.isoformat(),
         "updated_ny_display": now_ny.strftime("%a %d %b %H:%M") + " NY",
         "current_quarter": {
@@ -1139,7 +1151,7 @@ def main():
     OUT_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload)
     summary = " | ".join(f"{a['key']}={a['bias']}({a['score']})" for a in evaluated_list)
-    print(f"[QT v9 HYBRID-AM] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
+    print(f"[QT v9.4 PURE-1H] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
 
 
 if __name__ == "__main__":
