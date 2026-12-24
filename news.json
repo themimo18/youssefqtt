@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24 00:54 ET",
+  "updated": "2026-12-24 13:29 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 20 - 25, 2026",
   "events": [
@@ -375,16 +375,6 @@
     },
     {
       "date": "2026-12-24",
-      "timeET": "02:02",
-      "currency": "CNY",
-      "impact": "Low",
-      "title": "Foreign Direct Investment ytd/y",
-      "forecast": "",
-      "previous": "-2.4%",
-      "actual": ""
-    },
-    {
-      "date": "2026-12-24",
       "timeET": "18:30",
       "currency": "JPY",
       "impact": "Medium",
@@ -411,6 +401,16 @@
       "title": "Housing Starts y/y",
       "forecast": "0.5%",
       "previous": "-10.0%",
+      "actual": ""
+    },
+    {
+      "date": "2026-12-25",
+      "timeET": "02:02",
+      "currency": "CNY",
+      "impact": "Low",
+      "title": "Foreign Direct Investment ytd/y",
+      "forecast": "",
+      "previous": "-2.4%",
       "actual": ""
     }
   ]
