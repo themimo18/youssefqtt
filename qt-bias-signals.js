@@ -4,7 +4,7 @@
   const LAST_SIG_KEY = "yq_qt_last_sig_id";
   const LAST_BIAS_KEY = "yq_qt_last_asset_bias";
 
-  const OTHER_VIEW_IDS = [
+  const OTHER_VIEW_IDS = ["qtt-backtest-root", 
     "v90SmtView",
     "v89CalcView",
     "newsPlanOverlay",
@@ -83,7 +83,7 @@
   function getAllNavButtons() {
     const ids = [
       "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
-      "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "btnGeoMacro", "btnQtBiasTab", "btnQtSignalsTab"
+      "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "btnGeoMacro", "btnBacktestTab", "btnQtBiasTab", "btnQtSignalsTab", "btnBacktestTab"
     ];
     return ids.map(id => document.getElementById(id)).filter(Boolean);
   }
