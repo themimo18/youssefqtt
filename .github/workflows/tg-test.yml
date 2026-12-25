@@ -15,8 +15,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Send v9.5 Test Ping
+      - name: Send v9.4 Test Ping
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python3 -c "import sys; sys.path.insert(0, 'scripts'); import qt_engine as qe; ok = qe.send_telegram('🧪 <b>YoussefQTt v9.5 Pure 1H — Live Test</b>\nBot &amp; Channel connected 100% ✅'); sys.exit(0 if ok else 1)"
+        run: python3 -c "import sys; sys.path.insert(0, 'scripts'); import qt_engine as qe; ok = qe.send_telegram('🧪 <b>YoussefQTt v9.4 Pure 1H — Live Test</b>\nBot &amp; Channel connected 100% ✅'); sys.exit(0 if ok else 1)"
