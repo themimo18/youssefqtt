@@ -430,7 +430,7 @@
     if (!state.open) return;
 
     if (state.loading && !state.data) {
-      root.innerHTML = `<div class="qbt-wrap"><div class="qbt-empty">Loading Pepperstone v9.4 Pure 1H backtest data...</div></div>`;
+      root.innerHTML = `<div class="qbt-wrap"><div class="qbt-empty">Loading Pepperstone v9.5 Pure 1H (NO 7H · Real MT5) backtest data...</div></div>`;
       return;
     }
     if (state.error && !state.data) {
@@ -442,7 +442,7 @@
     const filtered = getFilteredTrades();
     const m = computeMetrics(filtered);
 
-    const byAsset = groupStats(filtered, t => t.asset, ["SPX500", "XAGUSD", "NAS100", "US30", "EURUSD", "XAUUSD"]);
+    const byAsset = groupStats(filtered, t => t.asset, ["SPX500", "XAGUSD", "NAS100", "US30"]);
     const bySession = groupStats(filtered, t => t.ny_session, ["Q3 NY AM", "Q2 London"]);
     const bySide = groupStats(filtered, t => t.side, ["LONG", "SHORT"]);
 
@@ -450,13 +450,13 @@
       if (state.outcome === "WIN") return t.netR > 0;
       if (state.outcome === "LOSS") return t.netR < 0;
       if (state.outcome === "TP2") return t.status === "TP2 HIT";
-      if (state.outcome === "TP1") return t.status === "TP1 HIT";
+      if (state.outcome === "BE") return t.status === "BE";
       if (state.outcome === "EOD") return t.status === "EOD CLOSE";
       return true;
     });
     const visibleLog = logRows.slice(0, state.showLimit);
 
-    const assetChips = ["ALL", "SPX500", "XAGUSD", "NAS100", "US30", "EURUSD", "XAUUSD"];
+    const assetChips = ["ALL", "SPX500", "XAGUSD", "NAS100", "US30"];
     const totalCls = m.totalR >= 0 ? "qbt-pos" : "qbt-neg";
     const pfCls = m.pf >= 1.5 ? "qbt-pos" : (m.pf >= 1.0 ? "qbt-neu" : "qbt-neg");
     const modeTag = state.spreadCost ? "Net (-0.08R)" : "Gross (0R)";
@@ -467,10 +467,10 @@
           <div>
             <div class="qbt-title">
               <span>YoussefQTt Backtest</span>
-              <span class="qbt-badge">v9.4 Pure 1H · Pepperstone Replay</span>
+              <span class="qbt-badge">v9.5 Pure 1H · NO 7H · Real MT5</span>
             </div>
             <div class="qbt-sub">
-              AM Trades Pre-Day + 7H Profile + ADR · Pure 1H C2 CISD + 6H/90m SSMT · London & NY AM · GroupCap · -2R Daily Cap
+              Pre-Day Bias (No 7H) + ADR · 1H C2 + TO Reclaim + WITH TWO + SSMT · Risk 1.0–2.8 ATR · +2.5R / BE @ +1.5R · EOD 16:45 NY
               ${periodInfo.start ? ` · <b>${esc(periodInfo.start)} → ${esc(periodInfo.end)}</b> (~${esc(periodInfo.days)}d)` : ""}
             </div>
           </div>
@@ -506,9 +506,9 @@
 
         <div class="qbt-filters" style="margin-bottom:14px;">
           ${assetChips.map(a =>
-            `<button type="button" class="qbt-btn ${state.asset === a ? "active" : ""}" data-asset="${a}">${a === "ALL" ? "All 6 Traded Pairs" : a}</button>`
+            `<button type="button" class="qbt-btn ${state.asset === a ? "active" : ""}" data-asset="${a}">${a === "ALL" ? "All Core 4 Pairs" : a}</button>`
           ).join("")}
-          <span class="qbt-note">GBPUSD: SSMT-Only Filter</span>
+          <span class="qbt-note">XAUUSD: SSMT-Only · 100% Real MT5 (Zero Phantom R)</span>
         </div>
 
         <div class="qbt-kpis">
@@ -603,9 +603,9 @@
 
         <div class="qbt-card" style="margin-top:16px;margin-bottom:0">
           <div class="qbt-card-head">
-            <div class="qbt-card-title">Verified v9.4 Trade Log (${logRows.length})</div>
+            <div class="qbt-card-title">Verified v9.5 Trade Log (${logRows.length})</div>
             <div class="qbt-filters">
-              ${[["ALL","All"],["WIN","Wins"],["LOSS","Losses"],["TP2","TP2 (+2.5R)"],["TP1","TP1 (+1.5R)"],["EOD","EOD"]].map(([k, lbl]) =>
+              ${[["ALL","All"],["WIN","Wins"],["LOSS","Losses"],["TP2","TP (+2.5R)"],["BE","BE (0R)"],["EOD","EOD"]].map(([k, lbl]) =>
                 `<button type="button" class="qbt-btn ${state.outcome === k ? "active" : ""}" data-out="${k}">${lbl}</button>`
               ).join("")}
             </div>
@@ -775,7 +775,7 @@
     const btn = document.createElement("button");
     btn.id = "btnBacktestTab";
     btn.type = "button";
-    btn.title = "YoussefQTt v9.4 Pure 1H Backtest · Pepperstone Replay";
+    btn.title = "YoussefQTt v9.5 Pure 1H Backtest · NO 7H · Real MT5";
     btn.innerHTML = `<svg class="qnav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>BACKTEST</span>`;
 
     if (jBtn && jBtn.parentElement === targetParent) jBtn.insertAdjacentElement("afterend", btn);

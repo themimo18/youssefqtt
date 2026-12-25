@@ -607,24 +607,21 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
     p_6h = aggregate_quarters(bars_15m, "6H")
     p_90 = aggregate_quarters(bars_15m, "90M")
 
-    # 1) Pre-Day Daily Bias (AM Trades Daily Chart - fixed before 18:00 NY)
+    # 1) Pre-Day Daily Bias (v9.5 NO 7H — direct Daily Bias + ADR exhaustion guard)
     pre_bias, pre_reason, pre_score, adr_14 = compute_pre_day_bias(bars_1d)
 
-    # 2) Trading-day 7H profiling clock (18:00 NY -> 01:00 NY = 7.0h)
     if now_ny.hour >= 18:
         elapsed_h = (now_ny.hour - 18) + (now_ny.minute / 60.0)
     else:
         elapsed_h = (now_ny.hour + 6) + (now_ny.minute / 60.0)
-    blocks_7h = resample_7h_day(bars_15m, to["tday"])
-    profile_ready = (elapsed_h >= 7.0) and (1 in blocks_7h)
 
-    # Pre-NY Range Exhaustion check (18:00 + 01:00 7H blocks vs 14-day ADR)
-    pre_ny_blocks = [blocks_7h[k] for k in (1, 2) if k in blocks_7h]
+    # Day Range Exhaustion check (today's 15m bars vs 14-day ADR)
+    today_bars = [b for b in bars_15m if qt_coords(to_ny(datetime.fromtimestamp(b["t"], tz=timezone.utc)))[0] == to["tday"]]
     pre_ny_adr_pct = 0.0
     exhausted = False
-    if adr_14 > 0 and pre_ny_blocks:
-        pre_ny_rng = max(b["h"] for b in pre_ny_blocks) - min(b["l"] for b in pre_ny_blocks)
-        pre_ny_adr_pct = round((pre_ny_rng / adr_14) * 100.0, 1)
+    if adr_14 > 0 and today_bars:
+        day_rng = max(b["h"] for b in today_bars) - min(b["l"] for b in today_bars)
+        pre_ny_adr_pct = round((day_rng / adr_14) * 100.0, 1)
         exhausted = pre_ny_adr_pct >= 80.0
 
     pdh = bars_1d[-2]["h"] if len(bars_1d) >= 2 else None
@@ -656,7 +653,6 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
 
     prev_bias = (prev_item or {}).get("bias")
     prev_day = (prev_item or {}).get("bias_day")
-    prev_locked = bool((prev_item or {}).get("bias_locked")) and ((prev_item or {}).get("bias_engine") == "AM_V9")
 
     if exhausted:
         bias = "NEUTRAL"
@@ -666,15 +662,17 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
         bias_locked = False
         bias_locked_at = None
         active_since = now_utc.isoformat()
-    elif prev_day == to["tday"] and prev_locked and prev_bias in ("BULLISH", "BEARISH"):
-        bias = prev_bias
-        score = round(float((prev_item or {}).get("score") or pre_score), 2)
-        mode = (prev_item or {}).get("mode") or "7H Profile Lock"
-        summary = (prev_item or {}).get("summary") or f"AM Lock · {pre_reason}"
+    elif pre_bias in ("BULLISH", "BEARISH"):
+        bias = pre_bias
+        bonus = 1.0 + (1.0 if dc_ssmt == pre_bias else 0.0)
+        score = round(pre_score + (bonus if pre_bias == "BULLISH" else -bonus), 2)
+        mode = pre_reason
         bias_locked = True
-        bias_locked_at = (prev_item or {}).get("bias_locked_at") or now_ny.strftime("%H:%M NY")
-        active_since = (prev_item or {}).get("active_since") or now_utc.isoformat()
-    elif pre_bias == "NEUTRAL":
+        same_prev = (prev_day == to["tday"] and prev_bias == pre_bias)
+        bias_locked_at = ((prev_item or {}).get("bias_locked_at") if same_prev else None) or now_ny.strftime("%H:%M NY")
+        summary = f"{pre_reason} · Direct Bias"[:42]
+        active_since = ((prev_item or {}).get("active_since") if same_prev else None) or now_utc.isoformat()
+    else:
         bias = "NEUTRAL"
         score = 0.0
         mode = pre_reason
@@ -682,33 +680,6 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
         bias_locked = False
         bias_locked_at = None
         active_since = (prev_item or {}).get("active_since") if (prev_day == to["tday"] and prev_bias == "NEUTRAL" and (prev_item or {}).get("active_since")) else now_utc.isoformat()
-    elif not profile_ready:
-        bias = "NEUTRAL"
-        score = 0.0
-        mode = f"Pre {pre_bias[:4]} · {elapsed_h:.1f}h/7h"
-        summary = f"Pre-Day {pre_bias} · Wait 7H ({elapsed_h:.1f}h)"
-        bias_locked = False
-        bias_locked_at = None
-        active_since = (prev_item or {}).get("active_since") if (prev_day == to["tday"] and prev_bias == "NEUTRAL" and (prev_item or {}).get("active_since")) else now_utc.isoformat()
-    else:
-        prof_ok, prof_label = check_7h_profile(pre_bias, blocks_7h, price, to["tdo"], pdh, pdl)
-        if prof_ok:
-            bias = pre_bias
-            bonus = 1.0 + (1.0 if dc_ssmt == pre_bias else 0.0)
-            score = round(pre_score + (bonus if pre_bias == "BULLISH" else -bonus), 2)
-            mode = prof_label
-            bias_locked = True
-            bias_locked_at = now_ny.strftime("%H:%M NY")
-            summary = f"{pre_reason} · {prof_label}"[:42]
-            active_since = now_utc.isoformat()
-        else:
-            bias = "NEUTRAL"
-            score = 0.0
-            mode = prof_label
-            summary = f"Pre-Day {pre_bias} · {prof_label}"[:42]
-            bias_locked = False
-            bias_locked_at = None
-            active_since = (prev_item or {}).get("active_since") if (prev_day == to["tday"] and prev_bias == "NEUTRAL" and (prev_item or {}).get("active_since")) else now_utc.isoformat()
 
     return {
         "key": key,
@@ -717,7 +688,7 @@ def evaluate_asset(adata, assets_map, prev_item, now_utc, now_ny):
         "bias": bias,
         "pre_day_bias": pre_bias,
         "pre_day_reason": pre_reason,
-        "bias_engine": "AM_V9",
+        "bias_engine": "AM_V95",
         "bias_day": to["tday"],
         "bias_locked": bias_locked,
         "bias_locked_at": bias_locked_at,
@@ -793,6 +764,7 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
         side = sig["side"]
         tp1_hit = bool(sig.get("tp1_reached"))
 
+        # v9.5 100% Real MT5 Accounting: SL -1.0R | BE @ +1.5R (0.0R) | Full TP @ +2.5R | EOD 16:45 NY
         for b in later:
             if side == "LONG":
                 if not tp1_hit:
@@ -803,10 +775,10 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
                     if b["h"] >= tp1_v:
                         tp1_hit = True; sig["tp1_reached"] = True
                 else:
+                    if entry_v > 0 and b["l"] <= entry_v:
+                        sig["status"] = "BE"; sig["result_r"] = "0.0R"; sig["closed_at"] = now_utc.isoformat(); break
                     if b["h"] >= tp2_v:
                         sig["status"] = "TP2 HIT"; sig["result_r"] = "+2.5R"; sig["closed_at"] = now_utc.isoformat(); break
-                    if entry_v > 0 and b["l"] <= entry_v:
-                        sig["status"] = "TP1 HIT"; sig["result_r"] = "+1.5R"; sig["closed_at"] = now_utc.isoformat(); break
             else:
                 if not tp1_hit:
                     if b["h"] >= stop_v:
@@ -816,20 +788,19 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
                     if b["l"] <= tp1_v:
                         tp1_hit = True; sig["tp1_reached"] = True
                 else:
+                    if entry_v > 0 and b["h"] >= entry_v:
+                        sig["status"] = "BE"; sig["result_r"] = "0.0R"; sig["closed_at"] = now_utc.isoformat(); break
                     if b["l"] <= tp2_v:
                         sig["status"] = "TP2 HIT"; sig["result_r"] = "+2.5R"; sig["closed_at"] = now_utc.isoformat(); break
-                    if entry_v > 0 and b["h"] >= entry_v:
-                        sig["status"] = "TP1 HIT"; sig["result_r"] = "+1.5R"; sig["closed_at"] = now_utc.isoformat(); break
 
         if sig.get("status") == "ACTIVE" and eod_ny is not None and now_ny >= eod_ny:
             close_p = later[-1]["c"] if later else (bars_15m[-1]["c"] if bars_15m else entry_v)
             risk = abs(entry_v - stop_v)
             raw_r = (((close_p - entry_v) / risk) if side == "LONG" else ((entry_v - close_p) / risk)) if risk > 0 else 0.0
-            if tp1_hit:
-                sig["status"], sig["result_r"] = "TP1 HIT", f"+{max(1.5, min(2.5, round(raw_r, 1))):.1f}R"
-            else:
-                rv = max(-1.0, min(2.5, round(raw_r, 1)))
-                sig["status"], sig["result_r"] = "EOD CLOSE", (f"{rv:+.1f}R" if abs(rv) >= 0.05 else "0.0R")
+            lo = 0.0 if tp1_hit else -1.0
+            rv = max(lo, min(2.5, round(raw_r, 2)))
+            sig["status"] = "EOD CLOSE"
+            sig["result_r"] = (f"{rv:+.2f}R" if abs(rv) >= 0.03 else "0.0R")
             sig["closed_at"] = now_utc.isoformat()
 
     # v9.4 Pure 1H: London & NY AM only (no Q4 NY PM >= 12:00 NY, no weekends)
@@ -855,8 +826,8 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
     asset_group = {a["key"]: a["group"] for a in ALL_ASSETS}
     fired_group_candles = set()
 
-    # GBPUSD kept in ALL_ASSETS for EURUSD SSMT, excluded from direct entries
-    for key in ["NAS100", "XAUUSD", "EURUSD", "SPX500", "US30", "XAGUSD"]:
+    # v9.5 Core 4 traded pairs only (XAUUSD kept in ALL_ASSETS as XAGUSD SSMT sibling)
+    for key in ["NAS100", "SPX500", "US30", "XAGUSD"]:
         ev = evaluated_map.get(key)
         adata = assets_map.get(key)
         if not ev or not adata or ev["bias"] not in ("BULLISH", "BEARISH"):
@@ -910,9 +881,9 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
             if 0 <= (now_ts - entry_ts_cand) <= 900:
                 sw_ok = is_swing_sweep(closed_1h, len(closed_1h) - 1, bias, lookback=4)
                 to_rec = check_to_reclaim(bar, bias, levels)
-                val_ok = in_value_zone(bar, bias, tdo_val, tso_val, prev_6h_eq)
-                if (sw_ok or to_rec) and (val_ok or to_rec):
-                    chosen = ("1H C2 · QT", c2_1h, to_rec, sw_ok, entry_ts_cand, closed_1h)
+                # v9.5: True Open Reclaim (TO_REC) mandatory
+                if to_rec:
+                    chosen = ("1H C2 · QT", c2_1h, True, sw_ok, entry_ts_cand, closed_1h)
 
         # v9.4 Pure 1H: 15m C2 entries disabled (1H C2 CISD only)
 
@@ -931,6 +902,11 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
 
         side = "LONG" if bias == "BULLISH" else "SHORT"
         entry = float(c2_bar["c"])
+        # v9.5: WITH_TWO mandatory (LONG > True Weekly Open, SHORT < True Weekly Open)
+        two_val = meta.get("two_val")
+        if two_val is not None:
+            if (bias == "BULLISH" and entry <= two_val) or (bias == "BEARISH" and entry >= two_val):
+                continue
         atr = compute_atr(tf_bars, period=14)
         min_buf_pct = 0.00015 if ev["group"] == "FX" else 0.0003
         buf = max(atr * 0.15, entry * min_buf_pct)
@@ -948,10 +924,11 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
                 continue
             tp1, tp2 = entry - risk * 1.5, entry - risk * 2.5
 
-        min_risk_pct = 0.0008 if ev["group"] == "FX" else (0.0018 if key == "XAGUSD" else 0.0012)
+        min_risk_pct = 0.0018 if key == "XAGUSD" else 0.0012
         if (risk / entry) < min_risk_pct:
             continue
-        if atr > 0 and risk > atr * 2.8:
+        # v9.5 ATR Risk Gate: 1.0x - 2.8x ATR(14)
+        if atr > 0 and (risk < atr * 1.0 or risk > atr * 2.8):
             continue
 
         # Live price sanity: never open if already hit SL or ran >75% to TP1
@@ -965,6 +942,7 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
         if dc_hit: tags.append("6H DC SSMT")
         if m90_hit: tags.append("90m SSMT")
         if to_rec: tags.append("True Open Reclaim")
+        tags.append("With TWO")
         if is_sw: tags.append("Swing Sweep")
 
         new_sig = {
@@ -1001,12 +979,31 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
 
 
 def compute_stats(signals):
-    wins = sum(1 for s in signals if s.get("status") in ("TP HIT", "TP1 HIT", "TP2 HIT"))
-    losses = sum(1 for s in signals if s.get("status") == "INVALIDATED")
-    active = sum(1 for s in signals if s.get("status") == "ACTIVE")
-    closed = wins + losses
+    wins = losses = bes = active = 0
+    for s in signals:
+        st = s.get("status")
+        if st == "ACTIVE":
+            active += 1
+        elif st in ("TP HIT", "TP1 HIT", "TP2 HIT"):
+            wins += 1
+        elif st == "INVALIDATED":
+            losses += 1
+        elif st == "BE":
+            bes += 1
+        elif st == "EOD CLOSE":
+            try:
+                rv = float(str(s.get("result_r") or "0").replace("R", "").replace("+", "").strip())
+            except Exception:
+                rv = 0.0
+            if rv > 0:
+                wins += 1
+            elif rv < 0:
+                losses += 1
+            else:
+                bes += 1
+    closed = wins + losses + bes
     wr = round((wins / closed) * 100.0, 1) if closed > 0 else 0.0
-    return {"total": len(signals), "active": active, "wins": wins, "losses": losses, "closed": closed, "win_rate": wr}
+    return {"total": len(signals), "active": active, "wins": wins, "losses": losses, "be": bes, "closed": closed, "win_rate": wr}
 
 
 
@@ -1073,26 +1070,26 @@ def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload
         if sid not in prev_sig_snap:
             icon = "🟢" if side == "LONG" else "🔴"
             send_telegram(
-                f"{icon} <b>{asset} · {side}</b> ({tf} · Pepperstone)\n\n"
+                f"{icon} <b>{asset} · {side}</b> ({tf} · v9.5 Pepperstone)\n\n"
                 f"<b>Entry:</b> <code>{entry}</code> · <code>{t_ny}</code>\n"
-                f"<b>Stop:</b> <code>{stop}</code>\n"
-                f"<b>TP1:</b> <code>{tp1}</code> (1:1.5)\n"
-                f"<b>TP2:</b> <code>{tp2}</code> (1:2.5)\n\n"
+                f"<b>Stop:</b> <code>{stop}</code> (-1.0R)\n"
+                f"<b>BE Trigger:</b> <code>{tp1}</code> (+1.5R → SL to Entry)\n"
+                f"<b>TP Target:</b> <code>{tp2}</code> (+2.5R · 100%)\n\n"
                 f'🔗 <a href="https://themimo18.github.io/youssefqtt/">Full Analysis on YoussefQTt</a>'
             )
         else:
             old_st, old_tp1 = prev_sig_snap[sid]
             if old_st == "ACTIVE" and st != "ACTIVE":
                 res_r = html.escape(str(sig.get("result_r") or ""))
-                icon = "✅" if "TP" in str(st) else ("⏱️" if "EOD" in str(st) else "❌")
+                icon = "✅" if "TP" in str(st) else ("🛡️" if st == "BE" else ("⏱️" if "EOD" in str(st) else "❌"))
                 send_telegram(
                     f"{icon} <b>{asset} {side} · {html.escape(str(st))} ({res_r})</b>\n"
                     f"Entry <code>{entry}</code> ({t_ny}) · {tf} · Pepperstone"
                 )
             elif old_st == "ACTIVE" and st == "ACTIVE" and (not old_tp1) and tp1_r:
                 send_telegram(
-                    f"🎯 <b>{asset} {side} · TP1 HIT (+1.5R)</b>\n"
-                    f"SL → BE (<code>{entry}</code>) · TP2 <code>{tp2}</code> · Pepperstone"
+                    f"🛡️ <b>{asset} {side} · BE TRIGGERED (+1.5R)</b>\n"
+                    f"Move SL → Entry (<code>{entry}</code>) · TP <code>{tp2}</code> (+2.5R) · Pepperstone"
                 )
 # === TELEGRAM_ALERTS_END ===
 
@@ -1135,7 +1132,7 @@ def main():
     tday_now, q6_now, q90_now = qt_coords(now_ny)
 
     payload = {
-        "engine": "YoussefQTT Hybrid Engine v9.4 (AM Trades 7H + Pure 1H QT · GroupCap · -2R Cap)",
+        "engine": "YoussefQTT Hybrid Engine v9.5 (NO 7H · Core 4 · 1H C2 + TO_REC + WITH_TWO · +2.5R / BE @ +1.5R Real)",
         "updated_at": now_utc.isoformat(),
         "updated_ny_display": now_ny.strftime("%a %d %b %H:%M") + " NY",
         "current_quarter": {
@@ -1151,7 +1148,7 @@ def main():
     OUT_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload)
     summary = " | ".join(f"{a['key']}={a['bias']}({a['score']})" for a in evaluated_list)
-    print(f"[QT v9.4 PURE-1H] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
+    print(f"[QT v9.5 REAL] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
 
 
 if __name__ == "__main__":

@@ -293,7 +293,7 @@
       if (prevSigId && prevSigId !== latestSig.id && state.notifEnabled) {
         fireNotification(
           `QT ${latestSig.side} · ${latestSig.asset} (${latestSig.timeframe})`,
-          `Entry ${latestSig.entry_zone} (${latestSig.time_ny || "NY"}) | SL ${latestSig.stop_level} | TP1 ${latestSig.target_1}`,
+          `Entry ${latestSig.entry_zone} (${latestSig.time_ny || "NY"}) | SL ${latestSig.stop_level} | BE ${latestSig.target_1} | TP ${latestSig.target_2 || latestSig.target_1}`,
           latestSig.side === "SHORT" ? "short" : "long"
         );
       }
@@ -949,7 +949,7 @@
       const isLong = s.side === "LONG";
       const isWin = ["TP HIT", "TP1 HIT", "TP2 HIT"].includes(s.status);
       const stCls = isWin ? "tp" : s.status === "INVALIDATED" ? "inv" : "";
-      const stTxt = s.status === "ACTIVE" && s.tp1_reached ? "ACTIVE · TP1 ✓"
+      const stTxt = s.status === "ACTIVE" && s.tp1_reached ? "ACTIVE · BE ✓"
                   : s.result_r ? `${s.status} (${s.result_r})`
                   : s.status;
       const closedNote = s.closed_at ? ` · Closed ${fmtDateFull(s.closed_at)}` : "";
@@ -968,7 +968,7 @@
           <div class="qtb-lvls">
             <div><span>Entry · ${esc(s.time_ny || (s.created_at ? new Date(s.created_at).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false})+" NY" : "NY"))}</span><strong>${esc(s.entry_zone)}</strong></div>
             <div><span>Invalidation</span><strong>${esc(s.stop_level)}</strong></div>
-            <div><span>TP1 (1.5R) / TP2 (2.5R)</span><strong>${esc(s.target_1)}${s.target_2 ? " / " + esc(s.target_2) : ""}</strong></div>
+            <div><span>BE (+1.5R) / TP (+2.5R)</span><strong>${esc(s.target_1)}${s.target_2 ? " / " + esc(s.target_2) : ""}</strong></div>
           </div>
 <!-- QTB_ACT_BTNS -->
 <div class="qtb-actions">
@@ -987,7 +987,8 @@
       const n = parseFloat(String(s.result_r).replace(/[^0-9.\-+]/g, ""));
       if (Number.isFinite(n)) return n;
     }
-    if (s?.status === "TP2 HIT") return 2.5;
+    if (s?.status === "BE") return 0;
+  if (s?.status === "TP2 HIT") return 2.5;
     if (s?.status === "TP1 HIT" || s?.status === "TP HIT") return 1.5;
     if (s?.status === "INVALIDATED") return -1.0;
     return 0;
@@ -1397,7 +1398,7 @@
       if (notesEl) {
         const lines = [
           `[QT ${sig.timeframe || ""} · Pepperstone] ${sig.asset || ""} ${side} (${sig.ny_session || "NY"})`,
-          `Entry: ${sig.entry_zone || "--"} (${sig.time_ny || "NY"}) | SL: ${sig.stop_level || "--"} | TP1: ${sig.target_1 || "--"} | TP2: ${sig.target_2 || "--"}`,
+          `Entry: ${sig.entry_zone || "--"} (${sig.time_ny || "NY"}) | SL: ${sig.stop_level || "--"} | BE: ${sig.target_1 || "--"} | TP: ${sig.target_2 || "--"}`,
         ];
         if (sig.result_r) lines.push(`Status: ${sig.status} (${sig.result_r})`);
         if (sig.rationale) lines.push(sig.rationale);
