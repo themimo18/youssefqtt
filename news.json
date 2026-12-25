@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24 13:29 ET",
+  "updated": "2026-12-25 13:31 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 20 - 25, 2026",
   "events": [
@@ -405,7 +405,7 @@
     },
     {
       "date": "2026-12-25",
-      "timeET": "02:02",
+      "timeET": "04:00",
       "currency": "CNY",
       "impact": "Low",
       "title": "Foreign Direct Investment ytd/y",
