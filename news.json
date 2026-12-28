@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28 01:03 ET",
+  "updated": "2026-12-28 17:09 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 27 - 31, 2026",
   "events": [
@@ -41,7 +41,7 @@
       "title": "Goods Trade Balance",
       "forecast": "-145.7B",
       "previous": "-149.5B",
-      "actual": ""
+      "actual": "-162.706B"
     },
     {
       "date": "2026-12-28",
@@ -51,6 +51,16 @@
       "title": "Prelim Wholesale Inventories m/m",
       "forecast": "0.5%",
       "previous": "0.9%",
+      "actual": "0.2%"
+    },
+    {
+      "date": "2026-12-28",
+      "timeET": "09:30",
+      "currency": "USD",
+      "impact": "Medium",
+      "title": "President Trump Speaks",
+      "forecast": "",
+      "previous": "",
       "actual": ""
     },
     {
