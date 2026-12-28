@@ -23,16 +23,16 @@
     loading: false,
     data: null,
     error: null,
-    rrMode: "3R",        // 3R | 2R
+    rrMode: "2R",        // 2R (default) | 25R | 3R
     costMode: "REAL",    // REAL (1.5pt) | STRESS (3.0pt) | GROSS (0pt)
     period: "ALL",       // ALL | 6M | 2026..2022
-    pat: "ALL",          // ALL | 18<-02 | 22<-02 | 02<-06
+    window: "ALL",       // ALL (10:00-13:30) | PRE12 (10:00-12:00)
     side: "ALL",         // ALL | LONG | SHORT
     outcome: "ALL",      // ALL | TP | EOD | SL
     account: 100000,
     riskPct: 0.5,
     compound: false,
-    showLimit: 40,
+    showLimit: 64,
   };
 
   const esc = (s) => String(s ?? "")
@@ -46,8 +46,7 @@
     const x = Math.max(0, Math.round(Number(m) || 0));
     return x >= 60 ? `${Math.floor(x / 60)}h${String(x % 60).padStart(2, "0")}m` : `${x}m`;
   };
-  const patLabel = (p) => (p === "18<-02" ? "18←02" : p === "22<-02" ? "22←02" : p === "02<-06" ? "02←06" : p);
-  const leg = (t) => (state.rrMode === "2R" ? t.r2 : t.r3);
+  const leg = (t) => (state.rrMode === "3R" ? t.r3 : state.rrMode === "25R" ? t.r25 : t.r2);
   const tradeR = (t) => {
     const x = leg(t);
     return state.costMode === "REAL" ? x.net_r : state.costMode === "STRESS" ? x.stress_r : x.raw_r;
@@ -148,18 +147,16 @@
         flex-wrap: wrap; margin-bottom: 11px;
       }
       .qc3-card-t { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #e2e8f0; }
-      .qc3-grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 16px; }
+      .qc3-grid2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; margin-bottom: 16px; }
       @media (max-width: 960px) { .qc3-grid2 { grid-template-columns: 1fr; } }
-      .qc3-splits2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 9px; }
-      .qc3-splits3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-      @media (max-width: 560px) { .qc3-splits3 { grid-template-columns: 1fr; } }
+      .qc3-splits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .qc3-split {
         background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.07);
-        border-radius: 11px; padding: 10px 11px;
+        border-radius: 11px; padding: 11px 12px;
       }
-      .qc3-split-t { font-size: 10.5px; font-weight: 800; letter-spacing: .05em; color: #d59bff; text-transform: uppercase; }
-      .qc3-split-v { font-size: 16.5px; font-weight: 800; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .qc3-split-s { font-size: 11px; color: rgba(226,232,240,.65); margin-top: 3px; }
+      .qc3-split-t { font-size: 11px; font-weight: 800; letter-spacing: .05em; color: #d59bff; text-transform: uppercase; }
+      .qc3-split-v { font-size: 17px; font-weight: 800; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .qc3-split-s { font-size: 11.5px; color: rgba(226,232,240,.65); margin-top: 3px; }
       .qc3-tbl-wrap { overflow-x: auto; }
       .qc3-tbl {
         width: 100%; border-collapse: collapse; font-size: 12px;
@@ -303,7 +300,7 @@
         if (state.period === "6M" && t.date < "2026-06-27") return false;
         else if (YEARS.includes(state.period) && t.year !== state.period) return false;
       }
-      if (state.pat !== "ALL" && t.pat !== state.pat) return false;
+      if (state.window === "PRE12" && !t.pre_lunch) return false;
       if (state.side !== "ALL" && t.side !== state.side) return false;
       if (state.outcome !== "ALL" && leg(t).status !== state.outcome) return false;
       return true;
@@ -314,7 +311,7 @@
     const root = ensureRoot();
     if (!state.open) return;
     if (state.loading) {
-      root.innerHTML = `<div class="qc3-wrap" style="text-align:center;padding:48px;">Loading C3 Backtest data...</div>`;
+      root.innerHTML = `<div class="qc3-wrap" style="text-align:center;padding:48px;">Loading 10:00 C3 Backtest data...</div>`;
       return;
     }
     if (state.error || !state.data) {
@@ -329,11 +326,10 @@
 
     const sLong  = computeStats(filtered.filter((t) => t.side === "LONG"));
     const sShort = computeStats(filtered.filter((t) => t.side === "SHORT"));
-    const sP18   = computeStats(filtered.filter((t) => t.pat === "18<-02"));
-    const sP22   = computeStats(filtered.filter((t) => t.pat === "22<-02"));
-    const sP06   = computeStats(filtered.filter((t) => t.pat === "02<-06"));
+    const sPre   = computeStats(filtered.filter((t) => t.pre_lunch));
+    const sPost  = computeStats(filtered.filter((t) => !t.pre_lunch));
 
-    const rrLbl = state.rrMode === "2R" ? "Fixed 1:2" : "Fixed 1:3";
+    const rrLbl = state.rrMode === "3R" ? "Fixed 1:3" : state.rrMode === "25R" ? "Fixed 1:2.5" : "Fixed 1:2";
     const costLbl = state.costMode === "REAL" ? "1.5 pts Real Cost" : state.costMode === "STRESS" ? "3.0 pts Stress Cost" : "0 pts Gross";
     const btn = (group, val, label, extra = "") =>
       `<button type="button" class="qc3-btn ${extra} ${state[group] === val ? "active" : ""}" data-qc3-k="${group}" data-qc3-v="${val}">${label}</button>`;
@@ -385,7 +381,6 @@
       <td>${esc(t.entry_ny)}</td>
       <td>${esc(t._lg.exit_ny)}</td>
       <td>${fmtHold(t._lg.hold_min)}</td>
-      <td><span class="qc3-pur">${esc(patLabel(t.pat))}</span></td>
       <td><span class="qc3-pill ${t.side === "LONG" ? "long" : "short"}">${esc(t.side)}</span></td>
       <td>${t.entry.toFixed(1)}</td>
       <td>${t.sl.toFixed(1)}</td>
@@ -402,18 +397,19 @@
         <div class="qc3-head">
           <div>
             <div class="qc3-title">
-              <span>C3 BACKTEST · NAS100</span>
-              <span class="qc3-badge">ANY02_C3 · 18|22←02 | 02←06</span>
+              <span>10:00 C3 SOLO · NAS100</span>
+              <span class="qc3-badge">02←06 CLEAN1822</span>
               <span class="qc3-badge">TWO_BIAS · ZERO EMA</span>
               <span class="qc3-badge green">${s.gy}/5 GREEN YEARS</span>
             </div>
             <div class="qc3-sub">
-              ${esc(state.data.period.start)} → ${esc(state.data.period.end)} · Pure C3 Continuation · Next-1m-Open Fill · EOD 16:00 NY · <strong>${esc(rrLbl)} · ${esc(costLbl)}</strong>
+              ${esc(state.data.period.start)} → ${esc(state.data.period.end)} · 10:00–13:30 NY · 3m CISD + PO3 10:00 Open · Next-1m-Open · <strong>${esc(rrLbl)} · ${esc(costLbl)}</strong>
             </div>
           </div>
           <div class="qc3-filters">
-            ${btn("rrMode", "3R", "TP 1:3 (5/5 GY)")}
-            ${btn("rrMode", "2R", "TP 1:2 (PF 1.44)")}
+            ${btn("rrMode", "2R", "TP 1:2 (5/5 GY)")}
+            ${btn("rrMode", "25R", "TP 1:2.5")}
+            ${btn("rrMode", "3R", "TP 1:3")}
             <span class="qc3-sep"></span>
             ${btn("costMode", "REAL", "1.5pt Real", "purp")}
             ${btn("costMode", "STRESS", "3.0pt Stress", "purp")}
@@ -427,14 +423,12 @@
             ${btn("period", "6M", "Last 6M")}
             ${YEARS.slice().reverse().map((y) => btn("period", y, y)).join("")}
             <span class="qc3-sep"></span>
-            ${btn("pat", "ALL", "All C3")}
-            ${btn("pat", "18<-02", "18←02 (W06)")}
-            ${btn("pat", "22<-02", "22←02 (W06)")}
-            ${btn("pat", "02<-06", "02←06 (W10)")}
+            ${btn("window", "ALL", "10:00–13:30")}
+            ${btn("window", "PRE12", "10:00–12:00")}
             <span class="qc3-sep"></span>
             ${btn("side", "ALL", "Both")}
-            ${btn("side", "LONG", "LONG")}
-            ${btn("side", "SHORT", "SHORT")}
+            ${btn("side", "LONG", "LONG Only")}
+            ${btn("side", "SHORT", "SHORT Only")}
             <span class="qc3-sep"></span>
             ${btn("outcome", "ALL", "All")}
             ${btn("outcome", "TP", "TP")}
@@ -496,7 +490,7 @@
         <div class="qc3-card">
           <div class="qc3-card-h">
             <span class="qc3-card-t">Cumulative Equity Curve (R)</span>
-            <span style="font-size:11.5px;color:rgba(226,232,240,.6);">Pure C3 · Verified Next-1m-Open</span>
+            <span style="font-size:11.5px;color:rgba(226,232,240,.6);">10:00 C3 Solo · Next-1m-Open</span>
           </div>
           ${renderCurveSvg(s.curve)}
         </div>
@@ -512,34 +506,27 @@
             </div>
           </div>
           <div class="qc3-card" style="margin-bottom:0;">
-            <div class="qc3-card-h"><span class="qc3-card-t">Direction & C3 Pattern Splits</span></div>
-            <div class="qc3-splits2">
+            <div class="qc3-card-h"><span class="qc3-card-t">Direction & Session Splits</span></div>
+            <div class="qc3-splits">
               <div class="qc3-split">
-                <div class="qc3-split-t">LONG</div>
+                <div class="qc3-split-t">LONG (Sniper Edge)</div>
                 <div class="qc3-split-v ${sLong.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sLong.tot)}</div>
-                <div class="qc3-split-s">${sLong.n}t · WR ${sLong.wr.toFixed(1)}% · PF ${sLong.pf.toFixed(2)}</div>
+                <div class="qc3-split-s">${sLong.n}t · WR ${sLong.wr.toFixed(1)}% · PF ${sLong.pf.toFixed(2)} · DD ${sLong.dd.toFixed(1)}R</div>
               </div>
               <div class="qc3-split">
                 <div class="qc3-split-t">SHORT</div>
                 <div class="qc3-split-v ${sShort.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sShort.tot)}</div>
-                <div class="qc3-split-s">${sShort.n}t · WR ${sShort.wr.toFixed(1)}% · PF ${sShort.pf.toFixed(2)}</div>
-              </div>
-            </div>
-            <div class="qc3-splits3">
-              <div class="qc3-split">
-                <div class="qc3-split-t">18←02 (W06)</div>
-                <div class="qc3-split-v ${sP18.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sP18.tot)}</div>
-                <div class="qc3-split-s">${sP18.n}t · PF ${sP18.pf.toFixed(2)}</div>
+                <div class="qc3-split-s">${sShort.n}t · WR ${sShort.wr.toFixed(1)}% · PF ${sShort.pf.toFixed(2)} · DD ${sShort.dd.toFixed(1)}R</div>
               </div>
               <div class="qc3-split">
-                <div class="qc3-split-t">22←02 (W06)</div>
-                <div class="qc3-split-v ${sP22.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sP22.tot)}</div>
-                <div class="qc3-split-s">${sP22.n}t · PF ${sP22.pf.toFixed(2)}</div>
+                <div class="qc3-split-t">10:00–12:00 NY</div>
+                <div class="qc3-split-v ${sPre.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sPre.tot)}</div>
+                <div class="qc3-split-s">${sPre.n}t · WR ${sPre.wr.toFixed(1)}% · PF ${sPre.pf.toFixed(2)}</div>
               </div>
               <div class="qc3-split">
-                <div class="qc3-split-t">02←06 (W10)</div>
-                <div class="qc3-split-v ${sP06.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sP06.tot)}</div>
-                <div class="qc3-split-s">${sP06.n}t · PF ${sP06.pf.toFixed(2)}</div>
+                <div class="qc3-split-t">12:00–13:30 NY</div>
+                <div class="qc3-split-v ${sPost.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sPost.tot)}</div>
+                <div class="qc3-split-s">${sPost.n}t · WR ${sPost.wr.toFixed(1)}% · PF ${sPost.pf.toFixed(2)}</div>
               </div>
             </div>
           </div>
@@ -556,7 +543,7 @@
         </div>
 
         <div class="qc3-card">
-          <div class="qc3-card-h"><span class="qc3-card-t">Pure C3 Strategy Rules (Zero EMA · Zero SMT)</span></div>
+          <div class="qc3-card-h"><span class="qc3-card-t">10:00 C3 Solo Strategy Rules (Zero EMA · Zero SMT)</span></div>
           <ul class="qc3-rules">
             ${(state.data.rules || []).map((r) => `<li>${esc(r)}</li>`).join("")}
           </ul>
@@ -571,11 +558,11 @@
             <table class="qc3-tbl">
               <thead>
                 <tr>
-                  <th>#</th><th>Entry (NY)</th><th>Exit</th><th>Hold</th><th>C3 Pat</th><th>Side</th>
+                  <th>#</th><th>Entry (NY)</th><th>Exit</th><th>Hold</th><th>Side</th>
                   <th>Entry</th><th>SL</th><th>TP</th><th>SL pt</th><th>MFE</th><th>Sts</th><th>Net R</th><th>Cum R</th>
                 </tr>
               </thead>
-              <tbody>${trRows || `<tr><td colspan="14" style="text-align:center;padding:24px;color:rgba(226,232,240,.5);">No trades match filter.</td></tr>`}</tbody>
+              <tbody>${trRows || `<tr><td colspan="13" style="text-align:center;padding:24px;color:rgba(226,232,240,.5);">No trades match filter.</td></tr>`}</tbody>
             </table>
           </div>
         </div>
@@ -585,7 +572,7 @@
     root.querySelectorAll("[data-qc3-k]").forEach((el) => {
       el.addEventListener("click", () => {
         state[el.dataset.qc3K] = el.dataset.qc3V;
-        state.showLimit = 40;
+        state.showLimit = 64;
         render();
       });
     });
@@ -674,8 +661,8 @@
     const btn = document.createElement("button");
     btn.id = "btnC3BacktestTab";
     btn.type = "button";
-    btn.title = "C3 · NAS100 ANY02_C3 (18|22<-02 | 02<-06 · TWO_BIAS · Zero EMA)";
-    btn.innerHTML = `<svg class="qnav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17V9"/><path d="M12 19V5"/><path d="M19 15V7"/><circle cx="12" cy="5" r="1.5" fill="currentColor"/></svg><span>C3</span>`;
+    btn.title = "10:00 C3 Solo · NAS100 02<-06 CLEAN1822 · TWO_BIAS · 1:2 (Zero EMA)";
+    btn.innerHTML = `<svg class="qnav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>10:00 C3</span>`;
 
     if (h4Btn && h4Btn.parentElement === targetParent) h4Btn.insertAdjacentElement("afterend", btn);
     else if (btBtn && btBtn.parentElement === targetParent) btBtn.insertAdjacentElement("afterend", btn);
