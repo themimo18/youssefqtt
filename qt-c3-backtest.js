@@ -17,22 +17,32 @@
   const MAIN_TABS = new Set(["tabDaily", "tabHeatmap"]);
   const YEARS = ["2022", "2023", "2024", "2025", "2026"];
   const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  const DOWS = ["MON","TUE","WED","THU","FRI"];
+  const ALL_YMS = [];
+  for (const y of YEARS) {
+    for (let m = 1; m <= 12; m++) ALL_YMS.push(`${y}-${String(m).padStart(2, "0")}`);
+  }
 
   const state = {
     open: false,
     loading: false,
     data: null,
     error: null,
-    rrMode: "2R",        // 2R (default) | 25R | 3R
+    rrMode: "2R",        // 2R (default) | 15R | 3R
     costMode: "REAL",    // REAL (1.5pt) | STRESS (3.0pt) | GROSS (0pt)
-    period: "ALL",       // ALL | 6M | 2026..2022
-    window: "ALL",       // ALL (10:00-13:30) | PRE12 (10:00-12:00)
+    period: "ALL",       // ALL | 6M | 2M | 2026..2022
+    ym: "ALL",           // ALL | YYYY-MM (exact month inspector)
+    calM: "ALL",         // ALL | 01..12 (seasonality or month inside year)
     side: "ALL",         // ALL | LONG | SHORT
+    dow: "ALL",          // ALL | MON..FRI
+    hr: "ALL",           // ALL | 10 | 11 | 12+
+    two: "ALL",          // ALL | ALIGNED | COUNTER
+    slBkt: "ALL",        // ALL | LT60 | 60_120 | GT120
     outcome: "ALL",      // ALL | TP | EOD | SL
     account: 100000,
     riskPct: 0.5,
     compound: false,
-    showLimit: 64,
+    showLimit: 60,
   };
 
   const esc = (s) => String(s ?? "")
@@ -46,7 +56,12 @@
     const x = Math.max(0, Math.round(Number(m) || 0));
     return x >= 60 ? `${Math.floor(x / 60)}h${String(x % 60).padStart(2, "0")}m` : `${x}m`;
   };
-  const leg = (t) => (state.rrMode === "3R" ? t.r3 : state.rrMode === "25R" ? t.r25 : t.r2);
+  const ymPretty = (ym) => {
+    if (!ym || ym === "ALL") return "All 60 Months";
+    const [y, m] = ym.split("-");
+    return `${MONTHS[Math.max(0, Number(m) - 1)] || m} ${y}`;
+  };
+  const leg = (t) => (state.rrMode === "3R" ? t.r3 : state.rrMode === "15R" ? t.r15 : t.r2);
   const tradeR = (t) => {
     const x = leg(t);
     return state.costMode === "REAL" ? x.net_r : state.costMode === "STRESS" ? x.stress_r : x.raw_r;
@@ -58,7 +73,7 @@
     st.id = "qtt-c3-bt-style";
     st.textContent = `
       #qtt-c3-backtest-root {
-        display: none; max-width: 1320px; margin: 0 auto;
+        display: none; max-width: 1340px; margin: 0 auto;
         padding: 18px 16px 72px; color: #eef2ff; font-family: inherit;
       }
       .qc3-wrap {
@@ -86,26 +101,44 @@
         background: rgba(0,255,157,.15); border-color: rgba(0,255,157,.5); color: #00ff9d;
       }
       .qc3-sub { font-size: 12.5px; color: rgba(226,232,240,.68); margin-top: 5px; }
+      .qc3-monthbar {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        margin: 14px 0 10px; padding: 12px 14px; border-radius: 12px;
+        background: linear-gradient(135deg, rgba(0,255,157,.07), rgba(157,0,255,.10));
+        border: 1px solid rgba(0,255,157,.28);
+      }
+      .qc3-monthbar-lbl {
+        font-size: 11px; font-weight: 800; letter-spacing: .06em;
+        text-transform: uppercase; color: #00ff9d; margin-right: 4px;
+      }
+      .qc3-select {
+        background: rgba(10,14,22,.94); border: 1px solid rgba(255,255,255,.22);
+        color: #fff; border-radius: 9px; padding: 6px 10px;
+        font-size: 12px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
       .qc3-bar {
-        display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-        justify-content: space-between; margin: 14px 0;
-        padding: 12px 14px; border-radius: 12px;
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        justify-content: space-between; margin: 10px 0 14px;
+        padding: 11px 14px; border-radius: 12px;
         background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.07);
       }
-      .qc3-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-      .qc3-sep { width: 1px; height: 22px; background: rgba(255,255,255,.1); margin: 0 4px; }
+      .qc3-filters { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+      .qc3-sep { width: 1px; height: 20px; background: rgba(255,255,255,.12); margin: 0 4px; }
       .qc3-btn {
         background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12);
-        color: rgba(241,245,249,.82); font-size: 12px; font-weight: 600;
-        padding: 6px 11px; border-radius: 9px; cursor: pointer; transition: .16s;
+        color: rgba(241,245,249,.82); font-size: 11.5px; font-weight: 600;
+        padding: 5px 10px; border-radius: 8px; cursor: pointer; transition: .15s;
       }
-      .qc3-btn:hover { background: rgba(255,255,255,.09); color: #fff; }
+      .qc3-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
       .qc3-btn.active {
-        background: linear-gradient(135deg, rgba(0,255,157,.18), rgba(157,0,255,.2));
-        border-color: rgba(0,255,157,.55); color: #00ff9d;
+        background: linear-gradient(135deg, rgba(0,255,157,.18), rgba(157,0,255,.22));
+        border-color: rgba(0,255,157,.6); color: #00ff9d;
       }
       .qc3-btn.purp.active {
-        background: rgba(157,0,255,.26); border-color: #9D00FF; color: #e8c4ff;
+        background: rgba(157,0,255,.28); border-color: #9D00FF; color: #e8c4ff;
+      }
+      .qc3-btn.warn {
+        border-color: rgba(255,92,122,.45); color: #ff8aa0;
       }
       .qc3-sim {
         display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
@@ -147,33 +180,39 @@
         flex-wrap: wrap; margin-bottom: 11px;
       }
       .qc3-card-t { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #e2e8f0; }
-      .qc3-grid2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; margin-bottom: 16px; }
+      .qc3-grid2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 16px; }
       @media (max-width: 960px) { .qc3-grid2 { grid-template-columns: 1fr; } }
-      .qc3-splits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .qc3-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+      @media (max-width: 960px) { .qc3-grid3 { grid-template-columns: 1fr; } }
+      .qc3-splits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
       .qc3-split {
         background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.07);
-        border-radius: 11px; padding: 11px 12px;
+        border-radius: 11px; padding: 10px 11px; cursor: pointer; transition: .15s;
       }
-      .qc3-split-t { font-size: 11px; font-weight: 800; letter-spacing: .05em; color: #d59bff; text-transform: uppercase; }
-      .qc3-split-v { font-size: 17px; font-weight: 800; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-      .qc3-split-s { font-size: 11.5px; color: rgba(226,232,240,.65); margin-top: 3px; }
+      .qc3-split:hover { border-color: rgba(0,255,157,.4); background: rgba(0,255,157,.05); }
+      .qc3-split.active { border-color: #00ff9d; background: rgba(0,255,157,.11); }
+      .qc3-split-t { font-size: 10.5px; font-weight: 800; letter-spacing: .05em; color: #d59bff; text-transform: uppercase; }
+      .qc3-split-v { font-size: 16.5px; font-weight: 800; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .qc3-split-s { font-size: 11px; color: rgba(226,232,240,.65); margin-top: 3px; }
       .qc3-tbl-wrap { overflow-x: auto; }
       .qc3-tbl {
         width: 100%; border-collapse: collapse; font-size: 12px;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       }
       .qc3-tbl th {
-        text-align: left; padding: 8px 9px; font-size: 10.5px; text-transform: uppercase;
+        text-align: left; padding: 7px 8px; font-size: 10.5px; text-transform: uppercase;
         letter-spacing: .05em; color: rgba(226,232,240,.58);
         border-bottom: 1px solid rgba(255,255,255,.1); white-space: nowrap;
       }
       .qc3-tbl td {
-        padding: 7px 9px; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap;
+        padding: 6.5px 8px; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap;
       }
       .qc3-tbl tr:hover td { background: rgba(157,0,255,.07); }
+      .qc3-tbl tr.qc3-click { cursor: pointer; }
+      .qc3-tbl tr.qc3-click.active td { background: rgba(0,255,157,.13); }
       .qc3-pill {
-        display: inline-block; padding: 2px 7px; border-radius: 6px;
-        font-size: 10.5px; font-weight: 800; letter-spacing: .04em;
+        display: inline-block; padding: 2px 6px; border-radius: 6px;
+        font-size: 10px; font-weight: 800; letter-spacing: .04em;
       }
       .qc3-pill.long  { background: rgba(0,255,157,.14); color: #00ff9d; border: 1px solid rgba(0,255,157,.35); }
       .qc3-pill.short { background: rgba(255,92,122,.14); color: #ff6b85; border: 1px solid rgba(255,92,122,.35); }
@@ -181,8 +220,17 @@
       .qc3-pill.sl    { background: rgba(255,92,122,.18); color: #ff6b85; }
       .qc3-pill.eod   { background: rgba(157,0,255,.22); color: #dfb0ff; }
       .qc3-hm { width: 100%; border-collapse: separate; border-spacing: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
-      .qc3-hm th { color: rgba(226,232,240,.55); font-size: 10px; padding: 4px; text-align: center; }
-      .qc3-hm td { text-align: center; padding: 6px 4px; border-radius: 6px; font-weight: 700; }
+      .qc3-hm th { color: rgba(226,232,240,.65); font-size: 10px; padding: 5px 4px; text-align: center; cursor: pointer; border-radius: 6px; }
+      .qc3-hm th:hover { background: rgba(255,255,255,.08); color: #fff; }
+      .qc3-hm th.active { background: rgba(0,255,157,.2); color: #00ff9d; }
+      .qc3-hm td { text-align: center; padding: 6px 4px; border-radius: 6px; font-weight: 700; transition: .12s; }
+      .qc3-hm td.qc3-hm-cell { cursor: pointer; border: 1px solid transparent; }
+      .qc3-hm td.qc3-hm-cell:hover { border-color: rgba(255,255,255,.55); transform: translateY(-1px); }
+      .qc3-hm td.qc3-hm-cell.active { border: 2px solid #00ff9d; box-shadow: 0 0 12px rgba(0,255,157,.45); }
+      .qc3-hm td.qc3-hm-yr { text-align: left; color: #e2e8f0; cursor: pointer; padding: 6px 8px; }
+      .qc3-hm td.qc3-hm-yr:hover { background: rgba(255,255,255,.08); }
+      .qc3-hm td.qc3-hm-yr.active { color: #00ff9d; background: rgba(0,255,157,.16); }
+      .qc3-hm-cnt { display: block; font-size: 9px; font-weight: 500; opacity: .72; margin-top: 1px; }
       .qc3-rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 12.5px; color: rgba(226,232,240,.82); }
     `;
     document.head.appendChild(st);
@@ -202,7 +250,7 @@
 
   function computeStats(list) {
     const n = list.length;
-    if (!n) return { n: 0, tp: 0, eod: 0, sl: 0, wins: 0, wr: 0, tot: 0, pf: 0, dd: 0, rdd: 0, maxL: 0, avgSl: 0, avgHold: 0, curve: [0], gy: 0 };
+    if (!n) return { n: 0, tp: 0, eod: 0, sl: 0, wins: 0, wr: 0, tot: 0, exp: 0, pf: 0, dd: 0, rdd: 0, maxL: 0, avgSl: 0, avgHold: 0, curve: [0], gy: 0 };
     let tp = 0, eod = 0, sl = 0, wins = 0, tot = 0, gw = 0, gl = 0;
     let peak = 0, cur = 0, dd = 0, curL = 0, maxL = 0, slSum = 0, hSum = 0;
     const curve = [0];
@@ -226,7 +274,7 @@
     return {
       n, tp, eod, sl, wins,
       wr: (wins / n) * 100,
-      tot, pf, dd: -dd,
+      tot, exp: tot / n, pf, dd: -dd,
       rdd: dd > 0 ? tot / dd : tot,
       maxL,
       avgSl: slSum / n,
@@ -253,9 +301,9 @@
 
   function renderCurveSvg(curve) {
     if (!curve || curve.length < 2) {
-      return `<div style="padding:28px;text-align:center;color:rgba(226,232,240,.5);font-size:12px;">No trades match current filter.</div>`;
+      return `<div style="padding:28px;text-align:center;color:rgba(226,232,240,.5);font-size:12px;">No trades match current filter / month.</div>`;
     }
-    const W = 920, H = 220, PL = 46, PR = 20, PT = 16, PB = 24;
+    const W = 920, H = 215, PL = 46, PR = 20, PT = 16, PB = 24;
     const iw = W - PL - PR, ih = H - PT - PB;
     let mn = Math.min(0, ...curve), mx = Math.max(0, ...curve);
     if (mx - mn < 1) { mx += 1; mn -= 1; }
@@ -293,25 +341,45 @@
       </svg>`;
   }
 
-  function filterTrades(ignorePeriod = false) {
+  function filterTrades(opts = {}) {
     const all = (state.data && state.data.trades) || [];
+    const cut2m = (state.data && state.data.period && state.data.period.cut_2m) || "2026-10-24";
+    const cut6m = (state.data && state.data.period && state.data.period.cut_6m) || "2026-06-24";
     return all.filter((t) => {
-      if (!ignorePeriod) {
-        if (state.period === "6M" && t.date < "2026-06-27") return false;
-        else if (YEARS.includes(state.period) && t.year !== state.period) return false;
+      if (!opts.ignoreTime) {
+        if (state.ym !== "ALL") {
+          if (t.month !== state.ym) return false;
+        } else {
+          if (state.period === "2M" && t.date < cut2m) return false;
+          else if (state.period === "6M" && t.date < cut6m) return false;
+          else if (YEARS.includes(state.period) && t.year !== state.period) return false;
+          if (state.calM !== "ALL" && t.cal_m !== state.calM) return false;
+        }
       }
-      if (state.window === "PRE12" && !t.pre_lunch) return false;
-      if (state.side !== "ALL" && t.side !== state.side) return false;
-      if (state.outcome !== "ALL" && leg(t).status !== state.outcome) return false;
+      if (!opts.ignoreSide && state.side !== "ALL" && t.side !== state.side) return false;
+      if (!opts.ignoreDow && state.dow !== "ALL" && t.dow !== state.dow) return false;
+      if (!opts.ignoreHr && state.hr !== "ALL" && t.hr !== state.hr) return false;
+      if (!opts.ignoreTwo && state.two !== "ALL") {
+        if (state.two === "ALIGNED" && !t.two_aligned) return false;
+        if (state.two === "COUNTER" && t.two_aligned) return false;
+      }
+      if (!opts.ignoreSl && state.slBkt !== "ALL" && t.sl_bkt !== state.slBkt) return false;
+      if (!opts.ignoreOutcome && state.outcome !== "ALL" && leg(t).status !== state.outcome) return false;
       return true;
     });
+  }
+
+  function hasActiveFilter() {
+    return state.period !== "ALL" || state.ym !== "ALL" || state.calM !== "ALL" ||
+           state.side !== "ALL" || state.dow !== "ALL" || state.hr !== "ALL" ||
+           state.two !== "ALL" || state.slBkt !== "ALL" || state.outcome !== "ALL";
   }
 
   function render() {
     const root = ensureRoot();
     if (!state.open) return;
     if (state.loading) {
-      root.innerHTML = `<div class="qc3-wrap" style="text-align:center;padding:48px;">Loading 10:00 C3 Backtest data...</div>`;
+      root.innerHTML = `<div class="qc3-wrap" style="text-align:center;padding:48px;">Loading CLS_IN_PURE Continuation Backtest...</div>`;
       return;
     }
     if (state.error || !state.data) {
@@ -319,28 +387,92 @@
       return;
     }
 
-    const filtered = filterTrades(false);
-    const allForMatrix = filterTrades(true);
+    const filtered = filterTrades();
+    const allForMatrix = filterTrades({ ignoreTime: true });
     const s = computeStats(filtered);
     const m = simMoney(filtered);
 
-    const sLong  = computeStats(filtered.filter((t) => t.side === "LONG"));
-    const sShort = computeStats(filtered.filter((t) => t.side === "SHORT"));
-    const sPre   = computeStats(filtered.filter((t) => t.pre_lunch));
-    const sPost  = computeStats(filtered.filter((t) => !t.pre_lunch));
-
-    const rrLbl = state.rrMode === "3R" ? "Fixed 1:3" : state.rrMode === "25R" ? "Fixed 1:2.5" : "Fixed 1:2";
+    const rrLbl = state.rrMode === "3R" ? "Fixed 1:3" : state.rrMode === "15R" ? "Fixed 1:1.5" : "Fixed 1:2";
     const costLbl = state.costMode === "REAL" ? "1.5 pts Real Cost" : state.costMode === "STRESS" ? "3.0 pts Stress Cost" : "0 pts Gross";
-    const btn = (group, val, label, extra = "") =>
-      `<button type="button" class="qc3-btn ${extra} ${state[group] === val ? "active" : ""}" data-qc3-k="${group}" data-qc3-v="${val}">${label}</button>`;
+    const scopeLbl = state.ym !== "ALL"
+      ? `Month: ${ymPretty(state.ym)}`
+      : `${state.period === "ALL" ? "ALL 5Y" : state.period}${state.calM !== "ALL" ? ` · ${MONTHS[Number(state.calM) - 1]} Only` : ""}`;
+
+    const btn = (group, val, label, extra = "") => {
+      const isAct = (group === "period" ? (state.ym === "ALL" && state.period === val) : state[group] === val);
+      return `<button type="button" class="qc3-btn ${extra} ${isAct ? "active" : ""}" data-qc3-k="${group}" data-qc3-v="${val}">${label}</button>`;
+    };
+
+    // Build month stats map for dropdown & heatmap
+    const ymMap = {};
+    for (const t of allForMatrix) {
+      if (!ymMap[t.month]) ymMap[t.month] = { n: 0, r: 0 };
+      ymMap[t.month].n += 1;
+      ymMap[t.month].r += tradeR(t);
+    }
+
+    const ymOpts = [
+      `<option value="ALL" ${state.ym === "ALL" ? "selected" : ""}>All 60 Months (${allForMatrix.length}t · ${fmtR(computeStats(allForMatrix).tot)})</option>`
+    ].concat(
+      ALL_YMS.slice().reverse().map((ym) => {
+        const info = ymMap[ym] || { n: 0, r: 0 };
+        const rTxt = info.n ? `${info.r >= 0 ? "+" : ""}${info.r.toFixed(2)}R` : "0.00R";
+        return `<option value="${ym}" ${state.ym === ym ? "selected" : ""}>${ym} (${MONTHS[Number(ym.slice(5)) - 1]}) — ${info.n}t · ${rTxt}</option>`;
+      })
+    ).join("");
+
+    const calPills = MONTHS.map((mo, idx) => {
+      const cm = String(idx + 1).padStart(2, "0");
+      const act = state.ym === "ALL" && state.calM === cm;
+      return `<button type="button" class="qc3-btn ${act ? "active" : ""}" data-qc3-mo="${cm}">${mo}</button>`;
+    }).join("");
+
+    // Diagnostic splits (evaluated ignoring their own dimension so user sees full comparison)
+    const baseSide = filterTrades({ ignoreSide: true });
+    const sLong  = computeStats(baseSide.filter((t) => t.side === "LONG"));
+    const sShort = computeStats(baseSide.filter((t) => t.side === "SHORT"));
+
+    const baseTwo = filterTrades({ ignoreTwo: true });
+    const sTwoAl = computeStats(baseTwo.filter((t) => t.two_aligned));
+    const sTwoCt = computeStats(baseTwo.filter((t) => !t.two_aligned));
+
+    const baseDow = filterTrades({ ignoreDow: true });
+    const dowRows = DOWS.map((d) => {
+      const sd = computeStats(baseDow.filter((t) => t.dow === d));
+      return `<tr class="qc3-click ${state.dow === d ? "active" : ""}" data-qc3-k="dow" data-qc3-v="${state.dow === d ? "ALL" : d}">
+        <td><strong>${d}</strong></td><td>${sd.n}</td><td>${sd.wr.toFixed(0)}%</td>
+        <td class="${sd.tot >= 0 ? "qc3-pos" : "qc3-neg"}"><strong>${fmtR(sd.tot)}</strong></td>
+        <td>${sd.pf.toFixed(2)}</td>
+      </tr>`;
+    }).join("");
+
+    const baseHr = filterTrades({ ignoreHr: true });
+    const hrRows = [["10","10:00–10:59"],["11","11:00–11:59"],["12+","12:00–13:30"]].map(([k, lbl]) => {
+      const sh = computeStats(baseHr.filter((t) => t.hr === k));
+      return `<tr class="qc3-click ${state.hr === k ? "active" : ""}" data-qc3-k="hr" data-qc3-v="${state.hr === k ? "ALL" : k}">
+        <td><strong>${lbl}</strong></td><td>${sh.n}</td><td>${sh.wr.toFixed(0)}%</td>
+        <td class="${sh.tot >= 0 ? "qc3-pos" : "qc3-neg"}"><strong>${fmtR(sh.tot)}</strong></td>
+        <td>${sh.pf.toFixed(2)}</td>
+      </tr>`;
+    }).join("");
+
+    const baseSl = filterTrades({ ignoreSl: true });
+    const slRows = [["LT60","SL < 60p"],["60_120","SL 60–120p"],["GT120","SL > 120p"]].map(([k, lbl]) => {
+      const ss = computeStats(baseSl.filter((t) => t.sl_bkt === k));
+      return `<tr class="qc3-click ${state.slBkt === k ? "active" : ""}" data-qc3-k="slBkt" data-qc3-v="${state.slBkt === k ? "ALL" : k}">
+        <td><strong>${lbl}</strong></td><td>${ss.n}</td><td>${ss.wr.toFixed(0)}%</td>
+        <td class="${ss.tot >= 0 ? "qc3-pos" : "qc3-neg"}"><strong>${fmtR(ss.tot)}</strong></td>
+        <td>${ss.pf.toFixed(2)}</td>
+      </tr>`;
+    }).join("");
 
     const yrRows = YEARS.map((y) => {
       const sy = computeStats(allForMatrix.filter((t) => t.year === y));
-      return `<tr>
+      const act = state.ym === "ALL" && state.period === y;
+      return `<tr class="qc3-click ${act ? "active" : ""}" data-qc3-yr="${y}">
         <td><strong>${y}</strong></td>
         <td>${sy.n}</td>
-        <td>${sy.tp}</td>
-        <td>${sy.eod}</td>
+        <td>${sy.tp}/${sy.eod}/${sy.sl}</td>
         <td>${sy.wr.toFixed(1)}%</td>
         <td class="${sy.tot >= 0 ? "qc3-pos" : "qc3-neg"}"><strong>${fmtR(sy.tot)}</strong></td>
         <td>${sy.pf.toFixed(2)}</td>
@@ -350,24 +482,39 @@
     }).join("");
 
     const hmRows = YEARS.map((y) => {
-      let yTot = 0;
+      let yTot = 0, yCnt = 0;
       const cells = MONTHS.map((_, idx) => {
-        const key = `${y}-${String(idx + 1).padStart(2, "0")}`;
-        const tm = allForMatrix.filter((t) => t.month === key);
-        if (!tm.length) return `<td style="background:rgba(255,255,255,.02);color:rgba(226,232,240,.28);">--</td>`;
-        const mr = tm.reduce((a, t) => a + tradeR(t), 0);
-        yTot += mr;
-        const alpha = Math.min(0.42, 0.1 + Math.abs(mr) * 0.05);
-        const bg = mr > 0 ? `rgba(0,255,157,${alpha.toFixed(2)})` : mr < 0 ? `rgba(255,92,122,${alpha.toFixed(2)})` : "rgba(255,255,255,.05)";
+        const cm = String(idx + 1).padStart(2, "0");
+        const key = `${y}-${cm}`;
+        const info = ymMap[key];
+        const isSel = state.ym === key;
+        if (!info || !info.n) {
+          return `<td class="qc3-hm-cell ${isSel ? "active" : ""}" data-qc3-ym="${key}" style="background:rgba(255,255,255,.02);color:rgba(226,232,240,.28);">--<span class="qc3-hm-cnt">0t</span></td>`;
+        }
+        const mr = info.r;
+        yTot += mr; yCnt += info.n;
+        const alpha = Math.min(0.45, 0.11 + Math.abs(mr) * 0.055);
+        const bg = mr > 0 ? `rgba(0,255,157,${alpha.toFixed(2)})` : mr < 0 ? `rgba(255,92,122,${alpha.toFixed(2)})` : "rgba(255,255,255,.06)";
         const col = mr > 0 ? "#00ff9d" : mr < 0 ? "#ff7a92" : "#cbd5e1";
-        return `<td style="background:${bg};color:${col};">${mr >= 0 ? "+" : ""}${mr.toFixed(1)}</td>`;
+        return `<td class="qc3-hm-cell ${isSel ? "active" : ""}" data-qc3-ym="${key}" title="Click to inspect ${ymPretty(key)} (${info.n} trades)" style="background:${bg};color:${col};">${mr >= 0 ? "+" : ""}${mr.toFixed(1)}<span class="qc3-hm-cnt">${info.n}t</span></td>`;
       }).join("");
+      const yrAct = state.ym === "ALL" && state.period === y;
       return `<tr>
-        <td style="text-align:left;color:#e2e8f0;">${y}</td>
+        <td class="qc3-hm-yr ${yrAct ? "active" : ""}" data-qc3-yr="${y}" title="Filter year ${y}">${y}</td>
         ${cells}
-        <td style="background:${yTot >= 0 ? "rgba(0,255,157,.16)" : "rgba(255,92,122,.16)"};color:${yTot >= 0 ? "#00ff9d" : "#ff7a92"};">${yTot >= 0 ? "+" : ""}${yTot.toFixed(1)}R</td>
+        <td style="background:${yTot >= 0 ? "rgba(0,255,157,.16)" : "rgba(255,92,122,.16)"};color:${yTot >= 0 ? "#00ff9d" : "#ff7a92"};">${yTot >= 0 ? "+" : ""}${yTot.toFixed(1)}R<span class="qc3-hm-cnt">${yCnt}t</span></td>
       </tr>`;
     }).join("");
+
+    // Seasonality summary row at bottom of heatmap
+    const seasCells = MONTHS.map((_, idx) => {
+      const cm = String(idx + 1).padStart(2, "0");
+      const tm = allForMatrix.filter((t) => t.cal_m === cm);
+      const mr = tm.reduce((a, t) => a + tradeR(t), 0);
+      const col = mr > 0 ? "#00ff9d" : mr < 0 ? "#ff7a92" : "#cbd5e1";
+      return `<td style="background:rgba(255,255,255,.04);color:${col};font-size:10.5px;">${mr >= 0 ? "+" : ""}${mr.toFixed(1)}<span class="qc3-hm-cnt">${tm.length}t</span></td>`;
+    }).join("");
+    const allTot = computeStats(allForMatrix).tot;
 
     let cumAcc = 0;
     const withCum = filtered.map((t, idx) => {
@@ -375,18 +522,22 @@
       cumAcc += r;
       return { ...t, _idx: idx + 1, _lg: leg(t), _r: r, _cum: cumAcc };
     }).reverse();
-    const visibleTrades = withCum.slice(0, state.showLimit);
+    const limit = state.ym !== "ALL" ? withCum.length : state.showLimit;
+    const visibleTrades = withCum.slice(0, limit);
     const trRows = visibleTrades.map((t) => `<tr>
       <td>${t._idx}</td>
       <td>${esc(t.entry_ny)}</td>
       <td>${esc(t._lg.exit_ny)}</td>
       <td>${fmtHold(t._lg.hold_min)}</td>
+      <td>${esc(t.dow)}</td>
       <td><span class="qc3-pill ${t.side === "LONG" ? "long" : "short"}">${esc(t.side)}</span></td>
       <td>${t.entry.toFixed(1)}</td>
       <td>${t.sl.toFixed(1)}</td>
       <td>${t._lg.tp.toFixed(1)}</td>
       <td>${t.risk_pts.toFixed(1)}p</td>
-      <td>${t._lg.mfe_r.toFixed(2)}R</td>
+      <td style="color:#ff94a7;">-${t._lg.mae_r.toFixed(2)}R</td>
+      <td style="color:#7dffcc;">+${t._lg.mfe_r.toFixed(2)}R</td>
+      <td style="color:${t.two_aligned ? "#00ff9d" : "rgba(226,232,240,.45)"};">${t.two_aligned ? "YES" : "NO"}</td>
       <td><span class="qc3-pill ${t._lg.status.toLowerCase()}">${esc(t._lg.status)}</span></td>
       <td class="${t._r >= 0 ? "qc3-pos" : "qc3-neg"}"><strong>${fmtR(t._r)}</strong></td>
       <td class="${t._cum >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(t._cum)}</td>
@@ -397,18 +548,18 @@
         <div class="qc3-head">
           <div>
             <div class="qc3-title">
-              <span>10:00 C3 SOLO · NAS100</span>
-              <span class="qc3-badge">02←06 CLEAN1822</span>
-              <span class="qc3-badge">TWO_BIAS · ZERO EMA</span>
-              <span class="qc3-badge green">${s.gy}/5 GREEN YEARS</span>
+              <span>10:00 CONTINUATION · NAS100</span>
+              <span class="qc3-badge">CLS_IN_PURE · SL_10H_EXT</span>
+              <span class="qc3-badge">ZERO BIAS · ZERO EMA</span>
+              <span class="qc3-badge green">${computeStats(allForMatrix).gy}/5 GREEN YEARS</span>
             </div>
             <div class="qc3-sub">
-              ${esc(state.data.period.start)} → ${esc(state.data.period.end)} · 10:00–13:30 NY · 3m CISD + PO3 10:00 Open · Next-1m-Open · <strong>${esc(rrLbl)} · ${esc(costLbl)}</strong>
+              ${esc(state.data.period.start)} → ${esc(state.data.period.end)} · Scope: <strong style="color:#00ff9d;">${esc(scopeLbl)}</strong> · <strong>${esc(rrLbl)} · ${esc(costLbl)}</strong>
             </div>
           </div>
           <div class="qc3-filters">
-            ${btn("rrMode", "2R", "TP 1:2 (5/5 GY)")}
-            ${btn("rrMode", "25R", "TP 1:2.5")}
+            ${btn("rrMode", "15R", "TP 1:1.5")}
+            ${btn("rrMode", "2R", "TP 1:2 (King)")}
             ${btn("rrMode", "3R", "TP 1:3")}
             <span class="qc3-sep"></span>
             ${btn("costMode", "REAL", "1.5pt Real", "purp")}
@@ -417,23 +568,36 @@
           </div>
         </div>
 
+        <div class="qc3-monthbar">
+          <span class="qc3-monthbar-lbl">Month Inspector:</span>
+          <button type="button" class="qc3-btn" id="qc3PrevMo" title="Previous Month">◀ Prev</button>
+          <select id="qc3YmSel" class="qc3-select">${ymOpts}</select>
+          <button type="button" class="qc3-btn" id="qc3NextMo" title="Next Month">Next ▶</button>
+          ${state.ym !== "ALL" ? `<button type="button" class="qc3-btn warn" id="qc3ClearYm">× All Months</button>` : ""}
+          <span class="qc3-sep"></span>
+          <div class="qc3-filters">${calPills}</div>
+        </div>
+
         <div class="qc3-bar">
           <div class="qc3-filters">
             ${btn("period", "ALL", "ALL 5Y")}
             ${btn("period", "6M", "Last 6M")}
+            ${btn("period", "2M", "Last 2M")}
             ${YEARS.slice().reverse().map((y) => btn("period", y, y)).join("")}
             <span class="qc3-sep"></span>
-            ${btn("window", "ALL", "10:00–13:30")}
-            ${btn("window", "PRE12", "10:00–12:00")}
-            <span class="qc3-sep"></span>
             ${btn("side", "ALL", "Both")}
-            ${btn("side", "LONG", "LONG Only")}
-            ${btn("side", "SHORT", "SHORT Only")}
+            ${btn("side", "LONG", "LONG")}
+            ${btn("side", "SHORT", "SHORT")}
+            <span class="qc3-sep"></span>
+            ${btn("two", "ALL", "TWO: All")}
+            ${btn("two", "ALIGNED", "TWO Aligned")}
+            ${btn("two", "COUNTER", "Counter TWO")}
             <span class="qc3-sep"></span>
             ${btn("outcome", "ALL", "All")}
             ${btn("outcome", "TP", "TP")}
             ${btn("outcome", "EOD", "EOD")}
             ${btn("outcome", "SL", "SL")}
+            ${hasActiveFilter() ? `<button type="button" class="qc3-btn warn" id="qc3ResetAll">Reset All</button>` : ""}
           </div>
         </div>
 
@@ -458,7 +622,7 @@
           <div class="qc3-kpi">
             <div class="qc3-kpi-lbl">Net Return</div>
             <div class="qc3-kpi-val ${s.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(s.tot)}</div>
-            <div class="qc3-kpi-sub">${fmtUsd(m.netUsd)} @ ${state.riskPct}% risk</div>
+            <div class="qc3-kpi-sub">Exp: ${s.exp >= 0 ? "+" : ""}${s.exp.toFixed(2)}R / trade</div>
           </div>
           <div class="qc3-kpi">
             <div class="qc3-kpi-lbl">Profit Factor</div>
@@ -476,7 +640,7 @@
             <div class="qc3-kpi-sub">Max Loss Streak: ${s.maxL}</div>
           </div>
           <div class="qc3-kpi">
-            <div class="qc3-kpi-lbl">Total Trades</div>
+            <div class="qc3-kpi-lbl">Trades</div>
             <div class="qc3-kpi-val qc3-pur">${s.n}</div>
             <div class="qc3-kpi-sub">Avg Hold: ${fmtHold(s.avgHold)}</div>
           </div>
@@ -489,61 +653,104 @@
 
         <div class="qc3-card">
           <div class="qc3-card-h">
-            <span class="qc3-card-t">Cumulative Equity Curve (R)</span>
-            <span style="font-size:11.5px;color:rgba(226,232,240,.6);">10:00 C3 Solo · Next-1m-Open</span>
+            <span class="qc3-card-t">60-Month Interactive Heatmap (Click ANY Month to Analyze · Click Month Header for Seasonality)</span>
+            <span style="font-size:11px;color:rgba(226,232,240,.6);">Selected: <strong style="color:#00ff9d;">${esc(scopeLbl)}</strong></span>
           </div>
-          ${renderCurveSvg(s.curve)}
-        </div>
-
-        <div class="qc3-grid2">
-          <div class="qc3-card" style="margin-bottom:0;">
-            <div class="qc3-card-h"><span class="qc3-card-t">Year-by-Year Breakdown (2022 → 2026)</span></div>
-            <div class="qc3-tbl-wrap">
-              <table class="qc3-tbl">
-                <thead><tr><th>Year</th><th>Trd</th><th>TP</th><th>EOD</th><th>WR%</th><th>Net R</th><th>PF</th><th>Max DD</th><th>MaxL</th></tr></thead>
-                <tbody>${yrRows}</tbody>
-              </table>
-            </div>
-          </div>
-          <div class="qc3-card" style="margin-bottom:0;">
-            <div class="qc3-card-h"><span class="qc3-card-t">Direction & Session Splits</span></div>
-            <div class="qc3-splits">
-              <div class="qc3-split">
-                <div class="qc3-split-t">LONG (Sniper Edge)</div>
-                <div class="qc3-split-v ${sLong.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sLong.tot)}</div>
-                <div class="qc3-split-s">${sLong.n}t · WR ${sLong.wr.toFixed(1)}% · PF ${sLong.pf.toFixed(2)} · DD ${sLong.dd.toFixed(1)}R</div>
-              </div>
-              <div class="qc3-split">
-                <div class="qc3-split-t">SHORT</div>
-                <div class="qc3-split-v ${sShort.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sShort.tot)}</div>
-                <div class="qc3-split-s">${sShort.n}t · WR ${sShort.wr.toFixed(1)}% · PF ${sShort.pf.toFixed(2)} · DD ${sShort.dd.toFixed(1)}R</div>
-              </div>
-              <div class="qc3-split">
-                <div class="qc3-split-t">10:00–12:00 NY</div>
-                <div class="qc3-split-v ${sPre.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sPre.tot)}</div>
-                <div class="qc3-split-s">${sPre.n}t · WR ${sPre.wr.toFixed(1)}% · PF ${sPre.pf.toFixed(2)}</div>
-              </div>
-              <div class="qc3-split">
-                <div class="qc3-split-t">12:00–13:30 NY</div>
-                <div class="qc3-split-v ${sPost.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sPost.tot)}</div>
-                <div class="qc3-split-s">${sPost.n}t · WR ${sPost.wr.toFixed(1)}% · PF ${sPost.pf.toFixed(2)}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="qc3-card">
-          <div class="qc3-card-h"><span class="qc3-card-t">60-Month Net R Heatmap (${esc(rrLbl)} · ${esc(costLbl)})</span></div>
           <div class="qc3-tbl-wrap">
             <table class="qc3-hm">
-              <thead><tr><th style="text-align:left;">YEAR</th>${MONTHS.map((mo) => `<th>${mo}</th>`).join("")}<th>TOTAL</th></tr></thead>
-              <tbody>${hmRows}</tbody>
+              <thead>
+                <tr>
+                  <th style="text-align:left;" data-qc3-yr="ALL">YEAR</th>
+                  ${MONTHS.map((mo, i) => {
+                    const cm = String(i + 1).padStart(2, "0");
+                    return `<th class="${state.ym === "ALL" && state.calM === cm ? "active" : ""}" data-qc3-mo="${cm}" title="Click for all ${mo} across 5Y">${mo}</th>`;
+                  }).join("")}
+                  <th>TOTAL</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${hmRows}
+                <tr>
+                  <td style="text-align:left;color:#d59bff;font-size:10px;">5Y SUM</td>
+                  ${seasCells}
+                  <td style="background:rgba(157,0,255,.22);color:#e8c4ff;">${allTot >= 0 ? "+" : ""}${allTot.toFixed(1)}R</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>
 
         <div class="qc3-card">
-          <div class="qc3-card-h"><span class="qc3-card-t">10:00 C3 Solo Strategy Rules (Zero EMA · Zero SMT)</span></div>
+          <div class="qc3-card-h">
+            <span class="qc3-card-t">Cumulative Equity Curve (${esc(scopeLbl)})</span>
+            <span style="font-size:11.5px;color:rgba(226,232,240,.6);">CLS_IN_PURE · SL_10H_EXT · Next-1m-Open</span>
+          </div>
+          ${renderCurveSvg(s.curve)}
+        </div>
+
+        <div class="qc3-grid3">
+          <div class="qc3-card" style="margin-bottom:0;">
+            <div class="qc3-card-h"><span class="qc3-card-t">Day of Week (Click to Filter)</span></div>
+            <table class="qc3-tbl">
+              <thead><tr><th>Day</th><th>T</th><th>WR</th><th>Net R</th><th>PF</th></tr></thead>
+              <tbody>${dowRows}</tbody>
+            </table>
+          </div>
+          <div class="qc3-card" style="margin-bottom:0;">
+            <div class="qc3-card-h"><span class="qc3-card-t">Entry Hour NY (Click to Filter)</span></div>
+            <table class="qc3-tbl">
+              <thead><tr><th>Hour</th><th>T</th><th>WR</th><th>Net R</th><th>PF</th></tr></thead>
+              <tbody>${hrRows}</tbody>
+            </table>
+          </div>
+          <div class="qc3-card" style="margin-bottom:0;">
+            <div class="qc3-card-h"><span class="qc3-card-t">SL Size Bucket (Click to Filter)</span></div>
+            <table class="qc3-tbl">
+              <thead><tr><th>SL Pts</th><th>T</th><th>WR</th><th>Net R</th><th>PF</th></tr></thead>
+              <tbody>${slRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="qc3-grid2">
+          <div class="qc3-card" style="margin-bottom:0;">
+            <div class="qc3-card-h"><span class="qc3-card-t">Year-by-Year Breakdown (Click Row to Filter Year)</span></div>
+            <div class="qc3-tbl-wrap">
+              <table class="qc3-tbl">
+                <thead><tr><th>Year</th><th>T</th><th>TP/EOD/SL</th><th>WR%</th><th>Net R</th><th>PF</th><th>DD</th><th>ML</th></tr></thead>
+                <tbody>${yrRows}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="qc3-card" style="margin-bottom:0;">
+            <div class="qc3-card-h"><span class="qc3-card-t">Direction & Weekly Open (Click to Filter)</span></div>
+            <div class="qc3-splits">
+              <div class="qc3-split ${state.side === "LONG" ? "active" : ""}" data-qc3-k="side" data-qc3-v="${state.side === "LONG" ? "ALL" : "LONG"}">
+                <div class="qc3-split-t">LONG</div>
+                <div class="qc3-split-v ${sLong.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sLong.tot)}</div>
+                <div class="qc3-split-s">${sLong.n}t · WR ${sLong.wr.toFixed(1)}% · PF ${sLong.pf.toFixed(2)}</div>
+              </div>
+              <div class="qc3-split ${state.side === "SHORT" ? "active" : ""}" data-qc3-k="side" data-qc3-v="${state.side === "SHORT" ? "ALL" : "SHORT"}">
+                <div class="qc3-split-t">SHORT</div>
+                <div class="qc3-split-v ${sShort.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sShort.tot)}</div>
+                <div class="qc3-split-s">${sShort.n}t · WR ${sShort.wr.toFixed(1)}% · PF ${sShort.pf.toFixed(2)}</div>
+              </div>
+              <div class="qc3-split ${state.two === "ALIGNED" ? "active" : ""}" data-qc3-k="two" data-qc3-v="${state.two === "ALIGNED" ? "ALL" : "ALIGNED"}">
+                <div class="qc3-split-t">TWO Aligned</div>
+                <div class="qc3-split-v ${sTwoAl.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sTwoAl.tot)}</div>
+                <div class="qc3-split-s">${sTwoAl.n}t · WR ${sTwoAl.wr.toFixed(1)}% · PF ${sTwoAl.pf.toFixed(2)}</div>
+              </div>
+              <div class="qc3-split ${state.two === "COUNTER" ? "active" : ""}" data-qc3-k="two" data-qc3-v="${state.two === "COUNTER" ? "ALL" : "COUNTER"}">
+                <div class="qc3-split-t">Counter TWO</div>
+                <div class="qc3-split-v ${sTwoCt.tot >= 0 ? "qc3-pos" : "qc3-neg"}">${fmtR(sTwoCt.tot)}</div>
+                <div class="qc3-split-s">${sTwoCt.n}t · WR ${sTwoCt.wr.toFixed(1)}% · PF ${sTwoCt.pf.toFixed(2)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="qc3-card">
+          <div class="qc3-card-h"><span class="qc3-card-t">CLS_IN_PURE · SL_10H_EXT Strategy Rules</span></div>
           <ul class="qc3-rules">
             ${(state.data.rules || []).map((r) => `<li>${esc(r)}</li>`).join("")}
           </ul>
@@ -551,18 +758,18 @@
 
         <div class="qc3-card" style="margin-bottom:0;">
           <div class="qc3-card-h">
-            <span class="qc3-card-t">Trade-by-Trade Replay Log (${filtered.length} trades · Newest First)</span>
-            ${filtered.length > state.showLimit ? `<button type="button" class="qc3-btn" id="qc3ShowAll">Show All ${filtered.length} Trades</button>` : ""}
+            <span class="qc3-card-t">Trade-by-Trade Replay Log — ${esc(scopeLbl)} (${filtered.length} trades · Newest First)</span>
+            ${filtered.length > limit ? `<button type="button" class="qc3-btn" id="qc3ShowAll">Show All ${filtered.length} Trades</button>` : ""}
           </div>
           <div class="qc3-tbl-wrap">
             <table class="qc3-tbl">
               <thead>
                 <tr>
-                  <th>#</th><th>Entry (NY)</th><th>Exit</th><th>Hold</th><th>Side</th>
-                  <th>Entry</th><th>SL</th><th>TP</th><th>SL pt</th><th>MFE</th><th>Sts</th><th>Net R</th><th>Cum R</th>
+                  <th>#</th><th>Entry (NY)</th><th>Exit</th><th>Hold</th><th>Day</th><th>Side</th>
+                  <th>Entry</th><th>SL</th><th>TP</th><th>SL pt</th><th>MAE</th><th>MFE</th><th>TWO</th><th>Sts</th><th>Net R</th><th>Cum R</th>
                 </tr>
               </thead>
-              <tbody>${trRows || `<tr><td colspan="13" style="text-align:center;padding:24px;color:rgba(226,232,240,.5);">No trades match filter.</td></tr>`}</tbody>
+              <tbody>${trRows || `<tr><td colspan="16" style="text-align:center;padding:24px;color:rgba(226,232,240,.5);">No trades in ${esc(scopeLbl)} with current filters.</td></tr>`}</tbody>
             </table>
           </div>
         </div>
@@ -571,11 +778,69 @@
 
     root.querySelectorAll("[data-qc3-k]").forEach((el) => {
       el.addEventListener("click", () => {
-        state[el.dataset.qc3K] = el.dataset.qc3V;
-        state.showLimit = 64;
+        const k = el.dataset.qc3K, v = el.dataset.qc3V;
+        if (k === "period") state.ym = "ALL";
+        state[k] = v;
+        state.showLimit = 60;
         render();
       });
     });
+
+    root.querySelectorAll("[data-qc3-ym]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const ym = el.dataset.qc3Ym;
+        state.ym = (state.ym === ym) ? "ALL" : ym;
+        render();
+      });
+    });
+
+    root.querySelectorAll("[data-qc3-mo]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const cm = el.dataset.qc3Mo;
+        state.ym = "ALL";
+        state.calM = (state.calM === cm) ? "ALL" : cm;
+        render();
+      });
+    });
+
+    root.querySelectorAll("[data-qc3-yr]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const yr = el.dataset.qc3Yr;
+        state.ym = "ALL";
+        state.period = (yr === "ALL" || state.period === yr) ? "ALL" : yr;
+        render();
+      });
+    });
+
+    const ymSel = root.querySelector("#qc3YmSel");
+    if (ymSel) ymSel.addEventListener("change", () => { state.ym = ymSel.value; render(); });
+
+    const prevBtn = root.querySelector("#qc3PrevMo");
+    if (prevBtn) prevBtn.addEventListener("click", () => {
+      const idx = state.ym === "ALL" ? ALL_YMS.length - 1 : ALL_YMS.indexOf(state.ym) - 1;
+      state.ym = ALL_YMS[Math.max(0, idx)];
+      render();
+    });
+
+    const nextBtn = root.querySelector("#qc3NextMo");
+    if (nextBtn) nextBtn.addEventListener("click", () => {
+      const idx = state.ym === "ALL" ? 0 : ALL_YMS.indexOf(state.ym) + 1;
+      state.ym = ALL_YMS[Math.min(ALL_YMS.length - 1, idx)];
+      render();
+    });
+
+    const clrYm = root.querySelector("#qc3ClearYm");
+    if (clrYm) clrYm.addEventListener("click", () => { state.ym = "ALL"; render(); });
+
+    const rstBtn = root.querySelector("#qc3ResetAll");
+    if (rstBtn) rstBtn.addEventListener("click", () => {
+      state.period = "ALL"; state.ym = "ALL"; state.calM = "ALL";
+      state.side = "ALL"; state.dow = "ALL"; state.hr = "ALL";
+      state.two = "ALL"; state.slBkt = "ALL"; state.outcome = "ALL";
+      state.showLimit = 60;
+      render();
+    });
+
     const accEl = root.querySelector("#qc3Acc");
     if (accEl) accEl.addEventListener("change", () => { state.account = Number(accEl.value); render(); });
     const rskEl = root.querySelector("#qc3Risk");
@@ -661,8 +926,8 @@
     const btn = document.createElement("button");
     btn.id = "btnC3BacktestTab";
     btn.type = "button";
-    btn.title = "10:00 C3 Solo · NAS100 02<-06 CLEAN1822 · TWO_BIAS · 1:2 (Zero EMA)";
-    btn.innerHTML = `<svg class="qnav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>10:00 C3</span>`;
+    btn.title = "10:00 Cont · NAS100 CLS_IN_PURE | SL_10H_EXT (Month-by-Month Analyzer)";
+    btn.innerHTML = `<svg class="qnav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>10:00 Cont</span>`;
 
     if (h4Btn && h4Btn.parentElement === targetParent) h4Btn.insertAdjacentElement("afterend", btn);
     else if (btBtn && btBtn.parentElement === targetParent) btBtn.insertAdjacentElement("afterend", btn);
