@@ -40,6 +40,7 @@
     hr: "ALL",           // ALL | 10 | 11 | 12+
     slBkt: "ALL",        // ALL | LT60 | 60_120 | GT120
     outcome: "ALL",      // ALL | TP | EOD | SL
+    onePerDay: false,
     account: 100000,
     riskPct: 0.5,
     compound: false,
@@ -68,18 +69,40 @@
     return state.costMode === "REAL" ? x.net_r : state.costMode === "STRESS" ? x.stress_r : x.raw_r;
   };
 
-  function getModePool() {
-    if (!state.data) return [];
-    const snip = state.data.rev_snip || [];
-    let base;
-    if (state.engineMode === "PRIORITY") {
-      base = (state.data.cls_in_cont || []).filter((t) => !t.day_has_snip).concat(snip);
-    } else if (state.engineMode === "HIGHFREQ") {
-      base = (state.data.all06_cont || []).concat(snip);
-    } else {
-      base = (state.data.cls_in_cont || []).concat(snip);
+  function enforceNoHedge(list, maxOnePerDay) {
+    const sorted = list.slice().sort((a, b) => (a.fill_ts - b.fill_ts) || (a.leg < b.leg ? -1 : a.leg > b.leg ? 1 : 0));
+    const out = [];
+    let activeExitTs = -1;
+    const seenDays = new Set();
+    let blocked = 0;
+    for (const t of sorted) {
+      if (maxOnePerDay && seenDays.has(t.date)) { blocked++; continue; }
+      if (t.fill_ts < activeExitTs) { blocked++; continue; }
+      out.push(t);
+      seenDays.add(t.date);
+      const holdSec = Math.max(60, Math.round((legObj(t).hold_min || 1) * 60));
+      activeExitTs = t.fill_ts + holdSec;
     }
-    return base.slice().sort((a, b) => (a.fill_ts - b.fill_ts) || (a.leg < b.leg ? -1 : a.leg > b.leg ? 1 : 0));
+    return { trades: out, blocked };
+  }
+
+  function buildModePool(mode) {
+    if (!state.data) return { trades: [], blocked: 0 };
+    const snip = state.data.rev_snip || [];
+    if (mode === "PRIORITY") {
+      const raw = (state.data.cls_in_cont || []).filter((t) => !t.day_has_snip).concat(snip);
+      return enforceNoHedge(raw, true);
+    }
+    if (mode === "HIGHFREQ") {
+      const raw = (state.data.all06_cont || []).concat(snip);
+      return enforceNoHedge(raw, state.onePerDay);
+    }
+    const raw = (state.data.cls_in_cont || []).concat(snip);
+    return enforceNoHedge(raw, state.onePerDay);
+  }
+
+  function getModePool() {
+    return buildModePool(state.engineMode).trades;
   }
 
   function injectStyles() {
@@ -400,11 +423,14 @@
     const s = computeStats(filtered);
     const m = simMoney(filtered);
 
-    // Quick summary numbers for the 3 mode selector cards (always reflect current RR & Cost)
-    const snip = state.data.rev_snip || [];
-    const stDual = computeStats((state.data.cls_in_cont || []).concat(snip).sort((a,b) => a.fill_ts - b.fill_ts));
-    const stPrio = computeStats((state.data.cls_in_cont || []).filter((t) => !t.day_has_snip).concat(snip).sort((a,b) => a.fill_ts - b.fill_ts));
-    const stHF   = computeStats((state.data.all06_cont || []).concat(snip).sort((a,b) => a.fill_ts - b.fill_ts));
+    // Quick summary numbers for the 3 mode selector cards (Zero-Hedging enforced)
+    const pDual = buildModePool("DUAL");
+    const pPrio = buildModePool("PRIORITY");
+    const pHF   = buildModePool("HIGHFREQ");
+    const stDual = computeStats(pDual.trades);
+    const stPrio = computeStats(pPrio.trades);
+    const stHF   = computeStats(pHF.trades);
+    const blockedNow = buildModePool(state.engineMode).blocked;
 
     const rrLbl = state.rrMode === "15R" ? "Fixed 1:1.5" : "Fixed 1:2";
     const costLbl = state.costMode === "REAL" ? "1.5pt Real" : state.costMode === "STRESS" ? "3.0pt Stress" : "0pt Gross";
@@ -562,6 +588,7 @@
             <div class="qrc-title">
               <span>REVCONT · NAS100 10:00 NY</span>
               <span class="qrc-badge">CONTINUATION + REVERSAL</span>
+              <span class="qrc-badge green">ZERO HEDGING · ${blockedNow} BLOCKED</span>
               <span class="qrc-badge green">${computeStats(allForMatrix).gy}/5 GREEN YEARS</span>
             </div>
             <div class="qrc-sub">
@@ -575,12 +602,14 @@
             ${btn("costMode", "REAL", "1.5pt Real", "purp")}
             ${btn("costMode", "STRESS", "3.0pt Stress", "purp")}
             ${btn("costMode", "GROSS", "Gross", "purp")}
+            <span class="qrc-sep"></span>
+            <button type="button" class="qrc-btn ${state.engineMode === "PRIORITY" || state.onePerDay ? "active" : ""}" id="qrcOneDay" title="Strict max 1 trade per day (even after 1st closes)">Max 1/Day: ${state.engineMode === "PRIORITY" || state.onePerDay ? "ON" : "OFF"}</button>
           </div>
         </div>
 
         <div class="qrc-modes">
           <button type="button" class="qrc-mode ${state.engineMode === "DUAL" ? "active" : ""}" data-qrc-mode="DUAL">
-            <div class="qrc-mode-t"><span>1) DUAL PORTFOLIO</span><span>R/DD ${stDual.rdd.toFixed(2)}</span></div>
+            <div class="qrc-mode-t"><span>1) DUAL (NO HEDGE)</span><span>R/DD ${stDual.rdd.toFixed(2)}</span></div>
             <div class="qrc-mode-s">CLS_IN Cont + Rev Sniper · ${stDual.n}t (1.3/wk) · <strong class="qrc-pos">${fmtR(stDual.tot)}</strong> · PF ${stDual.pf.toFixed(2)} · DD ${stDual.dd.toFixed(1)}R</div>
           </button>
           <button type="button" class="qrc-mode ${state.engineMode === "PRIORITY" ? "active" : ""}" data-qrc-mode="PRIORITY">
@@ -588,7 +617,7 @@
             <div class="qrc-mode-s">Rev Sniper else CLS_IN · ${stPrio.n}t (1.0/wk) · <strong class="qrc-pos">${fmtR(stPrio.tot)}</strong> · PF ${stPrio.pf.toFixed(2)} · DD ${stPrio.dd.toFixed(1)}R</div>
           </button>
           <button type="button" class="qrc-mode ${state.engineMode === "HIGHFREQ" ? "active" : ""}" data-qrc-mode="HIGHFREQ">
-            <div class="qrc-mode-t"><span>3) HIGH-FREQ (3.5/WK)</span><span>R/DD ${stHF.rdd.toFixed(2)}</span></div>
+            <div class="qrc-mode-t"><span>3) HIGH-FREQ (NO HEDGE)</span><span>R/DD ${stHF.rdd.toFixed(2)}</span></div>
             <div class="qrc-mode-s">ALL 06H Cont + Rev Sniper · ${stHF.n}t (3.5/wk) · <strong class="qrc-pos">${fmtR(stHF.tot)}</strong> · PF ${stHF.pf.toFixed(2)} · DD ${stHF.dd.toFixed(1)}R</div>
           </button>
         </div>
@@ -878,6 +907,13 @@
     if (accEl) accEl.addEventListener("change", () => { state.account = Number(accEl.value); render(); });
     const rskEl = root.querySelector("#qrcRisk");
     if (rskEl) rskEl.addEventListener("change", () => { state.riskPct = Number(rskEl.value); render(); });
+    const oneEl = root.querySelector("#qrcOneDay");
+    if (oneEl) oneEl.addEventListener("click", () => {
+      if (state.engineMode === "PRIORITY") return;
+      state.onePerDay = !state.onePerDay;
+      state.showLimit = 60;
+      render();
+    });
     const cmpEl = root.querySelector("#qrcComp");
     if (cmpEl) cmpEl.addEventListener("click", () => { state.compound = !state.compound; render(); });
     const allEl = root.querySelector("#qrcShowAll");
