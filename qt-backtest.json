@@ -2,11 +2,11 @@
   "engine": "YoussefQTT v9.4 Pure 1H Backtest (Pepperstone Replay)",
   "version": "v9.4",
   "default_cost_r": 0.08,
-  "generated_at": "2026-12-24T20:05:04.315272+00:00",
+  "generated_at": "2026-12-28T01:57:40.657382+00:00",
   "period": {
     "start": "2026-10-20",
-    "end": "2026-12-24",
-    "days": 65
+    "end": "2026-12-28",
+    "days": 68
   },
   "full": {
     "trades": 53,
@@ -777,204 +777,183 @@
     ]
   },
   "last_30d_net": {
-    "trades": 27,
-    "wins": 15,
-    "losses": 12,
+    "trades": 24,
+    "wins": 14,
+    "losses": 10,
     "be": 0,
-    "win_rate": 55.6,
-    "total_r": 19.34,
-    "avg_r": 0.72,
-    "profit_factor": 2.67,
+    "win_rate": 58.3,
+    "total_r": 18.08,
+    "avg_r": 0.75,
+    "profit_factor": 2.74,
     "max_dd_r": -2.16,
     "curve": [
-      {
-        "t": 1795614300,
-        "date": "Nov 25 \u00b7 08:00 NY",
-        "asset": "NAS100",
-        "r": -1.08,
-        "cum_r": -1.08
-      },
-      {
-        "t": 1795729500,
-        "date": "Nov 26 \u00b7 04:00 NY",
-        "asset": "NAS100",
-        "r": -0.08,
-        "cum_r": -1.16
-      },
-      {
-        "t": 1795775400,
-        "date": "Nov 27 \u00b7 02:15 NY",
-        "asset": "US30",
-        "r": 2.42,
-        "cum_r": 1.26
-      },
       {
         "t": 1796075100,
         "date": "Nov 30 \u00b7 10:00 NY",
         "asset": "XAUUSD",
         "r": -0.68,
-        "cum_r": 0.58
+        "cum_r": -0.68
       },
       {
         "t": 1796125500,
         "date": "Dec 01 \u00b7 02:00 NY",
         "asset": "SPX500",
         "r": 2.42,
-        "cum_r": 3.0
+        "cum_r": 1.74
       },
       {
         "t": 1796217300,
         "date": "Dec 02 \u00b7 08:00 NY",
         "asset": "XAGUSD",
         "r": 2.42,
-        "cum_r": 5.42
+        "cum_r": 4.16
       },
       {
         "t": 1796310000,
         "date": "Dec 03 \u00b7 04:00 NY",
         "asset": "SPX500",
         "r": 1.42,
-        "cum_r": 6.84
+        "cum_r": 5.58
       },
       {
         "t": 1796391900,
         "date": "Dec 04 \u00b7 04:00 NY",
         "asset": "SPX500",
         "r": 2.42,
-        "cum_r": 9.26
+        "cum_r": 8.0
       },
       {
         "t": 1796742900,
         "date": "Dec 08 \u00b7 08:00 NY",
         "asset": "EURUSD",
         "r": 1.42,
-        "cum_r": 10.68
+        "cum_r": 9.42
       },
       {
         "t": 1796800500,
         "date": "Dec 09 \u00b7 02:00 NY",
         "asset": "SPX500",
         "r": -1.08,
-        "cum_r": 9.6
+        "cum_r": 8.34
       },
       {
         "t": 1797003000,
         "date": "Dec 11 \u00b7 10:00 NY",
         "asset": "NAS100",
         "r": -1.08,
-        "cum_r": 8.52
+        "cum_r": 7.26
       },
       {
         "t": 1797284700,
         "date": "Dec 14 \u00b7 03:00 NY",
         "asset": "EURUSD",
         "r": 1.02,
-        "cum_r": 9.54
+        "cum_r": 8.28
       },
       {
         "t": 1797259500,
         "date": "Dec 14 \u00b7 09:00 NY",
         "asset": "NAS100",
         "r": 2.42,
-        "cum_r": 11.96
+        "cum_r": 10.7
       },
       {
         "t": 1797347700,
         "date": "Dec 15 \u00b7 09:00 NY",
         "asset": "SPX500",
         "r": 2.42,
-        "cum_r": 14.38
+        "cum_r": 13.12
       },
       {
         "t": 1797410700,
         "date": "Dec 16 \u00b7 03:00 NY",
         "asset": "SPX500",
         "r": -1.08,
-        "cum_r": 13.3
+        "cum_r": 12.04
       },
       {
         "t": 1797494400,
         "date": "Dec 17 \u00b7 02:00 NY",
         "asset": "EURUSD",
         "r": -1.08,
-        "cum_r": 12.22
+        "cum_r": 10.96
       },
       {
         "t": 1797518700,
         "date": "Dec 17 \u00b7 04:00 NY",
         "asset": "NAS100",
         "r": 2.42,
-        "cum_r": 14.64
+        "cum_r": 13.38
       },
       {
         "t": 1797536700,
         "date": "Dec 17 \u00b7 09:00 NY",
         "asset": "EURUSD",
         "r": -1.08,
-        "cum_r": 13.56
+        "cum_r": 12.3
       },
       {
         "t": 1797606000,
         "date": "Dec 18 \u00b7 04:00 NY",
         "asset": "US30",
         "r": 2.42,
-        "cum_r": 15.98
+        "cum_r": 14.72
       },
       {
         "t": 1797858900,
         "date": "Dec 21 \u00b7 04:00 NY",
         "asset": "US30",
         "r": 2.42,
-        "cum_r": 18.4
+        "cum_r": 17.14
       },
       {
         "t": 1797889500,
         "date": "Dec 21 \u00b7 09:00 NY",
         "asset": "XAUUSD",
         "r": 0.42,
-        "cum_r": 18.82
+        "cum_r": 17.56
       },
       {
         "t": 1797934500,
         "date": "Dec 22 \u00b7 03:00 NY",
         "asset": "US30",
         "r": -1.08,
-        "cum_r": 17.74
+        "cum_r": 16.48
       },
       {
         "t": 1797951600,
         "date": "Dec 22 \u00b7 09:00 NY",
         "asset": "NAS100",
         "r": -1.08,
-        "cum_r": 16.66
+        "cum_r": 15.4
       },
       {
         "t": 1798012800,
         "date": "Dec 23 \u00b7 02:15 NY",
         "asset": "SPX500",
         "r": 2.42,
-        "cum_r": 19.08
+        "cum_r": 17.82
       },
       {
         "t": 1798033500,
         "date": "Dec 23 \u00b7 08:00 NY",
         "asset": "US30",
         "r": -1.08,
-        "cum_r": 18.0
+        "cum_r": 16.74
       },
       {
         "t": 1798037100,
         "date": "Dec 23 \u00b7 09:00 NY",
         "asset": "NAS100",
         "r": -1.08,
-        "cum_r": 16.92
+        "cum_r": 15.66
       },
       {
         "t": 1798119900,
         "date": "Dec 24 \u00b7 08:00 NY",
         "asset": "XAGUSD",
         "r": 2.42,
-        "cum_r": 19.34
+        "cum_r": 18.08
       }
     ]
   },
