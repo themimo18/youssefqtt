@@ -3,14 +3,14 @@
 
   const DATA_URL = "qt-4h-backtest.json";
   const OTHER_VIEWS = [
-    "qtt-bias-root", "qtt-backtest-root", "v11JournalView", "v83NewsPlan",
+    "qtt-bias-root", "qtt-backtest-root", "qtt-c3-backtest-root", "v11JournalView", "v83NewsPlan",
     "v84LiveFeed", "v85ArFeed", "v89CalcView", "v90SmtView", "v12GeoMacro",
     "newsPlanView", "smtView", "calcView", "geoView"
   ];
   const KNOWN_NAV_IDS = new Set([
     "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
     "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed",
-    "btnGeoMacro", "btnQtBiasTab", "btnQtSignalsTab", "btnBacktestTab"
+    "btnGeoMacro", "btnQtBiasTab", "btnQtSignalsTab", "btnBacktestTab", "btnC3BacktestTab"
   ]);
   const MAIN_TABS = new Set(["tabDaily", "tabHeatmap"]);
   const YEARS = ["2022", "2023", "2024", "2025", "2026"];
@@ -600,6 +600,7 @@
   function open4hBacktest() {
     injectStyles();
     if (typeof window.__qbtClose === "function") window.__qbtClose(false);
+    if (typeof window.__qbtC3Close === "function") window.__qbtC3Close(false);
     OTHER_VIEWS.forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = "none";
