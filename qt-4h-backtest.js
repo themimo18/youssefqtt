@@ -3,7 +3,7 @@
 
   const DATA_URL = "qt-4h-backtest.json";
   const OTHER_VIEWS = [
-    "qtt-bias-root", "qtt-revcont-root", "qtt-backtest-root", "qtt-c3-backtest-root", "v11JournalView", "v83NewsPlan",
+    "qtt-bias-root", "qtt-tempmodel-root", "qtt-revcont-root", "qtt-backtest-root", "qtt-c3-backtest-root", "v11JournalView", "v83NewsPlan",
     "v84LiveFeed", "v85ArFeed", "v89CalcView", "v90SmtView", "v12GeoMacro",
     "newsPlanView", "smtView", "calcView", "geoView"
   ];
@@ -600,6 +600,7 @@
   function open4hBacktest() {
     injectStyles();
     if (typeof window.__qbtClose === "function") window.__qbtClose(false);
+    if (typeof window.__qbtTempModelClose === "function") window.__qbtTempModelClose(false);
     if (typeof window.__qbtRevContClose === "function") window.__qbtRevContClose(false);
     if (typeof window.__qbtC3Close === "function") window.__qbtC3Close(false);
     OTHER_VIEWS.forEach((id) => {
@@ -616,7 +617,7 @@
       if (b) b.classList.remove("active");
     });
 
-    const btn = document.getElementById("btn4hBacktestTab", "btnRevContTab");
+    const btn = document.getElementById("btn4hBacktestTab", "btnRevContTab", "btnTempModelTab");
     if (btn) btn.classList.add("active");
 
     state.open = true;
