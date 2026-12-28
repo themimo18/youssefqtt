@@ -3,7 +3,7 @@
 
   const DATA_URL = "qt-c3-backtest.json";
   const OTHER_VIEWS = [
-    "qtt-bias-root", "qtt-backtest-root", "qtt-4h-backtest-root",
+    "qtt-bias-root", "qtt-revcont-root", "qtt-backtest-root", "qtt-4h-backtest-root",
     "v11JournalView", "v83NewsPlan", "v84LiveFeed", "v85ArFeed",
     "v89CalcView", "v90SmtView", "v12GeoMacro",
     "newsPlanView", "smtView", "calcView", "geoView"
@@ -12,7 +12,7 @@
     "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
     "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed",
     "btnGeoMacro", "btnQtBiasTab", "btnQtSignalsTab",
-    "btnBacktestTab", "btn4hBacktestTab"
+    "btnBacktestTab", "btn4hBacktestTab", "btnRevContTab"
   ]);
   const MAIN_TABS = new Set(["tabDaily", "tabHeatmap"]);
   const YEARS = ["2022", "2023", "2024", "2025", "2026"];
@@ -871,6 +871,7 @@
   function openC3Backtest() {
     injectStyles();
     if (typeof window.__qbtClose === "function") window.__qbtClose(false);
+    if (typeof window.__qbtRevContClose === "function") window.__qbtRevContClose(false);
     if (typeof window.__qbt4hClose === "function") window.__qbt4hClose(false);
     OTHER_VIEWS.forEach((id) => {
       const el = document.getElementById(id);
