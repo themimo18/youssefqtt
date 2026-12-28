@@ -62,11 +62,13 @@
     const [y, m] = ym.split("-");
     return `${MONTHS[Math.max(0, Number(m) - 1)] || m} ${y}`;
   };
-  const legObj = (t) => (state.rrMode === "2R" ? t.r2 : state.rrMode === "25R" ? t.r25 : t.r3);
-  const tradeR = (t) => {
-    const x = legObj(t);
+  const legObjBy = (t, rr) => (rr === "4R" ? (t.r4 || t.r3) : rr === "2R" ? t.r2 : rr === "25R" ? t.r25 : t.r3);
+  const legObj = (t) => legObjBy(t, state.rrMode);
+  const tradeRBy = (t, rr) => {
+    const x = legObjBy(t, rr);
     return state.costMode === "REAL" ? x.net_r : state.costMode === "STRESS" ? x.stress_r : x.raw_r;
   };
+  const tradeR = (t) => tradeRBy(t, state.rrMode);
 
   function injectStyles() {
     if (document.getElementById("qtt-q3nas-style")) return;
@@ -101,6 +103,22 @@
       .qq3-badge.sky  { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.5); color: #7dd3fc; }
       .qq3-badge.gold { background: rgba(255,184,0,.16); border-color: rgba(255,184,0,.55); color: #ffd166; }
       .qq3-sub { font-size: 12.5px; color: rgba(226,232,240,.68); margin-top: 5px; }
+      .qq3-cmp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 14px 0 10px; }
+      @media (max-width: 860px) { .qq3-cmp { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .qq3-cmp-card {
+        text-align: left; cursor: pointer; padding: 10px 12px; border-radius: 12px;
+        background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.10);
+        color: #e2e8f0; transition: .15s;
+      }
+      .qq3-cmp-card:hover { border-color: rgba(0,255,157,.5); background: rgba(0,255,157,.06); }
+      .qq3-cmp-card.active {
+        border-color: #00ff9d;
+        background: linear-gradient(135deg, rgba(0,255,157,.14), rgba(56,189,248,.10));
+        box-shadow: 0 0 16px rgba(0,255,157,.16);
+      }
+      .qq3-cmp-h { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #7dd3fc; }
+      .qq3-cmp-v { font-size: 17px; font-weight: 800; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .qq3-cmp-s { font-size: 11px; color: rgba(226,232,240,.68); margin-top: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
       .qq3-monthbar {
         display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
         margin: 14px 0 10px; padding: 11px 14px; border-radius: 12px;
@@ -227,7 +245,8 @@
     return root;
   }
 
-  function computeStats(list) {
+  function computeStats(list, rrOverride) {
+    const rr = rrOverride || state.rrMode;
     const n = list.length;
     if (!n) return { n: 0, tp: 0, eod: 0, sl: 0, wins: 0, wr: 0, tot: 0, exp: 0, pf: 0, dd: 0, rdd: 0, maxL: 0, avgSl: 0, avgHold: 0, curve: [0], gy: 0 };
     let tp = 0, eod = 0, sl = 0, wins = 0, tot = 0, gw = 0, gl = 0;
@@ -235,8 +254,8 @@
     const curve = [0];
     const byYr = {};
     for (const t of list) {
-      const lg = legObj(t);
-      const r = tradeR(t);
+      const lg = legObjBy(t, rr);
+      const r = tradeRBy(t, rr);
       if (lg.status === "TP") tp++; else if (lg.status === "EOD") eod++; else sl++;
       if (r > 0) { wins++; gw += r; curL = 0; }
       else { gl += Math.abs(r); curL++; if (curL > maxL) maxL = curL; }
@@ -363,7 +382,20 @@
     const s = computeStats(filtered);
     const m = simMoney(filtered);
 
-    const rrLbl = state.rrMode === "2R" ? "Fixed 1:2" : state.rrMode === "25R" ? "Fixed 1:2.5" : "Fixed 1:3";
+    const rrLbl = state.rrMode === "4R" ? "Fixed 1:4" : state.rrMode === "2R" ? "Fixed 1:2" : state.rrMode === "25R" ? "Fixed 1:2.5" : "Fixed 1:3";
+    const cmpCardsHtml = [
+      ["2R",  "TP 1:2",   "Safe"],
+      ["25R", "TP 1:2.5", "Smoothest"],
+      ["3R",  "TP 1:3",   "Model"],
+      ["4R",  "TP 1:4",   "Max Profit"],
+    ].map(([rk, lbl, tag]) => {
+      const sc = computeStats(filtered, rk);
+      return `<button type="button" class="qq3-cmp-card ${state.rrMode === rk ? "active" : ""}" data-qq3-k="rrMode" data-qq3-v="${rk}">
+        <div class="qq3-cmp-h"><span>${lbl} <span style="opacity:.65;font-weight:600;">· ${tag}</span></span><span>R/DD ${sc.rdd.toFixed(2)}</span></div>
+        <div class="qq3-cmp-v ${sc.tot >= 0 ? "qq3-pos" : "qq3-neg"}">${fmtR(sc.tot)} <span style="font-size:12px;color:#e2e8f0;">· PF ${sc.pf.toFixed(2)}</span></div>
+        <div class="qq3-cmp-s">WR ${sc.wr.toFixed(1)}% · DD ${sc.dd.toFixed(1)}R · MaxL ${sc.maxL}</div>
+      </button>`;
+    }).join("");
     const costLbl = state.costMode === "REAL" ? "1.5pt Real" : state.costMode === "STRESS" ? "3.0pt Stress" : "0pt Gross";
     const scopeLbl = state.ym !== "ALL"
       ? `Month: ${ymPretty(state.ym)}`
@@ -526,7 +558,8 @@
             </div>
           </div>
           <div class="qq3-filters">
-            ${btn("rrMode", "3R", "TP 1:3 (Model)")}
+            ${btn("rrMode", "4R", "TP 1:4")}
+            ${btn("rrMode", "3R", "TP 1:3")}
             ${btn("rrMode", "25R", "TP 1:2.5")}
             ${btn("rrMode", "2R", "TP 1:2")}
             <span class="qq3-sep"></span>
@@ -535,6 +568,8 @@
             ${btn("costMode", "GROSS", "Gross", "purp")}
           </div>
         </div>
+
+        <div class="qq3-cmp">${cmpCardsHtml}</div>
 
         <div class="qq3-monthbar">
           <span class="qq3-monthbar-lbl">Month Inspector:</span>
