@@ -3,7 +3,7 @@
 
   const DATA_URL = "qt-revcont-backtest.json";
   const OTHER_VIEWS = [
-    "qtt-bias-root", "qtt-backtest-root", "qtt-4h-backtest-root",
+    "qtt-bias-root", "qtt-q3nas-root", "qtt-backtest-root", "qtt-4h-backtest-root",
     "qtt-c3-backtest-root", "qtt-revcont-root",
     "v11JournalView", "v83NewsPlan", "v84LiveFeed", "v85ArFeed",
     "v89CalcView", "v90SmtView", "v12GeoMacro",
@@ -919,6 +919,7 @@
   function openTempModel() {
     injectStyles();
     if (typeof window.__qbtClose === "function") window.__qbtClose(false);
+    if (typeof window.__qbtQ3NasClose === "function") window.__qbtQ3NasClose(false);
     if (typeof window.__qbt4hClose === "function") window.__qbt4hClose(false);
     if (typeof window.__qbtC3Close === "function") window.__qbtC3Close(false);
     if (typeof window.__qbtRevContClose === "function") window.__qbtRevContClose(false);
@@ -936,7 +937,7 @@
       if (b) b.classList.remove("active");
     });
 
-    const btn = document.getElementById("btnTempModelTab");
+    const btn = document.getElementById("btnTempModelTab", "btnQ3NasTab");
     if (btn) btn.classList.add("active");
 
     state.open = true;

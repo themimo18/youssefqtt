@@ -3,14 +3,14 @@
 
   const DATA_URL = "qt-backtest.json";
   const OTHER_VIEWS = [
-    "qtt-bias-root", "qtt-tempmodel-root", "qtt-revcont-root", "qtt-c3-backtest-root", "qtt-4h-backtest-root", "v11JournalView", "v83NewsPlan", "v84LiveFeed",
+    "qtt-bias-root", "qtt-q3nas-root", "qtt-tempmodel-root", "qtt-revcont-root", "qtt-c3-backtest-root", "qtt-4h-backtest-root", "v11JournalView", "v83NewsPlan", "v84LiveFeed",
     "v85ArFeed", "v89CalcView", "v90SmtView", "v12GeoMacro",
     "newsPlanView", "smtView", "calcView", "geoView"
   ];
   const KNOWN_NAV_IDS = new Set([
     "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
     "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed",
-    "btnGeoMacro", "btnQtBiasTab", "btnQtSignalsTab", "btnC3BacktestTab", "btn4hBacktestTab", "btnRevContTab", "btnTempModelTab"
+    "btnGeoMacro", "btnQtBiasTab", "btnQtSignalsTab", "btnC3BacktestTab", "btn4hBacktestTab", "btnRevContTab", "btnTempModelTab", "btnQ3NasTab"
   ]);
   const MAIN_TABS = new Set(["tabDaily", "tabHeatmap"]);
 
