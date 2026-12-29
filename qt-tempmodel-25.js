@@ -126,7 +126,7 @@
   }
 
   function ensureRoot() {
-    let root = document.getElementById("qtt-tempmodel-25-root");
+    let root = document.getElementById("qtt-tempmodel-25-root", "qtt-tempmodel-25-v2-root");
     if (!root) {
       root = document.createElement("div");
       root.id = "qtt-tempmodel-25-root";

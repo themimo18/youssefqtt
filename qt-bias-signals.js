@@ -6,7 +6,7 @@
 
   const OTHER_VIEW_IDS = [
     "qtt-backtest-root", "qtt-4h-backtest-root", "qtt-c3-backtest-root",
-    "qtt-revcont-root", "qtt-tempmodel-root", "qtt-tempmodel-v2-root", "qtt-tempmodel-25-root", "qtt-abdov1-root", "qtt-gold-bt-root",
+    "qtt-revcont-root", "qtt-tempmodel-root", "qtt-tempmodel-v2-root", "qtt-tempmodel-25-root", "qtt-tempmodel-25-v2-root", "qtt-abdov1-root", "qtt-gold-bt-root",
     "v90SmtView",
     "v89CalcView",
     "newsPlanOverlay",

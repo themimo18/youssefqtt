@@ -263,7 +263,7 @@
   }
 
   function ensureRoot() {
-    let root = document.getElementById("qtt-tempmodel-root", "qtt-tempmodel-v2-root", "qtt-tempmodel-25-root");
+    let root = document.getElementById("qtt-tempmodel-root", "qtt-tempmodel-v2-root", "qtt-tempmodel-25-root", "qtt-tempmodel-25-v2-root");
     if (!root) {
       root = document.createElement("section");
       root.id = "qtt-tempmodel-root";
