@@ -1,0 +1,42 @@
+name: Test TempModel Telegram Alert
+
+on:
+  workflow_dispatch:
+
+env:
+  TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+jobs:
+  send-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Send TempModel Test Alert via qt_engine.py
+        run: |
+          python3 - << 'PYEOF'
+          import sys
+          sys.path.insert(0, "scripts")
+          import qt_engine as qe
+
+          msg = (
+              "🟢 <b>NAS100 · LONG</b> (TempModel CONT · 3m · Pepperstone)\n\n"
+              "<b>Entry:</b> <code>27,960.00</code> · <code>Dec 29 · 10:06 NY</code>\n"
+              "<b>Stop:</b> <code>27,910.00</code> (50.0 pts)\n"
+              "<b>TP (1:2):</b> <code>28,060.00</code>\n"
+              "<b>EOD:</b> 16:00 NY · Zero Hedging\n\n"
+              "🧪 <i>TEST ALERT — YoussefQTt TempModel Engine</i>\n"
+              '🔗 <a href="https://themimo18.github.io/youssefqtt/">Open YoussefQTt Terminal</a>'
+          )
+          ok = qe.send_telegram(msg)
+          print("TELEGRAM TEST:", "SENT OK" if ok else "FAILED")
+          if not ok:
+              sys.exit(1)
+          PYEOF
