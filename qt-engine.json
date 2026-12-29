@@ -1,13 +1,13 @@
 {
   "engine": "YoussefQTT Hybrid Engine v10.0 (AM Trades 7H Bias + TempModel NAS100 Signals \u00b7 Fixed 1:2 \u00b7 Zero Hedging)",
-  "updated_at": "2026-12-29T07:58:28.401020+00:00",
-  "updated_ny_display": "Tue 29 Dec 02:58 NY",
+  "updated_at": "2026-12-29T08:01:27.085356+00:00",
+  "updated_ny_display": "Tue 29 Dec 03:01 NY",
   "current_quarter": {
     "trading_day": "2026-12-29",
     "q6": 2,
     "q6_label": "Q2 London",
-    "q90": 2,
-    "q90_label": "Q2 Manip"
+    "q90": 3,
+    "q90_label": "Q3 Distrib"
   },
   "stats": {
     "total": 0,
@@ -34,20 +34,20 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Manipulation \u00b7 18:00 7H Profile",
       "score": 6.5,
-      "price": 27969.8,
-      "change_pct": 0.02,
+      "price": 27976.5,
+      "change_pct": 0.05,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "27,967.70",
         "two_pos": "ABOVE",
         "tdo": "27,971.00",
-        "tdo_pos": "BELOW",
+        "tdo_pos": "ABOVE",
         "tso": "27,996.30",
         "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "BEARISH",
+        "m90": "BULLISH",
         "h1": "NONE"
       }
     },
@@ -67,7 +67,7 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Carry \u00b7 18:00 7H Profile",
       "score": 5.0,
-      "price": 7426.5,
+      "price": 7427.0,
       "change_pct": -0.01,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
@@ -80,7 +80,7 @@
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "BEARISH",
+        "m90": "BULLISH",
         "h1": "NONE"
       }
     },
@@ -100,8 +100,8 @@
       "mode": "7H Aligned > TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned > TDO",
       "score": 5.0,
-      "price": 50476.9,
-      "change_pct": -0.15,
+      "price": 50461.0,
+      "change_pct": -0.18,
       "active_since": "2026-12-29T06:19:24.418951+00:00",
       "true_opens": {
         "two": "50,563.00",
@@ -133,7 +133,7 @@
       "mode": "01:00 7H Reversal",
       "summary": "Pre-Day Continuation \u00b7 01:00 7H Reversal",
       "score": -6.0,
-      "price": 3612.01,
+      "price": 3611.83,
       "change_pct": 0.49,
       "active_since": "2026-12-29T06:13:25.934081+00:00",
       "true_opens": {
@@ -147,7 +147,7 @@
       "ssmt": {
         "dc_6h": "NONE",
         "m90": "NONE",
-        "h1": "BEARISH"
+        "h1": "BULLISH"
       }
     },
     {
@@ -166,8 +166,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -7.5,
-      "price": 42.468,
-      "change_pct": 1.36,
+      "price": 42.426,
+      "change_pct": 1.26,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "41.790",
@@ -180,7 +180,7 @@
       "ssmt": {
         "dc_6h": "NONE",
         "m90": "NONE",
-        "h1": "BEARISH"
+        "h1": "BULLISH"
       }
     },
     {
@@ -199,8 +199,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 1.06627,
-      "change_pct": -0.05,
+      "price": 1.06621,
+      "change_pct": -0.06,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "1.06702",
@@ -212,8 +212,8 @@
       },
       "ssmt": {
         "dc_6h": "BULLISH",
-        "m90": "BEARISH",
-        "h1": "BULLISH"
+        "m90": "NONE",
+        "h1": "BEARISH"
       }
     },
     {
@@ -232,8 +232,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned < TDO",
       "score": -5.0,
-      "price": 1.27705,
-      "change_pct": -0.01,
+      "price": 1.27695,
+      "change_pct": -0.02,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "1.27677",
@@ -245,8 +245,8 @@
       },
       "ssmt": {
         "dc_6h": "BULLISH",
-        "m90": "BEARISH",
-        "h1": "BULLISH"
+        "m90": "NONE",
+        "h1": "BEARISH"
       }
     }
   ],
