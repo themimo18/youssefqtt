@@ -19,7 +19,6 @@
     loading: false,
     data: null,
     error: null,
-    modeKey: "W25",    // W25 (Wick >=25% Default) | E25 (Entry >=25%)
     rrMode: "3R",      // 3R (Default) | 2R
     costMode: "REAL",  // REAL | GROSS | STRESS
     period: "ALL",     // ALL | 6M | 2M | 2026..2022
@@ -37,8 +36,11 @@
     .replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-  const variantKey = () => `${state.modeKey}_${state.rrMode}`;
-  const activeVariant = () => (state.data && state.data.variants && state.data.variants[variantKey()]) || null;
+  const activeVariant = () => {
+    const v = state.data && state.data.variants;
+    if (!v) return null;
+    return v[state.rrMode] || v[`E25_${state.rrMode}`] || null;
+  };
   const tradeR = (t) => (state.costMode === "GROSS" ? t.raw_r : state.costMode === "STRESS" ? t.stress_r : t.net_r);
   const fmtR = (v) => `${v >= 0 ? "+" : ""}${Number(v).toFixed(2)}R`;
   const fmtMoney = (v) => `${v >= 0 ? "+" : "-"}$${Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
@@ -140,6 +142,7 @@
     const cut2m = (state.data && state.data.period && state.data.period.cut_2m) || "2026-10-24";
     const cut6m = (state.data && state.data.period && state.data.period.cut_6m) || "2026-06-24";
     return all.filter((t) => {
+      if (Number(t.ret06 ?? -999) < 25) return false; // Hard client-side lock
       if (state.ym !== "ALL" && t.month !== state.ym) return false;
       if (state.period === "2M" && t.date < cut2m) return false;
       if (state.period === "6M" && t.date < cut6m) return false;
@@ -212,7 +215,7 @@
     const root = ensureRoot();
     if (!state.open) { root.style.display = "none"; return; }
     root.style.display = "block";
-    if (state.loading) { root.innerHTML = `<div class="qtm25-wrap">Loading tempmodel25% (V2 OB · Wick ≥25% in 06H)...</div>`; return; }
+    if (state.loading) { root.innerHTML = `<div class="qtm25-wrap">Loading tempmodel25% (Strict Entry ≥25% in 06H)...</div>`; return; }
     const v = activeVariant();
     if (state.error || !state.data || !v) { root.innerHTML = `<div class="qtm25-wrap">Error: ${esc(state.error || "No data")}</div>`; return; }
 
@@ -221,7 +224,6 @@
     const sim = simAccount(ts);
     const wks = periodWeeks();
     const fillPct = v.opps > 0 ? Math.round((v.trades.length / v.opps) * 100) : 0;
-    const modeLbl = state.modeKey === "W25" ? "WICK ≥25% IN 06H" : "ENTRY ≥25% IN 06H";
     const btn = (k, val, lbl) => `<button type="button" class="qtm25-btn ${state[k] === val ? "active" : ""}" data-qtm25-k="${k}" data-qtm25-v="${val}">${lbl}</button>`;
 
     const sCont  = computeStats(ts.filter((t) => t.leg === "CONT"));
@@ -231,6 +233,7 @@
 
     const yrRows = YEARS.map((y) => {
       const sy = computeStats(v.trades.filter((t) => {
+        if (Number(t.ret06 ?? -999) < 25) return false;
         if (t.year !== y) return false;
         if (state.legFilter !== "ALL" && t.leg !== state.legFilter) return false;
         if (state.side !== "ALL" && t.side !== state.side) return false;
@@ -250,7 +253,10 @@
     }).join("");
 
     const byYm = {};
-    for (const t of v.trades) byYm[t.month] = (byYm[t.month] || 0) + tradeR(t);
+    for (const t of v.trades) {
+      if (Number(t.ret06 ?? -999) < 25) continue;
+      byYm[t.month] = (byYm[t.month] || 0) + tradeR(t);
+    }
     const hmRows = YEARS.map((y) => {
       let yTot = 0;
       const cells = MONTHS.map((_, idx) => {
@@ -276,8 +282,7 @@
         <td>${esc(t.exit_ny)}</td>
         <td>${fmtHold(t.hold_min)}</td>
         <td><span class="qtm25-pill ${t.side === "LONG" ? "long" : "short"}">${t.side}</span></td>
-        <td>${t.wick06 != null ? Number(t.wick06).toFixed(0) + "%" : "--"}</td>
-        <td>${t.ret06 != null ? Number(t.ret06).toFixed(0) + "%" : "--"}</td>
+        <td class="qtm25-org"><strong>${Number(t.ret06).toFixed(0)}%</strong></td>
         <td>${t.entry.toFixed(1)}</td>
         <td>${t.sl.toFixed(1)}</td>
         <td>${t.risk_pts.toFixed(1)}p</td>
@@ -294,19 +299,16 @@
           <div>
             <div class="qtm25-title">
               🔥 tempmodel25% · NAS100
-              <span class="qtm25-badge">V2 OB · ${modeLbl} · ${state.rrMode === "3R" ? "1:3" : "1:2"}</span>
-              <span class="qtm25-badge green">5/5 GREEN YEARS · FILL ${fillPct}%</span>
+              <span class="qtm25-badge">STRICT ENTRY ≥25% IN 06H · ${state.rrMode === "3R" ? "1:3" : "1:2"}</span>
+              <span class="qtm25-badge green">5/5 GREEN YEARS · R/DD ${st.rdd.toFixed(2)}</span>
             </div>
-            <div class="qtm25-sub">${esc(state.data.period.start)} → ${esc(state.data.period.end)} · ALL 06H Cont + REV Sniper · Retracement Limit at CISD OB Open · ${modeLbl} · Zero Hedging · EOD 16:00 NY</div>
+            <div class="qtm25-sub">${esc(state.data.period.start)} → ${esc(state.data.period.end)} · V2 CISD OB Limit · Hard Lock: Entry Price ≥25% inside Previous 06:00 4H Candle (Zero Chasing) · EOD 16:00 NY</div>
           </div>
           <button type="button" class="qtm25-btn" id="qtm25Close">✕ Close</button>
         </div>
 
         <div class="qtm25-bar">
           <div class="qtm25-filters">
-            ${btn("modeKey", "W25", "Wick ≥25% (Default)")}
-            ${btn("modeKey", "E25", "Entry ≥25%")}
-            <span class="qtm25-sep"></span>
             ${btn("period", "ALL", "5Y ALL")}
             ${btn("period", "6M", "6M")}
             ${btn("period", "2M", "2M")}
@@ -353,11 +355,11 @@
           <div class="qtm25-kpi"><div class="qtm25-kpi-lbl">Max Drawdown</div><div class="qtm25-kpi-val qtm25-neg">${st.dd.toFixed(2)}R</div><div class="qtm25-kpi-sub">MaxL ${st.maxL}</div></div>
           <div class="qtm25-kpi"><div class="qtm25-kpi-lbl">Return / DD</div><div class="qtm25-kpi-val qtm25-pos">${st.rdd.toFixed(2)}</div><div class="qtm25-kpi-sub">Avg SL ${st.avgSl.toFixed(1)}p</div></div>
           <div class="qtm25-kpi"><div class="qtm25-kpi-lbl">TP / EOD / SL</div><div class="qtm25-kpi-val">${st.tp}/${st.eod}/${st.sl}</div><div class="qtm25-kpi-sub">${st.cN} CONT · ${st.rN} REV</div></div>
-          <div class="qtm25-kpi"><div class="qtm25-kpi-lbl">Cost Mode</div><div class="qtm25-kpi-val qtm25-org">${state.costMode}</div><div class="qtm25-kpi-sub">V2 OB · ${state.rrMode}</div></div>
+          <div class="qtm25-kpi"><div class="qtm25-kpi-lbl">Cost Mode</div><div class="qtm25-kpi-val qtm25-org">${state.costMode}</div><div class="qtm25-kpi-sub">Strict ≥25% · ${state.rrMode}</div></div>
         </div>
 
         <div class="qtm25-card">
-          <div class="qtm25-card-h"><span class="qtm25-card-t">Cumulative Equity Curve (R) — tempmodel25% (${modeLbl} · ${state.rrMode})</span></div>
+          <div class="qtm25-card-h"><span class="qtm25-card-t">Cumulative Equity Curve (R) — tempmodel25% (Strict Entry ≥25% · ${state.rrMode})</span></div>
           ${buildEquitySvg(st.curve)}
         </div>
 
@@ -393,19 +395,19 @@
         </div>
 
         <div class="qtm25-card">
-          <div class="qtm25-card-h"><span class="qtm25-card-t">tempmodel25% Model Rules</span></div>
+          <div class="qtm25-card-h"><span class="qtm25-card-t">tempmodel25% Rules (Strict Retracement Only)</span></div>
           <ul class="qtm25-rules">${(state.data.rules || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
         </div>
 
         <div class="qtm25-card">
           <div class="qtm25-card-h">
-            <span class="qtm25-card-t">Trade Log (${shown.length} of ${ts.length} · Newest First)</span>
+            <span class="qtm25-card-t">Trade Log (${shown.length} of ${ts.length} · Newest First · Min 06H Depth: 25%)</span>
             ${ts.length > state.showLimit ? `<button type="button" class="qtm25-btn" id="qtm25More">Load More</button>` : ""}
           </div>
           <div class="qtm25-tbl-wrap">
             <table class="qtm25-tbl">
-              <thead><tr><th>#</th><th>Leg</th><th>Limit Fill (NY)</th><th>Exit</th><th>Hold</th><th>Side</th><th>Wick06%</th><th>Ent06%</th><th>Entry</th><th>SL</th><th>Risk</th><th>TP</th><th>MFE</th><th>Status</th><th>Net R</th></tr></thead>
-              <tbody>${rows || `<tr><td colspan="15" style="text-align:center;padding:20px;">No trades</td></tr>`}</tbody>
+              <thead><tr><th>#</th><th>Leg</th><th>Limit Fill (NY)</th><th>Exit</th><th>Hold</th><th>Side</th><th>06H Depth%</th><th>Entry</th><th>SL</th><th>Risk</th><th>TP</th><th>MFE</th><th>Status</th><th>Net R</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="14" style="text-align:center;padding:20px;">No trades</td></tr>`}</tbody>
             </table>
           </div>
         </div>
@@ -421,7 +423,7 @@
       b.addEventListener("click", () => {
         const k = b.getAttribute("data-qtm25-k"), val = b.getAttribute("data-qtm25-v");
         state[k] = val;
-        if (k === "period" || k === "modeKey") state.ym = "ALL";
+        if (k === "period") state.ym = "ALL";
         state.showLimit = 60;
         render();
       });
@@ -493,7 +495,7 @@
     btn.id = "btnTempModel25Tab";
     btn.className = ref.className.replace(/\bactive\b/g, "").trim();
     btn.innerHTML = "🔥 tempmodel25%";
-    btn.title = "tempmodel25% · NAS100 V2 OB · Wick >=25% in 06H · TP 1:3";
+    btn.title = "tempmodel25% · Strict Entry >=25% inside 06H · TP 1:3";
     btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openView(); });
     ref.parentElement.insertBefore(btn, ref.nextSibling);
 

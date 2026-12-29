@@ -340,7 +340,6 @@
             ${btn("depth06", "GE40", "06H ≥40%")}
             ${btn("depth06", "GE50", "06H ≥50%")}
             ${btn("depth06", "GE60", "06H ≥60%")}
-            ${btn("depth06", "W40", "Wick ≥40%")}
             ${state.ym !== "ALL" ? `<button type="button" class="qtv2-btn active" id="qtv2ClearYm">Month: ${esc(state.ym)} ✕</button>` : ""}
           </div>
         </div>
