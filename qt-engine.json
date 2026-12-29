@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Hybrid Engine v10.0 (AM Trades 7H Bias + TempModel NAS100 Signals \u00b7 Fixed 1:2 \u00b7 Zero Hedging)",
-  "updated_at": "2026-12-29T22:04:27.328346+00:00",
-  "updated_ny_display": "Tue 29 Dec 17:04 NY",
+  "updated_at": "2026-12-29T22:07:24.046942+00:00",
+  "updated_ny_display": "Tue 29 Dec 17:07 NY",
   "current_quarter": {
     "trading_day": "2026-12-29",
     "q6": 4,
@@ -199,7 +199,7 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 1.06242,
+      "price": 1.06243,
       "change_pct": -0.01,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
@@ -212,7 +212,7 @@
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "BULLISH",
+        "m90": "NONE",
         "h1": "BEARISH"
       }
     },
@@ -222,18 +222,18 @@
       "group": "FX",
       "bias": "BEARISH",
       "pre_day_bias": "BEARISH",
-      "pre_day_reason": "Pre-Day Carry",
+      "pre_day_reason": "Pre-Day Manipulation",
       "bias_engine": "AM_V9",
       "bias_day": "2026-12-29",
       "bias_locked": true,
       "bias_locked_at": "01:01 NY",
       "profile_hours": 23.1,
-      "pre_ny_adr_pct": 52.0,
+      "pre_ny_adr_pct": 50.0,
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned < TDO",
       "score": -5.0,
-      "price": 1.27297,
-      "change_pct": -0.33,
+      "price": 1.27259,
+      "change_pct": -0.03,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "1.27677",
@@ -245,7 +245,7 @@
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "BULLISH",
+        "m90": "NONE",
         "h1": "BEARISH"
       }
     }
