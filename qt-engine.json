@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Hybrid Engine v10.0 (AM Trades 7H Bias + TempModel NAS100 Signals \u00b7 Fixed 1:2 \u00b7 Zero Hedging)",
-  "updated_at": "2026-12-29T06:10:51.584036+00:00",
-  "updated_ny_display": "Tue 29 Dec 01:10 NY",
+  "updated_at": "2026-12-29T06:13:25.934081+00:00",
+  "updated_ny_display": "Tue 29 Dec 01:13 NY",
   "current_quarter": {
     "trading_day": "2026-12-29",
     "q6": 2,
@@ -34,8 +34,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Manipulation \u00b7 18:00 7H Profile",
       "score": 6.5,
-      "price": 27994.3,
-      "change_pct": 0.11,
+      "price": 27995.8,
+      "change_pct": 0.12,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "27,967.70",
@@ -67,12 +67,12 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Carry \u00b7 18:00 7H Profile",
       "score": 5.0,
-      "price": 7429.9,
-      "change_pct": 0.03,
+      "price": 7430.4,
+      "change_pct": 0.04,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "7,430.30",
-        "two_pos": "BELOW",
+        "two_pos": "ABOVE",
         "tdo": "7,427.00",
         "tdo_pos": "ABOVE",
         "tso": "7,419.90",
@@ -100,8 +100,8 @@
       "mode": "Wait 7H Bull Confirm",
       "summary": "Pre-Day BULLISH \u00b7 Wait 7H Bull Confirm",
       "score": 0.0,
-      "price": 50495.0,
-      "change_pct": -0.12,
+      "price": 50498.2,
+      "change_pct": -0.11,
       "active_since": "2026-12-29T00:23:35.688634+00:00",
       "true_opens": {
         "two": "50,563.00",
@@ -121,21 +121,21 @@
       "key": "XAUUSD",
       "label": "XAUUSD",
       "group": "METALS",
-      "bias": "NEUTRAL",
+      "bias": "BEARISH",
       "pre_day_bias": "BEARISH",
       "pre_day_reason": "Pre-Day Continuation",
       "bias_engine": "AM_V9",
       "bias_day": "2026-12-29",
-      "bias_locked": false,
-      "bias_locked_at": null,
+      "bias_locked": true,
+      "bias_locked_at": "01:13 NY",
       "profile_hours": 7.2,
-      "pre_ny_adr_pct": 32.9,
-      "mode": "Wait 7H Bear Confirm",
-      "summary": "Pre-Day BEARISH \u00b7 Wait 7H Bear Confirm",
-      "score": 0.0,
-      "price": 3615.8,
-      "change_pct": 0.6,
-      "active_since": "2026-12-29T00:23:35.688634+00:00",
+      "pre_ny_adr_pct": 33.8,
+      "mode": "01:00 7H Reversal",
+      "summary": "Pre-Day Continuation \u00b7 01:00 7H Reversal",
+      "score": -6.0,
+      "price": 3615.47,
+      "change_pct": 0.59,
+      "active_since": "2026-12-29T06:13:25.934081+00:00",
       "true_opens": {
         "two": "3,589.23",
         "two_pos": "ABOVE",
@@ -145,8 +145,8 @@
         "tso_pos": "ABOVE"
       },
       "ssmt": {
-        "dc_6h": "BEARISH",
-        "m90": "BEARISH",
+        "dc_6h": "NONE",
+        "m90": "NONE",
         "h1": "BEARISH"
       }
     },
@@ -166,8 +166,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -7.5,
-      "price": 42.503,
-      "change_pct": 1.44,
+      "price": 42.521,
+      "change_pct": 1.49,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "41.790",
@@ -178,8 +178,8 @@
         "tso_pos": "ABOVE"
       },
       "ssmt": {
-        "dc_6h": "BEARISH",
-        "m90": "BEARISH",
+        "dc_6h": "NONE",
+        "m90": "NONE",
         "h1": "BEARISH"
       }
     },
@@ -199,8 +199,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 1.06689,
-      "change_pct": 0.0,
+      "price": 1.06692,
+      "change_pct": 0.01,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "1.06702",
@@ -232,8 +232,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned < TDO",
       "score": -5.0,
-      "price": 1.2778,
-      "change_pct": 0.04,
+      "price": 1.27795,
+      "change_pct": 0.06,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "1.27677",
@@ -241,7 +241,7 @@
         "tdo": "1.27813",
         "tdo_pos": "BELOW",
         "tso": "1.27784",
-        "tso_pos": "BELOW"
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "NONE",
