@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28 17:09 ET",
+  "updated": "2026-12-29 01:56 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 27 - 31, 2026",
   "events": [
@@ -99,7 +99,7 @@
       "currency": "GBP",
       "impact": "Low",
       "title": "Nationwide HPI m/m",
-      "forecast": "",
+      "forecast": "-0.1%",
       "previous": "-0.2%",
       "actual": ""
     },
@@ -149,7 +149,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Chicago PMI",
-      "forecast": "56.1",
+      "forecast": "56.2",
       "previous": "57.4",
       "actual": ""
     },
@@ -179,7 +179,7 @@
       "currency": "CNY",
       "impact": "Low",
       "title": "Manufacturing PMI",
-      "forecast": "49.3",
+      "forecast": "49.4",
       "previous": "49.4",
       "actual": ""
     },
@@ -199,7 +199,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Unemployment Claims",
-      "forecast": "189K",
+      "forecast": "188K",
       "previous": "181K",
       "actual": ""
     },
