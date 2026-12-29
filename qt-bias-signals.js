@@ -4,7 +4,9 @@
   const LAST_SIG_KEY = "yq_qt_last_sig_id";
   const LAST_BIAS_KEY = "yq_qt_last_asset_bias";
 
-  const OTHER_VIEW_IDS = ["qtt-backtest-root", 
+  const OTHER_VIEW_IDS = [
+    "qtt-backtest-root", "qtt-4h-backtest-root", "qtt-c3-backtest-root",
+    "qtt-revcont-root", "qtt-tempmodel-root", "qtt-gold-bt-root",
     "v90SmtView",
     "v89CalcView",
     "newsPlanOverlay",
@@ -83,29 +85,26 @@
   function getAllNavButtons() {
     const ids = [
       "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
-      "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "btnGeoMacro", "btnBacktestTab", "btnQtBiasTab", "btnQtSignalsTab", "btnBacktestTab"
+      "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "btnGeoMacro", "btnBacktestTab", "btnQtSignalsTab", "btnBacktestTab"
     ];
     return ids.map(id => document.getElementById(id)).filter(Boolean);
   }
 
   function applyViewMode() {
-    const mode = state.viewMode === "signals" ? "signals" : "bias";
     const sec = document.getElementById("qtt-bias-section");
     if (sec) {
-      sec.classList.toggle("mode-bias", mode === "bias");
-      sec.classList.toggle("mode-signals", mode === "signals");
+      sec.classList.remove("mode-bias");
+      sec.classList.add("mode-signals");
     }
     const titleEl = document.getElementById("qtb-main-title");
     const subEl = document.getElementById("qtb-main-sub");
-    if (titleEl) titleEl.textContent = mode === "signals" ? "YoussefQTt Signals" : "YoussefQTt Bias";
-    if (subEl) subEl.textContent = mode === "signals"
-      ? "TempModel Engine · NAS100 Only · ALL 06H Cont + REV Sniper · Fixed 1:2 · Zero Hedging · EOD 16:00 NY"
-      : "Pure Quarterly Theory · HTF Stable Daily Bias (TWO / TDO / TSO & SSMT)";
+    if (titleEl) titleEl.textContent = "YoussefQTt Signals";
+    if (subEl) subEl.textContent = "TempModel Engine · NAS100 Only · ALL 06H Cont + REV Sniper · Fixed 1:2 · Zero Hedging · EOD 16:00 NY";
   }
 
-  function openQtView(mode = "bias") {
+  function openQtView() {
     state.isOpen = true;
-    state.viewMode = mode === "signals" ? "signals" : "bias";
+    state.viewMode = "signals";
     const root = document.getElementById("qtt-bias-root");
     const mainEl = document.querySelector("main");
     const ctrlEl = document.querySelector(".controls");
@@ -118,8 +117,7 @@
     if (ctrlEl) ctrlEl.style.display = "none";
 
     getAllNavButtons().forEach(b => b.classList.remove("active"));
-    const activeId = state.viewMode === "signals" ? "btnQtSignalsTab" : "btnQtBiasTab";
-    document.getElementById(activeId)?.classList.add("active");
+    document.getElementById("btnQtSignalsTab")?.classList.add("active");
 
     if (root) { root.style.display = "block"; applyViewMode(); renderAll(); }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -131,7 +129,6 @@
     state.isOpen = false;
     const root = document.getElementById("qtt-bias-root");
     if (root) root.style.display = "none";
-    document.getElementById("btnQtBiasTab")?.classList.remove("active");
     document.getElementById("btnQtSignalsTab")?.classList.remove("active");
     if (restoreMain) {
       const mainEl = document.querySelector("main");
@@ -142,7 +139,7 @@
   }
 
   function mountBannerTab() {
-    if (document.getElementById("btnQtBiasTab")) return true;
+    if (document.getElementById("btnQtSignalsTab")) return true;
     const calcTab = document.getElementById("btnCalcTab");
     const hmBtn = document.getElementById("tabHeatmap");
     if (!calcTab) return false;
@@ -150,30 +147,20 @@
     const baseCls = (calcTab.className || (hmBtn && hmBtn.className) || "page-tab")
       .replace(/\bactive\b/g, "").trim();
 
-    const qtTab = document.createElement("button");
-    qtTab.id = "btnQtBiasTab";
-    qtTab.type = "button";
-    qtTab.title = "YoussefQTt Bias · HTF Daily Bias";
-    qtTab.className = baseCls;
-    qtTab.innerHTML = "<svg class=\"qnav-ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><polygon points=\"16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8\"/></svg><span>YoussefQTt Bias</span>";
-
     const sigTab = document.createElement("button");
     sigTab.id = "btnQtSignalsTab";
     sigTab.type = "button";
-    sigTab.title = "YoussefQTt Signals · Intraday QT Setups";
+    sigTab.title = "YoussefQTt Signals · Intraday QT Setups & Cycle Map";
     sigTab.className = baseCls;
     sigTab.innerHTML = "<svg class=\"qnav-ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M16.2 7.8a6 6 0 0 1 0 8.4\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/></svg><span>YoussefQTt Signals</span>";
 
-    calcTab.insertAdjacentElement("afterend", qtTab);
-    qtTab.insertAdjacentElement("afterend", sigTab);
-
-    qtTab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openQtView("bias"); });
-    sigTab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openQtView("signals"); });
+    calcTab.insertAdjacentElement("afterend", sigTab);
+    sigTab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openQtView(); });
 
     const mainTabs = new Set(["tabDaily", "tabHeatmap"]);
     document.addEventListener("click", (e) => {
       const btn = e.target && e.target.closest ? e.target.closest("button") : null;
-      if (!btn || btn.id === "btnQtBiasTab" || btn.id === "btnQtSignalsTab") return;
+      if (!btn || btn.id === "btnQtSignalsTab") return;
       const knownIds = new Set([
         "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
         "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "btnGeoMacro"
@@ -280,7 +267,7 @@
     state.notifEnabled = true;
     localStorage.setItem(NOTIF_PREF_KEY, "1");
     updateNotifButtons();
-    await fireNotification("YoussefQTt Alerts ON", "Instant alerts active for QT Daily Bias shifts & Intraday Signals.", "long");
+    await fireNotification("YoussefQTt Alerts ON", "Instant alerts active for TempModel NAS100 Intraday Signals.", "long");
   }
 
   function checkForAlerts(eng) {
@@ -300,32 +287,13 @@
       localStorage.setItem(LAST_SIG_KEY, latestSig.id);
     }
 
-    let prevMap = null;
-    try { prevMap = JSON.parse(localStorage.getItem(LAST_BIAS_KEY) || "null"); } catch {}
-    const currMap = {};
-    (eng.assets || []).forEach(a => { currMap[a.key] = a.bias; });
 
-    if (prevMap && state.notifEnabled) {
-      const flipped = [];
-      Object.keys(currMap).forEach(k => {
-        if (prevMap[k] && prevMap[k] !== currMap[k] && currMap[k] !== "NEUTRAL") {
-          flipped.push(`${k}: ${currMap[k]}`);
-        }
-      });
-      if (flipped.length) {
-        const hasBear = flipped.some(x => x.includes("BEARISH"));
-        fireNotification("YoussefQTt Bias Update", flipped.join(" · "), hasBear ? "short" : "long");
-      }
-    }
-    if (Object.keys(currMap).length) {
-      localStorage.setItem(LAST_BIAS_KEY, JSON.stringify(currMap));
-    }
   }
 
   function injectUI() {
     const root = document.getElementById("qtt-bias-root");
-    if (!root || root.dataset.mounted === "11") return;
-    root.dataset.mounted = "11";
+    if (!root || root.dataset.mounted === "12") return;
+    root.dataset.mounted = "12";
 
     root.innerHTML = `
       <style>
@@ -540,7 +508,7 @@
         #qtt-bias-section.mode-bias #qtb-toggle-admin, #qtt-bias-section.mode-bias #qtb-admin, #qtt-bias-section.mode-bias #qtb-record-pill { display: none !important; }
 
 /* QTB_INST_WIDGETS */
-#qtt-bias-section.mode-bias #qtb-perf-grid,#qtt-bias-section.mode-signals #qtb-cycle-wrap,#qtt-bias-section.mode-signals [data-mkt]{display:none!important}
+#qtt-bias-section .qtb-mkt-bar,#qtt-bias-section #qtb-panel-bias{display:none!important}
 .qtb-icard{background:#090b0f;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px 20px;margin-bottom:14px}
 .qtb-icard-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
 .qtb-icard-title{font-size:15px;font-weight:700;color:#f8fafc;letter-spacing:-.01em}
@@ -581,11 +549,11 @@
 .qtb-hist-row.open .qtb-hist-exp{display:block}
       </style>
 
-      <section id="qtt-bias-section" class="mode-bias">
+      <section id="qtt-bias-section" class="mode-signals">
         <div class="qtb-head">
           <div>
-            <div id="qtb-main-title" class="qtb-title">YoussefQTt Bias</div>
-            <div id="qtb-main-sub" class="qtb-sub">Pure Quarterly Theory · HTF Stable Daily Bias</div>
+            <div id="qtb-main-title" class="qtb-title">YoussefQTt Signals</div>
+            <div id="qtb-main-sub" class="qtb-sub">TempModel Engine · NAS100 Only · ALL 06H Cont + REV Sniper · Fixed 1:2 · Zero Hedging · EOD 16:00 NY</div>
           </div>
           <div class="qtb-head-right">
             <span id="qtb-quarter-pill" class="qtb-pill qt">● QT ENGINE</span>
@@ -597,29 +565,9 @@
           </div>
         </div>
 
-        <div class="qtb-mkt-bar">
-          <div class="qtb-mkt-tabs" id="qtb-mkt-tabs">
-            <button type="button" class="qtb-mkt-btn active" data-mkt="INDEXES">Indexes</button>
-            <button type="button" class="qtb-mkt-btn" data-mkt="METALS">Metals</button>
-            <button type="button" class="qtb-mkt-btn" data-mkt="FX">Forex</button>
-            <button type="button" class="qtb-mkt-btn" data-mkt="ALL">All Markets</button>
-          </div>
-          <div id="qtb-mkt-hint" class="qtb-mkt-hint">NAS100 · SPX500 · US30</div>
-        </div>
-
         <div id="qtb-cycle-wrap"></div>
         <div id="qtb-perf-grid" class="qtb-perf-grid"></div>
         <div class="qtb-grid">
-          <div id="qtb-panel-bias" class="qtb-panel">
-            <div class="qtb-panel-hd">
-              <span id="qtb-left-title">Daily Bias · Indexes</span>
-              <span id="qtb-updated-ts">Syncing...</span>
-            </div>
-            <div id="qtb-bias-matrix"></div>
-            <div class="qtb-mini-foot">
-              <span>Direction only — click any row for TWO/TDO/TSO &amp; SSMT</span>
-            </div>
-          </div>
 
           <div id="qtb-panel-signals" class="qtb-panel">
             <div class="qtb-panel-hd">
@@ -697,7 +645,7 @@
 
     document.getElementById("qtb-notif-btn")?.addEventListener("click", toggleNotifications);
     document.getElementById("qtb-notif-test")?.addEventListener("click", () => {
-      fireNotification("YoussefQTt Bias · NAS100", "Notifications & chime are active on YoussefQTT.", "long");
+      fireNotification("YoussefQTt Signals · NAS100", "Notifications & chime are active on YoussefQTT.", "long");
     });
     document.getElementById("qtb-toggle-admin")?.addEventListener("click", () => {
       state.showAdmin = !state.showAdmin;
@@ -806,67 +754,13 @@
 
   function renderAll() {
     const eng = state.engine;
-    const matrixEl = document.getElementById("qtb-bias-matrix");
+    const listCheck = document.getElementById("qtb-sig-list");
     const qPill = document.getElementById("qtb-quarter-pill");
-    const tsEl = document.getElementById("qtb-updated-ts");
-    const leftTitle = document.getElementById("qtb-left-title");
-    const rightTitle = document.getElementById("qtb-right-title");
-    const mktHint = document.getElementById("qtb-mkt-hint");
-    if (!matrixEl) return;
-
-    const tabMeta = {
-      INDEXES: { label: "Indexes", hint: "NAS100 · SPX500 · US30" },
-      METALS:  { label: "Metals",  hint: "XAUUSD · XAGUSD" },
-      FX:      { label: "Forex",   hint: "EURUSD · GBPUSD" },
-      ALL:     { label: "All Markets", hint: "Indexes · Metals · Forex" }
-    }[state.marketTab] || { label: "Indexes", hint: "" };
-
-    if (leftTitle) leftTitle.textContent = `Daily Bias · ${tabMeta.label}`;
-    if (rightTitle) rightTitle.textContent = `YoussefQTt Signals · ${tabMeta.label}`;
-    if (mktHint) mktHint.textContent = tabMeta.hint;
+    if (!listCheck) return;
 
     if (eng?.current_quarter && qPill) {
       qPill.textContent = `● ${eng.current_quarter.q6_label} · ${eng.current_quarter.q90_label}`;
     }
-    if (eng?.updated_ny_display && tsEl) {
-      const hasLive = Object.keys(state.liveMap).length > 0;
-      tsEl.textContent = (hasLive ? "● 1m LIVE · " : "") + eng.updated_ny_display;
-    }
-
-    const assets = Array.isArray(eng?.assets) ? eng.assets : [];
-    const groups = {
-      INDEXES: assets.filter(a => a.group === "INDEXES"),
-      METALS:  assets.filter(a => a.group === "METALS"),
-      FX:      assets.filter(a => a.group === "FX")
-    };
-
-    if (!assets.length) {
-      matrixEl.innerHTML = `<div class="qtb-sig-empty">Loading QT Daily Bias...</div>`;
-    } else if (state.marketTab === "ALL") {
-      const sections = [
-        { title: "Indexes", list: groups.INDEXES },
-        { title: "Metals",  list: groups.METALS },
-        { title: "Forex",   list: groups.FX }
-      ].filter(s => s.list.length);
-      matrixEl.innerHTML = sections.map(s => `
-        <div class="qtb-grp-box">
-          <div class="qtb-grp-lbl">${s.title}</div>
-          ${s.list.map(renderAssetRow).join("")}
-        </div>`).join("");
-    } else {
-      const list = groups[state.marketTab] || [];
-      matrixEl.innerHTML = list.length
-        ? list.map(renderAssetRow).join("")
-        : `<div class="qtb-sig-empty">No ${tabMeta.label} data yet.</div>`;
-    }
-
-    matrixEl.querySelectorAll("[data-asset-row]").forEach(row => {
-      row.addEventListener("click", () => {
-        const k = row.getAttribute("data-asset-row");
-        state.expandedKey = state.expandedKey === k ? null : k;
-        renderAll();
-      });
-    });
 
     // All signals (for global record pill + active badges on each market tab)
     const autoSigs = Array.isArray(eng?.signals) ? eng.signals : [];
@@ -1049,7 +943,7 @@
       <div class="qtb-icard">
         <div class="qtb-icard-hd">
           <div class="qtb-icard-title">Cycle Map</div>
-          <div class="qtb-icard-sub">Entry Window 00:00–14:30 NY · Now ${hhmm}</div>
+          <div class="qtb-icard-sub">TempModel Window 10:00–13:30 NY · EOD 16:00 NY · Now ${hhmm}</div>
         </div>
         <div class="qtb-cycle-body">
           <svg class="qtb-cycle-dial" viewBox="0 0 220 220" aria-label="24H Quarterly Cycle Map">
@@ -1228,9 +1122,7 @@
     setInterval(updateClock, 15000);
     bindForm();
     fetchEngine();
-    fetchLiveAll();
     setInterval(fetchEngine, 60000);
-    setInterval(fetchLiveAll, 60000);
 
     let navTries = 0;
     const navTimer = setInterval(() => {
@@ -1454,7 +1346,7 @@
 
 /* QNAV_SVG_ICONS */
 (() => {
-  const MAP = {"tabDaily": ["DAILY RADAR", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 12l6.3-6.3\"/>"], "tabHeatmap": ["WEEKLY HEATMAP", "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>"], "btnSmtTab": ["INDICES CHART", "<path d=\"M7 4v16M17 4v16\"/><rect x=\"5\" y=\"8\" width=\"4\" height=\"7\" rx=\"1\" fill=\"currentColor\" fill-opacity=\"0.22\"/><rect x=\"15\" y=\"6\" width=\"4\" height=\"9\" rx=\"1\" fill=\"currentColor\" fill-opacity=\"0.22\"/>"], "btnCalcTab": ["CALCULATOR", "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/><path d=\"M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4\"/>"], "btnQtBiasTab": ["YoussefQTt Bias", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><polygon points=\"16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8\"/>"], "btnQtSignalsTab": ["YoussefQTt Signals", "<path d=\"M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M16.2 7.8a6 6 0 0 1 0 8.4\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/>"], "btnJournalTab": ["JOURNAL", "<path d=\"M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5zM22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 0 2.5-2.5z\"/>"], "btnNewsPlan": ["NEWS PLAN", "<path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2M10 6h8M10 10h8M10 14h5\"/>"], "btnGeoMacro": ["GEO-MACRO", "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M2.5 12h19M12 2.5a14 14 0 0 1 0 19M12 2.5a14 14 0 0 0 0 19\"/>"]};
+  const MAP = {"tabDaily": ["DAILY RADAR", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 12l6.3-6.3\"/>"], "tabHeatmap": ["WEEKLY HEATMAP", "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>"], "btnSmtTab": ["INDICES CHART", "<path d=\"M7 4v16M17 4v16\"/><rect x=\"5\" y=\"8\" width=\"4\" height=\"7\" rx=\"1\" fill=\"currentColor\" fill-opacity=\"0.22\"/><rect x=\"15\" y=\"6\" width=\"4\" height=\"9\" rx=\"1\" fill=\"currentColor\" fill-opacity=\"0.22\"/>"], "btnCalcTab": ["CALCULATOR", "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/><path d=\"M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4\"/>"], "btnQtSignalsTab": ["YoussefQTt Signals", "<path d=\"M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M16.2 7.8a6 6 0 0 1 0 8.4\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/>"], "btnJournalTab": ["JOURNAL", "<path d=\"M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5zM22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 0 2.5-2.5z\"/>"], "btnNewsPlan": ["NEWS PLAN", "<path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2M10 6h8M10 10h8M10 14h5\"/>"], "btnGeoMacro": ["GEO-MACRO", "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M2.5 12h19M12 2.5a14 14 0 0 1 0 19M12 2.5a14 14 0 0 0 0 19\"/>"]};
   const apply = () => {
     let ok = 0;
     for (const [id, [label, path]] of Object.entries(MAP)) {
