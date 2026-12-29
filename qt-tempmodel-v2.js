@@ -26,6 +26,7 @@
     legFilter: "ALL",  // ALL | CONT | REV_SN
     side: "ALL",       // ALL | LONG | SHORT
     clsType: "ALL",    // ALL | CLS_IN | CLS_OUT
+    depth06: "GE40",   // ALL | GE40 | GE50 | GE60 | W40
     account: 100000,
     riskPct: 0.5,
     compound: false,
@@ -122,7 +123,7 @@
   }
 
   function ensureRoot() {
-    let root = document.getElementById("qtt-tempmodel-v2-root");
+    let root = document.getElementById("qtt-tempmodel-v2-root", "qtt-tempmodel-25-root");
     if (!root) {
       root = document.createElement("div");
       root.id = "qtt-tempmodel-v2-root";
@@ -131,6 +132,15 @@
     }
     return root;
   }
+
+  function matchDepth06(t) {
+    if (state.depth06 === "GE40") return Number(t.ret06 ?? -999) >= 40;
+    if (state.depth06 === "GE50") return Number(t.ret06 ?? -999) >= 50;
+    if (state.depth06 === "GE60") return Number(t.ret06 ?? -999) >= 60;
+    if (state.depth06 === "W40")  return Number(t.wick06 ?? -999) >= 40;
+    return true;
+  }
+  const depthLabel = () => ({ ALL: "ALL 06H", GE40: "≥40% IN 06H", GE50: "≥50% EQ 06H", GE60: "≥60% DEEP 06H", W40: "WICK ≥40% 06H" }[state.depth06] || "ALL");
 
   function filteredTrades() {
     const v = activeVariant();
@@ -145,6 +155,7 @@
       if (state.legFilter !== "ALL" && t.leg !== state.legFilter) return false;
       if (state.side !== "ALL" && t.side !== state.side) return false;
       if (state.clsType !== "ALL" && t.cls_type !== state.clsType) return false;
+      if (!matchDepth06(t)) return false;
       return true;
     });
   }
@@ -232,6 +243,7 @@
         if (state.legFilter !== "ALL" && t.leg !== state.legFilter) return false;
         if (state.side !== "ALL" && t.side !== state.side) return false;
         if (state.clsType !== "ALL" && t.cls_type !== state.clsType) return false;
+        if (!matchDepth06(t)) return false;
         return true;
       }));
       return `<tr>
@@ -247,7 +259,7 @@
     }).join("");
 
     const byYm = {};
-    for (const t of v.trades) byYm[t.month] = (byYm[t.month] || 0) + tradeR(t);
+    for (const t of v.trades) { if (!matchDepth06(t)) continue; byYm[t.month] = (byYm[t.month] || 0) + tradeR(t); }
     const hmRows = YEARS.map((y) => {
       let yTot = 0;
       const cells = MONTHS.map((_, idx) => {
@@ -273,6 +285,7 @@
         <td>${esc(t.exit_ny)}</td>
         <td>${fmtHold(t.hold_min)}</td>
         <td><span class="qtv2-pill ${t.side === "LONG" ? "long" : "short"}">${t.side}</span></td>
+        <td>${t.ret06 != null ? Number(t.ret06).toFixed(0) + "%" : "--"}</td>
         <td>${t.entry.toFixed(1)}</td>
         <td>${t.sl.toFixed(1)}</td>
         <td>${t.risk_pts.toFixed(1)}p</td>
@@ -289,7 +302,7 @@
           <div>
             <div class="qtv2-title">
               🧪 TempModel V2 · NAS100
-              <span class="qtv2-badge">RET CISD LINE (OB) · ${state.rrMode === "3R" ? "1:3" : "1:2"}</span>
+              <span class="qtv2-badge">RET CISD LINE (OB) · ${state.rrMode === "3R" ? "1:3" : "1:2"} · ${depthLabel()}</span>
               <span class="qtv2-badge purp">5/5 GREEN YEARS · FILL ${fillPct}%</span>
             </div>
             <div class="qtv2-sub">${esc(state.data.period.start)} → ${esc(state.data.period.end)} · ALL 06H Cont + REV Sniper · Retracement Limit at CISD OB Open · Zero Hedging · EOD 16:00 NY</div>
@@ -322,6 +335,12 @@
             ${btn("clsType", "ALL", "All 06H")}
             ${btn("clsType", "CLS_IN", "CLS_IN")}
             ${btn("clsType", "CLS_OUT", "CLS_OUT")}
+            <span class="qtv2-sep"></span>
+            ${btn("depth06", "ALL", "06H: ALL")}
+            ${btn("depth06", "GE40", "06H ≥40%")}
+            ${btn("depth06", "GE50", "06H ≥50%")}
+            ${btn("depth06", "GE60", "06H ≥60%")}
+            ${btn("depth06", "W40", "Wick ≥40%")}
             ${state.ym !== "ALL" ? `<button type="button" class="qtv2-btn active" id="qtv2ClearYm">Month: ${esc(state.ym)} ✕</button>` : ""}
           </div>
         </div>
@@ -396,8 +415,8 @@
           </div>
           <div class="qtv2-tbl-wrap">
             <table class="qtv2-tbl">
-              <thead><tr><th>#</th><th>Leg</th><th>Limit Fill (NY)</th><th>Exit</th><th>Hold</th><th>Side</th><th>Entry</th><th>SL</th><th>Risk</th><th>TP</th><th>MFE</th><th>Status</th><th>Net R</th></tr></thead>
-              <tbody>${rows || `<tr><td colspan="13" style="text-align:center;padding:20px;">No trades</td></tr>`}</tbody>
+              <thead><tr><th>#</th><th>Leg</th><th>Limit Fill (NY)</th><th>Exit</th><th>Hold</th><th>Side</th><th>06H%</th><th>Entry</th><th>SL</th><th>Risk</th><th>TP</th><th>MFE</th><th>Status</th><th>Net R</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="14" style="text-align:center;padding:20px;">No trades</td></tr>`}</tbody>
             </table>
           </div>
         </div>

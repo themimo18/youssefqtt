@@ -4,7 +4,7 @@
   const DATA_URL = "qt-abdov1-backtest.json";
   const OTHER_VIEWS = [
     "qtt-bias-root", "qtt-backtest-root", "qtt-4h-backtest-root",
-    "qtt-c3-backtest-root", "qtt-revcont-root", "qtt-tempmodel-root", "qtt-tempmodel-v2-root",
+    "qtt-c3-backtest-root", "qtt-revcont-root", "qtt-tempmodel-root", "qtt-tempmodel-v2-root", "qtt-tempmodel-25-root",
     "qtt-gold-bt-root", "v11JournalView", "v83NewsPlan", "v84LiveFeed",
     "v85ArFeed", "v89CalcView", "v90SmtView", "v12GeoMacro",
     "newsPlanView", "newsPlanOverlay", "smtView", "calcView", "geoView"
