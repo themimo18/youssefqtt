@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Hybrid Engine v10.0 (AM Trades 7H Bias + TempModel NAS100 Signals \u00b7 Fixed 1:2 \u00b7 Zero Hedging)",
-  "updated_at": "2026-12-29T12:04:34.370603+00:00",
-  "updated_ny_display": "Tue 29 Dec 07:04 NY",
+  "updated_at": "2026-12-29T12:07:28.377556+00:00",
+  "updated_ny_display": "Tue 29 Dec 07:07 NY",
   "current_quarter": {
     "trading_day": "2026-12-29",
     "q6": 3,
@@ -34,8 +34,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Manipulation \u00b7 18:00 7H Profile",
       "score": 6.5,
-      "price": 27847.9,
-      "change_pct": -0.41,
+      "price": 27846.4,
+      "change_pct": -0.42,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "27,967.70",
@@ -100,8 +100,8 @@
       "mode": "7H Aligned > TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned > TDO",
       "score": 5.0,
-      "price": 50458.0,
-      "change_pct": -0.19,
+      "price": 50464.0,
+      "change_pct": -0.18,
       "active_since": "2026-12-29T06:19:24.418951+00:00",
       "true_opens": {
         "two": "50,563.00",
@@ -133,7 +133,7 @@
       "mode": "01:00 7H Reversal",
       "summary": "Pre-Day Continuation \u00b7 01:00 7H Reversal",
       "score": -6.0,
-      "price": 3590.84,
+      "price": 3590.75,
       "change_pct": -0.1,
       "active_since": "2026-12-29T06:13:25.934081+00:00",
       "true_opens": {
@@ -166,8 +166,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -7.5,
-      "price": 42.453,
-      "change_pct": 1.32,
+      "price": 42.406,
+      "change_pct": 1.21,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "41.790",
@@ -199,7 +199,7 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 1.06781,
+      "price": 1.06776,
       "change_pct": 0.09,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
