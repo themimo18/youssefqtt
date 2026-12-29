@@ -945,6 +945,13 @@
       return;
     }
 
+    const livePxMap = {};
+    (Array.isArray(eng?.assets) ? eng.assets : []).forEach(a => {
+      if (a && a.key && Number.isFinite(Number(a.price))) {
+        livePxMap[String(a.key).toUpperCase()] = Number(a.price);
+      }
+    });
+
     listEl.innerHTML = shown.map(s => {
       const isLong = s.side === "LONG";
       const isWin = ["TP HIT", "TP1 HIT", "TP2 HIT"].includes(s.status);
@@ -953,6 +960,24 @@
                   : s.result_r ? `${s.status} (${s.result_r})`
                   : s.status;
       const closedNote = s.closed_at ? ` · Closed ${fmtDateFull(s.closed_at)}` : "";
+
+      let liveRBadge = "";
+      if (s.status === "ACTIVE") {
+        const aKey = String(s.asset_key || s.asset || "").toUpperCase();
+        const livePx = livePxMap[aKey];
+        const entryV = Number(s.entry_num) || parseFloat(String(s.entry_zone || "").replace(/[^0-9.\-]/g, ""));
+        const stopV  = Number(s.stop_num)  || parseFloat(String(s.stop_level || "").replace(/[^0-9.\-]/g, ""));
+        const riskV  = (Number.isFinite(entryV) && Number.isFinite(stopV)) ? Math.abs(entryV - stopV) : 0;
+        if (Number.isFinite(livePx) && Number.isFinite(entryV) && riskV > 0) {
+          const flR = isLong ? (livePx - entryV) / riskV : (entryV - livePx) / riskV;
+          const rStr = `${flR >= 0 ? "+" : ""}${flR.toFixed(2)}R`;
+          const bg = flR > 0.01 ? "rgba(0,255,157,.16)" : flR < -0.01 ? "rgba(255,92,122,.16)" : "rgba(148,163,184,.16)";
+          const bd = flR > 0.01 ? "rgba(0,255,157,.45)" : flR < -0.01 ? "rgba(255,92,122,.45)" : "rgba(148,163,184,.35)";
+          const fg = flR > 0.01 ? "#00ff9d" : flR < -0.01 ? "#ff6b85" : "#cbd5e1";
+          liveRBadge = `<span title="Live Price: ${livePx}" style="font-size:11px;font-weight:800;font-family:ui-monospace,Menlo,monospace;padding:3px 8px;border-radius:999px;background:${bg};border:1px solid ${bd};color:${fg};">LIVE ${rStr}</span>`;
+        }
+      }
+
       return `
         <div class="qtb-sig-item">
           <div class="qtb-sig-top">
@@ -961,7 +986,10 @@
               <strong style="font-size:13.5px;color:#fff;">${esc(s.asset)}</strong>
               <span style="font-size:10.5px;color:#94a3b8;font-family:ui-monospace,Menlo,monospace;">${esc(s.timeframe)} · ${esc(s.ny_session || "NY")}</span>
             </div>
-            <span class="qtb-status ${stCls}">${esc(stTxt)}</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              ${liveRBadge}
+              <span class="qtb-status ${stCls}">${esc(stTxt)}</span>
+            </div>
           </div>
           ${s.rationale ? `<div style="font-size:11.5px;color:#cbd5e1;margin-top:6px;">${esc(s.rationale)}</div>` : ""}
           <div style="font-size:10.5px;color:#64748b;font-family:ui-monospace,Menlo,monospace;margin-top:3px;">Opened ${esc(fmtDateFull(s.created_at))}${esc(closedNote)}</div>
