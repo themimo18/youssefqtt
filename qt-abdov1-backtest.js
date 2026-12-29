@@ -17,6 +17,7 @@
     loading: false,
     data: null,
     error: null,
+    modelKey: "BASE",  // BASE | SNIPER (100% separate standalone models)
     rrMode: "2R",      // 2R | 3R
     costMode: "REAL",  // REAL | GROSS | STRESS
     period: "ALL",     // ALL | 6M | 2M | 2026..2022
@@ -33,6 +34,7 @@
     .replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+  const activeModel = () => (state.data && state.data.models && state.data.models[state.modelKey]) || null;
   const legObj = (t) => (state.rrMode === "3R" ? t.r3 : t.r2);
   const tradeR = (t) => {
     const o = legObj(t);
@@ -43,6 +45,14 @@
   const fmtR = (v) => `${v >= 0 ? "+" : ""}${Number(v).toFixed(2)}R`;
   const fmtMoney = (v) => `${v >= 0 ? "+" : "-"}$${Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
   const fmtHold = (m) => (m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}m` : `${m}m`);
+
+  function periodWeeks() {
+    if (state.ym !== "ALL") return 4.33;
+    if (state.period === "2M") return 8.7;
+    if (state.period === "6M") return 26.0;
+    if (/^\d{4}$/.test(state.period)) return 52.0;
+    return 260.0;
+  }
 
   function injectStyles() {
     if (document.getElementById("qtt-abdov1-style")) return;
@@ -60,12 +70,26 @@
         border: 1px solid rgba(56,189,248,.35); border-radius: 18px;
         padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.52);
       }
-      .qav-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+      .qav-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
       .qav-title { font-size: 21px; font-weight: 800; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
       .qav-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,.18); border: 1px solid rgba(56,189,248,.55); color: #7dd3fc; text-transform: uppercase; }
       .qav-badge.green { background: rgba(0,255,157,.15); border-color: rgba(0,255,157,.5); color: #00ff9d; }
       .qav-sub { font-size: 12.5px; color: rgba(226,232,240,.68); margin-top: 5px; }
-      .qav-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 12px 0; padding: 11px 14px; border-radius: 12px; background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.07); }
+      .qav-models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0 12px; }
+      @media (max-width: 720px) { .qav-models { grid-template-columns: 1fr; } }
+      .qav-mbtn {
+        text-align: left; padding: 12px 15px; border-radius: 12px; cursor: pointer;
+        background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.12);
+        color: rgba(241,245,249,.82); transition: .15s;
+      }
+      .qav-mbtn:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.28); }
+      .qav-mbtn.active {
+        background: linear-gradient(135deg, rgba(56,189,248,.22), rgba(0,255,157,.14));
+        border-color: #38bdf8; box-shadow: 0 0 22px rgba(56,189,248,.18); color: #fff;
+      }
+      .qav-mbtn-t { font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .qav-mbtn-s { font-size: 11.5px; color: rgba(226,232,240,.65); margin-top: 4px; font-family: ui-monospace, Menlo, monospace; }
+      .qav-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 10px 0 12px; padding: 11px 14px; border-radius: 12px; background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.07); }
       .qav-filters { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
       .qav-sep { width: 1px; height: 20px; background: rgba(255,255,255,.12); margin: 0 4px; }
       .qav-btn { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); color: rgba(241,245,249,.82); font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
@@ -118,7 +142,8 @@
   }
 
   function filteredTrades() {
-    const all = (state.data && state.data.trades) || [];
+    const mod = activeModel();
+    const all = (mod && mod.trades) || [];
     const cut2m = (state.data && state.data.period && state.data.period.cut_2m) || "2026-10-24";
     const cut6m = (state.data && state.data.period && state.data.period.cut_6m) || "2026-06-24";
     return all.filter((t) => {
@@ -193,15 +218,22 @@
     if (!state.open) { root.style.display = "none"; return; }
     root.style.display = "block";
     if (state.loading) { root.innerHTML = `<div class="qav-wrap">Loading abdoV1 Backtest (NAS100 5Y)...</div>`; return; }
-    if (state.error || !state.data) { root.innerHTML = `<div class="qav-wrap">Error: ${esc(state.error || "No data")}</div>`; return; }
+    const mod = activeModel();
+    if (state.error || !state.data || !mod) { root.innerHTML = `<div class="qav-wrap">Error: ${esc(state.error || "No data")}</div>`; return; }
+
+    const baseMod = state.data.models.BASE;
+    const snipMod = state.data.models.SNIPER;
+    const base5y = computeStats(baseMod.trades);
+    const snip5y = computeStats(snipMod.trades);
 
     const ts = filteredTrades();
     const st = computeStats(ts);
     const sim = simAccount(ts);
+    const wks = periodWeeks();
     const btn = (k, v, lbl) => `<button type="button" class="qav-btn ${state[k] === v ? "active" : ""}" data-qav-k="${k}" data-qav-v="${v}">${lbl}</button>`;
 
     const byYm = {};
-    for (const t of state.data.trades) byYm[t.month] = (byYm[t.month] || 0) + tradeR(t);
+    for (const t of mod.trades) byYm[t.month] = (byYm[t.month] || 0) + tradeR(t);
     const hmRows = YEARS.map((y) => {
       let yTot = 0;
       const cells = MONTHS.map((_, idx) => {
@@ -242,13 +274,30 @@
         <div class="qav-head">
           <div>
             <div class="qav-title">
-              ⚡ abdoV1 · NAS100 Backtest
-              <span class="qav-badge">SNIPER 10:13–10:30 NY · SL_10H</span>
-              <span class="qav-badge green">PF 1.25 · 1.3 T/WK</span>
+              ⚡ abdoV1 · ${esc(mod.name)}
+              <span class="qav-badge">${esc(mod.tag)}</span>
+              <span class="qav-badge green">${esc(mod.badge)}</span>
             </div>
-            <div class="qav-sub">${esc(state.data.period.start)} → ${esc(state.data.period.end)} · 02:00←06:00 4H Cont · 3m CISD Sniper Wait (10:13–10:30 NY) · Forced EOD 16:00 NY</div>
+            <div class="qav-sub">${esc(state.data.period.start)} → ${esc(state.data.period.end)} · ${esc(mod.sub)}</div>
           </div>
           <button type="button" class="qav-btn" id="qavClose">✕ Close</button>
+        </div>
+
+        <div class="qav-models">
+          <button type="button" class="qav-mbtn ${state.modelKey === "BASE" ? "active" : ""}" data-qav-model="BASE">
+            <div class="qav-mbtn-t">
+              <span>🛡 #1 BASE 3m · SL_06H (10:00–13:30 NY)</span>
+              <span class="${base5y.tot >= 0 ? "qav-pos" : "qav-neg"}">${fmtR(base5y.tot)}</span>
+            </div>
+            <div class="qav-mbtn-s">${base5y.n}t · PF ${base5y.pf.toFixed(2)} · DD ${base5y.dd.toFixed(1)}R · R/DD ${base5y.rdd.toFixed(2)} · Standalone</div>
+          </button>
+          <button type="button" class="qav-mbtn ${state.modelKey === "SNIPER" ? "active" : ""}" data-qav-model="SNIPER">
+            <div class="qav-mbtn-t">
+              <span>🎯 #2 SNIPER 3m · SL_10H (10:13–10:30 NY)</span>
+              <span class="${snip5y.tot >= 0 ? "qav-pos" : "qav-neg"}">${fmtR(snip5y.tot)}</span>
+            </div>
+            <div class="qav-mbtn-s">${snip5y.n}t · PF ${snip5y.pf.toFixed(2)} · DD ${snip5y.dd.toFixed(1)}R · R/DD ${snip5y.rdd.toFixed(2)} · Standalone</div>
+          </button>
         </div>
 
         <div class="qav-bar">
@@ -290,7 +339,7 @@
         </div>
 
         <div class="qav-kpis">
-          <div class="qav-kpi"><div class="qav-kpi-lbl">Net Return</div><div class="qav-kpi-val ${st.tot >= 0 ? "qav-pos" : "qav-neg"}">${fmtR(st.tot)}</div><div class="qav-kpi-sub">${st.n} trades (${(st.n/260).toFixed(1)}/wk)</div></div>
+          <div class="qav-kpi"><div class="qav-kpi-lbl">Net Return</div><div class="qav-kpi-val ${st.tot >= 0 ? "qav-pos" : "qav-neg"}">${fmtR(st.tot)}</div><div class="qav-kpi-sub">${st.n} trades (${(st.n / wks).toFixed(1)}/wk)</div></div>
           <div class="qav-kpi"><div class="qav-kpi-lbl">Profit Factor</div><div class="qav-kpi-val qav-cyan">${st.pf.toFixed(2)}</div><div class="qav-kpi-sub">WR ${st.wr.toFixed(1)}%</div></div>
           <div class="qav-kpi"><div class="qav-kpi-lbl">Max Drawdown</div><div class="qav-kpi-val qav-neg">${st.dd.toFixed(2)}R</div><div class="qav-kpi-sub">MaxL ${st.maxL}</div></div>
           <div class="qav-kpi"><div class="qav-kpi-lbl">Return / DD</div><div class="qav-kpi-val qav-pos">${st.rdd.toFixed(2)}</div><div class="qav-kpi-sub">Avg SL ${st.avgSl.toFixed(1)}p</div></div>
@@ -299,12 +348,12 @@
         </div>
 
         <div class="qav-card">
-          <div class="qav-card-h"><span class="qav-card-t">Cumulative Equity Curve (R)</span></div>
+          <div class="qav-card-h"><span class="qav-card-t">Cumulative Equity Curve (R) — ${esc(mod.name)}</span></div>
           ${buildEquitySvg(st.curve)}
         </div>
 
         <div class="qav-card">
-          <div class="qav-card-h"><span class="qav-card-t">60-Month Performance Heatmap (Click Month to Filter)</span></div>
+          <div class="qav-card-h"><span class="qav-card-t">60-Month Performance Heatmap — ${esc(mod.name)} (Click Month to Filter)</span></div>
           <div class="qav-tbl-wrap">
             <table class="qav-hm">
               <thead><tr><th>Year</th>${MONTHS.map(m => `<th>${m}</th>`).join("")}<th>Total</th></tr></thead>
@@ -314,8 +363,8 @@
         </div>
 
         <div class="qav-card">
-          <div class="qav-card-h"><span class="qav-card-t">abdoV1 Model Rules</span></div>
-          <ul class="qav-rules">${(state.data.rules || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+          <div class="qav-card-h"><span class="qav-card-t">${esc(mod.name)} — Rules</span></div>
+          <ul class="qav-rules">${(mod.rules || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
         </div>
 
         <div class="qav-card">
@@ -338,6 +387,14 @@
     root.querySelector("#qavComp")?.addEventListener("click", () => { state.compound = !state.compound; render(); });
     root.querySelector("#qavAcc")?.addEventListener("change", (e) => { state.account = Number(e.target.value); render(); });
     root.querySelector("#qavRisk")?.addEventListener("change", (e) => { state.riskPct = Number(e.target.value); render(); });
+    root.querySelectorAll("[data-qav-model]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.modelKey = b.getAttribute("data-qav-model");
+        state.ym = "ALL";
+        state.showLimit = 60;
+        render();
+      });
+    });
     root.querySelectorAll("[data-qav-k]").forEach((b) => {
       b.addEventListener("click", () => {
         const k = b.getAttribute("data-qav-k"), v = b.getAttribute("data-qav-v");
@@ -414,7 +471,7 @@
     btn.id = "btnAbdoV1Tab";
     btn.className = ref.className.replace(/\bactive\b/g, "").trim();
     btn.innerHTML = "⚡ abdoV1";
-    btn.title = "abdoV1 · NAS100 TempModel Sniper (10:13–10:30 NY · SL_10H · 1:2)";
+    btn.title = "abdoV1 · Standalone BASE 3m (SL_06H) & SNIPER 3m (SL_10H)";
     btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openView(); });
     ref.parentElement.insertBefore(btn, ref.nextSibling);
     ref.parentElement.addEventListener("click", (e) => {
