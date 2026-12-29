@@ -62,7 +62,7 @@
     const [y, m] = ym.split("-");
     return `${MONTHS[Math.max(0, Number(m) - 1)] || m} ${y}`;
   };
-  const legObjBy = (t, rr) => (rr === "4R" ? (t.r4 || t.r3) : rr === "2R" ? t.r2 : rr === "25R" ? t.r25 : t.r3);
+  const legObjBy = (t, rr) => (rr === "5R" ? (t.r5 || t.r4 || t.r3) : rr === "4R" ? (t.r4 || t.r3) : rr === "2R" ? t.r2 : rr === "25R" ? t.r25 : t.r3);
   const legObj = (t) => legObjBy(t, state.rrMode);
   const tradeRBy = (t, rr) => {
     const x = legObjBy(t, rr);
@@ -103,7 +103,7 @@
       .qq3-badge.sky  { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.5); color: #7dd3fc; }
       .qq3-badge.gold { background: rgba(255,184,0,.16); border-color: rgba(255,184,0,.55); color: #ffd166; }
       .qq3-sub { font-size: 12.5px; color: rgba(226,232,240,.68); margin-top: 5px; }
-      .qq3-cmp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 14px 0 10px; }
+      .qq3-cmp { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin: 14px 0 10px; }
       @media (max-width: 860px) { .qq3-cmp { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       .qq3-cmp-card {
         text-align: left; cursor: pointer; padding: 10px 12px; border-radius: 12px;
@@ -382,12 +382,13 @@
     const s = computeStats(filtered);
     const m = simMoney(filtered);
 
-    const rrLbl = state.rrMode === "4R" ? "Fixed 1:4" : state.rrMode === "2R" ? "Fixed 1:2" : state.rrMode === "25R" ? "Fixed 1:2.5" : "Fixed 1:3";
+    const rrLbl = state.rrMode === "5R" ? "Fixed 1:5" : state.rrMode === "4R" ? "Fixed 1:4" : state.rrMode === "2R" ? "Fixed 1:2" : state.rrMode === "25R" ? "Fixed 1:2.5" : "Fixed 1:3";
     const cmpCardsHtml = [
       ["2R",  "TP 1:2",   "Safe"],
       ["25R", "TP 1:2.5", "Smoothest"],
       ["3R",  "TP 1:3",   "Model"],
       ["4R",  "TP 1:4",   "Max Profit"],
+      ["5R",  "TP 1:5",   "Runners"],
     ].map(([rk, lbl, tag]) => {
       const sc = computeStats(filtered, rk);
       return `<button type="button" class="qq3-cmp-card ${state.rrMode === rk ? "active" : ""}" data-qq3-k="rrMode" data-qq3-v="${rk}">
@@ -558,6 +559,7 @@
             </div>
           </div>
           <div class="qq3-filters">
+            ${btn("rrMode", "5R", "TP 1:5")}
             ${btn("rrMode", "4R", "TP 1:4")}
             ${btn("rrMode", "3R", "TP 1:3")}
             ${btn("rrMode", "25R", "TP 1:2.5")}
