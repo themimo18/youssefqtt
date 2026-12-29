@@ -3,7 +3,7 @@
 
   const DATA_URL = "qt-c3-backtest.json";
   const OTHER_VIEWS = [
-    "qtt-bias-root", "qtt-q3nas-root", "qtt-tempmodel-root", "qtt-revcont-root", "qtt-backtest-root", "qtt-4h-backtest-root",
+    "qtt-bias-root", "qtt-q3nas-root", "qtt-tempmodel-root", "qtt-tempmodel-v2-root", "qtt-revcont-root", "qtt-backtest-root", "qtt-4h-backtest-root",
     "v11JournalView", "v83NewsPlan", "v84LiveFeed", "v85ArFeed",
     "v89CalcView", "v90SmtView", "v12GeoMacro",
     "newsPlanView", "smtView", "calcView", "geoView"
