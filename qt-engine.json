@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Hybrid Engine v10.0 (AM Trades 7H Bias + TempModel NAS100 Signals \u00b7 Fixed 1:2 \u00b7 Zero Hedging)",
-  "updated_at": "2026-12-29T16:04:29.239385+00:00",
-  "updated_ny_display": "Tue 29 Dec 11:04 NY",
+  "updated_at": "2026-12-29T16:07:26.156612+00:00",
+  "updated_ny_display": "Tue 29 Dec 11:07 NY",
   "current_quarter": {
     "trading_day": "2026-12-29",
     "q6": 3,
@@ -10,8 +10,8 @@
     "q90_label": "Q4 X/Cont"
   },
   "stats": {
-    "total": 0,
-    "active": 0,
+    "total": 1,
+    "active": 1,
     "wins": 0,
     "losses": 0,
     "closed": 0,
@@ -34,8 +34,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Manipulation \u00b7 18:00 7H Profile",
       "score": 6.5,
-      "price": 27906.9,
-      "change_pct": -0.2,
+      "price": 27897.9,
+      "change_pct": -0.23,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "27,967.70",
@@ -67,8 +67,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Carry \u00b7 18:00 7H Profile",
       "score": 5.0,
-      "price": 7403.0,
-      "change_pct": -0.33,
+      "price": 7403.5,
+      "change_pct": -0.32,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "7,430.30",
@@ -100,8 +100,8 @@
       "mode": "7H Aligned > TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned > TDO",
       "score": 5.0,
-      "price": 50435.0,
-      "change_pct": -0.24,
+      "price": 50461.2,
+      "change_pct": -0.18,
       "active_since": "2026-12-29T06:19:24.418951+00:00",
       "true_opens": {
         "two": "50,563.00",
@@ -133,8 +133,8 @@
       "mode": "01:00 7H Reversal",
       "summary": "Pre-Day Continuation \u00b7 01:00 7H Reversal",
       "score": -6.0,
-      "price": 3561.97,
-      "change_pct": -0.9,
+      "price": 3564.64,
+      "change_pct": -0.83,
       "active_since": "2026-12-29T06:13:25.934081+00:00",
       "true_opens": {
         "two": "3,589.23",
@@ -166,8 +166,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -7.5,
-      "price": 41.608,
-      "change_pct": -0.69,
+      "price": 41.637,
+      "change_pct": -0.62,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "41.790",
@@ -199,8 +199,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 1.06538,
-      "change_pct": -0.14,
+      "price": 1.06584,
+      "change_pct": -0.09,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "1.06702",
@@ -232,8 +232,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned < TDO",
       "score": -5.0,
-      "price": 1.27711,
-      "change_pct": -0.01,
+      "price": 1.27731,
+      "change_pct": 0.01,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "1.27677",
@@ -250,5 +250,37 @@
       }
     }
   ],
-  "signals": []
+  "signals": [
+    {
+      "id": "tm-NAS100-CONT-1798560360",
+      "model": "TEMPMODEL",
+      "leg": "CONT",
+      "trading_day": "2026-12-29",
+      "asset_key": "NAS100",
+      "asset": "NAS100",
+      "timeframe": "TempModel CONT \u00b7 3m",
+      "side": "SHORT",
+      "status": "ACTIVE",
+      "tp1_reached": false,
+      "result_r": null,
+      "entry_zone": "27,891.00",
+      "stop_level": "27,974.10",
+      "target_1": "27,724.80",
+      "target_2": "",
+      "entry_num": 27891.0,
+      "stop_num": 27974.1,
+      "tp1_num": 27724.8,
+      "tp2_num": 27724.8,
+      "risk_pts": 83.1,
+      "c2_ts": 1798560180,
+      "entry_ts": 1798560360,
+      "ny_session": "10:00\u201313:30 NY",
+      "rationale": "06H Swept 02H Low (CLS_IN) \u00b7 3m CISD Continuation \u00b7 SL_06H (83.1p) \u00b7 Fixed 1:2",
+      "time_ny": "11:06 NY",
+      "entry_time": "Dec 29 \u00b7 11:06 NY",
+      "created_at": "2026-12-29T16:06:00+00:00",
+      "closed_at": null,
+      "source": "TEMPMODEL-AUTO"
+    }
+  ]
 }
