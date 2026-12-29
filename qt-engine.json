@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Hybrid Engine v10.0 (AM Trades 7H Bias + TempModel NAS100 Signals \u00b7 Fixed 1:2 \u00b7 Zero Hedging)",
-  "updated_at": "2026-12-29T12:31:27.304567+00:00",
-  "updated_ny_display": "Tue 29 Dec 07:31 NY",
+  "updated_at": "2026-12-29T12:34:30.817741+00:00",
+  "updated_ny_display": "Tue 29 Dec 07:34 NY",
   "current_quarter": {
     "trading_day": "2026-12-29",
     "q6": 3,
@@ -29,13 +29,13 @@
       "bias_day": "2026-12-29",
       "bias_locked": true,
       "bias_locked_at": "01:01 NY",
-      "profile_hours": 13.5,
+      "profile_hours": 13.6,
       "pre_ny_adr_pct": 28.2,
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Manipulation \u00b7 18:00 7H Profile",
       "score": 6.5,
-      "price": 27873.9,
-      "change_pct": -0.32,
+      "price": 27869.9,
+      "change_pct": -0.33,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "27,967.70",
@@ -43,7 +43,7 @@
         "tdo": "27,971.00",
         "tdo_pos": "BELOW",
         "tso": "27,871.70",
-        "tso_pos": "ABOVE"
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BULLISH",
@@ -62,12 +62,12 @@
       "bias_day": "2026-12-29",
       "bias_locked": true,
       "bias_locked_at": "01:01 NY",
-      "profile_hours": 13.5,
+      "profile_hours": 13.6,
       "pre_ny_adr_pct": 15.7,
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Carry \u00b7 18:00 7H Profile",
       "score": 5.0,
-      "price": 7420.4,
+      "price": 7419.9,
       "change_pct": -0.1,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
@@ -76,7 +76,7 @@
         "tdo": "7,427.00",
         "tdo_pos": "BELOW",
         "tso": "7,420.00",
-        "tso_pos": "ABOVE"
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BULLISH",
@@ -95,12 +95,12 @@
       "bias_day": "2026-12-29",
       "bias_locked": true,
       "bias_locked_at": "01:19 NY",
-      "profile_hours": 13.5,
+      "profile_hours": 13.6,
       "pre_ny_adr_pct": 21.2,
       "mode": "7H Aligned > TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned > TDO",
       "score": 5.0,
-      "price": 50500.1,
+      "price": 50496.8,
       "change_pct": -0.11,
       "active_since": "2026-12-29T06:19:24.418951+00:00",
       "true_opens": {
@@ -109,7 +109,7 @@
         "tdo": "50,507.40",
         "tdo_pos": "BELOW",
         "tso": "50,499.10",
-        "tso_pos": "ABOVE"
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BULLISH",
@@ -128,13 +128,13 @@
       "bias_day": "2026-12-29",
       "bias_locked": true,
       "bias_locked_at": "01:13 NY",
-      "profile_hours": 13.5,
+      "profile_hours": 13.6,
       "pre_ny_adr_pct": 47.6,
       "mode": "01:00 7H Reversal",
       "summary": "Pre-Day Continuation \u00b7 01:00 7H Reversal",
       "score": -6.0,
-      "price": 3590.68,
-      "change_pct": -0.1,
+      "price": 3589.84,
+      "change_pct": -0.12,
       "active_since": "2026-12-29T06:13:25.934081+00:00",
       "true_opens": {
         "two": "3,589.23",
@@ -161,13 +161,13 @@
       "bias_day": "2026-12-29",
       "bias_locked": true,
       "bias_locked_at": "01:01 NY",
-      "profile_hours": 13.5,
+      "profile_hours": 13.6,
       "pre_ny_adr_pct": 64.7,
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -7.5,
-      "price": 42.439,
-      "change_pct": 1.29,
+      "price": 42.367,
+      "change_pct": 1.12,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "41.790",
@@ -175,7 +175,7 @@
         "tdo": "42.473",
         "tdo_pos": "BELOW",
         "tso": "42.437",
-        "tso_pos": "ABOVE"
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "BULLISH",
@@ -194,17 +194,17 @@
       "bias_day": "2026-12-29",
       "bias_locked": true,
       "bias_locked_at": "01:01 NY",
-      "profile_hours": 13.5,
+      "profile_hours": 13.6,
       "pre_ny_adr_pct": 43.2,
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 1.06718,
-      "change_pct": 0.03,
+      "price": 1.06678,
+      "change_pct": -0.01,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "1.06702",
-        "two_pos": "ABOVE",
+        "two_pos": "BELOW",
         "tdo": "1.06662",
         "tdo_pos": "ABOVE",
         "tso": "1.06725",
@@ -227,13 +227,13 @@
       "bias_day": "2026-12-29",
       "bias_locked": true,
       "bias_locked_at": "01:01 NY",
-      "profile_hours": 13.5,
+      "profile_hours": 13.6,
       "pre_ny_adr_pct": 52.0,
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned < TDO",
       "score": -5.0,
-      "price": 1.27911,
-      "change_pct": 0.15,
+      "price": 1.27875,
+      "change_pct": 0.12,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "1.27677",
