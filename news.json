@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29 01:56 ET",
+  "updated": "2026-12-29 14:45 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 27 - 31, 2026",
   "events": [
@@ -71,7 +71,7 @@
       "title": "HPI m/m",
       "forecast": "0.1%",
       "previous": "0.0%",
-      "actual": ""
+      "actual": "-0.6%"
     },
     {
       "date": "2026-12-29",
@@ -159,7 +159,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Crude Oil Inventories",
-      "forecast": "2.482M",
+      "forecast": "-0.5M",
       "previous": "0.8M",
       "actual": ""
     },
