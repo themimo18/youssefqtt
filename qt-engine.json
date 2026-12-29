@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Hybrid Engine v10.0 (AM Trades 7H Bias + TempModel NAS100 Signals \u00b7 Fixed 1:2 \u00b7 Zero Hedging)",
-  "updated_at": "2026-12-29T20:58:29.515443+00:00",
-  "updated_ny_display": "Tue 29 Dec 15:58 NY",
+  "updated_at": "2026-12-29T21:01:31.280576+00:00",
+  "updated_ny_display": "Tue 29 Dec 16:01 NY",
   "current_quarter": {
     "trading_day": "2026-12-29",
     "q6": 4,
@@ -34,7 +34,7 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Manipulation \u00b7 18:00 7H Profile",
       "score": 6.5,
-      "price": 27782.1,
+      "price": 27781.2,
       "change_pct": -0.65,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
@@ -48,7 +48,7 @@
       "ssmt": {
         "dc_6h": "NONE",
         "m90": "BEARISH",
-        "h1": "BULLISH"
+        "h1": "BEARISH"
       }
     },
     {
@@ -67,8 +67,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Carry \u00b7 18:00 7H Profile",
       "score": 5.0,
-      "price": 7401.7,
-      "change_pct": -0.35,
+      "price": 7401.2,
+      "change_pct": -0.36,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "7,430.30",
@@ -81,7 +81,7 @@
       "ssmt": {
         "dc_6h": "NONE",
         "m90": "BEARISH",
-        "h1": "BULLISH"
+        "h1": "BEARISH"
       }
     },
     {
@@ -100,8 +100,8 @@
       "mode": "7H Aligned > TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned > TDO",
       "score": 5.0,
-      "price": 50516.0,
-      "change_pct": -0.08,
+      "price": 50521.0,
+      "change_pct": -0.07,
       "active_since": "2026-12-29T06:19:24.418951+00:00",
       "true_opens": {
         "two": "50,563.00",
@@ -133,8 +133,8 @@
       "mode": "01:00 7H Reversal",
       "summary": "Pre-Day Continuation \u00b7 01:00 7H Reversal",
       "score": -6.0,
-      "price": 3541.82,
-      "change_pct": -1.46,
+      "price": 3542.32,
+      "change_pct": -1.45,
       "active_since": "2026-12-29T06:13:25.934081+00:00",
       "true_opens": {
         "two": "3,589.23",
@@ -147,7 +147,7 @@
       "ssmt": {
         "dc_6h": "NONE",
         "m90": "NONE",
-        "h1": "NONE"
+        "h1": "BEARISH"
       }
     },
     {
@@ -180,7 +180,7 @@
       "ssmt": {
         "dc_6h": "NONE",
         "m90": "NONE",
-        "h1": "NONE"
+        "h1": "BEARISH"
       }
     },
     {
@@ -199,7 +199,7 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 1.0627,
+      "price": 1.06268,
       "change_pct": -0.39,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
@@ -213,7 +213,7 @@
       "ssmt": {
         "dc_6h": "NONE",
         "m90": "NONE",
-        "h1": "NONE"
+        "h1": "BEARISH"
       }
     },
     {
@@ -232,8 +232,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Carry \u00b7 7H Aligned < TDO",
       "score": -5.0,
-      "price": 1.27321,
-      "change_pct": -0.32,
+      "price": 1.27308,
+      "change_pct": -0.33,
       "active_since": "2026-12-29T06:01:25.964326+00:00",
       "true_opens": {
         "two": "1.27677",
@@ -246,7 +246,7 @@
       "ssmt": {
         "dc_6h": "NONE",
         "m90": "NONE",
-        "h1": "NONE"
+        "h1": "BEARISH"
       }
     }
   ],
