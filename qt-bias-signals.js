@@ -99,7 +99,7 @@
     const subEl = document.getElementById("qtb-main-sub");
     if (titleEl) titleEl.textContent = mode === "signals" ? "YoussefQTt Signals" : "YoussefQTt Bias";
     if (subEl) subEl.textContent = mode === "signals"
-      ? "Pure Intraday Quarterly Theory · R:R Max 1:2.5 · EOD Auto-Close 16:45 NY"
+      ? "TempModel Engine · NAS100 Only · ALL 06H Cont + REV Sniper · Fixed 1:2 · Zero Hedging · EOD 16:00 NY"
       : "Pure Quarterly Theory · HTF Stable Daily Bias (TWO / TDO / TSO & SSMT)";
   }
 
@@ -540,7 +540,7 @@
         #qtt-bias-section.mode-bias #qtb-toggle-admin, #qtt-bias-section.mode-bias #qtb-admin, #qtt-bias-section.mode-bias #qtb-record-pill { display: none !important; }
 
 /* QTB_INST_WIDGETS */
-#qtt-bias-section.mode-bias #qtb-perf-grid,#qtt-bias-section.mode-signals #qtb-cycle-wrap{display:none!important}
+#qtt-bias-section.mode-bias #qtb-perf-grid,#qtt-bias-section.mode-signals #qtb-cycle-wrap,#qtt-bias-section.mode-signals [data-mkt]{display:none!important}
 .qtb-icard{background:#090b0f;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px 20px;margin-bottom:14px}
 .qtb-icard-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
 .qtb-icard-title{font-size:15px;font-weight:700;color:#f8fafc;letter-spacing:-.01em}
@@ -638,7 +638,7 @@
 
             <div id="qtb-sig-list" class="qtb-sig-list"></div>
             <div class="qtb-mini-foot">
-              <span>SSMT Mandatory (6H DC / 90m / 1H) · 1H/15m C2 · R:R Max 1:2.5 · EOD 16:45 NY</span>
+              <span>TempModel · NAS100 Only · 10:00–13:30 NY · ALL 06H Cont (SL_06H) + REV Sniper (PO3) · Fixed 1:2 · EOD 16:00 NY</span>
             </div>
           </div>
         </div>
@@ -655,7 +655,7 @@
               <option value="EURUSD">EURUSD</option>
               <option value="GBPUSD">GBPUSD</option>
             </select>
-            <input class="qtb-in" id="qtb-s-tf" value="15m C2 · QT" required />
+            <input class="qtb-in" id="qtb-s-tf" value="TempModel CONT · 3m" required />
             <select class="qtb-sel" id="qtb-s-side">
               <option value="LONG">LONG</option>
               <option value="SHORT">SHORT</option>
@@ -905,10 +905,10 @@
     const recEl = document.getElementById("qtb-record-pill");
     if (recEl) recEl.textContent = gClosed > 0 ? `${gWins}W · ${gLosses}L (${gWr})` : `${allMerged.length} logged`;
 
-    // Filter signals by selected market tab
-    const scoped = state.marketTab === "ALL"
-      ? allMerged
-      : allMerged.filter(s => sigGroup(s) === state.marketTab);
+    // TempModel Signals: NAS100 Only
+    const scoped = allMerged.filter(s => String(s.asset_key || s.asset || "").toUpperCase() === "NAS100");
+    const rightHdEl = document.getElementById("qtb-right-title");
+    if (rightHdEl) rightHdEl.textContent = "YoussefQTt Signals · NAS100 (TempModel)";
 
     const activeList = scoped.filter(s => s.status === "ACTIVE");
     const historyList = scoped.filter(s => s.status !== "ACTIVE");
@@ -934,13 +934,13 @@
                 : scoped;
 
     renderCycleMap();
-    renderPerfAndEquity(scoped, tabMeta.label);
+    renderPerfAndEquity(scoped, "NAS100 · TempModel");
 
     const listEl = document.getElementById("qtb-sig-list");
     if (!shown.length) {
       const msg = state.sigFilter === "HISTORY"
-        ? `No closed ${tabMeta.label} setups in history yet.`
-        : `No active ${tabMeta.label} QT setup right now. Scanning every 5 min · SSMT Mandatory (6H DC / 90m / 1H) · 00:00–14:30 NY.`;
+        ? `No closed TempModel NAS100 setups in history yet.`
+        : `No active TempModel NAS100 setup right now. Window 10:00–13:30 NY · ALL 06H Cont (SL_06H) + REV Sniper (PO3) · Fixed 1:2 · Zero Hedging.`;
       listEl.innerHTML = `<div class="qtb-sig-empty">${msg}</div>`;
       return;
     }
@@ -968,7 +968,7 @@
           <div class="qtb-lvls">
             <div><span>Entry · ${esc(s.time_ny || (s.created_at ? new Date(s.created_at).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false})+" NY" : "NY"))}</span><strong>${esc(s.entry_zone)}</strong></div>
             <div><span>Invalidation</span><strong>${esc(s.stop_level)}</strong></div>
-            <div><span>TP1 (1.5R) / TP2 (2.5R)</span><strong>${esc(s.target_1)}${s.target_2 ? " / " + esc(s.target_2) : ""}</strong></div>
+            <div><span>${s.target_2 ? "TP1 / TP2" : "TP (1:2)"}</span><strong>${esc(s.target_1)}${s.target_2 ? " / " + esc(s.target_2) : ""}</strong></div>
           </div>
 <!-- QTB_ACT_BTNS -->
 <div class="qtb-actions">
@@ -988,7 +988,8 @@
       if (Number.isFinite(n)) return n;
     }
     if (s?.status === "TP2 HIT") return 2.5;
-    if (s?.status === "TP1 HIT" || s?.status === "TP HIT") return 1.5;
+    if (s?.status === "TP HIT") return 2.0;
+    if (s?.status === "TP1 HIT") return 1.5;
     if (s?.status === "INVALIDATED") return -1.0;
     return 0;
   }
@@ -1098,14 +1099,14 @@
             <div class="qtb-icard-title">Performance · ${esc(tabLabel)}</div>
             <div class="qtb-icard-sub">${n} closed · ${openCnt} open</div>
           </div>
-          <div class="qtb-icard-sub">SSMT Mandatory</div>
+          <div class="qtb-icard-sub">TempModel · NAS100</div>
         </div>
         <div class="qtb-perf-rows">
           <div class="qtb-perf-row"><span>Forward Live R</span><strong class="${rCls}">${n ? fmtR(totalR) : "0R"}</strong></div>
           <div class="qtb-perf-row"><span>Accuracy</span><strong>${acc == null ? "--" : acc.toFixed(1) + "%"}</strong></div>
           <div class="qtb-perf-row"><span>Avg R Per Trade</span><strong class="${rCls}">${avgR == null ? "--" : (avgR >= 0 ? "+" : "") + avgR.toFixed(2) + "R"}</strong></div>
-          <div class="qtb-perf-row"><span>1H C2 Setups</span><strong>${bucket("1H")}</strong></div>
-          <div class="qtb-perf-row"><span>15m C2 Setups</span><strong>${bucket("15m")}</strong></div>
+          <div class="qtb-perf-row"><span>CONT (ALL 06H)</span><strong>${bucket("CONT")}</strong></div>
+          <div class="qtb-perf-row"><span>REV SNIPER (PO3)</span><strong>${bucket("REV")}</strong></div>
           <div class="qtb-perf-row"><span>Edge Health</span><strong class="${healthCls}">${healthTxt}</strong></div>
         </div>
       </div>
@@ -1115,7 +1116,7 @@
             <div class="qtb-icard-title">Forward Growth · Live</div>
             <div class="qtb-icard-sub">real-time cumulative R</div>
           </div>
-          <div class="qtb-icard-sub">RR max 1:2.5</div>
+          <div class="qtb-icard-sub">Fixed 1:2 · EOD 16:00 NY</div>
         </div>
         <div class="qtb-eq-box">
           <div class="qtb-eq-top">
@@ -1188,7 +1189,7 @@
       }
       if (msg) { msg.style.color = "#00ff9d"; msg.textContent = "Signal published."; }
       e.target.reset();
-      document.getElementById("qtb-s-tf").value = "15m C2 · QT";
+      document.getElementById("qtb-s-tf").value = "TempModel CONT · 3m";
       await syncSupabase();
     });
   }
