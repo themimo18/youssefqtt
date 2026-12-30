@@ -543,6 +543,42 @@
 </script>
 <!-- QTT_SILENCE_SYNTH_END -->
 
+  <style id="xacto-spin-logo-css">
+@keyframes xactoSeqSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.xacto-emblem {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 50% !important;
+  background: #000000 !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 18px rgba(0, 255, 157, 0.20) !important;
+  transition: box-shadow 0.25s ease !important;
+}
+.xacto-emblem.sm {
+  width: 34px !important;
+  height: 34px !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 12px rgba(255, 255, 255, 0.12) !important;
+}
+.xacto-emblem:hover {
+  box-shadow: 0 0 0 1px rgba(0, 255, 157, 0.55), 0 0 24px rgba(0, 255, 157, 0.35) !important;
+}
+.xacto-spin-img {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  object-fit: contain !important;
+  animation: xactoSeqSpin 14s linear infinite !important;
+  transform-origin: 50% 50% !important;
+  will-change: transform;
+}
+</style>
 </head>
 <body>
 <div class="bg-grid"></div>
@@ -570,13 +606,7 @@
 <header>
   <div class="wrap nav">
     <a href="#" class="brand">
-      <svg class="qtt-loop-svg" viewBox="0 0 100 72" fill="none" stroke-linecap="round">
-      <rect class="fib-frame" x="4" y="6" width="92" height="60" rx="6" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
-      <path class="fib-base" d="M4 66 A60 60 0 0 1 64 6 A32 32 0 0 1 96 38 A28 28 0 0 1 68 66 A18 18 0 0 1 50 48 A11 11 0 0 1 61 37 A6 6 0 0 1 67 43" stroke="rgba(255,255,255,0.22)" stroke-width="3.0"/>
-      <path class="fib-loop" pathLength="100" d="M4 66 A60 60 0 0 1 64 6 A32 32 0 0 1 96 38 A28 28 0 0 1 68 66 A18 18 0 0 1 50 48 A11 11 0 0 1 61 37 A6 6 0 0 1 67 43" stroke="#ffffff" stroke-width="3.5"/>
-      <path class="fib-core" pathLength="100" d="M4 66 A60 60 0 0 1 64 6 A32 32 0 0 1 96 38 A28 28 0 0 1 68 66 A18 18 0 0 1 50 48 A11 11 0 0 1 61 37 A6 6 0 0 1 67 43" stroke="#ffffff" stroke-width="1.8"/>
-      <circle class="fib-dot" cx="67" cy="43" r="3" fill="#ffffff"/>
-    </svg>
+      <!-- XACTO SPINNING LOGO --><span class="xacto-emblem sm"><img src="xacto-logo.png?v=1798652899" alt="XACTO" class="xacto-spin-img" /></span><!-- /XACTO SPINNING LOGO -->
       <span>XACTO</span>
     </a>
     <nav class="nav-links">
