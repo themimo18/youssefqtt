@@ -1207,75 +1207,56 @@ def _q3nas_v2_scan_today(nas_m3, spx_m3, nas_m15, spx_m15, tday_now, now_ts, exi
                     cisd_s = True
                 op_s = None
 
+            side = None
             if cisd_l and nas_run_l < nas_rl and spx_run_l >= spx_rl:
                 entry = float(b["c"])
                 sl = float(nas_run_l - 1.0)
                 rk = entry - sl
-                if max(5.0, entry * 0.0002) <= rk <= entry * 0.025:
-                    tp2 = entry + rk * 2.0
-                    found.append({
-                        "id": f"q3nasv2-{wtag.lower()}-NAS100-LONG-{close_ts}",
-                        "model": "Q3NASV2",
-                        "leg": leg_name,
-                        "trading_day": tday_now,
-                        "asset_key": "NAS100",
-                        "asset": "NAS100",
-                        "timeframe": f"Q3 NAS V2 ({wtag}) · 90m SSMT · 3m (Site Only)",
-                        "side": "LONG",
-                        "status": "ACTIVE",
-                        "tp1_reached": False,
-                        "result_r": None,
-                        "entry_zone": fmt_price(entry, "NAS100"),
-                        "stop_level": fmt_price(sl, "NAS100"),
-                        "target_1": fmt_price(tp2, "NAS100"),
-                        "entry_num": round(entry, 2),
-                        "stop_num": round(sl, 2),
-                        "tp1_num": round(tp2, 2),
-                        "risk_pts": round(rk, 1),
-                        "rr": "1:2",
-                        "entry_ts": close_ts,
-                        "entry_time": ny.strftime("%H:%M NY"),
-                        "time_ny": ny.strftime("%H:%M NY"),
-                        "rationale": f"Q3 NAS V2 ({wtag}) NAS_SWP 90m SSMT (NAS < {ref_lbl} L {nas_rl:.1f} · SPX held) · 3m CISD · SL_LEG ({rk:.1f}p) · Fixed 1:2 · Site Only",
-                        "source": "Q3NASV2-AUTO",
-                        "silent_tg": True,
-                    })
-                    break
-
-            if cisd_s and nas_run_h > nas_rh and spx_run_h <= spx_rh:
+                tp2 = entry + rk * 2.0
+                lvl_txt = f"NAS < {ref_lbl} L {nas_rl:.1f}"
+                side = "LONG"
+            elif cisd_s and nas_run_h > nas_rh and spx_run_h <= spx_rh:
                 entry = float(b["c"])
                 sl = float(nas_run_h + 1.0)
                 rk = sl - entry
-                if max(5.0, entry * 0.0002) <= rk <= entry * 0.025:
-                    tp2 = entry - rk * 2.0
-                    found.append({
-                        "id": f"q3nasv2-{wtag.lower()}-NAS100-SHORT-{close_ts}",
-                        "model": "Q3NASV2",
-                        "leg": leg_name,
-                        "trading_day": tday_now,
-                        "asset_key": "NAS100",
-                        "asset": "NAS100",
-                        "timeframe": f"Q3 NAS V2 ({wtag}) · 90m SSMT · 3m (Site Only)",
-                        "side": "SHORT",
-                        "status": "ACTIVE",
-                        "tp1_reached": False,
-                        "result_r": None,
-                        "entry_zone": fmt_price(entry, "NAS100"),
-                        "stop_level": fmt_price(sl, "NAS100"),
-                        "target_1": fmt_price(tp2, "NAS100"),
-                        "entry_num": round(entry, 2),
-                        "stop_num": round(sl, 2),
-                        "tp1_num": round(tp2, 2),
-                        "risk_pts": round(rk, 1),
-                        "rr": "1:2",
-                        "entry_ts": close_ts,
-                        "entry_time": ny.strftime("%H:%M NY"),
-                        "time_ny": ny.strftime("%H:%M NY"),
-                        "rationale": f"Q3 NAS V2 ({wtag}) NAS_SWP 90m SSMT (NAS > {ref_lbl} H {nas_rh:.1f} · SPX held) · 3m CISD · SL_LEG ({rk:.1f}p) · Fixed 1:2 · Site Only",
-                        "source": "Q3NASV2-AUTO",
-                        "silent_tg": True,
-                    })
-                    break
+                tp2 = entry - rk * 2.0
+                lvl_txt = f"NAS > {ref_lbl} H {nas_rh:.1f}"
+                side = "SHORT"
+
+            if side and max(5.0, entry * 0.0002) <= rk <= entry * 0.025:
+                fill_ny = to_ny(datetime.fromtimestamp(close_ts, tz=timezone.utc))
+                found.append({
+                    "id": f"q3nasv2-{wtag.lower()}-NAS100-{side}-{close_ts}",
+                    "model": "Q3NASV2",
+                    "leg": leg_name,
+                    "tday": tday_now,
+                    "trading_day": tday_now,
+                    "asset_key": "NAS100",
+                    "asset": "NAS100",
+                    "timeframe": f"Q3 NAS V2 ({wtag}) · 1:2 RR · Site Only",
+                    "direction": side,
+                    "side": side,
+                    "status": "ACTIVE",
+                    "tp1_reached": False,
+                    "result_r": None,
+                    "entry_zone": fmt_price(entry, "NAS100"),
+                    "stop_level": fmt_price(sl, "NAS100"),
+                    "target_1": fmt_price(tp2, "NAS100"),
+                    "entry_num": round(entry, 2),
+                    "stop_num": round(sl, 2),
+                    "tp_num": round(tp2, 2),
+                    "tp1_num": round(tp2, 2),
+                    "risk_pts": round(rk, 1),
+                    "rr": "1:2",
+                    "entry_ts": close_ts,
+                    "entry_ny": fill_ny.strftime("%b %d · %H:%M NY"),
+                    "entry_time": fill_ny.strftime("%H:%M NY"),
+                    "time_ny": fill_ny.strftime("%H:%M NY"),
+                    "rationale": f"Q3 NAS V2 ({wtag}) NAS_SWP 90m SSMT ({lvl_txt} · SPX held) · 3m CISD · SL_LEG ({rk:.1f}p) · Fixed 1:2 · Site Only",
+                    "source": "Q3NASV2-AUTO",
+                    "silent_tg": True,
+                })
+                break
     return found
 # === Q3NASV2_LIVE_SCANNER_END ===
 
@@ -1283,7 +1264,7 @@ def _q3nas_v2_scan_today(nas_m3, spx_m3, nas_m15, spx_m15, tday_now, now_ts, exi
 def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now_utc, now_ny):
     signals = [
         s for s in (existing_signals or [])
-        if isinstance(s, dict) and (s.get("source") in ("TEMPMODEL25V2-AUTO", "TEMPMODEL-AUTO", "Q3NAS-AUTO") or s.get("model") in ("TEMPMODEL25V2", "TEMPMODEL", "Q3NAS", "Q3NASV2"))
+        if isinstance(s, dict) and (s.get("source") in ("TEMPMODEL25V2-AUTO", "TEMPMODEL-AUTO", "Q3NAS-AUTO", "Q3NASV2-AUTO") or s.get("model") in ("TEMPMODEL25V2", "TEMPMODEL", "Q3NAS", "Q3NASV2"))
     ]
     nas = assets_map.get("NAS100") or {}
     bars_3m = sorted(nas.get("bars_3m") or [], key=lambda x: x["t"])
@@ -1292,21 +1273,46 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
     now_ts = int(now_utc.timestamp())
     tday_now = (now_ny + timedelta(days=1)).strftime("%Y-%m-%d") if now_ny.hour >= 18 else now_ny.strftime("%Y-%m-%d")
 
+    # === Q3NASV2_HOOK_START ===
+    try:
+        _nas_v2 = assets_map.get("NAS100") or {}
+        _spx_v2 = assets_map.get("SPX500") or {}
+        _existing_v2_legs = {
+            s.get("leg") for s in signals
+            if isinstance(s, dict)
+            and s.get("model") == "Q3NASV2"
+            and (s.get("tday") or s.get("trading_day")) == tday_now
+        }
+        _v2_sigs = _q3nas_v2_scan_today(
+            _nas_v2.get("bars_3m"), _spx_v2.get("bars_3m"),
+            _nas_v2.get("bars_15m"), _spx_v2.get("bars_15m"),
+            tday_now, now_ts,
+            existing_legs=_existing_v2_legs,
+        )
+        for _vs in _v2_sigs:
+            if not any(s.get("id") == _vs["id"] for s in signals):
+                signals.insert(0, _vs)
+    except Exception as _v2_err:
+        print(f"[Q3NASV2 SKIP] {_v2_err}")
+    # === Q3NASV2_HOOK_END ===
+
     for sig in signals:
         if sig.get("status") != "ACTIVE":
             continue
         entry_ts = int(sig.get("entry_ts") or 0)
-        side = sig.get("direction", "LONG")
+        side = str(sig.get("direction") or sig.get("side") or "LONG").upper()
         entry_v = float(sig.get("entry_num") or 0)
         stop_v = float(sig.get("stop_num") or 0)
-        tp_v = float(sig.get("tp_num") or 0)
+        tp_v = float(sig.get("tp_num") or sig.get("tp1_num") or 0)
+        sig_td = sig.get("tday") or sig.get("trading_day")
+        rr_target = round(abs(tp_v - entry_v) / max(0.01, abs(entry_v - stop_v)), 2) if (entry_v and stop_v and tp_v) else 3.0
         if not (entry_v and stop_v and tp_v):
             continue
         later = [b for b in bars_3m if b["t"] >= entry_ts]
         for b in later:
             b_ny = to_ny(datetime.fromtimestamp(b["t"], tz=timezone.utc))
             b_td = (b_ny + timedelta(days=1)).strftime("%Y-%m-%d") if b_ny.hour >= 18 else b_ny.strftime("%Y-%m-%d")
-            if b_td != sig.get("tday") or (b_ny.hour >= 16 and b_ny.hour < 18):
+            if b_td != sig_td or (b_ny.hour >= 16 and b_ny.hour < 18):
                 close_p = b["o"]
                 rk = abs(entry_v - stop_v) or 1.0
                 r_eod = ((close_p - entry_v) / rk) if side == "LONG" else ((entry_v - close_p) / rk)
@@ -1318,18 +1324,18 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
                 if b["l"] <= stop_v:
                     sig["status"] = "INVALIDATED"; sig["result_r"] = -1.0; sig["closed_ny"] = b_ny.strftime("%H:%M NY"); break
                 if b["h"] >= tp_v:
-                    sig["status"] = "TP HIT"; sig["result_r"] = 3.0; sig["tp1_reached"] = True; sig["closed_ny"] = b_ny.strftime("%H:%M NY"); break
+                    sig["status"] = "TP HIT"; sig["result_r"] = rr_target; sig["tp1_reached"] = True; sig["closed_ny"] = b_ny.strftime("%H:%M NY"); break
             else:
                 if b["h"] >= stop_v:
                     sig["status"] = "INVALIDATED"; sig["result_r"] = -1.0; sig["closed_ny"] = b_ny.strftime("%H:%M NY"); break
                 if b["l"] <= tp_v:
-                    sig["status"] = "TP HIT"; sig["result_r"] = 3.0; sig["tp1_reached"] = True; sig["closed_ny"] = b_ny.strftime("%H:%M NY"); break
+                    sig["status"] = "TP HIT"; sig["result_r"] = rr_target; sig["tp1_reached"] = True; sig["closed_ny"] = b_ny.strftime("%H:%M NY"); break
 
     hm_now = now_ny.hour * 60 + now_ny.minute
     if not (600 <= hm_now <= 825):
         return signals[:200], compute_stats(signals)
 
-    if any(s.get("status") == "ACTIVE" for s in signals):
+    if any(s.get("status") == "ACTIVE" and s.get("model") not in ("Q3NAS", "Q3NASV2") for s in signals):
         return signals[:200], compute_stats(signals)
 
     if not (bars_3m and bars_1h):
@@ -1407,26 +1413,6 @@ def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now
         print(f"[Q3NAS SKIP] {_q3_err}")
     # === Q3NAS_HOOK_END ===
 
-    # === Q3NASV2_HOOK_START ===
-    try:
-        _nas_v2 = assets_map.get("NAS100") or {}
-        _spx_v2 = assets_map.get("SPX500") or {}
-        _tday_v2 = (now_ny + timedelta(days=1)).strftime("%Y-%m-%d") if now_ny.hour >= 18 else now_ny.strftime("%Y-%m-%d")
-        _existing_v2_legs = {
-            s.get("leg") for s in signals
-            if isinstance(s, dict) and s.get("model") == "Q3NASV2" and s.get("trading_day") == _tday_v2
-        }
-        _v2_sigs = _q3nas_v2_scan_today(
-            _nas_v2.get("bars_3m"), _spx_v2.get("bars_3m"),
-            _nas_v2.get("bars_15m"), _spx_v2.get("bars_15m"),
-            _tday_v2, int(now_utc.timestamp()),
-            existing_legs=_existing_v2_legs,
-        )
-        for _vs in _v2_sigs:
-            signals.insert(0, _vs)
-    except Exception as _v2_err:
-        print(f"[Q3NASV2 SKIP] {_v2_err}")
-    # === Q3NASV2_HOOK_END ===
 
     return signals[:200], compute_stats(signals)
 

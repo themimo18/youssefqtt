@@ -5,7 +5,7 @@
   const LAST_BIAS_KEY = "yq_qt_last_asset_bias";
 
   const OTHER_VIEW_IDS = [
-    "qtt-backtest-root", "qtt-4h-backtest-root", "qtt-c3-backtest-root",
+    "qtt-backtest-root", "qtt-q3nas-v2-root", "qtt-4h-backtest-root", "qtt-c3-backtest-root",
     "qtt-revcont-root", "qtt-tempmodel-root", "qtt-tempmodel-v2-root", "qtt-tempmodel-25-root", "qtt-tempmodel-25-v2-root", "qtt-xau-06h25-root", "qtt-abdov1-root", "qtt-gold-bt-root",
     "v90SmtView",
     "v89CalcView",
@@ -85,7 +85,7 @@
   function getAllNavButtons() {
     const ids = [
       "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab",
-      "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "btnGeoMacro", "btnBacktestTab", "btnQtSignalsTab", "btnBacktestTab"
+      "btnJournalTab", "btnNewsPlan", "btnLiveFeed", "btnArFeed", "btnGeoMacro", "btnBacktestTab", "btnQtSignalsTab", "btnQ3NasTab", "btnQ3NasV2Tab", "btnBacktestTab"
     ];
     return ids.map(id => document.getElementById(id)).filter(Boolean);
   }
@@ -99,7 +99,7 @@
     const titleEl = document.getElementById("qtb-main-title");
     const subEl = document.getElementById("qtb-main-sub");
     if (titleEl) titleEl.textContent = "Xacto Signals";
-    if (subEl) subEl.textContent = "tempmodel25 v2 (1:3 · TG) + Q3 NAS 90m SSMT (1:3 · Site Only) · NAS100 · EOD 16:00 NY";
+    if (subEl) subEl.textContent = "tempmodel25 v2 (1:3 · TG) + Q3 NAS (1:3 · Site Only) + Q3 NAS V2 (NY Q1+Q3 · 1:2 · Site Only) · NAS100 · EOD 16:00 NY";
   }
 
   function openQtView() {
