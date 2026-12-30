@@ -1,13 +1,13 @@
 {
   "engine": "Xacto Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 \u00b7 OB Limit >=25% 06H \u00b7 Fixed 1:3 \u00b7 TRUE CONT/REV)",
-  "updated_at": "2026-12-30T18:28:27.621962+00:00",
-  "updated_ny_display": "Wed 30 Dec 13:28 NY",
+  "updated_at": "2026-12-30T18:31:28.601653+00:00",
+  "updated_ny_display": "Wed 30 Dec 13:31 NY",
   "current_quarter": {
     "trading_day": "2026-12-30",
     "q6": 4,
     "q6_label": "Q4 NY PM",
-    "q90": 1,
-    "q90_label": "Q1 Accum"
+    "q90": 2,
+    "q90_label": "Q2 Manip"
   },
   "stats": {
     "total": 1,
@@ -34,7 +34,7 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -7.5,
-      "price": 27553.5,
+      "price": 27555.1,
       "change_pct": -0.78,
       "active_since": "2026-12-30T08:10:51.633858+00:00",
       "true_opens": {
@@ -42,8 +42,8 @@
         "two_pos": "BELOW",
         "tdo": "27,820.60",
         "tdo_pos": "BELOW",
-        "tso": "27,928.40",
-        "tso_pos": "BELOW"
+        "tso": "27,545.30",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "NONE",
@@ -67,16 +67,16 @@
       "mode": "Pre-Day Unclear",
       "summary": "Pre-Day Unclear \u00b7 No Daily Edge",
       "score": 0.0,
-      "price": 7336.3,
-      "change_pct": -0.84,
+      "price": 7336.8,
+      "change_pct": -0.83,
       "active_since": "2026-12-30T01:08:51.393299+00:00",
       "true_opens": {
         "two": "7,430.30",
         "two_pos": "BELOW",
         "tdo": "7,405.30",
         "tdo_pos": "BELOW",
-        "tso": "7,412.50",
-        "tso_pos": "BELOW"
+        "tso": "7,334.90",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "NONE",
@@ -100,16 +100,16 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -7.5,
-      "price": 50071.0,
-      "change_pct": -0.88,
+      "price": 50075.0,
+      "change_pct": -0.87,
       "active_since": "2026-12-30T06:31:25.846537+00:00",
       "true_opens": {
         "two": "50,563.00",
         "two_pos": "BELOW",
         "tdo": "50,552.00",
         "tdo_pos": "BELOW",
-        "tso": "50,536.10",
-        "tso_pos": "BELOW"
+        "tso": "50,064.80",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "NONE",
@@ -133,15 +133,15 @@
       "mode": "01:00 7H Reversal",
       "summary": "Pre-Day Continuation \u00b7 01:00 7H Reversal",
       "score": -6.0,
-      "price": 3521.54,
-      "change_pct": -0.61,
+      "price": 3522.38,
+      "change_pct": -0.58,
       "active_since": "2026-12-30T06:16:26.226863+00:00",
       "true_opens": {
         "two": "3,589.23",
         "two_pos": "BELOW",
         "tdo": "3,556.12",
         "tdo_pos": "BELOW",
-        "tso": "3,527.80",
+        "tso": "3,523.22",
         "tso_pos": "BELOW"
       },
       "ssmt": {
@@ -166,16 +166,16 @@
       "mode": "01:00 7H Reversal",
       "summary": "Pre-Day Manipulation \u00b7 01:00 7H Reversal",
       "score": -6.5,
-      "price": 40.401,
-      "change_pct": -1.91,
+      "price": 40.419,
+      "change_pct": -1.86,
       "active_since": "2026-12-30T06:04:29.489513+00:00",
       "true_opens": {
         "two": "41.790",
         "two_pos": "BELOW",
         "tdo": "41.163",
         "tdo_pos": "BELOW",
-        "tso": "40.877",
-        "tso_pos": "BELOW"
+        "tso": "40.414",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "NONE",
@@ -199,15 +199,15 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Continuation \u00b7 7H Aligned < TDO",
       "score": -6.0,
-      "price": 1.06014,
-      "change_pct": -0.22,
+      "price": 1.06002,
+      "change_pct": -0.23,
       "active_since": "2026-12-30T06:07:23.519266+00:00",
       "true_opens": {
         "two": "1.06702",
         "two_pos": "BELOW",
         "tdo": "1.06264",
         "tdo_pos": "BELOW",
-        "tso": "1.06064",
+        "tso": "1.06008",
         "tso_pos": "BELOW"
       },
       "ssmt": {
@@ -232,7 +232,7 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -6.5,
-      "price": 1.2705,
+      "price": 1.27059,
       "change_pct": -0.19,
       "active_since": "2026-12-30T06:10:48.079904+00:00",
       "true_opens": {
@@ -240,8 +240,8 @@
         "two_pos": "BELOW",
         "tdo": "1.27296",
         "tdo_pos": "BELOW",
-        "tso": "1.27139",
-        "tso_pos": "BELOW"
+        "tso": "1.27055",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "BULLISH",
