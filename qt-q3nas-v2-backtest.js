@@ -75,6 +75,11 @@
     const st = document.createElement("style");
     st.id = "qtt-q3nas-v2-style";
     st.textContent = `
+      
+      /* Q3 NAS V2: 1:2 RR ONLY */
+      #qtt-q3nas-v2-root .qq3v2-cmp { display: none !important; }
+      #qtt-q3nas-v2-root [data-qq3v2-k="rrMode"]:not([data-qq3v2-v="2R"]) { display: none !important; }
+
       #qtt-q3nas-v2-root {
         display: none; max-width: 1340px; margin: 0 auto;
         padding: 18px 16px 72px; color: #eef2ff; font-family: inherit;
@@ -553,7 +558,7 @@
             <div class="qq3v2-title">
               <span>Q3 NAS V2 · NY AM Q1+Q3 (1:2 RR)</span>
               <span class="qq3v2-badge">NAS100 vs SPX500</span>
-              <span class="qq3v2-badge sky">09:00–10:27 NY · SL_LEG</span>
+              <span class="qq3v2-badge sky">NY Q1+Q3 · 06:00 & 09:00 · SL_LEG</span>
               <span class="qq3v2-badge gold">${computeStats(allForMatrix).gy}/5 GREEN YEARS</span>
             </div>
             <div class="qq3v2-sub">
@@ -770,7 +775,7 @@
 
     root.querySelectorAll("[data-qq3v2-k]").forEach((el) => {
       el.addEventListener("click", () => {
-        const k = el.dataset.qq3K, v = el.dataset.qq3V;
+        const k = el.dataset.qq3v2K, v = el.dataset.qq3v2V;
         if (k === "period") state.ym = "ALL";
         state[k] = v;
         state.showLimit = 60;
@@ -780,7 +785,7 @@
 
     root.querySelectorAll("[data-qq3v2-ym]").forEach((el) => {
       el.addEventListener("click", () => {
-        const ym = el.dataset.qq3Ym;
+        const ym = el.dataset.qq3v2Ym;
         state.ym = (state.ym === ym) ? "ALL" : ym;
         render();
       });
@@ -788,7 +793,7 @@
 
     root.querySelectorAll("[data-qq3v2-mo]").forEach((el) => {
       el.addEventListener("click", () => {
-        const cm = el.dataset.qq3Mo;
+        const cm = el.dataset.qq3v2Mo;
         state.ym = "ALL";
         state.calM = (state.calM === cm) ? "ALL" : cm;
         render();
@@ -797,7 +802,7 @@
 
     root.querySelectorAll("[data-qq3v2-yr]").forEach((el) => {
       el.addEventListener("click", () => {
-        const yr = el.dataset.qq3Yr;
+        const yr = el.dataset.qq3v2Yr;
         state.ym = "ALL";
         state.period = (yr === "ALL" || state.period === yr) ? "ALL" : yr;
         render();
