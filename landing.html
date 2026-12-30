@@ -1,1 +1,86 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0;url=./"><title>Xacto</title></head><body style="background:#000;color:#fff;font-family:sans-serif;display:grid;place-items:center;min-height:100vh;"><a href="./" style="color:#fff;">Redirecting to Xacto...</a></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0;url=./"><title>Xacto</title>  <!-- XACTO2 ICON -->
+  <link rel="icon" type="image/png" href="xacto-icon-black.png?v=1798664458" />
+  <link rel="apple-touch-icon" href="xacto-icon-black.png?v=1798664458" />
+  <!-- /XACTO2 ICON -->
+  <style id="xacto2-suite-css">
+.xacto2-stack {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+  vertical-align: middle !important;
+}
+[data-theme="light"] .xacto2-arch {
+  filter: brightness(0) !important;
+}
+
+/* === XACTO-ONLY ANIMATED SPLASH === */
+#xacto2-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.11) 0%, #000000 58%);
+  background-color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 1;
+  animation: x2SplashOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.08s forwards;
+}
+.x2-splash-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 28px;
+  overflow: hidden;
+}
+.x2-splash-logo {
+  width: min(58vw, 310px);
+  height: auto;
+  display: block;
+  opacity: 0;
+  transform: scale(0.84) translateY(8px);
+  filter: blur(10px) drop-shadow(0 0 0px transparent);
+  animation:
+    x2WordIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards,
+    x2WordPulse 0.72s ease-in-out 0.56s forwards;
+}
+.x2-splash-sweep {
+  position: absolute;
+  top: -20%;
+  left: -45%;
+  width: 38%;
+  height: 140%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%);
+  opacity: 0;
+  mix-blend-mode: screen;
+  filter: blur(8px);
+  transform: skewX(-18deg);
+  animation: x2Sweep 0.68s cubic-bezier(0.4, 0, 0.2, 1) 0.36s forwards;
+}
+@keyframes x2WordIn {
+  0%   { opacity: 0; transform: scale(0.84) translateY(10px); filter: blur(10px) drop-shadow(0 0 0px transparent); }
+  100% { opacity: 1; transform: scale(1.00) translateY(0);    filter: blur(0px)  drop-shadow(0 0 22px rgba(255,255,255,0.22)); }
+}
+@keyframes x2WordPulse {
+  0%   { transform: scale(1.00); filter: drop-shadow(0 0 22px rgba(255,255,255,0.22)); }
+  50%  { transform: scale(1.04); filter: drop-shadow(0 0 38px rgba(255,255,255,0.22)); }
+  100% { transform: scale(1.01); filter: drop-shadow(0 0 18px rgba(255,255,255,0.22)); }
+}
+@keyframes x2Sweep {
+  0%   { left: -45%; opacity: 0; }
+  25%  { opacity: 0.78; }
+  75%  { opacity: 0.65; }
+  100% { left: 125%; opacity: 0; }
+}
+@keyframes x2SplashOut {
+  0%   { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.03); visibility: hidden; }
+}
+</style>
+</head><body style="background:#000;color:#fff;font-family:sans-serif;display:grid;place-items:center;min-height:100vh;">
+<!-- XACTO2 SPLASH --><div id="xacto2-splash" aria-hidden="true"><div class="x2-splash-stage"><img src="xacto-wm-black.png?v=1798664458" alt="XACTO" class="x2-splash-logo" /><div class="x2-splash-sweep"></div></div></div><script>(function(){var el=document.getElementById("xacto2-splash");if(el)setTimeout(function(){el.remove();},1600);})();</script><!-- /XACTO2 SPLASH --><a href="./" style="color:#fff;">Redirecting to Xacto...</a></body></html>
