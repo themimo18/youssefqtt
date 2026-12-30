@@ -1,7 +1,7 @@
 {
   "engine": "Xacto Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 \u00b7 OB Limit >=25% 06H \u00b7 Fixed 1:3 \u00b7 TRUE CONT/REV)",
-  "updated_at": "2026-12-30T22:22:28.832761+00:00",
-  "updated_ny_display": "Wed 30 Dec 17:22 NY",
+  "updated_at": "2026-12-30T22:25:58.766229+00:00",
+  "updated_ny_display": "Wed 30 Dec 17:25 NY",
   "current_quarter": {
     "trading_day": "2026-12-30",
     "q6": 4,
@@ -199,7 +199,7 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Continuation \u00b7 7H Aligned < TDO",
       "score": -6.0,
-      "price": 1.05983,
+      "price": 1.05985,
       "change_pct": 0.01,
       "active_since": "2026-12-30T06:07:23.519266+00:00",
       "true_opens": {
@@ -232,8 +232,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -6.5,
-      "price": 1.27002,
-      "change_pct": 0.0,
+      "price": 1.26993,
+      "change_pct": -0.01,
       "active_since": "2026-12-30T06:10:48.079904+00:00",
       "true_opens": {
         "two": "1.27677",
