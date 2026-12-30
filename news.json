@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29 14:45 ET",
+  "updated": "2026-12-29 20:15 ET",
   "source": "ForexFactory + biquote Live",
   "weekLabel": "Dec 27 - 31, 2026",
   "events": [
@@ -159,7 +159,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Crude Oil Inventories",
-      "forecast": "-0.5M",
+      "forecast": "0.5M",
       "previous": "0.8M",
       "actual": ""
     },
@@ -209,7 +209,7 @@
       "currency": "USD",
       "impact": "Low",
       "title": "Natural Gas Storage",
-      "forecast": "",
+      "forecast": "-92B",
       "previous": "-101B",
       "actual": ""
     }
