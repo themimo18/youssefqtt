@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xacto — Decoding Market Maker Time</title>
+  <title>Xacto — Data-Driven Execution</title>
   <!-- PWA & META v6 -->
   <meta name="theme-color" content="#08090b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Xacto" />
-  <meta name="description" content="Xacto — Decoding Market Maker Time. High-Probability Quarterly Theory Forecast & Weekly Heatmap." />
+  <meta name="description" content="Xacto — Data-Driven Execution. High-Probability Quarterly Theory Forecast & Weekly Heatmap." />
   <link rel="manifest" href="./manifest.json" />
   <!-- /PWA & META v6 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3759,6 +3759,58 @@
 </style>
 <!-- QTT_BACK_CSS_END -->
 
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" />
+  <style id="xacto-brand-v2">
+.xacto-lockup {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 5px;
+  padding-left: 4px;
+}
+.brand-title.xacto-wordmark {
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.28em !important;
+  line-height: 1 !important;
+  color: #f8fafc !important;
+  text-transform: uppercase !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-shadow: 0 0 18px rgba(0, 255, 157, 0.14) !important;
+}
+.brand-sub.xacto-sub {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-family: 'JetBrains Mono', 'Space Grotesk', ui-monospace, Menlo, monospace !important;
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.22em !important;
+  line-height: 1 !important;
+  color: rgba(148, 163, 184, 0.84) !important;
+  text-transform: uppercase !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.xacto-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #00ff9d;
+  box-shadow: 0 0 8px rgba(0, 255, 157, 0.85);
+  flex-shrink: 0;
+}
+[data-theme="light"] .brand-title.xacto-wordmark {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] .brand-sub.xacto-sub {
+  color: rgba(15, 23, 42, 0.65) !important;
+}
+</style>
 </head>
 <body>
 
@@ -4117,9 +4169,9 @@
     <circle class="yq-hdr-eye" cx="118" cy="73" r="2.8" fill="#ffffff" filter="url(#yqHdrGlow)"/>
   </g>
 </svg><!-- /V11.2 SITE ICON -->
-          <div class="brand-title" aria-label="XACTO">XAC<span class="ssmt-pair"><span class="ssmt-node">TO</span><span class="ssmt-under" aria-hidden="true"><span class="ssmt-line"></span><span class="ssmt-micro"><span class="yq-ssmt-txt-hide">SSMT</span></span></span></span></div>
+          <div class="xacto-lockup"><div class="brand-title xacto-wordmark" aria-label="XACTO">XACTO</div><div class="brand-sub xacto-sub"><span class="xacto-dot" aria-hidden="true"></span>DATA-DRIVEN EXECUTION</div></div>
         </div>
-        <div class="brand-sub" style="padding-left: 50px; letter-spacing: 0.19em;">Decoding Market Maker Time</div>
+        
       </div>
 
       <div class="page-tabs">
@@ -6138,7 +6190,7 @@
       ctx.fillStyle = '#7c828f';
       ctx.font = '500 12px monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('DECODING MARKET MAKER TIME', 128, 118);
+      ctx.fillText('Data-Driven Execution', 128, 118);
 
       // Top-right Date Pill
       const dateStr = `${dayObj.full} ${pad2(curDate.dom)} ${MONTH_NAMES[curDate.month - 1].toUpperCase()} ${curDate.year}`;
@@ -6263,7 +6315,7 @@
       ctx.textAlign = 'right';
       ctx.fillStyle = '#00ff9d';
       ctx.font = '600 12.5px monospace';
-      ctx.fillText('XACTO · DECODING MARKET MAKER TIME', W - 60, 628);
+      ctx.fillText('XACTO · Data-Driven Execution', W - 60, 628);
 
       const link = document.createElement('a');
       link.download = `Xacto-${dayObj.short}-${pad2(curDate.dom)}-${MONTH_NAMES[curDate.month - 1]}.png`;
