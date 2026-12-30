@@ -99,7 +99,7 @@
     const titleEl = document.getElementById("qtb-main-title");
     const subEl = document.getElementById("qtb-main-sub");
     if (titleEl) titleEl.textContent = "Xacto Signals";
-    if (subEl) subEl.textContent = "TempModel Engine · NAS100 Only · ALL 06H Cont + REV Sniper · Fixed 1:2 · Zero Hedging · EOD 16:00 NY";
+    if (subEl) subEl.textContent = "tempmodel25 v2 (1:3 · TG) + Q3 NAS 90m SSMT (1:3 · Site Only) · NAS100 · EOD 16:00 NY";
   }
 
   function openQtView() {
