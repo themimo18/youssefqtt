@@ -1211,7 +1211,7 @@ def main():
     tday_now, q6_now, q90_now = qt_coords(now_ny)
 
     payload = {
-        "engine": "YoussefQTT Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 · OB Limit >=25% 06H · Fixed 1:3 · TRUE CONT/REV)",
+        "engine": "Xacto Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 · OB Limit >=25% 06H · Fixed 1:3 · TRUE CONT/REV)",
         "updated_at": now_utc.isoformat(),
         "updated_ny_display": now_ny.strftime("%a %d %b %H:%M") + " NY",
         "current_quarter": {

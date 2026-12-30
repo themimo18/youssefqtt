@@ -401,7 +401,7 @@ def main():
         by_session[sess].pop("curve", None)
 
     payload = {
-        "engine": "YoussefQTT v9.4 Pure 1H Backtest (Pepperstone Replay)",
+        "engine": "Xacto v9.4 Pure 1H Backtest (Pepperstone Replay)",
         "version": "v9.4",
         "default_cost_r": 0.08,
         "generated_at": datetime.now(timezone.utc).isoformat(),

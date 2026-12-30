@@ -6,7 +6,7 @@
 
   const OTHER_VIEW_IDS = [
     "qtt-backtest-root", "qtt-4h-backtest-root", "qtt-c3-backtest-root",
-    "qtt-revcont-root", "qtt-tempmodel-root", "qtt-tempmodel-v2-root", "qtt-tempmodel-25-root", "qtt-tempmodel-25-v2-root", "qtt-abdov1-root", "qtt-gold-bt-root",
+    "qtt-revcont-root", "qtt-tempmodel-root", "qtt-tempmodel-v2-root", "qtt-tempmodel-25-root", "qtt-tempmodel-25-v2-root", "qtt-xau-06h25-root", "qtt-abdov1-root", "qtt-gold-bt-root",
     "v90SmtView",
     "v89CalcView",
     "newsPlanOverlay",
@@ -645,7 +645,7 @@
 
     document.getElementById("qtb-notif-btn")?.addEventListener("click", toggleNotifications);
     document.getElementById("qtb-notif-test")?.addEventListener("click", () => {
-      fireNotification("YoussefQTt Signals · NAS100", "Notifications & chime are active on YoussefQTT.", "long");
+      fireNotification("YoussefQTt Signals · NAS100", "Notifications & chime are active on Xacto.", "long");
     });
     document.getElementById("qtb-toggle-admin")?.addEventListener("click", () => {
       state.showAdmin = !state.showAdmin;

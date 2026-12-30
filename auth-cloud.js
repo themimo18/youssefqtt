@@ -1,4 +1,4 @@
-(function initYoussefQttAuthCloud() {
+(function initXactoAuthCloud() {
   const SUPABASE_URL = 'https://mkhstlnhahszygibvqut.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_n1cQEB1M8vtI2PjjXr7iAg_VXJhgie5';
   const ADMIN_EMAIL  = 'youssefelmimouni97@gmail.com';
@@ -10,7 +10,7 @@
         accentRgb: '0, 212, 255',
         bg: 'radial-gradient(circle at 50% 25%, #0a2244 0%, #040915 55%, #02050c 100%)',
         cardBg: 'rgba(6, 13, 27, 0.96)',
-        brandTop: 'YOUSSEFQTT',
+        brandTop: 'XACTO',
         brandSub: 'GEO MACRO · RESTRICTED ACCESS'
       }
     : {
@@ -18,7 +18,7 @@
         accentRgb: '0, 255, 157',
         bg: 'radial-gradient(circle at 50% 25%, #0d241c 0%, #05080b 55%, #020406 100%)',
         cardBg: 'rgba(8, 12, 16, 0.96)',
-        brandTop: 'YOUSSEFQTT',
+        brandTop: 'XACTO',
         brandSub: 'QT TERMINAL · RESTRICTED ACCESS'
       };
 
