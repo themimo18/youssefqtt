@@ -1159,7 +1159,7 @@ def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload
                 f"<b>Stop:</b> <code>{stop}</code>{rk_txt}\n"
                 f"<b>TP (1:3):</b> <code>{tp1}</code>\n"
                 f"<b>EOD:</b> 16:00 NY · Zero Hedging\n\n"
-                f'🔗 <a href="https://themimo18.github.io/youssefqtt/">Open YoussefQTt Terminal</a>'
+                f'🔗 <a href="https://themimo18.github.io/youssefqtt/">Open Xacto Terminal</a>'
             )
         else:
             old_st, _ = prev_sig_snap[sid]

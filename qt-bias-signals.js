@@ -98,7 +98,7 @@
     }
     const titleEl = document.getElementById("qtb-main-title");
     const subEl = document.getElementById("qtb-main-sub");
-    if (titleEl) titleEl.textContent = "YoussefQTt Signals";
+    if (titleEl) titleEl.textContent = "Xacto Signals";
     if (subEl) subEl.textContent = "TempModel Engine · NAS100 Only · ALL 06H Cont + REV Sniper · Fixed 1:2 · Zero Hedging · EOD 16:00 NY";
   }
 
@@ -150,9 +150,9 @@
     const sigTab = document.createElement("button");
     sigTab.id = "btnQtSignalsTab";
     sigTab.type = "button";
-    sigTab.title = "YoussefQTt Signals · Intraday QT Setups & Cycle Map";
+    sigTab.title = "Xacto Signals · Intraday QT Setups & Cycle Map";
     sigTab.className = baseCls;
-    sigTab.innerHTML = "<svg class=\"qnav-ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M16.2 7.8a6 6 0 0 1 0 8.4\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/></svg><span>YoussefQTt Signals</span>";
+    sigTab.innerHTML = "<svg class=\"qnav-ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M16.2 7.8a6 6 0 0 1 0 8.4\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/></svg><span>Xacto Signals</span>";
 
     calcTab.insertAdjacentElement("afterend", sigTab);
     sigTab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openQtView(); });
@@ -267,7 +267,7 @@
     state.notifEnabled = true;
     localStorage.setItem(NOTIF_PREF_KEY, "1");
     updateNotifButtons();
-    await fireNotification("YoussefQTt Alerts ON", "Instant alerts active for TempModel NAS100 Intraday Signals.", "long");
+    await fireNotification("Xacto Alerts ON", "Instant alerts active for TempModel NAS100 Intraday Signals.", "long");
   }
 
   function checkForAlerts(eng) {
@@ -552,7 +552,7 @@
       <section id="qtt-bias-section" class="mode-signals">
         <div class="qtb-head">
           <div>
-            <div id="qtb-main-title" class="qtb-title">YoussefQTt Signals</div>
+            <div id="qtb-main-title" class="qtb-title">Xacto Signals</div>
             <div id="qtb-main-sub" class="qtb-sub">TempModel Engine · NAS100 Only · ALL 06H Cont + REV Sniper · Fixed 1:2 · Zero Hedging · EOD 16:00 NY</div>
           </div>
           <div class="qtb-head-right">
@@ -571,7 +571,7 @@
 
           <div id="qtb-panel-signals" class="qtb-panel">
             <div class="qtb-panel-hd">
-              <span id="qtb-right-title">YoussefQTt Signals · Indexes</span>
+              <span id="qtb-right-title">Xacto Signals · Indexes</span>
               <span id="qtb-active-count">0 active</span>
             </div>
 
@@ -645,7 +645,7 @@
 
     document.getElementById("qtb-notif-btn")?.addEventListener("click", toggleNotifications);
     document.getElementById("qtb-notif-test")?.addEventListener("click", () => {
-      fireNotification("YoussefQTt Signals · NAS100", "Notifications & chime are active on Xacto.", "long");
+      fireNotification("Xacto Signals · NAS100", "Notifications & chime are active on Xacto.", "long");
     });
     document.getElementById("qtb-toggle-admin")?.addEventListener("click", () => {
       state.showAdmin = !state.showAdmin;
@@ -802,7 +802,7 @@
     // TempModel Signals: NAS100 Only
     const scoped = allMerged.filter(s => String(s.asset_key || s.asset || "").toUpperCase() === "NAS100");
     const rightHdEl = document.getElementById("qtb-right-title");
-    if (rightHdEl) rightHdEl.textContent = "YoussefQTt Signals · NAS100 (TempModel)";
+    if (rightHdEl) rightHdEl.textContent = "Xacto Signals · NAS100 (TempModel)";
 
     const activeList = scoped.filter(s => s.status === "ACTIVE");
     const historyList = scoped.filter(s => s.status !== "ACTIVE");
@@ -1346,7 +1346,7 @@
 
 /* QNAV_SVG_ICONS */
 (() => {
-  const MAP = {"tabDaily": ["DAILY RADAR", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 12l6.3-6.3\"/>"], "tabHeatmap": ["WEEKLY HEATMAP", "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>"], "btnSmtTab": ["INDICES CHART", "<path d=\"M7 4v16M17 4v16\"/><rect x=\"5\" y=\"8\" width=\"4\" height=\"7\" rx=\"1\" fill=\"currentColor\" fill-opacity=\"0.22\"/><rect x=\"15\" y=\"6\" width=\"4\" height=\"9\" rx=\"1\" fill=\"currentColor\" fill-opacity=\"0.22\"/>"], "btnCalcTab": ["CALCULATOR", "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/><path d=\"M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4\"/>"], "btnQtSignalsTab": ["YoussefQTt Signals", "<path d=\"M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M16.2 7.8a6 6 0 0 1 0 8.4\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/>"], "btnJournalTab": ["JOURNAL", "<path d=\"M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5zM22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 0 2.5-2.5z\"/>"], "btnNewsPlan": ["NEWS PLAN", "<path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2M10 6h8M10 10h8M10 14h5\"/>"], "btnGeoMacro": ["GEO-MACRO", "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M2.5 12h19M12 2.5a14 14 0 0 1 0 19M12 2.5a14 14 0 0 0 0 19\"/>"]};
+  const MAP = {"tabDaily": ["DAILY RADAR", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 12l6.3-6.3\"/>"], "tabHeatmap": ["WEEKLY HEATMAP", "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>"], "btnSmtTab": ["INDICES CHART", "<path d=\"M7 4v16M17 4v16\"/><rect x=\"5\" y=\"8\" width=\"4\" height=\"7\" rx=\"1\" fill=\"currentColor\" fill-opacity=\"0.22\"/><rect x=\"15\" y=\"6\" width=\"4\" height=\"9\" rx=\"1\" fill=\"currentColor\" fill-opacity=\"0.22\"/>"], "btnCalcTab": ["CALCULATOR", "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/><path d=\"M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4\"/>"], "btnQtSignalsTab": ["Xacto Signals", "<path d=\"M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M16.2 7.8a6 6 0 0 1 0 8.4\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/>"], "btnJournalTab": ["JOURNAL", "<path d=\"M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5zM22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 0 2.5-2.5z\"/>"], "btnNewsPlan": ["NEWS PLAN", "<path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2M10 6h8M10 10h8M10 14h5\"/>"], "btnGeoMacro": ["GEO-MACRO", "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M2.5 12h19M12 2.5a14 14 0 0 1 0 19M12 2.5a14 14 0 0 0 0 19\"/>"]};
   const apply = () => {
     let ok = 0;
     for (const [id, [label, path]] of Object.entries(MAP)) {
