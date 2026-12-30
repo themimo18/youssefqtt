@@ -543,42 +543,6 @@
 </script>
 <!-- QTT_SILENCE_SYNTH_END -->
 
-  <style id="xacto-spin-logo-css">
-@keyframes xactoSeqSpin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-.xacto-emblem {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 46px !important;
-  height: 46px !important;
-  border-radius: 50% !important;
-  background: #000000 !important;
-  overflow: hidden !important;
-  flex-shrink: 0 !important;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 18px rgba(0, 255, 157, 0.20) !important;
-  transition: box-shadow 0.25s ease !important;
-}
-.xacto-emblem.sm {
-  width: 34px !important;
-  height: 34px !important;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 12px rgba(255, 255, 255, 0.12) !important;
-}
-.xacto-emblem:hover {
-  box-shadow: 0 0 0 1px rgba(0, 255, 157, 0.55), 0 0 24px rgba(0, 255, 157, 0.35) !important;
-}
-.xacto-spin-img {
-  width: 100% !important;
-  height: 100% !important;
-  display: block !important;
-  object-fit: contain !important;
-  animation: xactoSeqSpin 14s linear infinite !important;
-  transform-origin: 50% 50% !important;
-  will-change: transform;
-}
-</style>
 </head>
 <body>
 <div class="bg-grid"></div>
@@ -606,7 +570,53 @@
 <header>
   <div class="wrap nav">
     <a href="#" class="brand">
-      <!-- XACTO SPINNING LOGO --><span class="xacto-emblem sm"><img src="xacto-logo.png?v=1798652899" alt="XACTO" class="xacto-spin-img" /></span><!-- /XACTO SPINNING LOGO -->
+      <!-- XACTO SPINNING LOGO --><span class="xacto-emblem xacto-emblem-silver" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#000000;box-shadow:0 0 0 1px rgba(255,255,255,0.18),0 0 16px rgba(255,255,255,0.16);"><svg viewBox="0 0 200 200" width="36" height="36" aria-label="XACTO" style="display:block;width:100%;height:100%;">
+  <defs>
+    <clipPath id="xgsClip"><circle cx="100" cy="100" r="88"/></clipPath>
+    <linearGradient id="xgsRing" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#d4d4d8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="xgsFib" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="55%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="xgsPhi" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#e4e4e7"/>
+      <stop offset="100%" stop-color="#9ca3af"/>
+    </linearGradient>
+    <filter id="xgsGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <circle cx="100" cy="100" r="94" fill="#000000"/>
+
+  <g clip-path="url(#xgsClip)">
+    <g class="xacto-fib-spin">
+      <animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="12s" repeatCount="indefinite"/>
+      <g stroke="rgba(226,232,240,0.40)" stroke-width="2" fill="none">
+        <rect x="25.2" y="53.8" width="149.6" height="92.4"/>
+        <line x1="117.6" y1="53.8" x2="117.6" y2="146.2"/>
+        <line x1="117.6" y1="111.0" x2="174.8" y2="111.0"/>
+        <line x1="139.6" y1="111.0" x2="139.6" y2="146.2"/>
+        <line x1="117.6" y1="124.2" x2="139.6" y2="124.2"/>
+        <line x1="130.8" y1="111.0" x2="130.8" y2="124.2"/>
+        <line x1="130.8" y1="119.8" x2="139.6" y2="119.8"/>
+      </g>
+      <path d="M 25.2 146.2 A 92.4 92.4 0 0 1 117.6 53.8 A 57.2 57.2 0 0 1 174.8 111.0 A 35.2 35.2 0 0 1 139.6 146.2 A 22.0 22.0 0 0 1 117.6 124.2 A 13.2 13.2 0 0 1 130.8 111.0 A 8.8 8.8 0 0 1 139.6 119.8 A 4.4 4.4 0 0 1 135.2 124.2" fill="none" stroke="url(#xgsFib)" stroke-width="5.2" stroke-linecap="round" filter="url(#xgsGlow)"/>
+      <circle cx="135.2" cy="124.2" r="3.4" fill="#ffffff" filter="url(#xgsGlow)"/>
+    </g>
+  </g>
+
+  <text x="100" y="117" text-anchor="middle" font-family="'Times New Roman', Georgia, Didot, serif" font-size="116" font-weight="500" fill="url(#xgsPhi)" stroke="#000000" stroke-width="11" stroke-linejoin="round" paint-order="stroke" filter="url(#xgsGlow)">&#x03C6;</text>
+
+  <circle cx="100" cy="100" r="90" fill="none" stroke="url(#xgsRing)" stroke-width="4.4" filter="url(#xgsGlow)"/>
+</svg></span><!-- /XACTO SPINNING LOGO -->
       <span>XACTO</span>
     </a>
     <nav class="nav-links">
