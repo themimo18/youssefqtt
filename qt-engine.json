@@ -1,7 +1,7 @@
 {
   "engine": "YoussefQTT Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 \u00b7 OB Limit >=25% 06H \u00b7 Fixed 1:3 \u00b7 TRUE CONT/REV)",
-  "updated_at": "2026-12-30T11:40:51.762391+00:00",
-  "updated_ny_display": "Wed 30 Dec 06:40 NY",
+  "updated_at": "2026-12-30T11:43:25.204405+00:00",
+  "updated_ny_display": "Wed 30 Dec 06:43 NY",
   "current_quarter": {
     "trading_day": "2026-12-30",
     "q6": 3,
@@ -34,8 +34,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -7.5,
-      "price": 27877.2,
-      "change_pct": 0.38,
+      "price": 27879.0,
+      "change_pct": 0.39,
       "active_since": "2026-12-30T08:10:51.633858+00:00",
       "true_opens": {
         "two": "27,967.70",
@@ -67,14 +67,14 @@
       "mode": "Pre-Day Unclear",
       "summary": "Pre-Day Unclear \u00b7 No Daily Edge",
       "score": 0.0,
-      "price": 7404.8,
-      "change_pct": 0.09,
+      "price": 7405.7,
+      "change_pct": 0.1,
       "active_since": "2026-12-30T01:08:51.393299+00:00",
       "true_opens": {
         "two": "7,430.30",
         "two_pos": "BELOW",
         "tdo": "7,405.30",
-        "tdo_pos": "BELOW",
+        "tdo_pos": "ABOVE",
         "tso": "7,416.10",
         "tso_pos": "BELOW"
       },
@@ -100,8 +100,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -7.5,
-      "price": 50512.1,
-      "change_pct": -0.01,
+      "price": 50522.0,
+      "change_pct": 0.01,
       "active_since": "2026-12-30T06:31:25.846537+00:00",
       "true_opens": {
         "two": "50,563.00",
@@ -133,8 +133,8 @@
       "mode": "01:00 7H Reversal",
       "summary": "Pre-Day Continuation \u00b7 01:00 7H Reversal",
       "score": -6.0,
-      "price": 3540.42,
-      "change_pct": -0.08,
+      "price": 3540.05,
+      "change_pct": -0.09,
       "active_since": "2026-12-30T06:16:26.226863+00:00",
       "true_opens": {
         "two": "3,589.23",
@@ -166,8 +166,8 @@
       "mode": "01:00 7H Reversal",
       "summary": "Pre-Day Manipulation \u00b7 01:00 7H Reversal",
       "score": -6.5,
-      "price": 40.852,
-      "change_pct": -0.81,
+      "price": 40.856,
+      "change_pct": -0.8,
       "active_since": "2026-12-30T06:04:29.489513+00:00",
       "true_opens": {
         "two": "41.790",
@@ -232,8 +232,8 @@
       "mode": "7H Aligned < TDO",
       "summary": "Pre-Day Manipulation \u00b7 7H Aligned < TDO",
       "score": -6.5,
-      "price": 1.27081,
-      "change_pct": -0.17,
+      "price": 1.27073,
+      "change_pct": -0.18,
       "active_since": "2026-12-30T06:10:48.079904+00:00",
       "true_opens": {
         "two": "1.27677",
