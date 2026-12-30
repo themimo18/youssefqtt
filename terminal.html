@@ -3917,6 +3917,33 @@
   100% { opacity: 0; visibility: hidden; }
 }
 </style>
+<style id="xacto-term-logo-fix">
+/* === XACTO_TERM_LOGO_FIX === */
+header { align-items: center !important; padding-top: 10px !important; padding-bottom: 10px !important; overflow: visible !important; }
+header .brand-group, header .brand, header .brand-radar-row {
+  display: flex !important;
+  align-items: center !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  transform: none !important;
+}
+header .brand-radar-row .xacto-globe-emblem,
+header .brand-radar-row .xacto-emblem {
+  width: 54px !important;
+  height: 54px !important;
+  min-width: 54px !important;
+  min-height: 54px !important;
+  margin: 0 !important;
+  transform: none !important;
+  box-shadow: 0 0 0 1.5px rgba(0,255,157,0.42), 0 0 22px rgba(0,255,157,0.34) !important;
+}
+header .brand-radar-row .xacto-globe-emblem svg,
+header .brand-radar-row .xacto-emblem svg {
+  width: 54px !important;
+  height: 54px !important;
+}
+/* === /XACTO_TERM_LOGO_FIX === */
+</style>
 </head>
 <body>
 <!-- V10.1 3D SPLASH -->
@@ -4595,7 +4622,7 @@
     <div class="c89-top">
       <div>
         <h2>RISK &amp; LOT <span>CALCULATOR</span></h2>
-        <div class="c89-sub">NAS100 CFD ($20/pt · 0.01 step) · MNQ / NQ · GOLD · CL · ES</div>
+        <div class="c89-sub">NAS100 CFD ($20/pt) · H NAS100 CFD ($10/pt) · MNQ / NQ · GOLD · CL · ES</div>
       </div>
       <button id="c89BackRadar" class="pill-btn">← RADAR</button>
     </div>
@@ -9367,6 +9394,7 @@
       const RC_KEY = 'youssefqtt_riskcalc_v87';
       const SPECS = {
         NAS100: { name: 'NAS100 CFD',         tag: 'CFD · $20/pt', pt: 20,   step: 0.01, cfd: true,  dec: 1, presets: [10, 15, 20, 25, 35, 50], micro: null },
+        'H NAS100': { name: 'H NAS100 CFD',   tag: 'CFD · $10/pt', pt: 10,   step: 0.01, cfd: true,  dec: 1, presets: [10, 15, 20, 25, 35, 50], micro: null },
         MNQ:    { name: 'Micro Nasdaq (MNQ)', tag: '$2/pt',        pt: 2,    step: 1,    cfd: false, dec: 2, presets: [10, 15, 20, 25, 35, 50], micro: null },
         NQ:     { name: 'E-Mini Nasdaq (NQ)', tag: '$20/pt',       pt: 20,   step: 1,    cfd: false, dec: 2, presets: [10, 15, 20, 25, 35, 50], micro: 'MNQ' },
         MGC:    { name: 'Micro Gold (MGC)',   tag: '$10/pt',       pt: 10,   step: 1,    cfd: false, dec: 1, presets: [2, 3, 5, 7, 10, 15],     micro: null },
