@@ -11,76 +11,80 @@
   line-height: 1 !important;
   flex-shrink: 0 !important;
   vertical-align: middle !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+.xacto2-arch {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 [data-theme="light"] .xacto2-arch {
   filter: brightness(0) !important;
 }
+.sp10-title, .gsp-top-title {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  letter-spacing: 0 !important;
+}
+.x2-native-wm {
+  display: block !important;
+  width: min(62vw, 290px) !important;
+  max-width: 310px !important;
+  height: auto !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  animation: x2NativePop 0.85s cubic-bezier(0.16, 1, 0.3, 1) both, x2NativeGlow 2.4s ease-in-out 0.85s infinite !important;
+}
+@keyframes x2NativePop {
+  0%   { opacity: 0; transform: scale(0.84) translateY(8px); filter: blur(6px) drop-shadow(0 0 0 transparent); }
+  100% { opacity: 1; transform: scale(1.00) translateY(0);   filter: blur(0px) drop-shadow(0 0 24px rgba(255,255,255,0.30)); }
+}
+@keyframes x2NativeGlow {
+  0%, 100% { transform: scale(1.00); filter: drop-shadow(0 0 22px rgba(255,255,255,0.30)); }
+  50%      { transform: scale(1.03); filter: drop-shadow(0 0 38px rgba(255,255,255,0.30)); }
+}
 
-/* === XACTO-ONLY ANIMATED SPLASH === */
+/* Pure Black XACTO-Only Splash for Landing (Zero box / Zero gradient haze) */
 #xacto2-splash {
   position: fixed;
   inset: 0;
   z-index: 999999;
-  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.11) 0%, #000000 58%);
-  background-color: #000000;
+  background: #000000 !important;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
   opacity: 1;
-  animation: x2SplashOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.08s forwards;
-}
-.x2-splash-stage {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px 28px;
-  overflow: hidden;
+  animation: x2SplashOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
 }
 .x2-splash-logo {
-  width: min(58vw, 310px);
+  width: min(64vw, 330px);
   height: auto;
   display: block;
+  background: transparent !important;
   opacity: 0;
-  transform: scale(0.84) translateY(8px);
-  filter: blur(10px) drop-shadow(0 0 0px transparent);
   animation:
-    x2WordIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards,
-    x2WordPulse 0.72s ease-in-out 0.56s forwards;
-}
-.x2-splash-sweep {
-  position: absolute;
-  top: -20%;
-  left: -45%;
-  width: 38%;
-  height: 140%;
-  background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%);
-  opacity: 0;
-  mix-blend-mode: screen;
-  filter: blur(8px);
-  transform: skewX(-18deg);
-  animation: x2Sweep 0.68s cubic-bezier(0.4, 0, 0.2, 1) 0.36s forwards;
+    x2WordIn 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards,
+    x2WordPulse 0.72s ease-in-out 0.54s forwards;
 }
 @keyframes x2WordIn {
-  0%   { opacity: 0; transform: scale(0.84) translateY(10px); filter: blur(10px) drop-shadow(0 0 0px transparent); }
-  100% { opacity: 1; transform: scale(1.00) translateY(0);    filter: blur(0px)  drop-shadow(0 0 22px rgba(255,255,255,0.22)); }
+  0%   { opacity: 0; transform: scale(0.84) translateY(8px); filter: blur(8px) drop-shadow(0 0 0 transparent); }
+  100% { opacity: 1; transform: scale(1.00) translateY(0);   filter: blur(0px) drop-shadow(0 0 24px rgba(255,255,255,0.30)); }
 }
 @keyframes x2WordPulse {
-  0%   { transform: scale(1.00); filter: drop-shadow(0 0 22px rgba(255,255,255,0.22)); }
-  50%  { transform: scale(1.04); filter: drop-shadow(0 0 38px rgba(255,255,255,0.22)); }
-  100% { transform: scale(1.01); filter: drop-shadow(0 0 18px rgba(255,255,255,0.22)); }
-}
-@keyframes x2Sweep {
-  0%   { left: -45%; opacity: 0; }
-  25%  { opacity: 0.78; }
-  75%  { opacity: 0.65; }
-  100% { left: 125%; opacity: 0; }
+  0%   { transform: scale(1.00); filter: drop-shadow(0 0 24px rgba(255,255,255,0.30)); }
+  50%  { transform: scale(1.05); filter: drop-shadow(0 0 42px rgba(255,255,255,0.30)); }
+  100% { transform: scale(1.01); filter: drop-shadow(0 0 20px rgba(255,255,255,0.30)); }
 }
 @keyframes x2SplashOut {
-  0%   { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.03); visibility: hidden; }
+  0%   { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
 }
 </style>
 </head><body style="background:#000;color:#fff;font-family:sans-serif;display:grid;place-items:center;min-height:100vh;">
-<!-- XACTO2 SPLASH --><div id="xacto2-splash" aria-hidden="true"><div class="x2-splash-stage"><img src="xacto-wm-black.png?v=1798664458" alt="XACTO" class="x2-splash-logo" /><div class="x2-splash-sweep"></div></div></div><script>(function(){var el=document.getElementById("xacto2-splash");if(el)setTimeout(function(){el.remove();},1600);})();</script><!-- /XACTO2 SPLASH --><a href="./" style="color:#fff;">Redirecting to Xacto...</a></body></html>
+<!-- XACTO2 SPLASH --><div id="xacto2-splash" aria-hidden="true"><img src="xacto-wm-black.png?v=1798666060" alt="XACTO" class="x2-splash-logo" /></div><script>(function(){var el=document.getElementById("xacto2-splash");if(el)setTimeout(function(){el.remove();},1550);})();</script><!-- /XACTO2 SPLASH -->
+<a href="./" style="color:#fff;">Redirecting to Xacto...</a></body></html>

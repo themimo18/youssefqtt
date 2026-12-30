@@ -1,4 +1,4 @@
-const CACHE_NAME = 'youssefqtt-1798142640';
+const CACHE_NAME = 'xacto-cache-1798666060';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(

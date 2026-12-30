@@ -522,7 +522,7 @@
       <div class="yq-auth-card">
         <div class="yq-auth-brand">
           <img class="yq-auth-logo" src="logo.svg?v=130" alt="Logo" />
-          <h2>XAC<span>TO</span></h2>
+          <h2 style="margin:0 0 6px;display:flex;justify-content:center;"><img src="xacto-wm-black.png?v=1798666060" alt="XACTO" style="height:46px;width:auto;background:transparent;" /></h2>
           <div class="sub">${THEME.brandSub}</div>
         </div>
         <div id="yqGateBody">
