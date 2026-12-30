@@ -828,297 +828,258 @@ def _tm_weekly_open(bars_15m, bars_1h, now_ny):
     return wk_open
 
 
+def _tm_ret06_pct(c06, px, side):
+    rng = c06["h"] - c06["l"]
+    if rng <= 0:
+        return 0.0
+    if side == "LONG":
+        return round((c06["h"] - px) / rng * 100.0, 1)
+    return round((px - c06["l"]) / rng * 100.0, 1)
+
+
 def _tm_scan_today_candidates(bars_3m, c18, c22, c02, c06, two, tday_now, now_ts):
+    """
+    tempmodel25 v2 Live Scanner (NAS100 · 10:00–13:30 NY):
+      - Pool: 1-sided 06H sweep of 02H + REV PO3 Sniper (CLEAN1822 + TWO)
+      - Entry: Retracement Limit at exact 3m CISD Line (OB Open)
+      - Hard Guard: OB Open MUST sit >= 25% inside previous 06:00 4H candle
+      - True Labels: CONT (same 06H color) | REV (opposite 06H color or PO3 Sniper)
+      - Fixed TP 1:3 | SL_06H (+1pt) | Forced EOD 16:00 NY | Zero Hedging
+    """
+    if not (c02 and c06 and bars_3m):
+        return []
     took_h = c06["h"] > c02["h"]
     took_l = c06["l"] < c02["l"]
     if took_h == took_l:
         return []
 
+    c06_col = "GREEN" if c06["c"] > c06["o"] else ("RED" if c06["c"] < c06["o"] else "DOJI")
+    cls_in = (c02["l"] <= c06["c"] <= c02["h"])
+    cls_tag = "CLS_IN" if cls_in else "CLS_OUT"
     cont_side = "LONG" if took_h else "SHORT"
-    rev_side = "SHORT" if took_h else "LONG"
-    cls_in = (c06["c"] <= c02["h"]) if took_h else (c06["c"] >= c02["l"])
-    c2_rev = _tm_c2_strict(c06, c02)
-    clean1822 = bool(
-        c18 and c22 and c18["cnt"] >= 2 and c22["cnt"] >= 2
-        and _tm_c2_strict(c02, c18) is None and _tm_c2_strict(c02, c22) is None
-    )
+    swp_txt = "06H swept 02H High" if took_h else "06H swept 02H Low"
 
-    all_3m = sorted(bars_3m or [], key=lambda x: x["t"])
-    next_open_by_ts = {b["t"]: float(b["o"]) for b in all_3m}
-    day_3m = []
-    for b in all_3m:
-        if b["t"] + 180 > now_ts:
-            continue
+    po3_side = None
+    if cls_in and c18 and c22 and two is not None:
+        c2_ok = _tm_c2_strict(c06, c02)
+        if c2_ok == "BULL" and took_l:
+            clean = (c18["l"] >= c02["l"] and c22["l"] >= c02["l"])
+            if clean and c06["c"] >= two:
+                po3_side = "LONG"
+        elif c2_ok == "BEAR" and took_h:
+            clean = (c18["h"] <= c02["h"] and c22["h"] <= c02["h"])
+            if clean and c06["c"] <= two:
+                po3_side = "SHORT"
+
+    day_m3 = []
+    for b in bars_3m:
         ny = to_ny(datetime.fromtimestamp(b["t"], tz=timezone.utc))
         td = (ny + timedelta(days=1)).strftime("%Y-%m-%d") if ny.hour >= 18 else ny.strftime("%Y-%m-%d")
-        if td == tday_now:
-            day_3m.append(b)
-    if len(day_3m) < 20:
+        if td != tday_now:
+            continue
+        hm = ny.hour * 60 + ny.minute
+        if 600 <= hm <= 810:
+            day_m3.append((b, hm))
+
+    if len(day_m3) < 2:
         return []
 
-    atrs = _tm_calc_atr(day_3m, 14)
-    c10_open = None
+    cands = []
     run_h10, run_l10 = -1e18, 1e18
-    in_l = False; l_open = l_ext = None
-    in_s = False; s_open = s_ext = None
-    longs, shorts = [], []
+    in_l = in_s = False
+    op_l = op_s = None
+    got_cont = got_po3 = False
 
-    for i, b in enumerate(day_3m):
-        ny_o = to_ny(datetime.fromtimestamp(b["t"], tz=timezone.utc))
-        step_ts = b["t"] + 180
-        ny_c = to_ny(datetime.fromtimestamp(step_ts, tz=timezone.utc))
-        hm_o = ny_o.hour * 60 + ny_o.minute
-        hm_c = ny_c.hour * 60 + ny_c.minute
-        if ny_o.hour >= 18 or hm_o < 600:
-            continue
-        if hm_c > 810:
+    for b, hm in day_m3:
+        close_ts = b["t"] + 180
+        if close_ts > now_ts:
             break
+        run_h10 = max(run_h10, b["h"])
+        run_l10 = min(run_l10, b["l"])
 
-        if c10_open is None:
-            c10_open = float(b["o"])
-        run_h10 = max(run_h10, float(b["h"]))
-        run_l10 = min(run_l10, float(b["l"]))
-        a = atrs[i]
-
-        # LONG 3m CISD
+        cisd_l = cisd_s = None
         if b["c"] < b["o"]:
             if not in_l:
-                in_l = True; l_open = float(b["o"]); l_ext = float(b["l"])
-            else:
-                l_ext = min(l_ext, float(b["l"]))
-        else:
+                in_l = True
+                op_l = b["o"]
+        elif b["c"] > b["o"]:
             in_l = False
-            if l_open is not None:
-                l_ext = min(l_ext, float(b["l"]))
-                if b["c"] > l_open and b["c"] > b["o"]:
-                    ev = next_open_by_ts.get(step_ts, float(b["c"]))
-                    longs.append({
-                        "fill_ts": step_ts, "c2_ts": b["t"], "side": "LONG", "entry": ev,
-                        "sl_06h": min(float(c06["l"]), run_l10) - 1.0,
-                        "sl_po3": (l_ext - max(1.5, a * 0.25)) if a > 0 else None,
-                        "po3_ok": (l_ext < c10_open) and (i >= 15) and (a > 0),
-                    })
-                l_open = None
+            if op_l is not None and b["c"] > op_l:
+                cisd_l = op_l
+            op_l = None
 
-        # SHORT 3m CISD
         if b["c"] > b["o"]:
             if not in_s:
-                in_s = True; s_open = float(b["o"]); s_ext = float(b["h"])
-            else:
-                s_ext = max(s_ext, float(b["h"]))
-        else:
+                in_s = True
+                op_s = b["o"]
+        elif b["c"] < b["o"]:
             in_s = False
-            if s_open is not None:
-                s_ext = max(s_ext, float(b["h"]))
-                if b["c"] < s_open and b["c"] < b["o"]:
-                    ev = next_open_by_ts.get(step_ts, float(b["c"]))
-                    shorts.append({
-                        "fill_ts": step_ts, "c2_ts": b["t"], "side": "SHORT", "entry": ev,
-                        "sl_06h": max(float(c06["h"]), run_h10) + 1.0,
-                        "sl_po3": (s_ext + max(1.5, a * 0.25)) if a > 0 else None,
-                        "po3_ok": (s_ext > c10_open) and (i >= 15) and (a > 0),
-                    })
-                s_open = None
+            if op_s is not None and b["c"] < op_s:
+                cisd_s = op_s
+            op_s = None
 
-    cont_sigs = longs if cont_side == "LONG" else shorts
-    rev_sigs = shorts if cont_side == "LONG" else longs
-    cands = []
-
-    # Leg 1: CONT (ALL 06H · SL_06H_EXT)
-    for s in cont_sigs:
-        ev, sl = s["entry"], s["sl_06h"]
-        rk = (ev - sl) if s["side"] == "LONG" else (sl - ev)
-        if max(5.0, ev * 0.0002) <= rk <= ev * 0.025:
-            cls_tag = "CLS_IN" if cls_in else "CLS_OUT"
-            swp_txt = "06H Swept 02H High" if took_h else "06H Swept 02H Low"
-            cands.append({
-                "leg": "CONT", "side": s["side"], "fill_ts": s["fill_ts"], "c2_ts": s["c2_ts"],
-                "entry": ev, "stop": sl, "risk": rk,
-                "tf": "TempModel CONT · 3m",
-                "rationale": f"{swp_txt} ({cls_tag}) · 3m CISD Continuation · SL_06H ({rk:.1f}p) · Fixed 1:2",
-            })
-            break
-
-    # Leg 2: REV SNIPER (CLEAN1822 + C2_STRICT + TWO + 3m PO3)
-    if clean1822 and c2_rev is not None and two is not None:
-        po3_list = [s for s in rev_sigs if s["po3_ok"] and s["sl_po3"] is not None]
-        if po3_list:
-            ev0 = po3_list[0]["entry"]
-            if (rev_side == "LONG" and ev0 > two) or (rev_side == "SHORT" and ev0 < two):
-                for s in po3_list:
-                    ev, sl = s["entry"], s["sl_po3"]
-                    rk = (ev - sl) if s["side"] == "LONG" else (sl - ev)
-                    if max(8.0, ev * 0.0004) <= rk <= ev * 0.0060:
+        if not got_cont:
+            ob_px = cisd_l if cont_side == "LONG" else cisd_s
+            if ob_px is not None:
+                ret06 = _tm_ret06_pct(c06, ob_px, cont_side)
+                if ret06 >= 25.0:
+                    sl = (min(c06["l"], run_l10) - 1.0) if cont_side == "LONG" else (max(c06["h"], run_h10) + 1.0)
+                    rk = (ob_px - sl) if cont_side == "LONG" else (sl - ob_px)
+                    if max(5.0, ob_px * 0.0002) <= rk <= ob_px * 0.030:
+                        same_col = (cont_side == "LONG" and c06_col == "GREEN") or (cont_side == "SHORT" and c06_col == "RED")
+                        leg = "CONT" if same_col else "REV"
+                        sub_leg = "CONT" if same_col else "OPP_06H"
+                        tp3 = (ob_px + rk * 3.0) if cont_side == "LONG" else (ob_px - rk * 3.0)
                         cands.append({
-                            "leg": "REV_SN", "side": s["side"], "fill_ts": s["fill_ts"], "c2_ts": s["c2_ts"],
-                            "entry": ev, "stop": sl, "risk": rk,
-                            "tf": "TempModel REV SNIPER · 3m",
-                            "rationale": f"02<-06 C2_STRICT + CLEAN1822 + TWO Aligned · 3m PO3 Reversal · SL_PO3 ({rk:.1f}p) · Fixed 1:2",
+                            "leg": leg,
+                            "sub_leg": sub_leg,
+                            "side": cont_side,
+                            "fill_ts": close_ts,
+                            "entry": round(ob_px, 2),
+                            "stop": round(sl, 2),
+                            "tp": round(tp3, 2),
+                            "risk_pts": round(rk, 1),
+                            "ret06": ret06,
+                            "tf": f"tempmodel25 v2 {leg} · 3m",
+                            "rationale": f"{swp_txt} ({cls_tag} · 06H {c06_col}) · Limit @ OB Open ({ret06:.0f}% 06H) · SL_06H ({rk:.1f}p) · Fixed 1:3 · Cancel 60m/1.5R",
                         })
-                        break
+                        got_cont = True
 
-    cands.sort(key=lambda x: (x["fill_ts"], x["leg"]))
+        if po3_side and not got_po3:
+            ob_px = cisd_l if po3_side == "LONG" else cisd_s
+            if ob_px is not None:
+                ret06 = _tm_ret06_pct(c06, ob_px, po3_side)
+                if ret06 >= 25.0:
+                    sl = (min(c06["l"], run_l10) - 1.0) if po3_side == "LONG" else (max(c06["h"], run_h10) + 1.0)
+                    rk = (ob_px - sl) if po3_side == "LONG" else (sl - ob_px)
+                    if max(5.0, ob_px * 0.0002) <= rk <= ob_px * 0.030:
+                        tp3 = (ob_px + rk * 3.0) if po3_side == "LONG" else (ob_px - rk * 3.0)
+                        cands.append({
+                            "leg": "REV",
+                            "sub_leg": "PO3",
+                            "side": po3_side,
+                            "fill_ts": close_ts,
+                            "entry": round(ob_px, 2),
+                            "stop": round(sl, 2),
+                            "tp": round(tp3, 2),
+                            "risk_pts": round(rk, 1),
+                            "ret06": ret06,
+                            "tf": "tempmodel25 v2 REV · PO3 · 3m",
+                            "rationale": f"PO3 Reversal Sniper ({swp_txt} · {cls_tag} · TWO) · Limit @ OB Open ({ret06:.0f}% 06H) · SL_06H ({rk:.1f}p) · Fixed 1:3",
+                        })
+                        got_po3 = True
+
+    cands.sort(key=lambda x: (x["fill_ts"], 0 if x["leg"] == "CONT" else 1))
     return cands
 
 
 def update_and_generate_signals(existing_signals, assets_map, evaluated_map, now_utc, now_ny):
-    # Pure TempModel (NAS100 only) — drop legacy C2 multi-asset signals
     signals = [
         s for s in (existing_signals or [])
-        if isinstance(s, dict) and (s.get("source") == "TEMPMODEL-AUTO" or s.get("model") == "TEMPMODEL")
+        if isinstance(s, dict) and (s.get("source") in ("TEMPMODEL25V2-AUTO", "TEMPMODEL-AUTO") or s.get("model") in ("TEMPMODEL25V2", "TEMPMODEL"))
     ]
-    now_ts = int(now_utc.timestamp())
     nas = assets_map.get("NAS100") or {}
     bars_3m = sorted(nas.get("bars_3m") or [], key=lambda x: x["t"])
     bars_15m = sorted(nas.get("bars_15m") or [], key=lambda x: x["t"])
     bars_1h = sorted(nas.get("bars_1h") or [], key=lambda x: x["t"])
-    track_bars = bars_3m if bars_3m else bars_15m
+    now_ts = int(now_utc.timestamp())
+    tday_now = (now_ny + timedelta(days=1)).strftime("%Y-%m-%d") if now_ny.hour >= 18 else now_ny.strftime("%Y-%m-%d")
 
-    # 1) Update any ACTIVE TempModel signal (Fixed 1:2 RR · Forced EOD 16:00 NY)
     for sig in signals:
         if sig.get("status") != "ACTIVE":
             continue
-        entry_ts = int(sig.get("entry_ts") or sig.get("c2_ts") or 0)
-        eod_ny = None
-        try:
-            op_ny = to_ny(datetime.fromtimestamp(entry_ts, tz=timezone.utc)) if entry_ts else to_ny(
-                datetime.fromisoformat(str(sig.get("created_at") or "").replace("Z", "+00:00"))
-            )
-            eod_ny = op_ny.replace(hour=16, minute=0, second=0, microsecond=0)
-            if op_ny >= eod_ny:
-                eod_ny = op_ny.replace(hour=16, minute=50, second=0, microsecond=0)
-        except Exception:
-            pass
-        eod_ts = int(eod_ny.timestamp()) if eod_ny else None
-        later = [b for b in track_bars if b["t"] >= entry_ts and (eod_ts is None or b["t"] < eod_ts)]
-
+        entry_ts = int(sig.get("entry_ts") or 0)
+        side = sig.get("direction", "LONG")
         entry_v = float(sig.get("entry_num") or 0)
-        stop_v = float(sig["stop_num"])
-        tp_v = float(sig.get("tp1_num") or sig.get("tp2_num") or 0)
-        side = sig["side"]
-
+        stop_v = float(sig.get("stop_num") or 0)
+        tp_v = float(sig.get("tp_num") or 0)
+        if not (entry_v and stop_v and tp_v):
+            continue
+        later = [b for b in bars_3m if b["t"] >= entry_ts]
         for b in later:
+            b_ny = to_ny(datetime.fromtimestamp(b["t"], tz=timezone.utc))
+            b_td = (b_ny + timedelta(days=1)).strftime("%Y-%m-%d") if b_ny.hour >= 18 else b_ny.strftime("%Y-%m-%d")
+            if b_td != sig.get("tday") or (b_ny.hour >= 16 and b_ny.hour < 18):
+                close_p = b["o"]
+                rk = abs(entry_v - stop_v) or 1.0
+                r_eod = ((close_p - entry_v) / rk) if side == "LONG" else ((entry_v - close_p) / rk)
+                sig["status"] = "TP HIT" if r_eod > 0 else "INVALIDATED"
+                sig["result_r"] = round(r_eod, 2)
+                sig["closed_ny"] = "16:00 NY (EOD)"
+                break
             if side == "LONG":
                 if b["l"] <= stop_v:
-                    sig["status"] = "INVALIDATED"; sig["result_r"] = "-1.0R"; sig["closed_at"] = now_utc.isoformat(); break
-                if tp_v > 0 and b["h"] >= tp_v:
-                    sig["tp1_reached"] = True; sig["status"] = "TP HIT"; sig["result_r"] = "+2.0R"; sig["closed_at"] = now_utc.isoformat(); break
+                    sig["status"] = "INVALIDATED"; sig["result_r"] = -1.0; sig["closed_ny"] = b_ny.strftime("%H:%M NY"); break
+                if b["h"] >= tp_v:
+                    sig["status"] = "TP HIT"; sig["result_r"] = 3.0; sig["tp1_reached"] = True; sig["closed_ny"] = b_ny.strftime("%H:%M NY"); break
             else:
                 if b["h"] >= stop_v:
-                    sig["status"] = "INVALIDATED"; sig["result_r"] = "-1.0R"; sig["closed_at"] = now_utc.isoformat(); break
-                if tp_v > 0 and b["l"] <= tp_v:
-                    sig["tp1_reached"] = True; sig["status"] = "TP HIT"; sig["result_r"] = "+2.0R"; sig["closed_at"] = now_utc.isoformat(); break
+                    sig["status"] = "INVALIDATED"; sig["result_r"] = -1.0; sig["closed_ny"] = b_ny.strftime("%H:%M NY"); break
+                if b["l"] <= tp_v:
+                    sig["status"] = "TP HIT"; sig["result_r"] = 3.0; sig["tp1_reached"] = True; sig["closed_ny"] = b_ny.strftime("%H:%M NY"); break
 
-        if sig.get("status") == "ACTIVE" and eod_ny is not None and now_ny >= eod_ny:
-            close_p = later[-1]["c"] if later else (float(nas.get("price") or entry_v))
-            risk = abs(entry_v - stop_v)
-            raw_r = (((close_p - entry_v) / risk) if side == "LONG" else ((entry_v - close_p) / risk)) if risk > 0 else 0.0
-            rv = max(-1.0, min(2.0, round(raw_r, 2)))
-            sig["status"] = "EOD CLOSE"
-            sig["result_r"] = f"{rv:+.2f}R" if abs(rv) >= 0.05 else "0.0R"
-            sig["closed_at"] = now_utc.isoformat()
-
-    # 2) TempModel Entry Window: 10:00 -> 13:30 NY (allow scan up to 13:45 NY for 13:30 bar close)
     hm_now = now_ny.hour * 60 + now_ny.minute
-    if now_ny.weekday() >= 5 or not (600 <= hm_now <= 825):
-        return signals, compute_stats(signals)
+    if not (600 <= hm_now <= 825):
+        return signals[:200], compute_stats(signals)
 
-    # Zero Hedging: NEVER open a new NAS100 signal while one is ACTIVE
     if any(s.get("status") == "ACTIVE" for s in signals):
-        return signals, compute_stats(signals)
+        return signals[:200], compute_stats(signals)
 
-    if not bars_3m or not bars_1h:
-        return signals, compute_stats(signals)
+    if not (bars_3m and bars_1h):
+        return signals[:200], compute_stats(signals)
 
-    tday_now = qt_coords(now_ny)[0]
-    b4h = _tm_build_4h_slots(bars_1h, now_ts)
-    c18 = b4h.get((tday_now, 0))
-    c22 = b4h.get((tday_now, 1))
-    c02 = b4h.get((tday_now, 2))
-    c06 = b4h.get((tday_now, 3))
-    if not (c02 and c06 and c02["cnt"] >= 3 and c06["cnt"] >= 3):
-        return signals, compute_stats(signals)
+    slots = _tm_build_4h_slots(bars_1h, now_ts)
+    c18, c22, c02, c06 = slots.get((tday_now, 0)), slots.get((tday_now, 1)), slots.get((tday_now, 2)), slots.get((tday_now, 3))
+    if not (c02 and c06):
+        return signals[:200], compute_stats(signals)
 
     two = _tm_weekly_open(bars_15m, bars_1h, now_ny)
     cands = _tm_scan_today_candidates(bars_3m, c18, c22, c02, c06, two, tday_now, now_ts)
     if not cands:
-        return signals, compute_stats(signals)
+        return signals[:200], compute_stats(signals)
 
-    fired_legs_today = {
-        s.get("leg") for s in signals
-        if s.get("trading_day") == tday_now and s.get("leg")
-    }
-    live_p = float(nas.get("price") or bars_3m[-1]["c"])
-
+    emitted_today = {s.get("leg") for s in signals if s.get("tday") == tday_now}
     for cand in cands:
         leg = cand["leg"]
         fill_ts = int(cand["fill_ts"])
-        if leg in fired_legs_today:
+        if leg in emitted_today:
             continue
         if any(s.get("leg") == leg and int(s.get("entry_ts") or 0) == fill_ts for s in signals):
             continue
-        # Only emit fresh live triggers (within 25 min of 3m CISD close)
-        if (now_ts - fill_ts) > 1500:
+        if now_ts - fill_ts > 25 * 60:
             continue
 
-        side = cand["side"]
-        entry = float(cand["entry"])
-        stop = float(cand["stop"])
-        risk = float(cand["risk"])
-        tp_2r = (entry + risk * 2.0) if side == "LONG" else (entry - risk * 2.0)
-
-        # Ensure trade hasn't already hit SL or TP since fill_ts
-        post_bars = [b for b in bars_3m if b["t"] >= fill_ts]
-        already_done = False
-        for pb in post_bars:
-            if side == "LONG" and (pb["l"] <= stop or pb["h"] >= tp_2r):
-                already_done = True; break
-            if side == "SHORT" and (pb["h"] >= stop or pb["l"] <= tp_2r):
-                already_done = True; break
-        if already_done:
-            continue
-        if side == "LONG" and (live_p <= stop or live_p >= tp_2r):
-            continue
-        if side == "SHORT" and (live_p >= stop or live_p <= tp_2r):
-            continue
-
-        fill_ny = to_ny(datetime.fromtimestamp(fill_ts, tz=timezone.utc))
-        new_sig = {
-            "id": f"tm-NAS100-{leg}-{fill_ts}",
-            "model": "TEMPMODEL",
+        entry, stop, tp_3r = cand["entry"], cand["stop"], cand["tp"]
+        ny_dt = to_ny(datetime.fromtimestamp(fill_ts, tz=timezone.utc))
+        signals.insert(0, {
+            "id": f"tm25v2-NAS100-{leg}-{fill_ts}",
+            "model": "TEMPMODEL25V2",
             "leg": leg,
-            "trading_day": tday_now,
+            "sub_leg": cand["sub_leg"],
             "asset_key": "NAS100",
             "asset": "NAS100",
+            "direction": cand["side"],
             "timeframe": cand["tf"],
-            "side": side,
             "status": "ACTIVE",
-            "tp1_reached": False,
-            "result_r": None,
+            "tday": tday_now,
+            "entry_ts": fill_ts,
+            "entry_ny": ny_dt.strftime("%b %d · %H:%M NY"),
             "entry_zone": fmt_price(entry, "NAS100"),
             "stop_level": fmt_price(stop, "NAS100"),
-            "target_1": fmt_price(tp_2r, "NAS100"),
-            "target_2": "",
-            "entry_num": round(entry, 2),
-            "stop_num": round(stop, 2),
-            "tp1_num": round(tp_2r, 2),
-            "tp2_num": round(tp_2r, 2),
-            "risk_pts": round(risk, 1),
-            "c2_ts": int(cand["c2_ts"]),
-            "entry_ts": fill_ts,
-            "ny_session": "10:00–13:30 NY",
+            "target_1": fmt_price(tp_3r, "NAS100"),
+            "entry_num": entry,
+            "stop_num": stop,
+            "tp_num": tp_3r,
+            "risk_pts": cand["risk_pts"],
+            "ret06": cand["ret06"],
+            "rr": "1:3",
+            "tp1_reached": False,
             "rationale": cand["rationale"],
-            "time_ny": fill_ny.strftime("%H:%M NY"),
-            "entry_time": fill_ny.strftime("%b %d · %H:%M NY"),
-            "created_at": datetime.fromtimestamp(fill_ts, tz=timezone.utc).isoformat(),
-            "closed_at": None,
-            "source": "TEMPMODEL-AUTO",
-        }
-        signals.insert(0, new_sig)
-        break  # Zero Hedging: max 1 open ticket at a time
+            "source": "TEMPMODEL25V2-AUTO",
+        })
+        break
 
     return signals[:200], compute_stats(signals)
-
 
 
 def compute_stats(signals):
@@ -1196,7 +1157,7 @@ def notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload
                 f"{icon} <b>{asset} · {side}</b> ({tf} · Pepperstone)\n\n"
                 f"<b>Entry:</b> <code>{entry}</code> · <code>{t_ny}</code>\n"
                 f"<b>Stop:</b> <code>{stop}</code>{rk_txt}\n"
-                f"<b>TP (1:2):</b> <code>{tp1}</code>\n"
+                f"<b>TP (1:3):</b> <code>{tp1}</code>\n"
                 f"<b>EOD:</b> 16:00 NY · Zero Hedging\n\n"
                 f'🔗 <a href="https://themimo18.github.io/youssefqtt/">Open YoussefQTt Terminal</a>'
             )
@@ -1250,7 +1211,7 @@ def main():
     tday_now, q6_now, q90_now = qt_coords(now_ny)
 
     payload = {
-        "engine": "YoussefQTT Hybrid Engine v10.0 (AM Trades 7H Bias + TempModel NAS100 Signals · Fixed 1:2 · Zero Hedging)",
+        "engine": "YoussefQTT Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 · OB Limit >=25% 06H · Fixed 1:3 · TRUE CONT/REV)",
         "updated_at": now_utc.isoformat(),
         "updated_ny_display": now_ny.strftime("%a %d %b %H:%M") + " NY",
         "current_quarter": {
@@ -1266,7 +1227,7 @@ def main():
     OUT_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     notify_telegram(prev_assets, prev_sig_snap, evaluated_list, signals, payload)
     summary = " | ".join(f"{a['key']}={a['bias']}({a['score']})" for a in evaluated_list)
-    print(f"[QT v10.0 TEMPMODEL-NAS100] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
+    print(f"[QT v11.0 TEMPMODEL25-V2] {payload['updated_ny_display']} | {Q6_NAMES[q6_now]} / {Q90_PHASES[q90_now]} | {summary}")
 
 
 if __name__ == "__main__":
