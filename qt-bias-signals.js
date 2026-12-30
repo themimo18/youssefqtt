@@ -39,6 +39,7 @@
     isOpen: false,
     marketTab: "INDEXES",
     sigFilter: "ALL",
+    modelFilter: "ALL",
     engine: null,
     liveMap: {},
     expandedKey: null,
@@ -547,13 +548,41 @@
 .qtb-hist-r.up{color:#fff}.qtb-hist-r.dn{color:#64748b}
 .qtb-hist-exp{display:none;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.06)}
 .qtb-hist-row.open .qtb-hist-exp{display:block}
+
+/* === QTB MULTI-MODEL BAR === */
+.qtb-model-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 14px}
+@media(max-width:860px){.qtb-model-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qtb-model-btn{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+  padding:11px 13px;border-radius:12px;cursor:pointer;text-align:left;
+  background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.10);
+  color:#cbd5e1;transition:all .16s ease;font-family:inherit;
+}
+.qtb-model-btn:hover{border-color:rgba(0,255,157,.42);background:rgba(0,255,157,.05)}
+.qtb-model-btn.active{border-color:#00ff9d;background:linear-gradient(135deg,rgba(0,255,157,.14),rgba(56,189,248,.07));box-shadow:0 0 0 1px rgba(0,255,157,.28) inset}
+.qtb-model-btn.m-q3v1.active{border-color:#38bdf8;background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(14,165,233,.06));box-shadow:0 0 0 1px rgba(56,189,248,.3) inset}
+.qtb-model-btn.m-q3v2.active{border-color:#a855f7;background:linear-gradient(135deg,rgba(168,85,247,.18),rgba(0,255,157,.08));box-shadow:0 0 0 1px rgba(168,85,247,.32) inset}
+.qtb-mb-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.qtb-mb-name{font-size:12.5px;font-weight:800;color:#fff;letter-spacing:.01em}
+.qtb-mb-tag{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.qtb-mb-tag.tg{background:rgba(0,255,157,.16);color:#00ff9d;border:1px solid rgba(0,255,157,.4)}
+.qtb-mb-tag.site{background:rgba(168,85,247,.16);color:#d8b4fe;border:1px solid rgba(168,85,247,.42)}
+.qtb-mb-tag.site-sky{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.42)}
+.qtb-mb-tag.all{background:rgba(255,255,255,.10);color:#e2e8f0;border:1px solid rgba(255,255,255,.2)}
+.qtb-mb-meta{font-size:10.5px;color:#94a3b8;font-family:ui-monospace,Menlo,monospace}
+.qtb-mb-stat{font-size:11px;font-weight:700;color:#e2e8f0;font-family:ui-monospace,Menlo,monospace}
+.qtb-sig-mtag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.03em;text-transform:uppercase}
+.qtb-sig-mtag.tm{background:rgba(0,255,157,.14);color:#00ff9d;border:1px solid rgba(0,255,157,.38)}
+.qtb-sig-mtag.q3{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.4)}
+.qtb-sig-mtag.q3v2{background:rgba(168,85,247,.18);color:#d8b4fe;border:1px solid rgba(168,85,247,.45)}
+
       </style>
 
       <section id="qtt-bias-section" class="mode-signals">
         <div class="qtb-head">
           <div>
             <div id="qtb-main-title" class="qtb-title">Xacto Signals</div>
-            <div id="qtb-main-sub" class="qtb-sub">TempModel Engine · NAS100 Only · ALL 06H Cont + REV Sniper · Fixed 1:2 · Zero Hedging · EOD 16:00 NY</div>
+            <div id="qtb-main-sub" class="qtb-sub">tempmodel25 v2 (1:3 · TG) + Q3 NAS (1:3 · Site Only) + Q3 NAS V2 (NY Q1+Q3 · 1:2 · Site Only) · NAS100 · EOD 16:00 NY</div>
           </div>
           <div class="qtb-head-right">
             <span id="qtb-quarter-pill" class="qtb-pill qt">● QT ENGINE</span>
@@ -566,6 +595,7 @@
         </div>
 
         <div id="qtb-cycle-wrap"></div>
+        <div id="qtb-model-bar" class="qtb-model-bar"></div>
         <div id="qtb-perf-grid" class="qtb-perf-grid"></div>
         <div class="qtb-grid">
 
@@ -586,7 +616,7 @@
 
             <div id="qtb-sig-list" class="qtb-sig-list"></div>
             <div class="qtb-mini-foot">
-              <span>TempModel · NAS100 Only · 10:00–13:30 NY · ALL 06H Cont (SL_06H) + REV Sniper (PO3) · Fixed 1:2 · EOD 16:00 NY</span>
+              <span id="qtb-mini-foot-txt">TempModel 25 v2 (1:3 · TG) · Q3 NAS (09:00–10:27 · 1:3 · Site) · Q3 NAS V2 (06:00 &amp; 09:00 · 1:2 · Site) · EOD 16:00 NY</span>
             </div>
           </div>
         </div>
@@ -799,10 +829,60 @@
     const recEl = document.getElementById("qtb-record-pill");
     if (recEl) recEl.textContent = gClosed > 0 ? `${gWins}W · ${gLosses}L (${gWr})` : `${allMerged.length} logged`;
 
-    // TempModel Signals: NAS100 Only
-    const scoped = allMerged.filter(s => String(s.asset_key || s.asset || "").toUpperCase() === "NAS100");
+    // Multi-Engine Signals: NAS100 (TempModel 25 v2 + Q3 NAS + Q3 NAS V2)
+    const sigModelKey = (s) => {
+      const m = String(s.model || "").toUpperCase();
+      const src = String(s.source || "").toUpperCase();
+      const tf = String(s.timeframe || "").toUpperCase();
+      if (m === "Q3NASV2" || src === "Q3NASV2-AUTO" || tf.includes("Q3 NAS V2")) return "Q3NASV2";
+      if (m === "Q3NAS" || src === "Q3NAS-AUTO" || tf.includes("Q3 NAS")) return "Q3NAS";
+      return "TEMPMODEL";
+    };
+    const MODEL_META = {
+      ALL:       { label: "All Engines",     short: "NAS100 · All 3 Engines",   rr: "1:2 / 1:3", tag: "3 MODELS", tagCls: "all",      btnCls: "",       meta: "TempModel + Q3 NAS + V2",       empty: "No active signals across TempModel 25 v2, Q3 NAS, or Q3 NAS V2 right now. Live scanning runs every 3m on NY sessions." },
+      TEMPMODEL: { label: "TempModel 25 v2", short: "NAS100 · TempModel 25 v2", rr: "Fixed 1:3", tag: "TG + SITE", tagCls: "tg",      btnCls: "",       meta: "10:00–13:45 NY · 1:3",          empty: "No active TempModel 25 v2 setup right now. Window 10:00–13:45 NY · ALL 06H Cont + REV Sniper · Fixed 1:3 · Telegram ON." },
+      Q3NAS:     { label: "Q3 NAS",          short: "NAS100 · Q3 NAS",          rr: "Fixed 1:3", tag: "SITE ONLY", tagCls: "site-sky", btnCls: "m-q3v1", meta: "09:00–10:27 NY · 1:3",          empty: "No Q3 NAS signal logged yet. Live scanner active 09:00–10:27 NY (Q2 07:30–08:59 SSMT · NAS_SWP · Fixed 1:3 · Site Only · 0 TG)." },
+      Q3NASV2:   { label: "Q3 NAS V2",       short: "NAS100 · Q3 NAS V2",       rr: "Fixed 1:2", tag: "SITE ONLY", tagCls: "site",     btnCls: "m-q3v2", meta: "06:00 & 09:00 NY · 1:2",        empty: "No Q3 NAS V2 signal logged yet. Live scanner active NY Q1 (06:00–07:27 NY) + NY Q3 (09:00–10:27 NY) · Fixed 1:2 · Site Only · 0 TG." },
+    };
+
+    const allNas = allMerged.filter(s => String(s.asset_key || s.asset || "").toUpperCase() === "NAS100");
+    const byModel = {
+      ALL: allNas,
+      TEMPMODEL: allNas.filter(s => sigModelKey(s) === "TEMPMODEL"),
+      Q3NAS: allNas.filter(s => sigModelKey(s) === "Q3NAS"),
+      Q3NASV2: allNas.filter(s => sigModelKey(s) === "Q3NASV2"),
+    };
+
+    // Render 4-engine switcher bar
+    const mbEl = document.getElementById("qtb-model-bar");
+    if (mbEl) {
+      mbEl.innerHTML = ["ALL", "TEMPMODEL", "Q3NAS", "Q3NASV2"].map(k => {
+        const meta = MODEL_META[k];
+        const arr = byModel[k];
+        const actN = arr.filter(s => s.status === "ACTIVE").length;
+        const clsArr = arr.filter(s => s.status !== "ACTIVE");
+        const sumR = clsArr.reduce((a, s) => a + parseSigR(s), 0);
+        const rTxt = clsArr.length ? `${sumR >= 0 ? "+" : ""}${sumR.toFixed(1).replace(/\.0$/, "")}R · ${clsArr.length}T` : (actN ? `${actN} active` : "Ready · 0T");
+        return `<button type="button" class="qtb-model-btn ${meta.btnCls} ${state.modelFilter === k ? "active" : ""}" data-mfilter="${k}">
+          <div class="qtb-mb-top"><span class="qtb-mb-name">${meta.label}</span><span class="qtb-mb-tag ${meta.tagCls}">${meta.tag}</span></div>
+          <div class="qtb-mb-meta">${meta.meta}</div>
+          <div class="qtb-mb-stat">${actN ? `<span style="color:#00ff9d;">● ${actN} LIVE</span> · ` : ""}${rTxt}</div>
+        </button>`;
+      }).join("");
+      mbEl.querySelectorAll("[data-mfilter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.modelFilter = btn.getAttribute("data-mfilter") || "ALL";
+          renderAll();
+        });
+      });
+    }
+
+    const activeMeta = MODEL_META[state.modelFilter] || MODEL_META.ALL;
+    const scoped = byModel[state.modelFilter] || allNas;
     const rightHdEl = document.getElementById("qtb-right-title");
-    if (rightHdEl) rightHdEl.textContent = "Xacto Signals · NAS100 (TempModel)";
+    if (rightHdEl) rightHdEl.textContent = `Xacto Signals · ${activeMeta.short}`;
+    const footEl = document.getElementById("qtb-mini-foot-txt");
+    if (footEl) footEl.textContent = `${activeMeta.label} · ${activeMeta.meta} · ${activeMeta.tag} · EOD 16:00 NY`;
 
     const activeList = scoped.filter(s => s.status === "ACTIVE");
     const historyList = scoped.filter(s => s.status !== "ACTIVE");
@@ -828,13 +908,13 @@
                 : scoped;
 
     renderCycleMap();
-    renderPerfAndEquity(scoped, "NAS100 · TempModel");
+    renderPerfAndEquity(scoped, activeMeta.short, state.modelFilter, activeMeta);
 
     const listEl = document.getElementById("qtb-sig-list");
     if (!shown.length) {
       const msg = state.sigFilter === "HISTORY"
-        ? `No closed TempModel NAS100 setups in history yet.`
-        : `No active TempModel NAS100 setup right now. Window 10:00–13:30 NY · ALL 06H Cont (SL_06H) + REV Sniper (PO3) · Fixed 1:2 · Zero Hedging.`;
+        ? `No closed ${activeMeta.label} setups in history yet.`
+        : activeMeta.empty;
       listEl.innerHTML = `<div class="qtb-sig-empty">${msg}</div>`;
       return;
     }
@@ -847,13 +927,25 @@
     });
 
     listEl.innerHTML = shown.map(s => {
-      const isLong = s.side === "LONG";
+      const sideStr = String(s.side || s.direction || "LONG").toUpperCase();
+      const isLong = sideStr === "LONG";
+      const mk = sigModelKey(s);
+      const mBadge = mk === "Q3NASV2"
+        ? `<span class="qtb-sig-mtag q3v2">Q3 NAS V2 · SITE</span>`
+        : mk === "Q3NAS"
+        ? `<span class="qtb-sig-mtag q3">Q3 NAS · SITE</span>`
+        : `<span class="qtb-sig-mtag tm">TEMPMODEL · TG</span>`;
       const isWin = ["TP HIT", "TP1 HIT", "TP2 HIT"].includes(s.status);
       const stCls = isWin ? "tp" : s.status === "INVALIDATED" ? "inv" : "";
+      const resTxt = (s.result_r != null && s.result_r !== "")
+        ? (typeof s.result_r === "number" ? `${s.result_r >= 0 ? "+" : ""}${s.result_r.toFixed(1)}R` : String(s.result_r))
+        : "";
       const stTxt = s.status === "ACTIVE" && s.tp1_reached ? "ACTIVE · TP1 ✓"
-                  : s.result_r ? `${s.status} (${s.result_r})`
+                  : resTxt ? `${s.status} (${resTxt})`
                   : s.status;
-      const closedNote = s.closed_at ? ` · Closed ${fmtDateFull(s.closed_at)}` : "";
+      const closedNote = s.closed_at ? ` · Closed ${fmtDateFull(s.closed_at)}` : (s.closed_ny ? ` · Closed ${s.closed_ny}` : "");
+      const openedTxt = s.created_at ? fmtDateFull(s.created_at) : (s.entry_ny || s.entry_time || "--");
+      const tpLbl = s.target_2 ? "TP1 / TP2" : (s.rr ? `TP (${s.rr})` : (mk === "Q3NASV2" ? "TP (1:2)" : "TP (1:3)"));
 
       let liveRBadge = "";
       if (s.status === "ACTIVE") {
@@ -876,8 +968,9 @@
         <div class="qtb-sig-item">
           <div class="qtb-sig-top">
             <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-              <span class="qtb-side ${isLong ? "long" : "short"}">${esc(s.side)} ${isLong ? "▲" : "▼"}</span>
+              <span class="qtb-side ${isLong ? "long" : "short"}">${esc(sideStr)} ${isLong ? "▲" : "▼"}</span>
               <strong style="font-size:13.5px;color:#fff;">${esc(s.asset)}</strong>
+              ${mBadge}
               <span style="font-size:10.5px;color:#94a3b8;font-family:ui-monospace,Menlo,monospace;">${esc(s.timeframe)} · ${esc(s.ny_session || "NY")}</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -886,16 +979,16 @@
             </div>
           </div>
           ${s.rationale ? `<div style="font-size:11.5px;color:#cbd5e1;margin-top:6px;">${esc(s.rationale)}</div>` : ""}
-          <div style="font-size:10.5px;color:#64748b;font-family:ui-monospace,Menlo,monospace;margin-top:3px;">Opened ${esc(fmtDateFull(s.created_at))}${esc(closedNote)}</div>
+          <div style="font-size:10.5px;color:#64748b;font-family:ui-monospace,Menlo,monospace;margin-top:3px;">Opened ${esc(openedTxt)}${esc(closedNote)}</div>
           <div class="qtb-lvls">
-            <div><span>Entry · ${esc(s.time_ny || (s.created_at ? new Date(s.created_at).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false})+" NY" : "NY"))}</span><strong>${esc(s.entry_zone)}</strong></div>
+            <div><span>Entry · ${esc(s.entry_time || s.time_ny || (s.created_at ? new Date(s.created_at).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false}) + " NY" : "--"))}</span><strong>${esc(s.entry_zone)}</strong></div>
             <div><span>Invalidation</span><strong>${esc(s.stop_level)}</strong></div>
-            <div><span>${s.target_2 ? "TP1 / TP2" : "TP (1:2)"}</span><strong>${esc(s.target_1)}${s.target_2 ? " / " + esc(s.target_2) : ""}</strong></div>
+            <div><span>${esc(tpLbl)}</span><strong>${esc(s.target_1)}${s.target_2 ? " / " + esc(s.target_2) : ""}</strong></div>
           </div>
 <!-- QTB_ACT_BTNS -->
 <div class="qtb-actions">
-  <button type="button" class="qtb-act-btn calc" data-qtb-action="calc" data-qtb-sig="${encodeURIComponent(JSON.stringify({asset:s.asset,side:s.side,timeframe:s.timeframe,ny_session:s.ny_session,entry_zone:s.entry_zone,stop_level:s.stop_level,target_1:s.target_1,target_2:s.target_2,status:s.status,result_r:s.result_r,created_at:s.created_at,rationale:s.rationale}))}">⚖️ Calc Risk</button>
-  <button type="button" class="qtb-act-btn jrn" data-qtb-action="journal" data-qtb-sig="${encodeURIComponent(JSON.stringify({asset:s.asset,side:s.side,timeframe:s.timeframe,ny_session:s.ny_session,entry_zone:s.entry_zone,stop_level:s.stop_level,target_1:s.target_1,target_2:s.target_2,status:s.status,result_r:s.result_r,created_at:s.created_at,rationale:s.rationale}))}">📒 Log to Journal</button>
+  <button type="button" class="qtb-act-btn calc" data-qtb-action="calc" data-qtb-sig="${encodeURIComponent(JSON.stringify({asset:s.asset,side:sideStr,timeframe:s.timeframe,entry:s.entry_zone,stop:s.stop_level,tp1:s.target_1}))}">Calc</button>
+  <button type="button" class="qtb-act-btn jrn" data-qtb-action="journal" data-qtb-sig="${encodeURIComponent(JSON.stringify({asset:s.asset,side:sideStr,timeframe:s.timeframe,entry:s.entry_zone,stop:s.stop_level,tp1:s.target_1}))}">Journal</button>
 </div>
 <!-- /QTB_ACT_BTNS -->
         </div>`;
@@ -975,7 +1068,7 @@
   }
   window.__qtbRenderCycle = renderCycleMap;
 
-  function renderPerfAndEquity(scoped, tabLabel) {
+  function renderPerfAndEquity(scoped, tabLabel, modelKey, activeMeta) {
     const el = document.getElementById("qtb-perf-grid");
     if (!el) return;
     const openCnt = scoped.filter(s => s.status === "ACTIVE").length;
@@ -1021,14 +1114,24 @@
             <div class="qtb-icard-title">Performance · ${esc(tabLabel)}</div>
             <div class="qtb-icard-sub">${n} closed · ${openCnt} open</div>
           </div>
-          <div class="qtb-icard-sub">TempModel · NAS100</div>
+          <div class="qtb-icard-sub">${esc((activeMeta && activeMeta.label) || "All Engines")} · NAS100</div>
         </div>
         <div class="qtb-perf-rows">
           <div class="qtb-perf-row"><span>Forward Live R</span><strong class="${rCls}">${n ? fmtR(totalR) : "0R"}</strong></div>
           <div class="qtb-perf-row"><span>Accuracy</span><strong>${acc == null ? "--" : acc.toFixed(1) + "%"}</strong></div>
           <div class="qtb-perf-row"><span>Avg R Per Trade</span><strong class="${rCls}">${avgR == null ? "--" : (avgR >= 0 ? "+" : "") + avgR.toFixed(2) + "R"}</strong></div>
-          <div class="qtb-perf-row"><span>CONT (ALL 06H)</span><strong>${bucket("CONT")}</strong></div>
-          <div class="qtb-perf-row"><span>REV SNIPER (PO3)</span><strong>${bucket("REV")}</strong></div>
+          ${modelKey === "Q3NASV2"
+            ? `<div class="qtb-perf-row"><span>NY Q1 (06:00–07:27)</span><strong>${bucket("NYQ1")}</strong></div>
+               <div class="qtb-perf-row"><span>NY Q3 (09:00–10:27)</span><strong>${bucket("NYQ3")}</strong></div>`
+            : modelKey === "Q3NAS"
+            ? `<div class="qtb-perf-row"><span>Q3 NAS (09:00–10:27)</span><strong>${bucket("Q3 NAS")}</strong></div>
+               <div class="qtb-perf-row"><span>Delivery Mode</span><strong>Site Only · 0 TG</strong></div>`
+            : modelKey === "ALL"
+            ? `<div class="qtb-perf-row"><span>TempModel 25 v2 (TG)</span><strong>${bucket("TempModel")}</strong></div>
+               <div class="qtb-perf-row"><span>Q3 NAS + V2 (Site)</span><strong>${bucket("Q3 NAS")}</strong></div>`
+            : `<div class="qtb-perf-row"><span>CONT (ALL 06H)</span><strong>${bucket("CONT")}</strong></div>
+               <div class="qtb-perf-row"><span>REV SNIPER (PO3)</span><strong>${bucket("REV")}</strong></div>`
+          }
           <div class="qtb-perf-row"><span>Edge Health</span><strong class="${healthCls}">${healthTxt}</strong></div>
         </div>
       </div>
@@ -1038,7 +1141,7 @@
             <div class="qtb-icard-title">Forward Growth · Live</div>
             <div class="qtb-icard-sub">real-time cumulative R</div>
           </div>
-          <div class="qtb-icard-sub">Fixed 1:2 · EOD 16:00 NY</div>
+          <div class="qtb-icard-sub">${esc((activeMeta && activeMeta.rr) || "Fixed 1:2 / 1:3")} · EOD 16:00 NY</div>
         </div>
         <div class="qtb-eq-box">
           <div class="qtb-eq-top">
