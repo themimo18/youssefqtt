@@ -3811,6 +3811,27 @@
   color: rgba(15, 23, 42, 0.65) !important;
 }
 </style>
+  <style id="xacto-wordmark-img-css">
+.xacto-wm-img {
+  display: inline-block !important;
+  width: auto !important;
+  object-fit: contain !important;
+  vertical-align: middle !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+  flex-shrink: 0 !important;
+}
+.xacto-wm-neon   { height: 38px !important; filter: drop-shadow(0 0 10px rgba(0, 255, 157, 0.30)) !important; }
+.xacto-wm-blue   { height: 32px !important; filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.36)) !important; }
+.xacto-wm-silver { height: 32px !important; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.18)) !important; }
+.brand-title.xacto-wordmark {
+  display: inline-flex !important;
+  align-items: center !important;
+  letter-spacing: 0 !important;
+  line-height: 1 !important;
+}
+[data-theme="light"] .xacto-wm-img { filter: brightness(0) !important; }
+</style>
 </head>
 <body>
 
@@ -4209,7 +4230,7 @@
 
   <circle cx="100" cy="100" r="90.5" fill="none" stroke="url(#xfn1Ring)" stroke-width="3.8" filter="url(#xfn1Glow)"/>
 </svg></span><!-- /XACTO SPINNING LOGO -->
-          <div class="xacto-lockup"><div class="brand-title xacto-wordmark" aria-label="XACTO">XACTO</div><div class="brand-sub xacto-sub"><span class="xacto-dot" aria-hidden="true"></span>DATA-DRIVEN EXECUTION</div></div>
+          <div class="xacto-lockup"><div class="brand-title xacto-wordmark" aria-label="XACTO"><!-- XACTO WORDMARK --><img src="xacto-wordmark.png?v=1798655099" alt="XACTO" class="xacto-wm-img xacto-wm-neon" /><!-- /XACTO WORDMARK --></div><div class="brand-sub xacto-sub"><span class="xacto-dot" aria-hidden="true"></span>DATA-DRIVEN EXECUTION</div></div>
         </div>
         
       </div>
