@@ -1,7 +1,7 @@
 {
   "engine": "Xacto Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 \u00b7 OB Limit >=25% 06H \u00b7 Fixed 1:3 \u00b7 TRUE CONT/REV)",
-  "updated_at": "2026-12-31T18:43:25.129962+00:00",
-  "updated_ny_display": "Thu 31 Dec 13:43 NY",
+  "updated_at": "2026-12-31T18:46:24.952152+00:00",
+  "updated_ny_display": "Thu 31 Dec 13:46 NY",
   "current_quarter": {
     "trading_day": "2026-12-31",
     "q6": 4,
@@ -29,13 +29,13 @@
       "bias_day": "2026-12-31",
       "bias_locked": true,
       "bias_locked_at": "01:01 NY",
-      "profile_hours": 19.7,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 42.0,
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 27144.5,
-      "change_pct": -1.52,
+      "price": 27126.0,
+      "change_pct": -1.59,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "27,967.70",
@@ -47,7 +47,7 @@
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "NONE",
+        "m90": "BEARISH",
         "h1": "NONE"
       }
     },
@@ -62,13 +62,13 @@
       "bias_day": "2026-12-31",
       "bias_locked": true,
       "bias_locked_at": "01:01 NY",
-      "profile_hours": 19.7,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 35.7,
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 7241.9,
-      "change_pct": -1.23,
+      "price": 7238.8,
+      "change_pct": -1.28,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "7,430.30",
@@ -80,7 +80,7 @@
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "NONE",
+        "m90": "BEARISH",
         "h1": "NONE"
       }
     },
@@ -95,13 +95,13 @@
       "bias_day": "2026-12-31",
       "bias_locked": true,
       "bias_locked_at": "01:01 NY",
-      "profile_hours": 19.7,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 39.9,
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 49396.1,
-      "change_pct": -1.2,
+      "price": 49379.9,
+      "change_pct": -1.24,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "50,563.00",
@@ -113,7 +113,7 @@
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "NONE",
+        "m90": "BEARISH",
         "h1": "NONE"
       }
     },
@@ -128,14 +128,14 @@
       "bias_day": "2026-12-31",
       "bias_locked": false,
       "bias_locked_at": null,
-      "profile_hours": 19.7,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 87.2,
       "mode": "Exhausted (87% ADR)",
       "summary": "Untradeable \u00b7 87% ADR Used",
       "score": 0.0,
-      "price": 3579.36,
-      "change_pct": 1.51,
-      "active_since": "2026-12-31T18:43:25.129962+00:00",
+      "price": 3578.21,
+      "change_pct": 1.48,
+      "active_since": "2026-12-31T18:46:24.952152+00:00",
       "true_opens": {
         "two": "3,589.23",
         "two_pos": "BELOW",
@@ -161,14 +161,14 @@
       "bias_day": "2026-12-31",
       "bias_locked": false,
       "bias_locked_at": null,
-      "profile_hours": 19.7,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 127.5,
       "mode": "Exhausted (128% ADR)",
       "summary": "Untradeable \u00b7 128% ADR Used",
       "score": 0.0,
-      "price": 42.375,
-      "change_pct": 4.68,
-      "active_since": "2026-12-31T18:43:25.129962+00:00",
+      "price": 42.385,
+      "change_pct": 4.7,
+      "active_since": "2026-12-31T18:46:24.952152+00:00",
       "true_opens": {
         "two": "41.790",
         "two_pos": "ABOVE",
@@ -194,14 +194,14 @@
       "bias_day": "2026-12-31",
       "bias_locked": false,
       "bias_locked_at": null,
-      "profile_hours": 19.7,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 84.8,
       "mode": "Exhausted (85% ADR)",
       "summary": "Untradeable \u00b7 85% ADR Used",
       "score": 0.0,
-      "price": 1.05458,
+      "price": 1.05462,
       "change_pct": -0.49,
-      "active_since": "2026-12-31T18:43:25.129962+00:00",
+      "active_since": "2026-12-31T18:46:24.952152+00:00",
       "true_opens": {
         "two": "1.06702",
         "two_pos": "BELOW",
@@ -212,7 +212,7 @@
       },
       "ssmt": {
         "dc_6h": "BULLISH",
-        "m90": "NONE",
+        "m90": "BULLISH",
         "h1": "NONE"
       }
     },
@@ -227,14 +227,14 @@
       "bias_day": "2026-12-31",
       "bias_locked": false,
       "bias_locked_at": null,
-      "profile_hours": 19.7,
+      "profile_hours": 19.8,
       "pre_ny_adr_pct": 88.8,
       "mode": "Exhausted (89% ADR)",
       "summary": "Untradeable \u00b7 89% ADR Used",
       "score": 0.0,
-      "price": 1.26708,
-      "change_pct": -0.23,
-      "active_since": "2026-12-31T18:43:25.129962+00:00",
+      "price": 1.26715,
+      "change_pct": -0.22,
+      "active_since": "2026-12-31T18:46:24.952152+00:00",
       "true_opens": {
         "two": "1.27677",
         "two_pos": "BELOW",
@@ -245,7 +245,7 @@
       },
       "ssmt": {
         "dc_6h": "BULLISH",
-        "m90": "NONE",
+        "m90": "BULLISH",
         "h1": "NONE"
       }
     }
