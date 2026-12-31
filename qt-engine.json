@@ -1,13 +1,13 @@
 {
   "engine": "Xacto Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 \u00b7 OB Limit >=25% 06H \u00b7 Fixed 1:3 \u00b7 TRUE CONT/REV)",
-  "updated_at": "2026-12-31T10:58:29.857633+00:00",
-  "updated_ny_display": "Thu 31 Dec 05:58 NY",
+  "updated_at": "2026-12-31T11:01:26.822122+00:00",
+  "updated_ny_display": "Thu 31 Dec 06:01 NY",
   "current_quarter": {
     "trading_day": "2026-12-31",
-    "q6": 2,
-    "q6_label": "Q2 London",
-    "q90": 4,
-    "q90_label": "Q4 X/Cont"
+    "q6": 3,
+    "q6_label": "Q3 NY AM",
+    "q90": 1,
+    "q90_label": "Q1 Accum"
   },
   "stats": {
     "total": 1,
@@ -34,8 +34,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 27466.0,
-      "change_pct": -0.36,
+      "price": 27471.5,
+      "change_pct": -0.34,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "27,967.70",
@@ -46,9 +46,9 @@
         "tso_pos": "BELOW"
       },
       "ssmt": {
-        "dc_6h": "BULLISH",
+        "dc_6h": "NONE",
         "m90": "BEARISH",
-        "h1": "BULLISH"
+        "h1": "BEARISH"
       }
     },
     {
@@ -67,8 +67,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 7309.1,
-      "change_pct": -0.32,
+      "price": 7310.6,
+      "change_pct": -0.3,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "7,430.30",
@@ -79,7 +79,7 @@
         "tso_pos": "BELOW"
       },
       "ssmt": {
-        "dc_6h": "BULLISH",
+        "dc_6h": "NONE",
         "m90": "BEARISH",
         "h1": "BEARISH"
       }
@@ -100,8 +100,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 49779.0,
-      "change_pct": -0.44,
+      "price": 49790.0,
+      "change_pct": -0.42,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "50,563.00",
@@ -112,9 +112,9 @@
         "tso_pos": "BELOW"
       },
       "ssmt": {
-        "dc_6h": "BULLISH",
+        "dc_6h": "NONE",
         "m90": "BEARISH",
-        "h1": "BULLISH"
+        "h1": "BEARISH"
       }
     },
     {
@@ -133,9 +133,9 @@
       "mode": "Exhausted (87% ADR)",
       "summary": "Untradeable \u00b7 87% ADR Used",
       "score": 0.0,
-      "price": 3549.02,
-      "change_pct": 0.65,
-      "active_since": "2026-12-31T10:58:29.857633+00:00",
+      "price": 3552.97,
+      "change_pct": 0.76,
+      "active_since": "2026-12-31T11:01:26.822122+00:00",
       "true_opens": {
         "two": "3,589.23",
         "two_pos": "BELOW",
@@ -147,7 +147,7 @@
       "ssmt": {
         "dc_6h": "BEARISH",
         "m90": "NONE",
-        "h1": "BEARISH"
+        "h1": "NONE"
       }
     },
     {
@@ -166,9 +166,9 @@
       "mode": "Exhausted (128% ADR)",
       "summary": "Untradeable \u00b7 128% ADR Used",
       "score": 0.0,
-      "price": 41.886,
-      "change_pct": 3.47,
-      "active_since": "2026-12-31T10:58:29.857633+00:00",
+      "price": 41.981,
+      "change_pct": 3.71,
+      "active_since": "2026-12-31T11:01:26.822122+00:00",
       "true_opens": {
         "two": "41.790",
         "two_pos": "ABOVE",
@@ -180,7 +180,7 @@
       "ssmt": {
         "dc_6h": "BEARISH",
         "m90": "NONE",
-        "h1": "BEARISH"
+        "h1": "NONE"
       }
     },
     {
@@ -201,7 +201,7 @@
       "score": 0.0,
       "price": 1.05935,
       "change_pct": -0.04,
-      "active_since": "2026-12-31T10:58:29.857633+00:00",
+      "active_since": "2026-12-31T11:01:26.822122+00:00",
       "true_opens": {
         "two": "1.06702",
         "two_pos": "BELOW",
@@ -232,9 +232,9 @@
       "mode": "Exhausted (89% ADR)",
       "summary": "Untradeable \u00b7 89% ADR Used",
       "score": 0.0,
-      "price": 1.27142,
-      "change_pct": 0.11,
-      "active_since": "2026-12-31T10:58:29.857633+00:00",
+      "price": 1.2716,
+      "change_pct": 0.13,
+      "active_since": "2026-12-31T11:01:26.822122+00:00",
       "true_opens": {
         "two": "1.27677",
         "two_pos": "BELOW",
