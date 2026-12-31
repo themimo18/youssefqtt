@@ -1,6 +1,50 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+<script id="xacto-splash-head-guard">
+(() => {
+  if (window.__xactoSplashHeadGuard) return;
+  window.__xactoSplashHeadGuard = true;
+
+  function forceCloseSplash() {
+    const sp = document.getElementById("v101Splash");
+    if (!sp) return;
+    sp.style.setProperty("opacity", "0", "important");
+    sp.style.setProperty("pointer-events", "none", "important");
+    sp.style.setProperty("visibility", "hidden", "important");
+    sp.style.setProperty("display", "none", "important");
+    setTimeout(() => { try { sp.remove(); } catch (_) {} }, 120);
+  }
+
+  window.__xactoForceCloseSplash = forceCloseSplash;
+
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t && (t.id === "sp10Skip" || (t.closest && t.closest("#sp10Skip")))) {
+      e.preventDefault();
+      e.stopPropagation();
+      forceCloseSplash();
+    }
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") forceCloseSplash();
+  }, true);
+
+  // Hard fallback in Safari Private / slow script loads
+  setTimeout(forceCloseSplash, 1600);
+  window.addEventListener("DOMContentLoaded", () => {
+    const skip = document.getElementById("sp10Skip");
+    if (skip) {
+      skip.style.setProperty("pointer-events", "auto", "important");
+      skip.style.setProperty("opacity", "1", "important");
+      skip.style.setProperty("z-index", "1000000", "important");
+    }
+    setTimeout(forceCloseSplash, 1200);
+  }, { once: true });
+  window.addEventListener("load", () => setTimeout(forceCloseSplash, 400), { once: true });
+})();
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Xacto — Data-Driven Execution</title>
@@ -3085,7 +3129,7 @@
       transition: opacity 0.25s ease, color 0.16s ease, border-color 0.16s ease;
     }
     .sp10-skip:hover { border-color: #00ff9d; color: #00ff9d; }
-    #v101Splash.sp-ready .sp10-skip { opacity: 0; pointer-events: none; }
+    #v101Splash.sp-ready .sp10-skip { opacity: 0.7; pointer-events: auto; }
     /* === /V10.1 3D SPLASH === */
 
   
