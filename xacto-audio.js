@@ -6,7 +6,6 @@
   const STATE_KEY = "xacto_global_audio_v1";
   const isTerminal = /terminal\.html/i.test(window.location.pathname) || !!document.getElementById("v101Splash");
 
-  // Inject floating mute/skip control styles (top-left on hub/pages, bottom-left on terminal)
   if (!document.getElementById("xacto-global-audio-css")) {
     const st = document.createElement("style");
     st.id = "xacto-global-audio-css";
@@ -15,59 +14,36 @@
         position: fixed;
         ${isTerminal ? "bottom: 18px; left: 18px;" : "top: 18px; left: 18px;"}
         z-index: 95000;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px;
-        border-radius: 14px;
-        background: rgba(10, 14, 18, 0.74);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        display: inline-flex; align-items: center; gap: 6px; padding: 6px;
+        border-radius: 14px; background: rgba(10, 14, 18, 0.74);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
         border: 1px solid rgba(255, 255, 255, 0.13);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.50);
       }
       .xaf-btn {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        border: 1px solid transparent;
-        background: rgba(255, 255, 255, 0.05);
-        color: #e2e8f0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        padding: 0;
+        width: 34px; height: 34px; border-radius: 10px; border: 1px solid transparent;
+        background: rgba(255, 255, 255, 0.05); color: #e2e8f0;
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; padding: 0;
         transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
       }
       .xaf-btn:hover {
-        background: rgba(0, 255, 157, 0.14);
-        color: #00ff9d;
-        border-color: rgba(0, 255, 157, 0.42);
-        transform: scale(1.04);
+        background: rgba(0, 255, 157, 0.14); color: #00ff9d;
+        border-color: rgba(0, 255, 157, 0.42); transform: scale(1.04);
       }
       .xaf-btn.playing {
-        color: #00ff9d;
-        border-color: rgba(0, 255, 157, 0.36);
+        color: #00ff9d; border-color: rgba(0, 255, 157, 0.36);
         background: rgba(0, 255, 157, 0.11);
       }
       .xaf-btn.skip { width: 28px; opacity: 0.76; }
       .xaf-btn.skip:hover { opacity: 1; }
       .xaf-track {
-        max-width: 0;
-        overflow: hidden;
-        white-space: nowrap;
-        opacity: 0;
+        max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0;
         font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 10.5px;
-        color: #cbd5e1;
+        font-size: 10.5px; color: #cbd5e1;
         transition: max-width 0.24s ease, opacity 0.2s ease, padding 0.24s ease;
       }
-      .xaf-float:hover .xaf-track {
-        max-width: 130px;
-        opacity: 1;
-        padding: 0 5px;
-      }
+      .xaf-float:hover .xaf-track { max-width: 130px; opacity: 1; padding: 0 5px; }
       @media (max-width: 520px) {
         .xaf-float {
           ${isTerminal ? "bottom: 12px; left: 12px;" : "top: 12px; left: 12px;"}
@@ -78,7 +54,6 @@
     document.head.appendChild(st);
   }
 
-  // Create audio element
   let audio = document.getElementById("xactoGlobalAudio");
   if (!audio) {
     audio = document.createElement("audio");
@@ -89,7 +64,6 @@
     document.body.appendChild(audio);
   }
 
-  // Silence any legacy duplicate audio tags on terminal.html so two tracks never overlap
   function silenceDuplicates() {
     document.querySelectorAll("audio").forEach((el) => {
       if (el.id !== "xactoGlobalAudio") {
@@ -98,7 +72,6 @@
     });
   }
 
-  // Mount floating corner control
   document.querySelectorAll(".audio-float, .xaf-float").forEach((n) => n.remove());
   const box = document.createElement("div");
   box.className = "xaf-float";
@@ -134,8 +107,7 @@
 
   function pickRandomIdx(exclude) {
     if (PLAYLIST.length <= 1) return 0;
-    let next = exclude;
-    let guard = 0;
+    let next = exclude, guard = 0;
     while (next === exclude && guard < 12) {
       next = Math.floor(Math.random() * PLAYLIST.length);
       guard++;
@@ -207,7 +179,6 @@
     syncIcon();
   }
 
-  // Restore seamlessly from previous page OR pick random track on fresh visit
   const saved = readState();
   if (saved) {
     const foundIdx = PLAYLIST.findIndex((t) => t.file === saved.file);
@@ -221,33 +192,19 @@
     loadTrack(trackIdx, { seekTo: 0, play: true });
   }
 
-  // Unlock automatically on first interaction if Safari/browser blocked autoplay
   const unlock = (ev) => {
     if (userMuted || !audio.paused) return;
     if (ev && ev.target && ev.target.closest && ev.target.closest("#xafMuteBtn")) return;
     audio.muted = false;
     silenceDuplicates();
-    audio.play().then(() => {
-      syncIcon();
-      saveState(true);
-    }).catch(() => {});
+    audio.play().then(() => { syncIcon(); saveState(true); }).catch(() => {});
   };
   document.addEventListener("pointerdown", unlock, { passive: true });
   document.addEventListener("keydown", unlock, { passive: true });
 
-  audio.addEventListener("play", () => {
-    silenceDuplicates();
-    syncIcon();
-    saveState(true);
-  });
-  audio.addEventListener("pause", () => {
-    syncIcon();
-    saveState(false);
-  });
-  audio.addEventListener("volumechange", () => {
-    syncIcon();
-    saveState();
-  });
+  audio.addEventListener("play", () => { silenceDuplicates(); syncIcon(); saveState(true); });
+  audio.addEventListener("pause", () => { syncIcon(); saveState(false); });
+  audio.addEventListener("volumechange", () => { syncIcon(); saveState(); });
   audio.addEventListener("ended", () => {
     loadTrack(pickRandomIdx(trackIdx), { seekTo: 0, play: !userMuted });
     saveState(!userMuted);
@@ -280,17 +237,11 @@
     });
   }
 
-  // Persist playback position continuously & immediately before navigating to another page
-  setInterval(() => {
-    if (!audio.paused) saveState(true);
-  }, 450);
+  setInterval(() => { if (!audio.paused) saveState(true); }, 450);
 
   document.addEventListener("click", (e) => {
     const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-    if (a && !a.target) {
-      // If user clicked a link to terminal/about/reviews and hasn't muted, hand off as active
-      saveState(!userMuted);
-    }
+    if (a && !a.target) saveState(!userMuted);
   }, true);
 
   window.addEventListener("pagehide", () => saveState(!userMuted && (!audio.paused || !saved)));

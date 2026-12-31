@@ -306,6 +306,42 @@
       .verified-blue, .verified-blue svg { width: 19px; height: 19px; }
     }
       .verified-blue.sm, .verified-blue.sm svg { width: 17px; height: 17px; }
+  
+    .action-banner.terminal-gif {
+      position: relative;
+      background: url('./terminal-banner.gif?v=2') no-repeat center center;
+      background-size: cover;
+      border: 1px solid rgba(0, 255, 157, 0.48);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 22px rgba(0, 255, 157, 0.18);
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .action-banner.terminal-gif::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(3, 8, 6, 0.70) 0%, rgba(6, 9, 13, 0.74) 55%, rgba(16, 8, 26, 0.68) 100%);
+      z-index: 1;
+      transition: background 0.2s ease;
+    }
+    .action-banner.terminal-gif:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 255, 157, 0.82);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 38px rgba(0, 0, 0, 0.74), 0 0 32px rgba(0, 255, 157, 0.30);
+    }
+    .action-banner.terminal-gif:hover::before {
+      background: linear-gradient(135deg, rgba(2, 6, 4, 0.56) 0%, rgba(5, 8, 12, 0.60) 55%, rgba(14, 7, 22, 0.54) 100%);
+    }
+    .action-banner.terminal-gif > * {
+      position: relative;
+      z-index: 2;
+    }
+    .action-banner.terminal-gif .banner-thumb {
+      background: rgba(2, 6, 4, 0.85);
+      border-color: rgba(0, 255, 157, 0.64);
+      box-shadow: 0 0 16px rgba(0, 255, 157, 0.32);
+    }
+    .verified-blue.sm, .verified-blue.sm svg { width: 17px; height: 17px; display: inline-flex; }
   </style>
 </head>
 <body>
@@ -374,7 +410,7 @@
       <!-- 4 ACTION BANNERS WITH CUSTOM HD VECTOR LOGOS -->
       <div class="banners">
         <!-- 1. TERMINAL -->
-        <a class="action-banner" href="./terminal.html">
+        <a class="action-banner terminal-gif" href="./terminal.html">
           <div class="banner-thumb" aria-hidden="true">
             <svg viewBox="0 0 64 64">
               <defs>
