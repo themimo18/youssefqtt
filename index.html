@@ -305,34 +305,13 @@
       .xacto-wm-img { height: 25px; max-width: 155px; }
       .verified-blue, .verified-blue svg { width: 19px; height: 19px; }
     }
+      .verified-blue.sm, .verified-blue.sm svg { width: 17px; height: 17px; }
   </style>
 </head>
 <body>
   <canvas id="mathBg" aria-hidden="true"></canvas>
   <div class="bg-vignette" aria-hidden="true"></div>
   <div class="bg-scanlines" aria-hidden="true"></div>
-  <audio id="xactoAudio" preload="auto" playsinline></audio>
-
-  <!-- FLOATING CORNER MUTE / UNMUTE BUTTON (guns.lol style) -->
-  <div class="audio-float" aria-label="Audio Controls">
-    <button type="button" class="af-btn" id="btnMuteToggle" aria-label="Mute or Unmute Audio" title="Mute / Unmute">
-      <svg id="icoVolOn" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-      </svg>
-      <svg id="icoVolOff" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-        <line x1="23" y1="9" x2="17" y2="15"/>
-        <line x1="17" y1="9" x2="23" y2="15"/>
-      </svg>
-    </button>
-    <span class="af-track" id="afTrackName">XACTO</span>
-    <button type="button" class="af-btn skip" id="btnSkipTrack" aria-label="Next Track" title="Next Track">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
-    </button>
-  </div>
-
   <main>
     <section class="glass-card" id="glassCard" aria-label="XACTO Hub">
       <div class="card-head">
@@ -438,9 +417,7 @@
           <div class="banner-body">
             <div class="banner-title">
               <span>XACTO TERMINAL</span>
-              <svg class="verified-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2l2.39 2.13 3.16-.44.89 3.07 2.86 1.4-1.02 3.03 1.02 3.03-2.86 1.4-.89 3.07-3.16-.44L12 22l-2.39-2.13-3.16.44-.89-3.07-2.86-1.4 1.02-3.03-1.02-3.03 2.86-1.4.89-3.07 3.16.44L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.6-1.6-1.4 1.4 3 3z"/>
-              </svg>
+              <span class="verified-blue sm" title="Verified" aria-label="Verified"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1D9BF0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/><path fill="#ffffff" d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.34 5.25-5.26 1.42 1.41-6.67 6.67z"/></svg></span>
             </div>
             <div class="banner-status">
               <span class="live-dot"></span>
@@ -456,33 +433,35 @@
           <div class="banner-thumb" aria-hidden="true">
             <svg viewBox="0 0 64 64">
               <defs>
-                <radialGradient id="aBg" cx="30%" cy="24%" r="82%">
-                  <stop offset="0%" stop-color="#3b0764" />
-                  <stop offset="60%" stop-color="#140724" />
+                <radialGradient id="qBg" cx="32%" cy="24%" r="82%">
+                  <stop offset="0%" stop-color="#4c1d95" />
+                  <stop offset="60%" stop-color="#170829" />
                   <stop offset="100%" stop-color="#06030c" />
                 </radialGradient>
-                <linearGradient id="aRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                <linearGradient id="qGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="50%" stop-color="#d8b4fe" />
+                  <stop offset="100%" stop-color="#00ff9d" />
+                </linearGradient>
+                <linearGradient id="qRing" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stop-color="#00ff9d" />
                   <stop offset="50%" stop-color="#c084fc" />
                   <stop offset="100%" stop-color="#9D00FF" />
                 </linearGradient>
-                <filter id="aGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <filter id="qGlow" x="-30%" y="-30%" width="160%" height="160%">
                   <feGaussianBlur stdDeviation="2.2" result="b" />
                   <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
                 </filter>
               </defs>
-              <rect width="64" height="64" fill="url(#aBg)" />
-              <circle cx="32" cy="32" r="22" fill="none" stroke="url(#aRing)" stroke-width="2" filter="url(#aGlow)" />
-              <circle cx="32" cy="32" r="16" fill="none" stroke="#c084fc" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 3" />
-              <text x="32" y="42" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="34" font-weight="600" fill="#ffffff" filter="url(#aGlow)">&#966;</text>
+              <rect width="64" height="64" fill="url(#qBg)" />
+              <circle cx="32" cy="32" r="22" fill="none" stroke="url(#qRing)" stroke-width="1.8" opacity="0.85" filter="url(#qGlow)" />
+              <text x="32" y="44" text-anchor="middle" font-family="'Syne', 'Inter', sans-serif" font-size="36" font-weight="800" fill="url(#qGrad)" filter="url(#qGlow)">?</text>
             </svg>
           </div>
           <div class="banner-body">
             <div class="banner-title">
               <span>Who&rsquo;s Xacto?</span>
-              <svg class="verified-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2l2.39 2.13 3.16-.44.89 3.07 2.86 1.4-1.02 3.03 1.02 3.03-2.86 1.4-.89 3.07-3.16-.44L12 22l-2.39-2.13-3.16.44-.89-3.07-2.86-1.4 1.02-3.03-1.02-3.03 2.86-1.4.89-3.07 3.16.44L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.6-1.6-1.4 1.4 3 3z"/>
-              </svg>
+              
             </div>
             <div class="banner-status">
               <span class="live-dot"></span>
@@ -525,9 +504,7 @@
           <div class="banner-body">
             <div class="banner-title">
               <span>Reviews</span>
-              <svg class="verified-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2l2.39 2.13 3.16-.44.89 3.07 2.86 1.4-1.02 3.03 1.02 3.03-2.86 1.4-.89 3.07-3.16-.44L12 22l-2.39-2.13-3.16.44-.89-3.07-2.86-1.4 1.02-3.03-1.02-3.03 2.86-1.4.89-3.07 3.16.44L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.6-1.6-1.4 1.4 3 3z"/>
-              </svg>
+              <span class="verified-blue sm" title="Verified" aria-label="Verified"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1D9BF0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/><path fill="#ffffff" d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.34 5.25-5.26 1.42 1.41-6.67 6.67z"/></svg></span>
             </div>
             <div class="banner-status">
               <span class="live-dot"></span>
@@ -586,86 +563,7 @@
     tickClock();
     setInterval(tickClock, 1000);
 
-    // 2) Auto-play Audio (direct entry, zero gate + corner mute toggle)
-    const PLAYLIST = [{"file": "youssefqtt.mp3", "title": "XACTO THEME"}, {"file": "Personal.mp3", "title": "Personal"}, {"file": "Rose.mp3", "title": "Rose"}, {"file": "lana.mp3", "title": "Lana"}, {"file": "lovesong.mp3", "title": "Lovesong"}];
-    const audio = document.getElementById("xactoAudio");
-    const btnMute = document.getElementById("btnMuteToggle");
-    const btnSkip = document.getElementById("btnSkipTrack");
-    const icoOn = document.getElementById("icoVolOn");
-    const icoOff = document.getElementById("icoVolOff");
-    const trackEl = document.getElementById("afTrackName");
-
-    let trackIdx = 0;
-    let userMuted = false;
-
-    function syncAudioIcon() {
-      const active = !!(audio && !audio.paused && !audio.muted);
-      if (btnMute) btnMute.classList.toggle("playing", active);
-      if (icoOn) icoOn.style.display = active ? "block" : "none";
-      if (icoOff) icoOff.style.display = active ? "none" : "block";
-    }
-
-    function loadTrack(idx, playNow) {
-      if (!audio || !PLAYLIST.length) return;
-      trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
-      const tr = PLAYLIST[trackIdx];
-      audio.src = "./" + encodeURIComponent(tr.file);
-      audio.volume = 0.42;
-      if (trackEl) trackEl.textContent = tr.title;
-      if (playNow) {
-        audio.muted = false;
-        const p = audio.play();
-        if (p && typeof p.catch === "function") p.catch(() => syncAudioIcon());
-      }
-    }
-
-    if (audio) {
-      loadTrack(0, false);
-      audio.addEventListener("play", syncAudioIcon);
-      audio.addEventListener("pause", syncAudioIcon);
-      audio.addEventListener("volumechange", syncAudioIcon);
-      audio.addEventListener("ended", () => loadTrack(trackIdx + 1, true));
-
-      const startIfBlocked = (ev) => {
-        if (userMuted || !audio.paused) return;
-        if (ev.target && ev.target.closest && ev.target.closest("#btnMuteToggle")) return;
-        audio.muted = false;
-        audio.play().catch(() => {});
-      };
-
-      const p = audio.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {
-          syncAudioIcon();
-          document.addEventListener("pointerdown", startIfBlocked, { once: true });
-          document.addEventListener("keydown", startIfBlocked, { once: true });
-        });
-      }
-
-      if (btnMute) {
-        btnMute.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (audio.paused) {
-            userMuted = false;
-            audio.muted = false;
-            audio.play().catch(() => {});
-          } else {
-            audio.muted = !audio.muted;
-            userMuted = audio.muted;
-          }
-          syncAudioIcon();
-        });
-      }
-
-      if (btnSkip) {
-        btnSkip.addEventListener("click", (e) => {
-          e.stopPropagation();
-          userMuted = false;
-          loadTrack(trackIdx + 1, true);
-        });
-      }
-    }
-
+    // 2) Audio handled by xacto-audio.js
     // 3) Subtle 3D tilt on desktop pointer
     const card = document.getElementById("glassCard");
     if (card && window.matchMedia("(pointer: fine)").matches) {
