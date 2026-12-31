@@ -1,13 +1,13 @@
 {
   "engine": "Xacto Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 \u00b7 OB Limit >=25% 06H \u00b7 Fixed 1:3 \u00b7 TRUE CONT/REV)",
-  "updated_at": "2026-12-31T12:28:29.382399+00:00",
-  "updated_ny_display": "Thu 31 Dec 07:28 NY",
+  "updated_at": "2026-12-31T12:31:25.860871+00:00",
+  "updated_ny_display": "Thu 31 Dec 07:31 NY",
   "current_quarter": {
     "trading_day": "2026-12-31",
     "q6": 3,
     "q6_label": "Q3 NY AM",
-    "q90": 1,
-    "q90_label": "Q1 Accum"
+    "q90": 2,
+    "q90_label": "Q2 Manip"
   },
   "stats": {
     "total": 1,
@@ -34,20 +34,20 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 27410.7,
-      "change_pct": -0.56,
+      "price": 27423.4,
+      "change_pct": -0.51,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "27,967.70",
         "two_pos": "BELOW",
         "tdo": "27,578.10",
         "tdo_pos": "BELOW",
-        "tso": "27,532.60",
-        "tso_pos": "BELOW"
+        "tso": "27,413.10",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "BULLISH",
-        "m90": "BEARISH",
+        "m90": "NONE",
         "h1": "NONE"
       }
     },
@@ -67,20 +67,20 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 7301.1,
-      "change_pct": -0.43,
+      "price": 7302.8,
+      "change_pct": -0.4,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "7,430.30",
         "two_pos": "BELOW",
         "tdo": "7,324.80",
         "tdo_pos": "BELOW",
-        "tso": "7,320.00",
-        "tso_pos": "BELOW"
+        "tso": "7,302.10",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "BULLISH",
-        "m90": "BEARISH",
+        "m90": "NONE",
         "h1": "NONE"
       }
     },
@@ -100,20 +100,20 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 49759.9,
-      "change_pct": -0.48,
+      "price": 49768.9,
+      "change_pct": -0.46,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "50,563.00",
         "two_pos": "BELOW",
         "tdo": "49,864.90",
         "tdo_pos": "BELOW",
-        "tso": "49,831.20",
-        "tso_pos": "BELOW"
+        "tso": "49,767.10",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "BULLISH",
-        "m90": "BEARISH",
+        "m90": "NONE",
         "h1": "NONE"
       }
     },
@@ -133,16 +133,16 @@
       "mode": "Exhausted (87% ADR)",
       "summary": "Untradeable \u00b7 87% ADR Used",
       "score": 0.0,
-      "price": 3553.6,
-      "change_pct": 0.78,
-      "active_since": "2026-12-31T12:28:29.382399+00:00",
+      "price": 3556.88,
+      "change_pct": 0.87,
+      "active_since": "2026-12-31T12:31:25.860871+00:00",
       "true_opens": {
         "two": "3,589.23",
         "two_pos": "BELOW",
         "tdo": "3,576.87",
         "tdo_pos": "BELOW",
-        "tso": "3,566.19",
-        "tso_pos": "BELOW"
+        "tso": "3,555.74",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
@@ -166,16 +166,16 @@
       "mode": "Exhausted (128% ADR)",
       "summary": "Untradeable \u00b7 128% ADR Used",
       "score": 0.0,
-      "price": 41.892,
-      "change_pct": 3.49,
-      "active_since": "2026-12-31T12:28:29.382399+00:00",
+      "price": 41.945,
+      "change_pct": 3.62,
+      "active_since": "2026-12-31T12:31:25.860871+00:00",
       "true_opens": {
         "two": "41.790",
         "two_pos": "ABOVE",
         "tdo": "42.178",
         "tdo_pos": "BELOW",
-        "tso": "41.988",
-        "tso_pos": "BELOW"
+        "tso": "41.915",
+        "tso_pos": "ABOVE"
       },
       "ssmt": {
         "dc_6h": "BEARISH",
@@ -199,15 +199,15 @@
       "mode": "Exhausted (85% ADR)",
       "summary": "Untradeable \u00b7 85% ADR Used",
       "score": 0.0,
-      "price": 1.05838,
-      "change_pct": -0.13,
-      "active_since": "2026-12-31T12:28:29.382399+00:00",
+      "price": 1.05855,
+      "change_pct": -0.11,
+      "active_since": "2026-12-31T12:31:25.860871+00:00",
       "true_opens": {
         "two": "1.06702",
         "two_pos": "BELOW",
         "tdo": "1.05944",
         "tdo_pos": "BELOW",
-        "tso": "1.05904",
+        "tso": "1.05858",
         "tso_pos": "BELOW"
       },
       "ssmt": {
@@ -232,16 +232,16 @@
       "mode": "Exhausted (89% ADR)",
       "summary": "Untradeable \u00b7 89% ADR Used",
       "score": 0.0,
-      "price": 1.27113,
-      "change_pct": 0.09,
-      "active_since": "2026-12-31T12:28:29.382399+00:00",
+      "price": 1.27123,
+      "change_pct": 0.1,
+      "active_since": "2026-12-31T12:31:25.860871+00:00",
       "true_opens": {
         "two": "1.27677",
         "two_pos": "BELOW",
         "tdo": "1.26972",
         "tdo_pos": "ABOVE",
-        "tso": "1.26952",
-        "tso_pos": "ABOVE"
+        "tso": "1.27136",
+        "tso_pos": "BELOW"
       },
       "ssmt": {
         "dc_6h": "NONE",
