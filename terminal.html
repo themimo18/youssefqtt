@@ -4729,7 +4729,7 @@ header .brand-radar-row .xacto-emblem svg {
     <div class="c89-top">
       <div>
         <h2>RISK &amp; LOT <span>CALCULATOR</span></h2>
-        <div class="c89-sub">NAS100 CFD ($20/pt) · H NAS100 CFD ($10/pt) · MNQ / NQ · GOLD · CL · ES</div>
+        <div class="c89-sub">NAS100 CFD ($20/pt) · H NAS100 CFD ($10/pt)</div>
       </div>
       <button id="c89BackRadar" class="pill-btn">← RADAR</button>
     </div>
@@ -8901,15 +8901,8 @@ header .brand-radar-row .xacto-emblem svg {
       // ==========================================================
       const RC_KEY = 'youssefqtt_riskcalc_v87';
       const SPECS = {
-        NAS100: { name: 'NAS100 CFD',         opt: 'NAS100 (CFD) · $20/pt · 0.01', pt: 20,   step: 0.01, cfd: true,  presets: [10, 15, 20, 25, 35], micro: null },
-        MNQ:    { name: 'Micro Nasdaq (MNQ)', opt: 'MNQ · $2/pt',                  pt: 2,    step: 1,    cfd: false, presets: [10, 15, 20, 25, 35], micro: null },
-        NQ:     { name: 'E-Mini Nasdaq (NQ)', opt: 'NQ · $20/pt',                  pt: 20,   step: 1,    cfd: false, presets: [10, 15, 20, 25, 35], micro: 'MNQ' },
-        MGC:    { name: 'Micro Gold (MGC)',   opt: 'MGC · $10/pt',                 pt: 10,   step: 1,    cfd: false, presets: [2, 3, 5, 7, 10],     micro: null },
-        GC:     { name: 'Gold Futures (GC)',  opt: 'GC · $100/pt',                 pt: 100,  step: 1,    cfd: false, presets: [2, 3, 5, 7, 10],     micro: 'MGC' },
-        MCL:    { name: 'Micro Crude (MCL)',  opt: 'MCL · $100/pt',                pt: 100,  step: 1,    cfd: false, presets: [0.2, 0.3, 0.5, 0.75, 1.0], micro: null },
-        CL:     { name: 'Crude Oil (CL)',     opt: 'CL · $1000/pt',                pt: 1000, step: 1,    cfd: false, presets: [0.2, 0.3, 0.5, 0.75, 1.0], micro: 'MCL' },
-        MES:    { name: 'Micro S&P (MES)',    opt: 'MES · $5/pt',                  pt: 5,    step: 1,    cfd: false, presets: [4, 6, 8, 10, 15],    micro: null },
-        ES:     { name: 'E-Mini S&P (ES)',    opt: 'ES · $50/pt',                  pt: 50,   step: 1,    cfd: false, presets: [4, 6, 8, 10, 15],    micro: 'MES' }
+        NAS100:     { name: 'NAS100 CFD',   opt: 'NAS100 (CFD) · $20/pt · 0.01',   pt: 20, step: 0.01, cfd: true, presets: [10, 15, 20, 25, 35], micro: null },
+        'H NAS100': { name: 'H NAS100 CFD', opt: 'H NAS100 (CFD) · $10/pt · 0.01', pt: 10, step: 0.01, cfd: true, presets: [10, 15, 20, 25, 35], micro: null }
       };
 
       let rcState = { sym: 'NAS100', mode: 'usd', acct: 50000, pct: 0.5, usd: 250, sl: 15 };
@@ -9500,16 +9493,8 @@ header .brand-radar-row .xacto-emblem svg {
 
       const RC_KEY = 'youssefqtt_riskcalc_v87';
       const SPECS = {
-        NAS100: { name: 'NAS100 CFD',         tag: 'CFD · $20/pt', pt: 20,   step: 0.01, cfd: true,  dec: 1, presets: [10, 15, 20, 25, 35, 50], micro: null },
-        'H NAS100': { name: 'H NAS100 CFD',   tag: 'CFD · $10/pt', pt: 10,   step: 0.01, cfd: true,  dec: 1, presets: [10, 15, 20, 25, 35, 50], micro: null },
-        MNQ:    { name: 'Micro Nasdaq (MNQ)', tag: '$2/pt',        pt: 2,    step: 1,    cfd: false, dec: 2, presets: [10, 15, 20, 25, 35, 50], micro: null },
-        NQ:     { name: 'E-Mini Nasdaq (NQ)', tag: '$20/pt',       pt: 20,   step: 1,    cfd: false, dec: 2, presets: [10, 15, 20, 25, 35, 50], micro: 'MNQ' },
-        MGC:    { name: 'Micro Gold (MGC)',   tag: '$10/pt',       pt: 10,   step: 1,    cfd: false, dec: 1, presets: [2, 3, 5, 7, 10, 15],     micro: null },
-        GC:     { name: 'Gold Futures (GC)',  tag: '$100/pt',      pt: 100,  step: 1,    cfd: false, dec: 1, presets: [2, 3, 5, 7, 10, 15],     micro: 'MGC' },
-        MCL:    { name: 'Micro Crude (MCL)',  tag: '$100/pt',      pt: 100,  step: 1,    cfd: false, dec: 2, presets: [0.2, 0.3, 0.5, 0.75, 1.0, 1.5], micro: null },
-        CL:     { name: 'Crude Oil (CL)',     tag: '$1000/pt',     pt: 1000, step: 1,    cfd: false, dec: 2, presets: [0.2, 0.3, 0.5, 0.75, 1.0, 1.5], micro: 'MCL' },
-        MES:    { name: 'Micro S&P (MES)',    tag: '$5/pt',        pt: 5,    step: 1,    cfd: false, dec: 2, presets: [4, 6, 8, 10, 15, 20],    micro: null },
-        ES:     { name: 'E-Mini S&P (ES)',    tag: '$50/pt',       pt: 50,   step: 1,    cfd: false, dec: 2, presets: [4, 6, 8, 10, 15, 20],    micro: 'MES' }
+        NAS100:     { name: 'NAS100 CFD',   tag: 'CFD · $20/pt', pt: 20, step: 0.01, cfd: true, dec: 1, presets: [10, 15, 20, 25, 35, 50], micro: null },
+        'H NAS100': { name: 'H NAS100 CFD', tag: 'CFD · $10/pt', pt: 10, step: 0.01, cfd: true, dec: 1, presets: [10, 15, 20, 25, 35, 50], micro: null }
       };
 
       let st = { sym: 'NAS100', mode: 'usd', acct: 50000, pct: 0.5, usd: 250, sl: 15, dir: 'long', entry: '' };
