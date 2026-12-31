@@ -3,11 +3,11 @@
   window.__xactoGlobalAudioInit = true;
 
   const PLAYLIST = [{"file": "Personal.mp3", "title": "Personal"}, {"file": "Rose.mp3", "title": "Rose"}, {"file": "lana.mp3", "title": "Lana"}, {"file": "lovesong.mp3", "title": "Lovesong"}, {"file": "youssefqtt.mp3", "title": "XACTO THEME"}];
-  const STATE_KEY = "xacto_global_audio_v2";
+  const STATE_KEY = "xacto_global_audio_v3";
   const LAST_KEY = "xacto_last_random_track_v1";
   const path = window.location.pathname || "/";
   const isTerminal = /terminal\.html/i.test(path) || !!document.getElementById("v101Splash");
-  const isLanding = /\/$|index\.html$/i.test(path) && !isTerminal;
+  const isLanding = !isTerminal && !/(?:about|reviews|geo|landing-old)\.html$/i.test(path);
 
   if (!document.getElementById("xacto-global-audio-css")) {
     const st = document.createElement("style");
@@ -50,8 +50,9 @@
       }
       .xaf-btn.playing {
         color: #00ff9d;
-        border-color: rgba(0, 255, 157, 0.38);
-        background: rgba(0, 255, 157, 0.11);
+        border-color: rgba(0, 255, 157, 0.45);
+        background: rgba(0, 255, 157, 0.12);
+        box-shadow: 0 0 14px rgba(0, 255, 157, 0.20);
       }
       @media (max-width: 520px) {
         .xaf-float {
@@ -68,9 +69,11 @@
   if (!audio) {
     audio = document.createElement("audio");
     audio.id = "xactoGlobalAudio";
+    audio.autoplay = true;
     audio.preload = "auto";
     audio.playsInline = true;
-    audio.volume = 0.42;
+    audio.muted = false;
+    audio.volume = 0.45;
     document.body.appendChild(audio);
   }
 
@@ -82,13 +85,13 @@
     });
   }
 
-  // Mount single clean Mute/Unmute button (no skip button)
+  // Single clean Mute/Unmute button — starts ACTIVE (green speaker ON) by default
   document.querySelectorAll(".audio-float, .xaf-float").forEach((n) => n.remove());
   const box = document.createElement("div");
   box.className = "xaf-float";
   box.setAttribute("aria-label", "XACTO Audio Mute Control");
   box.innerHTML = `
-    <button type="button" class="xaf-btn" id="xafMuteBtn" aria-label="Mute or Unmute Audio" title="Mute / Unmute">
+    <button type="button" class="xaf-btn playing" id="xafMuteBtn" aria-label="Mute or Unmute Audio" title="Mute / Unmute">
       <svg id="xafVolOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
         <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
@@ -109,11 +112,11 @@
 
   let trackIdx = 0;
   let userMuted = false;
+  let unlockAttached = false;
 
   function pickRandomIdx(excludeIdx) {
     if (PLAYLIST.length <= 1) return 0;
-    let next = excludeIdx;
-    let guard = 0;
+    let next = excludeIdx, guard = 0;
     while (next === excludeIdx && guard < 16) {
       next = Math.floor(Math.random() * PLAYLIST.length);
       guard++;
@@ -121,7 +124,7 @@
     return next;
   }
 
-  function pickFreshRandomLandingIdx() {
+  function pickFreshRandomIdx() {
     let lastIdx = -1;
     try {
       const lastFile = localStorage.getItem(LAST_KEY);
@@ -149,19 +152,58 @@
       sessionStorage.setItem(STATE_KEY, JSON.stringify({
         file: tr.file,
         time: Number.isFinite(audio.currentTime) ? audio.currentTime : 0,
-        playing: typeof forcePlaying === "boolean" ? forcePlaying : (!audio.paused && !userMuted),
-        muted: userMuted || audio.muted,
-        fromNav: true,
+        playing: typeof forcePlaying === "boolean" ? forcePlaying : !userMuted,
+        muted: userMuted,
         ts: Date.now()
       }));
     } catch (_) {}
   }
 
+  // Show ACTIVE unless the user explicitly muted
   function syncIcon() {
-    const active = !!(audio && !audio.paused && !audio.muted);
+    const active = !userMuted && !audio.muted;
     if (btnMute) btnMute.classList.toggle("playing", active);
     if (icoOn) icoOn.style.display = active ? "block" : "none";
     if (icoOff) icoOff.style.display = active ? "none" : "block";
+  }
+
+  function detachUnlock() {
+    if (!unlockAttached) return;
+    unlockAttached = false;
+    ["pointerdown", "mousedown", "click", "touchstart", "keydown"].forEach((ev) => {
+      document.removeEventListener(ev, onFirstGesture, true);
+    });
+  }
+
+  function attemptPlay() {
+    if (userMuted) return;
+    audio.muted = false;
+    silenceDuplicates();
+    const p = audio.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        detachUnlock();
+        syncIcon();
+        saveState(true);
+      }).catch(() => {
+        attachUnlock();
+        syncIcon();
+      });
+    }
+  }
+
+  function onFirstGesture(ev) {
+    if (userMuted) { detachUnlock(); return; }
+    if (ev && ev.target && ev.target.closest && ev.target.closest("#xafMuteBtn")) return;
+    attemptPlay();
+  }
+
+  function attachUnlock() {
+    if (unlockAttached || userMuted) return;
+    unlockAttached = true;
+    ["pointerdown", "mousedown", "click", "touchstart", "keydown"].forEach((ev) => {
+      document.addEventListener(ev, onFirstGesture, true);
+    });
   }
 
   function loadTrack(idx, opts) {
@@ -169,7 +211,8 @@
     trackIdx = ((idx % PLAYLIST.length) + PLAYLIST.length) % PLAYLIST.length;
     const tr = PLAYLIST[trackIdx];
     audio.src = "./" + encodeURIComponent(tr.file);
-    audio.volume = 0.42;
+    audio.volume = 0.45;
+    audio.muted = !!userMuted;
     try { localStorage.setItem(LAST_KEY, tr.file); } catch (_) {}
 
     const targetTime = Number(o.seekTo || 0);
@@ -187,16 +230,15 @@
       if (audio.readyState >= 1) applySeek();
     }
 
-    if (o.play) {
-      audio.muted = !!userMuted;
-      silenceDuplicates();
-      const p = audio.play();
-      if (p && typeof p.catch === "function") p.catch(() => syncIcon());
+    if (o.play && !userMuted) {
+      attemptPlay();
+      audio.addEventListener("canplay", () => {
+        if (!userMuted && audio.paused) attemptPlay();
+      }, { once: true });
     }
     syncIcon();
   }
 
-  // Detect if user arrived via internal page navigation vs fresh landing visit / reload
   const navEntry = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
   const isReload = navEntry && navEntry.type === "reload";
   const sameOriginRef = document.referrer && document.referrer.indexOf(window.location.origin) === 0;
@@ -204,31 +246,19 @@
 
   if (saved && (!isLanding || (sameOriginRef && !isReload))) {
     const foundIdx = PLAYLIST.findIndex((t) => t.file === saved.file);
-    trackIdx = foundIdx !== -1 ? foundIdx : pickFreshRandomLandingIdx();
+    trackIdx = foundIdx !== -1 ? foundIdx : pickFreshRandomIdx();
     userMuted = !!saved.muted;
     const elapsed = (saved.playing && !userMuted) ? Math.min(2.2, Math.max(0, (Date.now() - saved.ts) / 1000)) : 0;
     loadTrack(trackIdx, { seekTo: (saved.time || 0) + elapsed, play: !userMuted });
   } else {
-    trackIdx = pickFreshRandomLandingIdx();
+    // Fresh landing entry or reload: always start ACTIVE with a random track
+    trackIdx = pickFreshRandomIdx();
     userMuted = false;
     loadTrack(trackIdx, { seekTo: 0, play: true });
   }
 
-  // Auto-unlock on first user gesture if browser autoplay policy paused initial playback
-  const unlock = (ev) => {
-    if (userMuted || !audio.paused) return;
-    if (ev && ev.target && ev.target.closest && ev.target.closest("#xafMuteBtn")) return;
-    audio.muted = false;
-    silenceDuplicates();
-    audio.play().then(() => { syncIcon(); saveState(true); }).catch(() => {});
-  };
-  document.addEventListener("pointerdown", unlock, { passive: true });
-  document.addEventListener("touchstart", unlock, { passive: true });
-  document.addEventListener("keydown", unlock, { passive: true });
-
-  audio.addEventListener("play", () => { silenceDuplicates(); syncIcon(); saveState(true); });
-  audio.addEventListener("pause", () => { syncIcon(); saveState(false); });
-  audio.addEventListener("volumechange", () => { syncIcon(); saveState(); });
+  audio.addEventListener("play", () => { silenceDuplicates(); detachUnlock(); syncIcon(); saveState(true); });
+  audio.addEventListener("volumechange", () => { syncIcon(); saveState(!userMuted); });
   audio.addEventListener("ended", () => {
     loadTrack(pickRandomIdx(trackIdx), { seekTo: 0, play: !userMuted });
     saveState(!userMuted);
@@ -237,27 +267,31 @@
   if (btnMute) {
     btnMute.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (audio.paused) {
+      if (userMuted) {
         userMuted = false;
         audio.muted = false;
-        silenceDuplicates();
-        audio.play().catch(() => {});
+        attemptPlay();
+      } else if (audio.paused) {
+        // Browser had blocked autoplay before first tap — clicking starts playback immediately
+        userMuted = false;
+        audio.muted = false;
+        attemptPlay();
       } else {
-        audio.muted = !audio.muted;
-        userMuted = audio.muted;
+        userMuted = true;
+        audio.muted = true;
       }
       syncIcon();
-      saveState(!audio.paused && !userMuted);
+      saveState(!userMuted);
     });
   }
 
-  setInterval(() => { if (!audio.paused) saveState(true); }, 450);
+  setInterval(() => { if (!audio.paused && !userMuted) saveState(true); }, 450);
 
   document.addEventListener("click", (e) => {
     const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (a && !a.target) saveState(!userMuted);
   }, true);
 
-  window.addEventListener("pagehide", () => saveState(!userMuted && (!audio.paused || !saved)));
-  window.addEventListener("beforeunload", () => saveState(!userMuted && (!audio.paused || !saved)));
+  window.addEventListener("pagehide", () => saveState(!userMuted));
+  window.addEventListener("beforeunload", () => saveState(!userMuted));
 })();
