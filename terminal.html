@@ -11313,5 +11313,27 @@ header .brand-radar-row .xacto-emblem svg {
   setTimeout(mount, 1400);
 })();
 </script>
+<script id="xacto-splash-watchdog">
+(() => {
+  if (window.__xactoSplashWatchdog) return;
+  window.__xactoSplashWatchdog = true;
+  function dismissSplash() {
+    const sp = document.getElementById("v101Splash");
+    if (!sp) return;
+    sp.classList.add("sp-fadeout");
+    sp.style.opacity = "0";
+    sp.style.pointerEvents = "none";
+    setTimeout(() => { try { sp.remove(); } catch (_) {} }, 350);
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t && (t.id === "sp10Skip" || (t.closest && t.closest("#sp10Skip")))) {
+      dismissSplash();
+    }
+  }, true);
+  setTimeout(dismissSplash, 2500);
+  window.addEventListener("load", () => setTimeout(dismissSplash, 600), { once: true });
+})();
+</script>
 </body>
 </html>
