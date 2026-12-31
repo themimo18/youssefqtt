@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>XACTO Reviews — Verified Trader Feedback</title>
+  <meta name="description" content="Real feedback from traders using Xacto Terminal, Bias Engine, Live Signals, and Geo-Macro Intelligence." />
+  <meta name="theme-color" content="#040706" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; min-height: 100dvh; background: #030504; color: #f4f7f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    #mathBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+    .bg-vignette {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(251, 191, 36, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 80% 78%, rgba(0, 255, 157, 0.12) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, rgba(3, 5, 4, 0.35) 0%, rgba(2, 4, 3, 0.90) 100%);
+    }
+    main {
+      position: relative; z-index: 10; width: 100%; max-width: 840px;
+      margin: 0 auto; padding: 28px 16px 52px;
+    }
+    .top-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .nav-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: 12px; text-decoration: none;
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
+      letter-spacing: 0.06em; color: #e2e8f0;
+      background: rgba(10, 14, 18, 0.78); border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+    }
+    .nav-pill:hover { border-color: #fbbf24; color: #fde68a; background: rgba(251, 191, 36, 0.08); }
+
+    .shell {
+      padding: 28px 26px; border-radius: 26px;
+      background: linear-gradient(145deg, rgba(16, 20, 22, 0.68) 0%, rgba(10, 12, 18, 0.80) 55%, rgba(24, 18, 14, 0.64) 100%);
+      backdrop-filter: blur(22px) saturate(135%); -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 11px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.42);
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
+      letter-spacing: 0.1em; color: #fde68a; text-transform: uppercase;
+    }
+    h1 { margin-top: 14px; font-size: 32px; font-weight: 800; color: #ffffff; letter-spacing: -0.01em; }
+    .sub { margin-top: 8px; font-size: 15px; line-height: 1.6; color: #94a3b8; }
+
+    .rev-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .rev-card {
+      padding: 18px 18px 16px; border-radius: 18px;
+      background: rgba(7, 11, 15, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex; flex-direction: column; gap: 12px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .rev-card:hover { border-color: rgba(251, 191, 36, 0.38); transform: translateY(-2px); }
+    .rev-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .rev-user { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .rev-ava {
+      width: 38px; height: 38px; min-width: 38px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+      color: #00ff9d; background: rgba(0, 255, 157, 0.12);
+      border: 1px solid rgba(0, 255, 157, 0.32);
+    }
+    .rev-name { font-size: 14.5px; font-weight: 700; color: #ffffff; }
+    .rev-role { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+    .rev-stars { color: #fbbf24; font-size: 13px; letter-spacing: 2px; flex-shrink: 0; }
+    .rev-quote { font-size: 14.5px; line-height: 1.65; color: #e2e8f0; }
+    .rev-reply {
+      margin-top: auto; padding: 11px 13px; border-radius: 12px;
+      background: rgba(0, 255, 157, 0.06);
+      border-left: 2.5px solid #00ff9d;
+    }
+    .reply-badge {
+      display: inline-block; font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; color: #00ff9d; margin-bottom: 4px;
+    }
+    .rev-reply p { font-size: 13px; line-height: 1.5; color: #cbd5e1; }
+
+    .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+    .cta-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 16px; border-radius: 14px; text-decoration: none;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.06em; color: #03110b;
+      background: linear-gradient(135deg, #00ff9d, #34d399);
+      box-shadow: 0 10px 28px rgba(0, 255, 157, 0.24);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(0, 255, 157, 0.36); }
+    .cta-btn.sec {
+      color: #fde68a; background: rgba(251, 191, 36, 0.10);
+      border: 1px solid rgba(251, 191, 36, 0.38); box-shadow: none;
+    }
+    .cta-btn.sec:hover { border-color: #fbbf24; background: rgba(251, 191, 36, 0.16); }
+
+    @media (max-width: 640px) {
+      .shell { padding: 20px 16px; border-radius: 22px; }
+      h1 { font-size: 25px; }
+      .rev-grid { grid-template-columns: 1fr; }
+      .cta-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="mathBg" aria-hidden="true"></canvas>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <main>
+    <div class="top-nav">
+      <a class="nav-pill" href="./index.html">&larr; BACK TO HUB</a>
+      <a class="nav-pill" href="./about.html">WHO&rsquo;S XACTO? &rarr;</a>
+    </div>
+
+    <section class="shell">
+      <span class="kicker">&#9733; VERIFIED COMMUNITY FEEDBACK &middot; 50+ PROFITABLE STUDENTS</span>
+      <h1>Trader Reviews</h1>
+      <p class="sub">Feedback from traders using Xacto Terminal, Bias Engine, Live Signals, and Geo-Macro Intelligence every session.</p>
+
+      <div class="rev-grid">
+
+      <article class="rev-card">
+        <div class="rev-top">
+          <div class="rev-user">
+            <div class="rev-ava">·F</div>
+            <div>
+              <div class="rev-name">· FOUNDER</div>
+              <div class="rev-role">Xacto Community</div>
+            </div>
+          </div>
+          <div class="rev-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        </div>
+        <p class="rev-quote">&ldquo;Trading strictly around the exact time windows completely removed my overtrading. Seeing the precise NY timestamps and session flow keeps me patient until real institutional moves unfold.&rdquo;</p>
+        <div class="rev-reply"><span class="reply-badge">XACTO REPLY</span><p>Patience is the real edge. Glad the time windows are keeping you locked in.</p></div>
+      </article>
+
+      <article class="rev-card">
+        <div class="rev-top">
+          <div class="rev-user">
+            <div class="rev-ava">KA</div>
+            <div>
+              <div class="rev-name">Karim A.</div>
+              <div class="rev-role">NAS100 &amp; Gold Intraday Trader</div>
+            </div>
+          </div>
+          <div class="rev-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        </div>
+        <p class="rev-quote">&ldquo;Having daily directional bias, Geo-Macro risk radar, and disciplined end-of-day close rules in one minimal terminal transformed how I approach London and NY.&rdquo;</p>
+        <div class="rev-reply"><span class="reply-badge">XACTO REPLY</span><p>Appreciate you Mehdi. Discipline around the NY cutoff protects the whole week.</p></div>
+      </article>
+
+      <article class="rev-card">
+        <div class="rev-top">
+          <div class="rev-user">
+            <div class="rev-ava">MR</div>
+            <div>
+              <div class="rev-name">Mehdi R.</div>
+              <div class="rev-role">Funded Futures Trader</div>
+            </div>
+          </div>
+          <div class="rev-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        </div>
+        <p class="rev-quote">&ldquo;Zero noise, zero retail clutter — just pure timing and execution. The Telegram alerts with exact NY timestamps make it effortless to stay aligned every session.&rdquo;</p>
+        <div class="rev-reply"><span class="reply-badge">XACTO REPLY</span><p>Respect Samir. Zero noise, just execution when the window opens.</p></div>
+      </article>
+
+      <article class="rev-card">
+        <div class="rev-top">
+          <div class="rev-user">
+            <div class="rev-ava">SB</div>
+            <div>
+              <div class="rev-name">Samir B.</div>
+              <div class="rev-role">FX &amp; Indices Trader</div>
+            </div>
+          </div>
+          <div class="rev-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        </div>
+        <p class="rev-quote">&ldquo;khoya Youssef chokran lik bzzf wllh maknt mtweq3 bli rak harb l had daraja wooow 7liti lia 3iniya&rdquo;</p>
+        <div class="rev-reply"><span class="reply-badge">XACTO REPLY</span><p>Lah y-bark fik khoya Abdelkrim, mazal l-kheir qddam — stay disciplined.</p></div>
+      </article>
+
+      <article class="rev-card">
+        <div class="rev-top">
+          <div class="rev-user">
+            <div class="rev-ava">AS</div>
+            <div>
+              <div class="rev-name">Abdelkrim S.</div>
+              <div class="rev-role">Indices &amp; Gold Trader</div>
+            </div>
+          </div>
+          <div class="rev-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        </div>
+        <p class="rev-quote">&ldquo;jbt test f 2 jrs hhhh maimknch abro l3eeeez&rdquo;</p>
+        <div class="rev-reply"><span class="reply-badge">XACTO REPLY</span><p>Bsse7a w ra7a abro! Daba rrekkez 3la risk management w l-payout jay inchaAllah.</p></div>
+      </article>
+
+      <article class="rev-card">
+        <div class="rev-top">
+          <div class="rev-user">
+            <div class="rev-ava">A</div>
+            <div>
+              <div class="rev-name">Abdo</div>
+              <div class="rev-role">Funded Account Trader</div>
+            </div>
+          </div>
+          <div class="rev-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        </div>
+        <p class="rev-quote">&ldquo;yarbi mai3rfokch nbqaw khdamin ghi 7na ...&rdquo;</p>
+        <div class="rev-reply"><span class="reply-badge">XACTO REPLY</span><p>Hhh t-hennay, l-desk ghadi y-bqa nqi w private. Bsse7a l-profits!</p></div>
+      </article>
+      </div>
+
+      <div class="cta-row">
+        <a class="cta-btn" href="./terminal.html">LAUNCH TERMINAL &rarr;</a>
+        <a class="cta-btn sec" href="./landing-old.html#reviews">LEAVE A REVIEW / CLASSIC &nearr;</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+
+    const canvas = document.getElementById("mathBg");
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const FORMULAS = [
+        "df / dt = \u03B1 \u00B7 \u2202P / \u2202\u03C4",
+        "\u03C6 = (1 + \u221A5) / 2 \u2248 1.6180339",
+        "dx = \u222B\u2080\u02E3 \u03C3(t) dW\u209C + \u03BC dt",
+        "E[R | Q3] = \u03A3 p\u1D62 \u00B7 r\u1D62",
+        "SSMT(\u0394t) = argmax |NAS \u2212 SPX|",
+        "\u2207\u00B2\u03C8 + k\u00B2\u03C8 = 0",
+        "P(t + \u0394t) = P(t) \u00B7 exp((\u03BC \u2212 \u00BD\u03C3\u00B2)\u0394t)",
+        "\u03B1 = \u222B\u2080\u1D48 d\u00B2z / dx\u00B2",
+        "Q\u2081 \u2192 Q\u2082 \u2192 Q\u2083 \u2192 Q\u2084",
+        "corr(NQ, ES) < \u03C1\u209C \u21D2 SMT",
+        "\u03A6\u207F = \u03A6\u207F\u207B\u00B9 + \u03A6\u207F\u207B\u00B2",
+        "d = [0 2 1 ; 0 0 0] \u00B7 d + df/dt",
+        "TIME > PRICE \u00B7 \u0394\u03C4 = 90m"
+      ];
+      let W = 0, H = 0, dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      let sceneSeed = 1, lastSwap = 0, blackoutUntil = 0;
+      function rand(s) { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); }
+      function drawGoldenSpiral(cx, cy, scale, rot, alpha) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = `rgba(0, 255, 157, ${alpha})`;
+        ctx.lineWidth = 1.6 / scale;
+        ctx.beginPath();
+        for (let t = 0; t < Math.PI * 4.5; t += 0.08) {
+          const r = 4 * Math.exp(0.30635 * t);
+          const x = r * Math.cos(t), y = r * Math.sin(t);
+          if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      function renderFrame(ts) {
+        if (!reduced && ts - lastSwap > 460) {
+          lastSwap = ts;
+          sceneSeed += 1;
+          if (sceneSeed % 4 === 0) blackoutUntil = ts + 110;
+        }
+        ctx.fillStyle = "#030504";
+        ctx.fillRect(0, 0, W, H);
+        const isDip = !reduced && ts < blackoutUntil;
+        const baseAlpha = isDip ? 0.14 : 0.72;
+        ctx.strokeStyle = `rgba(0, 255, 157, ${isDip ? 0.02 : 0.05})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x < W; x += 64) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = 0; y < H; y += 64) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+        drawGoldenSpiral(
+          W * (0.18 + 0.64 * rand(sceneSeed * 3.1)),
+          H * (0.16 + 0.68 * rand(sceneSeed * 5.7)),
+          1.3 + rand(sceneSeed * 2.3) * 0.9,
+          rand(sceneSeed * 7.1) * Math.PI * 2,
+          isDip ? 0.06 : 0.22
+        );
+        const count = W < 600 ? 10 : 17;
+        for (let i = 0; i < count; i++) {
+          const s = sceneSeed * 31 + i * 17;
+          const text = FORMULAS[Math.floor(rand(s) * FORMULAS.length)];
+          const x = rand(s + 1) * (W - 140) + 20;
+          const y = rand(s + 2) * (H - 40) + 24;
+          const size = Math.floor(15 + rand(s + 3) * 23);
+          const a = (0.12 + rand(s + 4) * 0.40) * baseAlpha;
+          const tilt = (rand(s + 5) - 0.5) * 0.08;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(tilt);
+          ctx.font = `italic ${size}px Georgia, 'Times New Roman', serif`;
+          ctx.fillStyle = (i % 5 === 0)
+            ? `rgba(0, 255, 157, ${a.toFixed(3)})`
+            : `rgba(236, 245, 240, ${a.toFixed(3)})`;
+          ctx.fillText(text, 0, 0);
+          ctx.restore();
+        }
+        if (!reduced) requestAnimationFrame(renderFrame);
+      }
+      requestAnimationFrame(renderFrame);
+    }
+
+  })();
+  </script>
+</body>
+</html>
