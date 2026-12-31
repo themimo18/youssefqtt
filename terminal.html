@@ -3944,64 +3944,112 @@ header .brand-radar-row .xacto-emblem svg {
 }
 /* === /XACTO_TERM_LOGO_FIX === */
 </style>
-<style id="xacto-backtest-menu-css">
-/* === XACTO TOP BANNER BACKTEST DROPDOWN === */
-.xbt-wrap { position: relative; display: inline-flex; align-items: center; }
-.xbt-trigger {
-  display: inline-flex; align-items: center; gap: 6px;
-  cursor: pointer; font-family: inherit;
-  border: 1px solid rgba(0,255,157,.42);
-  background: rgba(0,255,157,.10);
-  color: #eafff7;
+<style id="xacto-backtest-hub-css">
+/* === XACTO UNIFIED BACKTEST SECTION === */
+#btnAbdoV1Tab,
+#btnGoldBacktestTab,
+#btnQ3NasTab,
+#btnQ3NasV2Tab,
+#btnRevContTab,
+#btnTempModel25Tab,
+#btnTempModel25V2Tab,
+#btnTempModelTab,
+#btnTempModelV2Tab,
+#btnXau06h25Tab,
+.xbt-orig-hidden {
+  display: none !important;
 }
-.xbt-trigger:hover, .xbt-trigger.active {
-  border-color: #00ff9d;
-  background: rgba(0,255,157,.18);
+#xbtHubBar {
+  display: none !important;
+  max-width: 1320px;
+  margin: 12px auto 6px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(11, 16, 24, 0.96), rgba(7, 10, 16, 0.96));
+  border: 1px solid rgba(0, 255, 157, 0.24);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+#xbtHubBar.open {
+  display: block !important;
+}
+.xbt-hub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.xbt-hub-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #00ff9d;
+  text-transform: uppercase;
+}
+.xbt-hub-count {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  color: #8b92a1;
+  letter-spacing: 0.06em;
+}
+.xbt-hub-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.xbt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #cbd5e1;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+.xbt-pill:hover {
+  border-color: rgba(0, 255, 157, 0.45);
+  background: rgba(0, 255, 157, 0.08);
   color: #ffffff;
 }
-.xbt-menu {
-  position: fixed;
-  z-index: 99990;
-  min-width: 248px;
-  padding: 6px;
-  border-radius: 12px;
-  background: rgba(9, 13, 21, 0.98);
-  border: 1px solid rgba(0,255,157,.32);
-  box-shadow: 0 20px 50px rgba(0,0,0,.65);
-  display: none;
-  flex-direction: column;
-  gap: 2px;
-  backdrop-filter: blur(12px);
+.xbt-pill.active {
+  background: rgba(0, 255, 157, 0.16);
+  border-color: #00ff9d;
+  color: #00ff9d;
+  box-shadow: 0 0 18px rgba(0, 255, 157, 0.18);
 }
-.xbt-menu.open { display: flex; }
-.xbt-item {
-  width: 100%;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 8px 11px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: #e2e8f0;
-  font-family: inherit; font-size: 12px; font-weight: 600;
-  text-align: left; cursor: pointer;
+.xbt-pill-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #94a3b8;
+  letter-spacing: 0.05em;
 }
-.xbt-item:hover {
-  background: rgba(0,255,157,.10);
-  border-color: rgba(0,255,157,.28);
-  color: #fff;
+.xbt-pill.active .xbt-pill-tag {
+  background: rgba(157, 0, 255, 0.28);
+  color: #e9d5ff;
 }
-.xbt-item.active {
-  background: rgba(157,0,255,.18);
-  border-color: rgba(157,0,255,.55);
-  color: #f3e8ff;
+#btnBacktestHub.active {
+  border-color: #00ff9d !important;
+  color: #00ff9d !important;
+  background: rgba(0, 255, 157, 0.14) !important;
+  box-shadow: 0 0 18px rgba(0, 255, 157, 0.22) !important;
 }
-.xbt-tag {
-  font-size: 9.5px; font-weight: 700; letter-spacing: .04em;
-  padding: 2px 6px; border-radius: 999px;
-  background: rgba(255,255,255,.07); color: #94a3b8;
-  font-family: ui-monospace, Menlo, monospace;
+@media (max-width: 720px) {
+  #xbtHubBar { margin: 10px 10px 4px; padding: 10px 12px; }
+  .xbt-pill { padding: 7px 10px; font-size: 11px; }
 }
-.xbt-item.active .xbt-tag { background: rgba(0,255,157,.18); color: #00ff9d; }
 </style>
 </head>
 <body>
@@ -11168,146 +11216,221 @@ header .brand-radar-row .xacto-emblem svg {
   <script src="qt-tempmodel-25.js?v=1798593883"></script>
   <script src="qt-tempmodel-25-v2.js?v=1798593883"></script>
   <script src="qt-xau-06h25.js?v=1798593883"></script>
-<script id="xacto-backtest-menu-js">
+<script id="xacto-backtest-hub-js">
 (() => {
-  if (window.__xactoBacktestMenuInit) return;
-  window.__xactoBacktestMenuInit = true;
+  if (window.__xactoBacktestHubInit) return;
+  window.__xactoBacktestHubInit = true;
 
-  const ITEMS = [
-    { label: "Gold Backtest",   btnId: "btnGoldBacktestTab",  tag: "XAU" },
-    { label: "Abdo V1",         btnId: "btnAbdoV1Tab",        tag: "V1" },
-    { label: "TempModel V1",    btnId: "btnBacktestTab",      tag: "TM1" },
-    { label: "TempModel 25%",   btnId: "btnTempModel25Tab",   tag: "25%" },
-    { label: "TempModel 25 V2", btnId: "btnTempModel25V2Tab", tag: "25V2" },
-    { label: "RevCont",         btnId: "btnRevContTab",       tag: "REV" },
-    { label: "TempModel",       btnId: "btnTempModelTab",     tag: "TM" },
-    { label: "Q3 NAS",          btnId: "btnQ3NasTab",         tag: "1:3" },
-    { label: "Q3 NAS V2",       btnId: "btnQ3NasV2Tab",       tag: "1:2" },
+  const CORE_KEEP = new Set([
+    "tabDaily", "tabHeatmap", "btnSmtTab", "btnCalcTab", "btnQtSignalsTab",
+    "btnQtBiasTab", "btnJournalTab", "btnNewsPlan", "btnGeoMacro",
+    "btnLiveFeed", "btnArFeed", "btnBacktestHub"
+  ]);
+
+  const CATALOG = [
+    { key: "gold",   label: "Gold Backtest",   tag: "XAU",   match: (id, tx) => /gold/i.test(id) || /gold\s*backtest/i.test(tx) },
+    { key: "abdo",   label: "Abdo V1",         tag: "V1",    match: (id, tx) => /abdo/i.test(id) || /abdo\s*v1/i.test(tx) },
+    { key: "tm",     label: "TempModel",       tag: "TM",    match: (id, tx) => id === "btnTempModelTab" || /^tempmodel$/i.test(tx) },
+    { key: "tmv2",   label: "TempModel V2",    tag: "TM V2", match: (id, tx) => /tempmodel[-_]?v2/i.test(id) || /^tempmodel\s*v2$/i.test(tx) },
+    { key: "tm25",   label: "TempModel 25%",   tag: "25%",   match: (id, tx) => (/tempmodel[-_]?25/i.test(id) && !/v2/i.test(id)) || /^tempmodel\s*25%?$/i.test(tx) },
+    { key: "tm25v2", label: "TempModel 25 V2", tag: "25 V2", match: (id, tx) => (/tempmodel[-_]?25/i.test(id) && /v2/i.test(id)) || /^tempmodel\s*25%?\s*v2$/i.test(tx) },
+    { key: "rev",    label: "RevCont",         tag: "REV",   match: (id, tx) => /revcont/i.test(id) || /revcont/i.test(tx) },
+    { key: "q3",     label: "Q3 NAS",          tag: "1:3",   match: (id, tx) => (/q3nas/i.test(id) && !/v2/i.test(id)) || /^q3\s*nas$/i.test(tx) },
+    { key: "q3v2",   label: "Q3 NAS V2",       tag: "1:2",   match: (id, tx) => (/q3nas/i.test(id) && /v2/i.test(id)) || /^q3\s*nas\s*v2$/i.test(tx) },
+    { key: "xau06",  label: "XAU 06h25",       tag: "06H25", match: (id, tx) => /06h25|xau06/i.test(id) || /06h25/i.test(tx) },
   ];
 
-  let menuEl = null;
-  let trigEl = null;
+  const LAST_KEY = "xacto_last_bt_model_v1";
+  let hubBtn = null;
+  let hubBar = null;
+  let discovered = [];
+  let activeKey = null;
+  let syncTimer = null;
 
-  function ensureMenu() {
-    if (menuEl) return menuEl;
-    menuEl = document.createElement("div");
-    menuEl.id = "xactoBacktestMenu";
-    menuEl.className = "xbt-menu";
-    menuEl.setAttribute("role", "menu");
-    document.body.appendChild(menuEl);
+  function cleanLabel(el) {
+    return (el.textContent || "").replace(/[^\w\s.%/-]/g, " ").replace(/\s+/g, " ").trim();
+  }
 
-    document.addEventListener("click", (ev) => {
-      if (menuEl.classList.contains("open")) {
-        if (!menuEl.contains(ev.target) && !(trigEl && trigEl.contains(ev.target))) {
-          closeMenu();
+  function sweepOriginals() {
+    const navButtons = Array.from(document.querySelectorAll("header button, nav button, .v10-nav-secondary button, .nav-tabs button, .tabs button"));
+    const byKey = new Map();
+
+    for (const btn of navButtons) {
+      if (!btn || CORE_KEEP.has(btn.id) || btn.closest("#xbtHubBar")) continue;
+      const id = btn.id || "";
+      const tx = cleanLabel(btn);
+      if (!tx && !id) continue;
+
+      for (const spec of CATALOG) {
+        if (!byKey.has(spec.key) && spec.match(id, tx)) {
+          btn.classList.add("xbt-orig-hidden");
+          byKey.set(spec.key, { ...spec, origBtn: btn });
+          break;
         }
       }
-      setTimeout(syncActive, 80);
-    }, true);
+    }
 
-    document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && menuEl.classList.contains("open")) closeMenu();
-    });
-    window.addEventListener("resize", () => { if (menuEl.classList.contains("open")) positionMenu(); });
-    window.addEventListener("scroll", () => { if (menuEl.classList.contains("open")) positionMenu(); }, true);
-    return menuEl;
+    // Preserve CATALOG display order
+    discovered = CATALOG.filter((s) => byKey.has(s.key)).map((s) => byKey.get(s.key));
+    renderPills();
   }
 
-  function positionMenu() {
-    if (!trigEl || !menuEl) return;
-    const r = trigEl.getBoundingClientRect();
-    const mw = menuEl.offsetWidth || 248;
-    const left = Math.max(10, Math.min(window.innerWidth - mw - 10, r.left));
-    const top = Math.min(window.innerHeight - 20, r.bottom + 6);
-    menuEl.style.left = `${left}px`;
-    menuEl.style.top = `${top}px`;
+  function ensureHubBar() {
+    if (hubBar && document.body.contains(hubBar)) return hubBar;
+    hubBar = document.createElement("section");
+    hubBar.id = "xbtHubBar";
+    hubBar.setAttribute("aria-label", "Backtest Models");
+    hubBar.innerHTML = `
+      <div class="xbt-hub-top">
+        <span class="xbt-hub-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>
+          </svg>
+          BACKTEST SUITE
+        </span>
+        <span class="xbt-hub-count" id="xbtHubCount"></span>
+      </div>
+      <div class="xbt-hub-pills" id="xbtHubPills"></div>
+    `;
+
+    const secNav = document.querySelector(".v10-nav-secondary");
+    const anchor = (secNav && secNav.parentElement && secNav.parentElement.tagName !== "BODY" ? secNav.parentElement : secNav)
+      || document.querySelector("header");
+    if (anchor && anchor.parentNode) {
+      anchor.insertAdjacentElement("afterend", hubBar);
+    } else {
+      document.body.insertBefore(hubBar, document.body.firstChild);
+    }
+    return hubBar;
   }
 
-  function renderItems() {
-    const m = ensureMenu();
-    m.innerHTML = ITEMS.map((it) => {
-      const target = document.getElementById(it.btnId);
-      const isAct = !!(target && target.classList.contains("active"));
-      return `<button type="button" role="menuitem" class="xbt-item ${isAct ? "active" : ""}" data-bt-target="${it.btnId}">
-        <span>${it.label}</span>
-        <span class="xbt-tag">${it.tag}</span>
-      </button>`;
-    }).join("");
-    m.querySelectorAll("[data-bt-target]").forEach((b) => {
-      b.addEventListener("click", (ev) => {
+  function renderPills() {
+    const bar = ensureHubBar();
+    const wrap = bar.querySelector("#xbtHubPills");
+    const cnt = bar.querySelector("#xbtHubCount");
+    if (!wrap) return;
+    if (cnt) cnt.textContent = `${discovered.length} MODELS`;
+    wrap.innerHTML = discovered.map((item) => `
+      <button type="button" class="xbt-pill ${item.key === activeKey ? "active" : ""}" data-xbt-key="${item.key}">
+        <span>${item.label}</span>
+        <span class="xbt-pill-tag">${item.tag}</span>
+      </button>
+    `).join("");
+
+    wrap.querySelectorAll("[data-xbt-key]").forEach((pill) => {
+      pill.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        const id = b.getAttribute("data-bt-target");
-        const target = document.getElementById(id);
-        closeMenu();
-        if (target) target.click();
-        setTimeout(syncActive, 80);
+        openModel(pill.getAttribute("data-xbt-key"));
       });
     });
   }
 
-  function openMenu() {
-    renderItems();
-    menuEl.classList.add("open");
-    if (trigEl) trigEl.classList.add("active");
-    positionMenu();
+  function openModel(key) {
+    sweepOriginals();
+    const item = discovered.find((d) => d.key === key) || discovered[0];
+    if (!item || !item.origBtn) return;
+
+    activeKey = item.key;
+    try { localStorage.setItem(LAST_KEY, activeKey); } catch (_) {}
+
+    item.origBtn.click();
+
+    const activateUi = () => {
+      ensureHubBar().classList.add("open");
+      if (hubBtn) hubBtn.classList.add("active");
+      document.querySelectorAll("#xbtHubPills .xbt-pill").forEach((p) => {
+        p.classList.toggle("active", p.getAttribute("data-xbt-key") === activeKey);
+      });
+    };
+    activateUi();
+    setTimeout(activateUi, 50);
+    setTimeout(activateUi, 180);
   }
 
-  function closeMenu() {
-    if (menuEl) menuEl.classList.remove("open");
-    if (trigEl) trigEl.classList.remove("active");
+  function anyBacktestVisible() {
+    for (const item of discovered) {
+      if (item.origBtn && item.origBtn.classList.contains("active")) return item.key;
+    }
+    const roots = document.querySelectorAll('[id^="qtt-"][id$="-root"]');
+    for (const r of roots) {
+      const st = window.getComputedStyle(r);
+      if (st.display !== "none" && st.visibility !== "hidden" && r.offsetHeight > 0) {
+        return activeKey || (discovered[0] && discovered[0].key) || "__open";
+      }
+    }
+    return null;
   }
 
-  function syncActive() {
-    if (!trigEl) return;
-    const activeItem = ITEMS.find((it) => {
-      const el = document.getElementById(it.btnId);
-      return el && el.classList.contains("active");
-    });
-    const nextText = activeItem ? `BACKTEST · ${activeItem.label} ▾` : "BACKTEST ▾";
-    if (trigEl.textContent !== nextText) trigEl.textContent = nextText;
-    const shouldBeActive = !!activeItem || (menuEl && menuEl.classList.contains("open"));
-    if (trigEl.classList.contains("active") !== !!shouldBeActive) {
-      trigEl.classList.toggle("active", !!shouldBeActive);
+  function syncHubState() {
+    const visKey = anyBacktestVisible();
+    if (visKey) {
+      if (visKey !== "__open") activeKey = visKey;
+      ensureHubBar().classList.add("open");
+      if (hubBtn) hubBtn.classList.add("active");
+      document.querySelectorAll("#xbtHubPills .xbt-pill").forEach((p) => {
+        p.classList.toggle("active", p.getAttribute("data-xbt-key") === activeKey);
+      });
+    } else {
+      if (hubBar) hubBar.classList.remove("open");
+      if (hubBtn) hubBtn.classList.remove("active");
     }
   }
 
-  function mount() {
-    const subRow = document.querySelector(".v10-nav-secondary");
-    if (!subRow) return false;
-    let btn = document.getElementById("btnBacktestMenu");
+  function mountHubButton() {
+    const sigBtn = document.getElementById("btnQtSignalsTab");
+    if (!sigBtn || !sigBtn.parentNode) return false;
+
+    let btn = document.getElementById("btnBacktestHub");
     if (!btn) {
-      const wrap = document.createElement("span");
-      wrap.className = "xbt-wrap";
       btn = document.createElement("button");
-      btn.id = "btnBacktestMenu";
+      btn.id = "btnBacktestHub";
       btn.type = "button";
-      btn.className = "v10-nav-btn xbt-trigger";
-      btn.title = "All Backtest Engines";
-      btn.textContent = "BACKTEST ▾";
+      btn.className = (sigBtn.className || "").replace(/active/g, "").trim();
+      btn.title = "All Backtest Models";
+      btn.dataset.svgIcon = "1";
+      btn.innerHTML = `<svg class="qnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>BACKTEST</span>`;
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        ensureMenu();
-        if (menuEl.classList.contains("open")) closeMenu();
-        else openMenu();
+        let saved = null;
+        try { saved = localStorage.getItem(LAST_KEY); } catch (_) {}
+        openModel(activeKey || saved || "q3v2");
       });
-      wrap.appendChild(btn);
-      subRow.insertBefore(wrap, subRow.firstChild);
+      sigBtn.insertAdjacentElement("afterend", btn);
     }
-    trigEl = btn;
-    ensureMenu();
-    syncActive();
+    hubBtn = btn;
     return true;
   }
 
-  function tryMount(retries) {
-    if (mount() || retries <= 0) return;
-    setTimeout(() => tryMount(retries - 1), 250);
+  function boot() {
+    mountHubButton();
+    ensureHubBar();
+    sweepOriginals();
+    syncHubState();
+  }
+
+  // Single debounced click sync (zero MutationObserver, zero loop)
+  document.addEventListener("click", (ev) => {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#btnBacktestHub") || t.closest("#xbtHubBar")) return;
+    if (t.closest("button, a")) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(syncHubState, 110);
+    }
+  }, true);
+
+  function scheduleBoots() {
+    boot();
+    setTimeout(boot, 180);
+    setTimeout(boot, 550);
+    setTimeout(boot, 1300);
+    setTimeout(boot, 2500);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => tryMount(20), { once: true });
+    document.addEventListener("DOMContentLoaded", scheduleBoots, { once: true });
   } else {
-    tryMount(20);
+    scheduleBoots();
   }
 })();
 </script>
