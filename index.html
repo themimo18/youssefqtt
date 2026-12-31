@@ -13,6 +13,8 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://themimo18.github.io/youssefqtt/og-card.png?v=1797713635" />
   <meta name="theme-color" content="#040706" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -27,204 +29,129 @@
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
-
-    /* === FULLSCREEN MATH / FIBONACCI STROBE CANVAS === */
-    #mathBg {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      display: block;
-    }
+    #mathBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
     .bg-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
       background:
         radial-gradient(circle at 22% 24%, rgba(0, 255, 157, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 80% 76%, rgba(139, 92, 246, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 80% 76%, rgba(157, 0, 255, 0.15) 0%, transparent 48%),
         radial-gradient(circle at 50% 50%, rgba(3, 5, 4, 0.25) 0%, rgba(2, 4, 3, 0.86) 100%);
     }
     .bg-scanlines {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      opacity: 0.22;
-      background-image: repeating-linear-gradient(
-        0deg,
-        rgba(255, 255, 255, 0.03) 0px,
-        rgba(255, 255, 255, 0.03) 1px,
-        transparent 1px,
-        transparent 3px
-      );
+      position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0.22;
+      background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px);
     }
 
-    /* === CENTER STAGE === */
     main {
-      position: relative;
-      z-index: 10;
-      min-height: 100dvh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      perspective: 1100px;
+      position: relative; z-index: 10; min-height: 100dvh; width: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 16px; perspective: 1100px;
     }
 
-    /* === FROSTED GLASS CARD === */
     .glass-card {
-      position: relative;
-      width: 100%;
-      max-width: 520px;
-      padding: 28px 26px 24px;
-      border-radius: 26px;
-      background: linear-gradient(
-        145deg,
-        rgba(17, 26, 22, 0.56) 0%,
-        rgba(11, 13, 18, 0.64) 55%,
-        rgba(24, 17, 34, 0.52) 100%
-      );
+      position: relative; width: 100%; max-width: 530px;
+      padding: 26px 24px 20px; border-radius: 26px;
+      background: linear-gradient(145deg, rgba(17, 26, 22, 0.58) 0%, rgba(11, 13, 18, 0.68) 55%, rgba(24, 17, 34, 0.54) 100%);
       backdrop-filter: blur(22px) saturate(135%);
       -webkit-backdrop-filter: blur(22px) saturate(135%);
       border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow:
-        0 28px 80px rgba(0, 0, 0, 0.72),
-        0 0 0 1px rgba(0, 255, 157, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 0 -1px 0 rgba(0, 255, 157, 0.08);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.74), 0 0 0 1px rgba(0,255,157,0.08), inset 0 1px 0 rgba(255,255,255,0.18);
       transform-style: preserve-3d;
-      transition: transform 0.18s ease-out, box-shadow 0.25s ease;
-      animation: cardIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: transform 0.18s ease-out;
+      animation: cardIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .glass-card::before {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: 26px;
-      padding: 1px;
-      background: linear-gradient(135deg, rgba(0, 255, 157, 0.42), rgba(255, 255, 255, 0.08) 45%, rgba(168, 85, 247, 0.38));
+      content: ""; position: absolute; inset: -1px; border-radius: 26px; padding: 1px;
+      background: linear-gradient(135deg, rgba(0,255,157,0.44), rgba(255,255,255,0.08) 45%, rgba(157,0,255,0.42));
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
+      -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
     }
     @keyframes cardIn {
       from { opacity: 0; transform: translateY(16px) scale(0.97); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* === PROFILE HEADER === */
-    .card-head {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      margin-bottom: 24px;
-    }
+    /* === HEADER === */
+    .card-head { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
     .avatar-ring {
-      position: relative;
-      width: 96px;
-      height: 96px;
-      min-width: 96px;
-      border-radius: 50%;
-      padding: 3px;
-      background: linear-gradient(135deg, #00ff9d, #67e8f9 55%, #a855f7);
-      box-shadow: 0 0 28px rgba(0, 255, 157, 0.36), 0 0 60px rgba(0, 255, 157, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 92px; height: 92px; min-width: 92px; border-radius: 50%; padding: 3px;
+      background: linear-gradient(135deg, #00ff9d, #67e8f9 55%, #9D00FF);
+      box-shadow: 0 0 28px rgba(0,255,157,0.34), 0 0 56px rgba(0,255,157,0.12);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .avatar-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: #020a06;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      width: 100%; height: 100%; border-radius: 50%; background: #020a06;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
-    .avatar-inner svg {
-      width: 84px;
-      height: 84px;
-      display: block;
-    }
-    .head-info {
-      min-width: 0;
-      flex: 1;
-    }
-    .name-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .avatar-inner svg { width: 80px; height: 80px; display: block; }
+    .head-info { min-width: 0; flex: 1; }
+    .name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .xacto-name {
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      line-height: 1.05;
+      font-size: 31px; font-weight: 800; letter-spacing: 0.1em; line-height: 1.05;
       background: linear-gradient(110deg, #ffffff 15%, #b8ffe3 38%, #ffffff 55%, #d8b4fe 78%, #ffffff 95%);
-      background-size: 240% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 0 14px rgba(0, 255, 157, 0.35));
+      background-size: 240% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 14px rgba(0,255,157,0.34));
       animation: shimmerWord 4.5s linear infinite;
     }
-    @keyframes shimmerWord {
-      0%   { background-position: 0% center; }
-      100% { background-position: 240% center; }
-    }
+    @keyframes shimmerWord { 0% { background-position: 0% center; } 100% { background-position: 240% center; } }
     .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 24px;
-      border-radius: 999px;
-      background: rgba(168, 85, 247, 0.22);
-      border: 1px solid rgba(192, 132, 252, 0.45);
-      box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
-      color: #e9d5ff;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 24px; border-radius: 999px;
+      background: rgba(157, 0, 255, 0.24); border: 1px solid rgba(192, 132, 252, 0.48);
+      box-shadow: 0 0 14px rgba(157, 0, 255, 0.35); color: #e9d5ff;
     }
-    .tagline {
-      margin-top: 7px;
-      font-size: 15px;
-      font-weight: 500;
-      color: rgba(244, 247, 245, 0.92);
-      letter-spacing: 0.01em;
-    }
-    .meta-sub {
-      margin-top: 5px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      color: rgba(186, 198, 192, 0.68);
-      letter-spacing: 0.03em;
-    }
+    .tagline { margin-top: 6px; font-size: 14.5px; font-weight: 500; color: rgba(244,247,245,0.92); }
+    .meta-sub { margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(186,198,192,0.7); letter-spacing: 0.03em; }
 
-    /* === ACTION BANNERS (TERMINAL & GEO-MACRO) === */
-    .banners {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 22px;
+    /* === MUSIC BAR === */
+    .music-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; margin-bottom: 16px; border-radius: 14px;
+      background: rgba(7, 11, 14, 0.72);
+      border: 1px solid rgba(0, 255, 157, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
+    .music-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .m-btn {
+      width: 32px; height: 32px; min-width: 32px; border-radius: 10px;
+      border: 1px solid rgba(0, 255, 157, 0.38);
+      background: rgba(0, 255, 157, 0.12);
+      color: #00ff9d; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .m-btn:hover { background: rgba(0, 255, 157, 0.22); border-color: #00ff9d; transform: scale(1.04); }
+    .m-btn.sec {
+      border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); color: #cbd5e1;
+      width: 28px; height: 28px; min-width: 28px; border-radius: 8px;
+    }
+    .m-btn.sec:hover { border-color: rgba(0, 255, 157, 0.45); color: #ffffff; }
+    .m-info { min-width: 0; flex: 1; }
+    .m-kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.1em;
+      color: rgba(0, 255, 157, 0.85); text-transform: uppercase;
+    }
+    .m-title {
+      font-size: 12.5px; font-weight: 600; color: #f1f5f9;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .m-right { display: flex; align-items: center; gap: 8px; }
+    .eq { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 14px; padding: 0 2px; }
+    .eq span {
+      width: 2.5px; height: 4px; border-radius: 2px; background: #00ff9d; opacity: 0.45;
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+    .music-bar.playing .eq span { opacity: 1; animation: eqBounce 0.85s ease-in-out infinite alternate; }
+    .music-bar.playing .eq span:nth-child(2) { animation-delay: 0.18s; }
+    .music-bar.playing .eq span:nth-child(3) { animation-delay: 0.36s; }
+    .music-bar.playing .eq span:nth-child(4) { animation-delay: 0.12s; }
+    @keyframes eqBounce { 0% { height: 3px; } 100% { height: 14px; } }
+
+    /* === ACTION BANNERS === */
+    .banners { display: flex; flex-direction: column; gap: 11px; margin-bottom: 18px; }
     .action-banner {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 13px 16px;
-      border-radius: 17px;
-      text-decoration: none;
-      color: #f8fafc;
-      background: linear-gradient(135deg, rgba(8, 12, 14, 0.84), rgba(15, 20, 25, 0.72));
+      position: relative; display: flex; align-items: center; gap: 14px;
+      padding: 12px 15px; border-radius: 17px; text-decoration: none; color: #f8fafc;
+      background: linear-gradient(135deg, rgba(8, 12, 14, 0.86), rgba(15, 20, 25, 0.74));
       border: 1px solid rgba(255, 255, 255, 0.11);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px rgba(0, 0, 0, 0.35);
       transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
@@ -232,161 +159,122 @@
     }
     .action-banner:hover {
       transform: translateY(-2px);
-      border-color: rgba(0, 255, 157, 0.52);
-      background: linear-gradient(135deg, rgba(10, 22, 18, 0.9), rgba(15, 24, 30, 0.82));
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 255, 157, 0.14);
+      border-color: rgba(0, 255, 157, 0.54);
+      background: linear-gradient(135deg, rgba(10, 22, 18, 0.92), rgba(15, 24, 30, 0.84));
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45), 0 0 24px rgba(0,255,157,0.16);
     }
     .action-banner.geo:hover {
-      border-color: rgba(56, 189, 248, 0.56);
-      background: linear-gradient(135deg, rgba(8, 18, 28, 0.9), rgba(16, 20, 34, 0.84));
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.58);
+      background: linear-gradient(135deg, rgba(8, 18, 28, 0.92), rgba(16, 20, 34, 0.85));
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45), 0 0 24px rgba(56,189,248,0.17);
+    }
+    .action-banner.about:hover {
+      border-color: rgba(157, 0, 255, 0.62);
+      background: linear-gradient(135deg, rgba(20, 10, 30, 0.92), rgba(16, 14, 26, 0.85));
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45), 0 0 24px rgba(157,0,255,0.20);
     }
     .banner-thumb {
-      width: 54px;
-      height: 54px;
-      min-width: 54px;
-      border-radius: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 30% 30%, rgba(0, 255, 157, 0.22), rgba(4, 10, 10, 0.95));
-      border: 1px solid rgba(0, 255, 157, 0.32);
-      flex-shrink: 0;
+      width: 54px; height: 54px; min-width: 54px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: #030907;
+      border: 1px solid rgba(0, 255, 157, 0.36);
+      box-shadow: 0 0 16px rgba(0, 255, 157, 0.16);
+      overflow: hidden; flex-shrink: 0; padding: 3px;
     }
     .action-banner.geo .banner-thumb {
-      background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.24), rgba(5, 10, 18, 0.95));
-      border-color: rgba(56, 189, 248, 0.34);
+      background: #040914;
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.18);
     }
-    .banner-body {
-      flex: 1;
-      min-width: 0;
+    .action-banner.about .banner-thumb {
+      background: #08060c;
+      border-color: rgba(157, 0, 255, 0.44);
+      box-shadow: 0 0 16px rgba(157, 0, 255, 0.22);
     }
-    .banner-title {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      color: #ffffff;
+    .banner-thumb img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 10px; display: block;
     }
-    .verified-ico {
-      width: 15px;
-      height: 15px;
-      color: #93c5fd;
-      flex-shrink: 0;
-    }
+    .banner-body { flex: 1; min-width: 0; }
+    .banner-title { display: flex; align-items: center; gap: 7px; font-size: 15.5px; font-weight: 700; color: #ffffff; }
+    .verified-ico { width: 15px; height: 15px; color: #93c5fd; flex-shrink: 0; }
     .banner-status {
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      color: #cbd5e1;
+      margin-top: 3px; display: flex; align-items: center; gap: 7px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+      letter-spacing: 0.06em; color: #cbd5e1;
     }
     .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #00ff9d;
-      box-shadow: 0 0 10px #00ff9d;
-      animation: pulseDot 1.8s ease-in-out infinite;
-      flex-shrink: 0;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #00ff9d; box-shadow: 0 0 10px #00ff9d;
+      animation: pulseDot 1.8s ease-in-out infinite; flex-shrink: 0;
     }
-    .action-banner.geo .live-dot {
-      background: #38bdf8;
-      box-shadow: 0 0 10px #38bdf8;
-    }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%      { opacity: 0.45; transform: scale(0.8); }
-    }
-    .banner-sub {
-      margin-top: 3px;
-      font-size: 12px;
-      color: rgba(148, 163, 184, 0.85);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .action-banner.geo .live-dot { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+    .action-banner.about .live-dot { background: #c084fc; box-shadow: 0 0 10px #9D00FF; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+    .banner-sub { margin-top: 3px; font-size: 12px; color: rgba(148,163,184,0.86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .banner-arrow {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 18px;
-      color: rgba(255, 255, 255, 0.55);
-      transition: transform 0.18s ease, color 0.18s ease;
-      padding-left: 4px;
+      font-family: 'JetBrains Mono', monospace; font-size: 18px;
+      color: rgba(255,255,255,0.55); transition: transform 0.18s ease, color 0.18s ease; padding-left: 4px;
     }
-    .action-banner:hover .banner-arrow {
-      transform: translateX(4px);
-      color: #00ff9d;
-    }
-    .action-banner.geo:hover .banner-arrow {
-      color: #38bdf8;
-    }
+    .action-banner:hover .banner-arrow { transform: translateX(4px); color: #00ff9d; }
+    .action-banner.geo:hover .banner-arrow { color: #38bdf8; }
+    .action-banner.about:hover .banner-arrow { color: #c084fc; }
 
-    /* === BOTTOM SOCIAL ROW === */
-    .socials {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      padding-top: 4px;
-    }
+    /* === SOCIALS === */
+    .socials { display: flex; align-items: center; justify-content: center; gap: 16px; padding-top: 2px; }
     .soc-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      text-decoration: none;
+      width: 41px; height: 41px; border-radius: 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #e2e8f0; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09); text-decoration: none;
       transition: transform 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .soc-btn:hover {
-      transform: translateY(-2px) scale(1.06);
-      color: #ffffff;
-      border-color: rgba(0, 255, 157, 0.48);
-      box-shadow: 0 0 20px rgba(0, 255, 157, 0.28);
+      transform: translateY(-2px) scale(1.06); color: #ffffff;
+      border-color: rgba(0,255,157,0.48); box-shadow: 0 0 20px rgba(0,255,157,0.28);
     }
-    .soc-btn svg {
-      width: 20px;
-      height: 20px;
-      fill: currentColor;
-    }
+    .soc-btn svg { width: 19px; height: 19px; fill: currentColor; }
 
-    /* === FOOTER STRIP === */
-    .card-foot {
-      margin-top: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
-      color: rgba(148, 163, 184, 0.58);
-      letter-spacing: 0.06em;
+    /* === BOTTOM MINI BANNERS (NY ET TIME & CLASSIC VIEW) === */
+    .mini-banners {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
-    .foot-link {
-      color: rgba(148, 163, 184, 0.72);
-      text-decoration: none;
-      transition: color 0.15s ease;
+    .mini-banner {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 12px; border-radius: 12px;
+      background: rgba(8, 12, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.06em; color: #cbd5e1; text-decoration: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.16s ease;
     }
-    .foot-link:hover { color: #00ff9d; }
+    .mini-banner.time-pill {
+      color: #a7f3d0;
+      border-color: rgba(0, 255, 157, 0.22);
+    }
+    .mini-banner.classic-pill:hover {
+      border-color: rgba(0, 255, 157, 0.48);
+      background: rgba(0, 255, 157, 0.10);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .mini-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #00ff9d; box-shadow: 0 0 8px #00ff9d; flex-shrink: 0;
+    }
 
     @media (max-width: 520px) {
-      .glass-card { padding: 22px 18px 18px; border-radius: 22px; }
-      .card-head { gap: 15px; margin-bottom: 20px; }
-      .avatar-ring { width: 80px; height: 80px; min-width: 80px; }
-      .avatar-inner svg { width: 70px; height: 70px; }
-      .xacto-name { font-size: 26px; }
-      .tagline { font-size: 14px; }
+      .glass-card { padding: 20px 16px 16px; border-radius: 22px; }
+      .card-head { gap: 14px; margin-bottom: 15px; }
+      .avatar-ring { width: 78px; height: 78px; min-width: 78px; }
+      .avatar-inner svg { width: 68px; height: 68px; }
+      .xacto-name { font-size: 25px; }
       .banner-thumb { width: 46px; height: 46px; min-width: 46px; }
-      .banner-title { font-size: 15px; }
+      .banner-title { font-size: 14.5px; }
+      .mini-banner { font-size: 10px; padding: 8px 9px; }
     }
   </style>
 </head>
@@ -394,6 +282,7 @@
   <canvas id="mathBg" aria-hidden="true"></canvas>
   <div class="bg-vignette" aria-hidden="true"></div>
   <div class="bg-scanlines" aria-hidden="true"></div>
+  <audio id="xactoAudio" preload="metadata" playsinline></audio>
 
   <main>
     <section class="glass-card" id="glassCard" aria-label="XACTO Hub">
@@ -453,13 +342,31 @@
         </div>
       </div>
 
+      <!-- XACTO MUSIC PLAYER -->
+      <div class="music-bar" id="musicBar" aria-label="XACTO Audio Player">
+        <div class="music-left">
+          <button type="button" class="m-btn" id="btnPlayPause" aria-label="Play / Pause Music" title="Play / Pause">
+            <svg id="icoPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icoPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <div class="m-info">
+            <div class="m-kicker" id="musicStatus">XACTO SOUNDTRACK &middot; TAP PLAY</div>
+            <div class="m-title" id="musicTitle">XACTO THEME</div>
+          </div>
+        </div>
+        <div class="m-right">
+          <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <button type="button" class="m-btn sec" id="btnNextTrack" aria-label="Next Track" title="Next Track">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ACTION BANNERS -->
       <div class="banners">
         <a class="action-banner" href="./terminal.html">
-          <div class="banner-thumb" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00ff9d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="3 17 9 11 13 15 21 7" />
-              <polyline points="15 7 21 7 21 13" />
-            </svg>
+          <div class="banner-thumb">
+            <img src="./xacto-icon-green.png" alt="XACTO Terminal Logo" />
           </div>
           <div class="banner-body">
             <div class="banner-title">
@@ -478,12 +385,8 @@
         </a>
 
         <a class="action-banner geo" href="./geo.html">
-          <div class="banner-thumb" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M3.6 9h16.8M3.6 15h16.8" />
-              <path d="M12 3a13.5 13.5 0 0 0 0 18M12 3a13.5 13.5 0 0 1 0 18" />
-            </svg>
+          <div class="banner-thumb">
+            <img src="./xacto-icon-blue.png" alt="XACTO Geo-Macro Logo" />
           </div>
           <div class="banner-body">
             <div class="banner-title">
@@ -500,8 +403,29 @@
           </div>
           <span class="banner-arrow" aria-hidden="true">&rarr;</span>
         </a>
+
+        <a class="action-banner about" href="./about.html">
+          <div class="banner-thumb">
+            <img src="./xacto-icon-black.png" alt="Who is Xacto Logo" />
+          </div>
+          <div class="banner-body">
+            <div class="banner-title">
+              <span>Who&rsquo;s Xacto?</span>
+              <svg class="verified-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2l2.39 2.13 3.16-.44.89 3.07 2.86 1.4-1.02 3.03 1.02 3.03-2.86 1.4-.89 3.07-3.16-.44L12 22l-2.39-2.13-3.16.44-.89-3.07-2.86-1.4 1.02-3.03-1.02-3.03 2.86-1.4.89-3.07 3.16.44L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.6-1.6-1.4 1.4 3 3z"/>
+              </svg>
+            </div>
+            <div class="banner-status">
+              <span class="live-dot"></span>
+              <span>FOUNDERS &middot; STORY &middot; TRACK RECORD</span>
+            </div>
+            <div class="banner-sub">Xacto &amp; Dadimox &middot; 7+ Yrs Trading &middot; 50+ Profitable Students</div>
+          </div>
+          <span class="banner-arrow" aria-hidden="true">&rarr;</span>
+        </a>
       </div>
 
+      <!-- SOCIALS -->
       <div class="socials" aria-label="XACTO Channels">
         <a class="soc-btn" href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X / Twitter">
           <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
@@ -517,9 +441,16 @@
         </a>
       </div>
 
-      <div class="card-foot">
-        <span id="nyClock">NY ET &middot; --:--:--</span>
-        <a class="foot-link" href="./landing-old.html">CLASSIC VIEW &nearr;</a>
+      <!-- MINI BANNERS (NY ET CLOCK + CLASSIC VIEW) -->
+      <div class="mini-banners">
+        <div class="mini-banner time-pill" aria-label="New York Market Time">
+          <span class="mini-dot"></span>
+          <span id="nyClock">NY ET &middot; --:--:--</span>
+        </div>
+        <a class="mini-banner classic-pill" href="./landing-old.html">
+          <span>CLASSIC VIEW</span>
+          <span aria-hidden="true">&nearr;</span>
+        </a>
       </div>
     </section>
   </main>
@@ -531,147 +462,203 @@
     function tickClock() {
       if (!clk) return;
       try {
-        const now = new Date();
         const ny = new Intl.DateTimeFormat("en-GB", {
           timeZone: "America/New_York",
           hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-        }).format(now);
+        }).format(new Date());
         clk.textContent = "NY ET · " + ny;
       } catch (_) {}
     }
     tickClock();
     setInterval(tickClock, 1000);
 
-    // 2) Subtle 3D tilt on desktop pointer
+    // 2) XACTO Audio Player (repo playlist, Safari-safe)
+    const PLAYLIST = [{"file": "youssefqtt.mp3", "title": "XACTO THEME"}, {"file": "Personal.mp3", "title": "Personal"}, {"file": "Rose.mp3", "title": "Rose"}, {"file": "lana.mp3", "title": "Lana"}, {"file": "lovesong.mp3", "title": "Lovesong"}];
+    const audio = document.getElementById("xactoAudio");
+    const musicBar = document.getElementById("musicBar");
+    const btnPlay = document.getElementById("btnPlayPause");
+    const btnNext = document.getElementById("btnNextTrack");
+    const icoPlay = document.getElementById("icoPlay");
+    const icoPause = document.getElementById("icoPause");
+    const mTitle = document.getElementById("musicTitle");
+    const mStatus = document.getElementById("musicStatus");
+
+    let trackIdx = 0;
+    let userPaused = false;
+
+    function loadTrack(idx, autoPlay) {
+      if (!audio || !PLAYLIST.length) return;
+      trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
+      const tr = PLAYLIST[trackIdx];
+      audio.src = "./" + encodeURIComponent(tr.file);
+      audio.volume = 0.42;
+      if (mTitle) mTitle.textContent = tr.title;
+      if (autoPlay) {
+        const p = audio.play();
+        if (p && typeof p.catch === "function") p.catch(() => setUiPlaying(false));
+      }
+    }
+
+    function setUiPlaying(isPlaying) {
+      if (musicBar) musicBar.classList.toggle("playing", isPlaying);
+      if (icoPlay) icoPlay.style.display = isPlaying ? "none" : "block";
+      if (icoPause) icoPause.style.display = isPlaying ? "block" : "none";
+      if (mStatus) mStatus.textContent = isPlaying ? "NOW PLAYING · XACTO AUDIO" : "XACTO SOUNDTRACK · TAP PLAY";
+    }
+
+    if (audio) {
+      loadTrack(0, false);
+      audio.addEventListener("play", () => setUiPlaying(true));
+      audio.addEventListener("pause", () => setUiPlaying(false));
+      audio.addEventListener("ended", () => loadTrack(trackIdx + 1, true));
+
+      if (btnPlay) {
+        btnPlay.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (audio.paused) {
+            userPaused = false;
+            const p = audio.play();
+            if (p && typeof p.catch === "function") p.catch(() => {});
+          } else {
+            userPaused = true;
+            audio.pause();
+          }
+        });
+      }
+      if (btnNext) {
+        btnNext.addEventListener("click", (e) => {
+          e.stopPropagation();
+          userPaused = false;
+          loadTrack(trackIdx + 1, true);
+        });
+      }
+
+      // Try gentle autoplay; if Safari blocks it, start on first non-link click
+      const tryAuto = audio.play();
+      if (tryAuto && typeof tryAuto.catch === "function") {
+        tryAuto.catch(() => {
+          setUiPlaying(false);
+          const unlock = (ev) => {
+            if (userPaused) return;
+            if (ev.target && ev.target.closest && ev.target.closest("a, #btnPlayPause")) return;
+            audio.play().catch(() => {});
+          };
+          document.addEventListener("pointerdown", unlock, { once: true });
+        });
+      }
+    }
+
+    // 3) Subtle 3D tilt on desktop pointer
     const card = document.getElementById("glassCard");
     if (card && window.matchMedia("(pointer: fine)").matches) {
       window.addEventListener("mousemove", (e) => {
         const nx = (e.clientX / window.innerWidth - 0.5) * 2;
         const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-        card.style.transform = `rotateY(${(nx * 4.5).toFixed(2)}deg) rotateX(${(-ny * 4.5).toFixed(2)}deg)`;
+        card.style.transform = `rotateY(${(nx * 4.0).toFixed(2)}deg) rotateX(${(-ny * 4.0).toFixed(2)}deg)`;
       });
       window.addEventListener("mouseleave", () => {
         card.style.transform = "rotateY(0deg) rotateX(0deg)";
       });
     }
 
-    // 3) Lightweight Canvas math/Fibonacci flash background (guns.lol aesthetic)
+    // 4) Math & Fibonacci Canvas background
+
     const canvas = document.getElementById("mathBg");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const FORMULAS = [
-      "df / dt = α · ∂P / ∂τ",
-      "φ = (1 + √5) / 2 ≈ 1.6180339",
-      "dx = ∫₀ˣ σ(t) dWₜ + μ dt",
-      "E[R | Q3] = Σ pᵢ · rᵢ",
-      "SSMT(Δt) = argmax |NAS − SPX|",
-      "∇²ψ + k²ψ = 0",
-      "P(t + Δt) = P(t) · exp((μ − ½σ²)Δt)",
-      "α = ∫₀ᵈ d²z / dx²",
-      "Q₁ → Q₂ → Q₃ → Q₄",
-      "corr(NQ, ES) < ρₜ ⇒ SMT",
-      "Φⁿ = Φⁿ⁻¹ + Φⁿ⁻²",
-      "d = [0 2 1 ; 0 0 0] · d + df/dt",
-      "f(x) = (1 / σ√2π) e^−(x−μ)²/2σ²",
-      "TIME > PRICE · Δτ = 90m"
-    ];
-
-    let W = 0, H = 0, dpr = 1;
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = Math.floor(W * dpr);
-      canvas.height = Math.floor(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    let sceneSeed = 1;
-    let lastSwap = 0;
-    let blackoutUntil = 0;
-
-    function rand(s) {
-      const x = Math.sin(s * 12.9898) * 43758.5453;
-      return x - Math.floor(x);
-    }
-
-    function drawGoldenSpiral(cx, cy, scale, rot, alpha) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(rot);
-      ctx.scale(scale, scale);
-      ctx.strokeStyle = `rgba(0, 255, 157, ${alpha})`;
-      ctx.lineWidth = 1.6 / scale;
-      ctx.beginPath();
-      let a = 4;
-      for (let t = 0; t < Math.PI * 4.5; t += 0.08) {
-        const r = a * Math.exp(0.30635 * t);
-        const x = r * Math.cos(t);
-        const y = r * Math.sin(t);
-        if (t === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const FORMULAS = [
+        "df / dt = \u03B1 \u00B7 \u2202P / \u2202\u03C4",
+        "\u03C6 = (1 + \u221A5) / 2 \u2248 1.6180339",
+        "dx = \u222B\u2080\u02E3 \u03C3(t) dW\u209C + \u03BC dt",
+        "E[R | Q3] = \u03A3 p\u1D62 \u00B7 r\u1D62",
+        "SSMT(\u0394t) = argmax |NAS \u2212 SPX|",
+        "\u2207\u00B2\u03C8 + k\u00B2\u03C8 = 0",
+        "P(t + \u0394t) = P(t) \u00B7 exp((\u03BC \u2212 \u00BD\u03C3\u00B2)\u0394t)",
+        "\u03B1 = \u222B\u2080\u1D48 d\u00B2z / dx\u00B2",
+        "Q\u2081 \u2192 Q\u2082 \u2192 Q\u2083 \u2192 Q\u2084",
+        "corr(NQ, ES) < \u03C1\u209C \u21D2 SMT",
+        "\u03A6\u207F = \u03A6\u207F\u207B\u00B9 + \u03A6\u207F\u207B\u00B2",
+        "d = [0 2 1 ; 0 0 0] \u00B7 d + df/dt",
+        "TIME > PRICE \u00B7 \u0394\u03C4 = 90m"
+      ];
+      let W = 0, H = 0, dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      ctx.stroke();
-      ctx.restore();
-    }
+      resize();
+      window.addEventListener("resize", resize);
 
-    function renderFrame(ts) {
-      // Subtle guns.lol-style montage cadence (not harsh/epileptic, smooth cuts every ~420ms)
-      if (!reduced && ts - lastSwap > 420) {
-        lastSwap = ts;
-        sceneSeed += 1;
-        if (sceneSeed % 4 === 0) blackoutUntil = ts + 110;
-      }
-
-      ctx.fillStyle = "#030504";
-      ctx.fillRect(0, 0, W, H);
-
-      const isDip = !reduced && ts < blackoutUntil;
-      const baseAlpha = isDip ? 0.14 : 0.72;
-
-      // Subtle architectural grid
-      ctx.strokeStyle = `rgba(0, 255, 157, ${isDip ? 0.02 : 0.05})`;
-      ctx.lineWidth = 1;
-      const step = 64;
-      ctx.beginPath();
-      for (let x = 0; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
-      for (let y = 0; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
-      ctx.stroke();
-
-      // Golden spiral accent
-      const spX = W * (0.18 + 0.64 * rand(sceneSeed * 3.1));
-      const spY = H * (0.16 + 0.68 * rand(sceneSeed * 5.7));
-      drawGoldenSpiral(spX, spY, 1.3 + rand(sceneSeed * 2.3) * 0.9, rand(sceneSeed * 7.1) * Math.PI * 2, isDip ? 0.06 : 0.22);
-
-      // Equations montage layer
-      const count = W < 600 ? 11 : 18;
-      for (let i = 0; i < count; i++) {
-        const s = sceneSeed * 31 + i * 17;
-        const text = FORMULAS[Math.floor(rand(s) * FORMULAS.length)];
-        const x = rand(s + 1) * (W - 140) + 20;
-        const y = rand(s + 2) * (H - 40) + 24;
-        const size = Math.floor(15 + rand(s + 3) * 24);
-        const a = (0.12 + rand(s + 4) * 0.42) * baseAlpha;
-        const tilt = (rand(s + 5) - 0.5) * 0.08;
+      let sceneSeed = 1, lastSwap = 0, blackoutUntil = 0;
+      function rand(s) { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); }
+      function drawGoldenSpiral(cx, cy, scale, rot, alpha) {
         ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(tilt);
-        ctx.font = `italic ${size}px Georgia, 'Times New Roman', serif`;
-        ctx.fillStyle = (i % 5 === 0)
-          ? `rgba(0, 255, 157, ${a.toFixed(3)})`
-          : `rgba(236, 245, 240, ${a.toFixed(3)})`;
-        ctx.fillText(text, 0, 0);
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = `rgba(0, 255, 157, ${alpha})`;
+        ctx.lineWidth = 1.6 / scale;
+        ctx.beginPath();
+        for (let t = 0; t < Math.PI * 4.5; t += 0.08) {
+          const r = 4 * Math.exp(0.30635 * t);
+          const x = r * Math.cos(t), y = r * Math.sin(t);
+          if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
         ctx.restore();
       }
-
-      if (!reduced) requestAnimationFrame(renderFrame);
+      function renderFrame(ts) {
+        if (!reduced && ts - lastSwap > 460) {
+          lastSwap = ts;
+          sceneSeed += 1;
+          if (sceneSeed % 4 === 0) blackoutUntil = ts + 110;
+        }
+        ctx.fillStyle = "#030504";
+        ctx.fillRect(0, 0, W, H);
+        const isDip = !reduced && ts < blackoutUntil;
+        const baseAlpha = isDip ? 0.14 : 0.72;
+        ctx.strokeStyle = `rgba(0, 255, 157, ${isDip ? 0.02 : 0.05})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x < W; x += 64) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = 0; y < H; y += 64) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+        drawGoldenSpiral(
+          W * (0.18 + 0.64 * rand(sceneSeed * 3.1)),
+          H * (0.16 + 0.68 * rand(sceneSeed * 5.7)),
+          1.3 + rand(sceneSeed * 2.3) * 0.9,
+          rand(sceneSeed * 7.1) * Math.PI * 2,
+          isDip ? 0.06 : 0.22
+        );
+        const count = W < 600 ? 10 : 17;
+        for (let i = 0; i < count; i++) {
+          const s = sceneSeed * 31 + i * 17;
+          const text = FORMULAS[Math.floor(rand(s) * FORMULAS.length)];
+          const x = rand(s + 1) * (W - 140) + 20;
+          const y = rand(s + 2) * (H - 40) + 24;
+          const size = Math.floor(15 + rand(s + 3) * 23);
+          const a = (0.12 + rand(s + 4) * 0.40) * baseAlpha;
+          const tilt = (rand(s + 5) - 0.5) * 0.08;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(tilt);
+          ctx.font = `italic ${size}px Georgia, 'Times New Roman', serif`;
+          ctx.fillStyle = (i % 5 === 0)
+            ? `rgba(0, 255, 157, ${a.toFixed(3)})`
+            : `rgba(236, 245, 240, ${a.toFixed(3)})`;
+          ctx.fillText(text, 0, 0);
+          ctx.restore();
+        }
+        if (!reduced) requestAnimationFrame(renderFrame);
+      }
+      requestAnimationFrame(renderFrame);
     }
 
-    requestAnimationFrame(renderFrame);
   })();
   </script>
 </body>

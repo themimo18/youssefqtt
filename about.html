@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Who&rsquo;s Xacto? — Data-Driven Execution</title>
+  <meta name="description" content="Two ex-marketers turned systematic traders — 7+ years in the markets, 20+ years of backtested data, and 50+ profitable students." />
+  <meta name="theme-color" content="#040706" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; min-height: 100dvh; background: #030504; color: #f4f7f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    #mathBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+    .bg-vignette {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(0, 255, 157, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(157, 0, 255, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, rgba(3, 5, 4, 0.35) 0%, rgba(2, 4, 3, 0.90) 100%);
+    }
+    main {
+      position: relative; z-index: 10; width: 100%; max-width: 780px;
+      margin: 0 auto; padding: 28px 16px 48px;
+    }
+    .top-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 18px;
+    }
+    .nav-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: 12px; text-decoration: none;
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
+      letter-spacing: 0.06em; color: #e2e8f0;
+      background: rgba(10, 14, 18, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+    }
+    .nav-pill:hover { border-color: #00ff9d; color: #00ff9d; background: rgba(0, 255, 157, 0.08); }
+
+    .bio-card {
+      position: relative; padding: 30px 28px; border-radius: 26px;
+      background: linear-gradient(145deg, rgba(16, 24, 21, 0.66) 0%, rgba(10, 12, 18, 0.78) 55%, rgba(24, 16, 36, 0.62) 100%);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 11px; border-radius: 999px;
+      background: rgba(157, 0, 255, 0.18); border: 1px solid rgba(192, 132, 252, 0.42);
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
+      letter-spacing: 0.1em; color: #e9d5ff; text-transform: uppercase;
+    }
+    .hero-row {
+      display: flex; align-items: center; gap: 18px; margin-top: 16px;
+    }
+    .hero-logo {
+      width: 68px; height: 68px; min-width: 68px; border-radius: 18px;
+      border: 1px solid rgba(0, 255, 157, 0.36); background: #030907;
+      padding: 4px; box-shadow: 0 0 24px rgba(0, 255, 157, 0.22);
+    }
+    .hero-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 13px; display: block; }
+    h1 {
+      font-size: 32px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15;
+      color: #ffffff;
+    }
+    .lead {
+      margin-top: 14px; font-size: 15.5px; line-height: 1.65; color: #cbd5e1;
+    }
+
+    /* === STATS GRID === */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      margin: 24px 0;
+    }
+    .stat-box {
+      padding: 14px 12px; border-radius: 15px;
+      background: rgba(6, 10, 14, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700;
+      color: #00ff9d; text-shadow: 0 0 18px rgba(0, 255, 157, 0.3);
+    }
+    .stat-box:nth-child(even) .stat-num { color: #d8b4fe; text-shadow: 0 0 18px rgba(157, 0, 255, 0.35); }
+    .stat-lbl {
+      margin-top: 5px; font-size: 11px; color: #94a3b8; line-height: 1.35;
+    }
+
+    /* === QUOTE === */
+    blockquote {
+      margin: 22px 0; padding: 18px 20px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0, 255, 157, 0.08), rgba(157, 0, 255, 0.08));
+      border-left: 3px solid #00ff9d;
+      font-size: 15px; line-height: 1.65; color: #f1f5f9; font-style: italic;
+    }
+    .quote-by {
+      margin-top: 10px; font-style: normal;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #00ff9d; letter-spacing: 0.08em;
+    }
+
+    /* === PILLARS === */
+    .pillars { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px; }
+    .pillar {
+      padding: 16px 18px; border-radius: 16px;
+      background: rgba(8, 12, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .pillar-tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
+      letter-spacing: 0.1em; color: #00ff9d; text-transform: uppercase;
+    }
+    .pillar:nth-child(2) .pillar-tag { color: #67e8f9; }
+    .pillar:nth-child(3) .pillar-tag { color: #c084fc; }
+    .pillar h2 { margin-top: 6px; font-size: 17px; font-weight: 700; color: #ffffff; }
+    .pillar p { margin-top: 6px; font-size: 14px; line-height: 1.6; color: #94a3b8; }
+
+    /* === CTA ROW === */
+    .cta-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px;
+    }
+    .cta-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 13px 16px; border-radius: 14px; text-decoration: none;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.06em; color: #03110b;
+      background: linear-gradient(135deg, #00ff9d, #34d399);
+      box-shadow: 0 10px 28px rgba(0, 255, 157, 0.25);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(0, 255, 157, 0.38); }
+    .cta-btn.geo {
+      color: #e0f2fe;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(56, 189, 248, 0.16));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 10px 28px rgba(14, 165, 233, 0.16);
+    }
+    .cta-btn.geo:hover { border-color: #38bdf8; box-shadow: 0 14px 34px rgba(56, 189, 248, 0.28); }
+    .cta-btn img { width: 22px; height: 22px; border-radius: 6px; }
+
+    @media (max-width: 640px) {
+      .bio-card { padding: 22px 18px; border-radius: 22px; }
+      h1 { font-size: 25px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .cta-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="mathBg" aria-hidden="true"></canvas>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <main>
+    <div class="top-nav">
+      <a class="nav-pill" href="./index.html">&larr; BACK TO HUB</a>
+      <a class="nav-pill" href="./landing-old.html">CLASSIC VIEW &nearr;</a>
+    </div>
+
+    <article class="bio-card">
+      <span class="kicker">CO-FOUNDERS &middot; XACTO &amp; DADIMOX</span>
+      <div class="hero-row">
+        <div class="hero-logo">
+          <img src="./xacto-icon-green.png" alt="XACTO Logo" />
+        </div>
+        <div>
+          <h1>Who&rsquo;s Xacto?</h1>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#00ff9d;margin-top:4px;letter-spacing:0.06em;">DATA-DRIVEN EXECUTION &middot; CRACKS IN CORRELATION</p>
+        </div>
+      </div>
+
+      <p class="lead">
+        Two ex-marketers turned systematic traders &mdash; <strong>7+ years in the markets</strong>,
+        <strong>20+ years of backtested historical data</strong>, and one precision-engineered desk built to replace emotion with probability, time cycles, and verifiable statistics.
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num">7+ YRS</div>
+          <div class="stat-lbl">Live Trading Experience</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">20+ YRS</div>
+          <div class="stat-lbl">Backtested Market Data</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">50+</div>
+          <div class="stat-lbl">Zero-Exp Students Profitable</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">5+</div>
+          <div class="stat-lbl">Brands Scaled (US · UK · CA)</div>
+        </div>
+      </div>
+
+      <blockquote>
+        &ldquo;After losing heavily early on, we stopped guessing and let 20+ years of historical data build the rules. Once the system is backed by real data, trading becomes a repeatable business.&rdquo;
+        <div class="quote-by">&mdash; XACTO &amp; DADIMOX &middot; CO-FOUNDERS</div>
+      </blockquote>
+
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pillar-tag">01 &middot; EX-MARKETERS &amp; BRAND BUILDERS</div>
+          <h2>5+ Brands Scaled Across USA, UK &amp; Canada</h2>
+          <p>Before building Xacto, we built and scaled e-commerce brands across North America and the UK &mdash; bringing the same relentless obsession with conversion data, A/B testing, and risk management straight into NAS100 and XAUUSD execution.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-tag">02 &middot; BACKTESTED SYSTEM &amp; FREEDOM</div>
+          <h2>20+ Years Historical Data &middot; Full-Time Traders</h2>
+          <p>Every model inside the Xacto Terminal &mdash; from Quarterly Theory cycles and SMT divergences to Q3 NAS, Gold, and TempModel engines &mdash; is rooted in multi-decade empirical sampling rather than hindsight narratives.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-tag">03 &middot; MENTORSHIP &amp; COMMUNITY</div>
+          <h2>50+ Zero-Experience Students Turned Profitable</h2>
+          <p>We&rsquo;ve guided more than 50 traders who started with zero market background into disciplined, rule-driven execution around strict NY cutoffs and quantified risk parameters.</p>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a class="cta-btn" href="./terminal.html">
+          <img src="./xacto-icon-green.png" alt="" />
+          <span>LAUNCH TERMINAL &rarr;</span>
+        </a>
+        <a class="cta-btn geo" href="./geo.html">
+          <img src="./xacto-icon-blue.png" alt="" />
+          <span>OPEN GEO-MACRO &rarr;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <script>
+  (() => {
+
+    const canvas = document.getElementById("mathBg");
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const FORMULAS = [
+        "df / dt = \u03B1 \u00B7 \u2202P / \u2202\u03C4",
+        "\u03C6 = (1 + \u221A5) / 2 \u2248 1.6180339",
+        "dx = \u222B\u2080\u02E3 \u03C3(t) dW\u209C + \u03BC dt",
+        "E[R | Q3] = \u03A3 p\u1D62 \u00B7 r\u1D62",
+        "SSMT(\u0394t) = argmax |NAS \u2212 SPX|",
+        "\u2207\u00B2\u03C8 + k\u00B2\u03C8 = 0",
+        "P(t + \u0394t) = P(t) \u00B7 exp((\u03BC \u2212 \u00BD\u03C3\u00B2)\u0394t)",
+        "\u03B1 = \u222B\u2080\u1D48 d\u00B2z / dx\u00B2",
+        "Q\u2081 \u2192 Q\u2082 \u2192 Q\u2083 \u2192 Q\u2084",
+        "corr(NQ, ES) < \u03C1\u209C \u21D2 SMT",
+        "\u03A6\u207F = \u03A6\u207F\u207B\u00B9 + \u03A6\u207F\u207B\u00B2",
+        "d = [0 2 1 ; 0 0 0] \u00B7 d + df/dt",
+        "TIME > PRICE \u00B7 \u0394\u03C4 = 90m"
+      ];
+      let W = 0, H = 0, dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      let sceneSeed = 1, lastSwap = 0, blackoutUntil = 0;
+      function rand(s) { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); }
+      function drawGoldenSpiral(cx, cy, scale, rot, alpha) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = `rgba(0, 255, 157, ${alpha})`;
+        ctx.lineWidth = 1.6 / scale;
+        ctx.beginPath();
+        for (let t = 0; t < Math.PI * 4.5; t += 0.08) {
+          const r = 4 * Math.exp(0.30635 * t);
+          const x = r * Math.cos(t), y = r * Math.sin(t);
+          if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      function renderFrame(ts) {
+        if (!reduced && ts - lastSwap > 460) {
+          lastSwap = ts;
+          sceneSeed += 1;
+          if (sceneSeed % 4 === 0) blackoutUntil = ts + 110;
+        }
+        ctx.fillStyle = "#030504";
+        ctx.fillRect(0, 0, W, H);
+        const isDip = !reduced && ts < blackoutUntil;
+        const baseAlpha = isDip ? 0.14 : 0.72;
+        ctx.strokeStyle = `rgba(0, 255, 157, ${isDip ? 0.02 : 0.05})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x < W; x += 64) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = 0; y < H; y += 64) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+        drawGoldenSpiral(
+          W * (0.18 + 0.64 * rand(sceneSeed * 3.1)),
+          H * (0.16 + 0.68 * rand(sceneSeed * 5.7)),
+          1.3 + rand(sceneSeed * 2.3) * 0.9,
+          rand(sceneSeed * 7.1) * Math.PI * 2,
+          isDip ? 0.06 : 0.22
+        );
+        const count = W < 600 ? 10 : 17;
+        for (let i = 0; i < count; i++) {
+          const s = sceneSeed * 31 + i * 17;
+          const text = FORMULAS[Math.floor(rand(s) * FORMULAS.length)];
+          const x = rand(s + 1) * (W - 140) + 20;
+          const y = rand(s + 2) * (H - 40) + 24;
+          const size = Math.floor(15 + rand(s + 3) * 23);
+          const a = (0.12 + rand(s + 4) * 0.40) * baseAlpha;
+          const tilt = (rand(s + 5) - 0.5) * 0.08;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(tilt);
+          ctx.font = `italic ${size}px Georgia, 'Times New Roman', serif`;
+          ctx.fillStyle = (i % 5 === 0)
+            ? `rgba(0, 255, 157, ${a.toFixed(3)})`
+            : `rgba(236, 245, 240, ${a.toFixed(3)})`;
+          ctx.fillText(text, 0, 0);
+          ctx.restore();
+        }
+        if (!reduced) requestAnimationFrame(renderFrame);
+      }
+      requestAnimationFrame(renderFrame);
+    }
+
+  })();
+  </script>
+</body>
+</html>
