@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -27,12 +27,12 @@
     .bg-vignette {
       position: fixed; inset: 0; z-index: 1; pointer-events: none;
       background:
-        radial-gradient(circle at 16% 18%, rgba(0, 255, 157, 0.13) 0%, transparent 44%),
-        radial-gradient(circle at 84% 76%, rgba(157, 0, 255, 0.18) 0%, transparent 48%),
-        radial-gradient(circle at 50% 50%, rgba(3, 5, 4, 0.34) 0%, rgba(2, 4, 3, 0.92) 100%);
+        radial-gradient(circle at 14% 16%, rgba(0, 255, 157, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 86% 78%, rgba(157, 0, 255, 0.16) 0%, transparent 46%),
+        radial-gradient(circle at 50% 50%, rgba(3, 5, 4, 0.36) 0%, rgba(2, 4, 3, 0.92) 100%);
     }
     .bg-scanlines {
-      position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0.2;
+      position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0.18;
       background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px);
     }
 
@@ -40,32 +40,38 @@
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 820px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 28px 16px 60px;
+      padding: 28px 24px 64px;
+      animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* === TOP NAV === */
+    /* === TOP NAVIGATION === */
     .top-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-left: 52px; /* clear top-left audio mute button */
       flex-wrap: wrap;
     }
-    .nav-group { display: inline-flex; align-items: center; gap: 8px; }
+    .nav-group { display: inline-flex; align-items: center; gap: 10px; }
     .nav-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 9px 14px;
+      padding: 9px 15px;
       border-radius: 12px;
       text-decoration: none;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.08em;
       color: #e2e8f0;
       background: rgba(10, 14, 18, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -80,48 +86,57 @@
       transform: translateY(-1px);
     }
 
-    /* === MAIN GLASS CARD === */
-    .bio-card {
+    /* === SHARED GLASS SURFACE === */
+    .glass {
       position: relative;
-      padding: 34px 30px 30px;
-      border-radius: 26px;
-      background: linear-gradient(145deg, rgba(16, 24, 21, 0.64) 0%, rgba(10, 12, 18, 0.78) 54%, rgba(25, 14, 38, 0.64) 100%);
-      backdrop-filter: blur(22px) saturate(138%);
-      -webkit-backdrop-filter: blur(22px) saturate(138%);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow: 0 30px 84px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(14, 21, 19, 0.68) 0%, rgba(9, 12, 17, 0.80) 56%, rgba(22, 13, 34, 0.66) 100%);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
-    .bio-card::before {
+
+    /* === HERO BENTO (LEFT STORY HEAD + RIGHT 2x2 STATS) === */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.32fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+      align-items: stretch;
+    }
+    .hero-main {
+      padding: 32px 32px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .hero-main::before {
       content: "";
       position: absolute;
       inset: -1px;
-      border-radius: 26px;
+      border-radius: 22px;
       padding: 1px;
-      background: linear-gradient(135deg, rgba(0, 255, 157, 0.44), rgba(255, 255, 255, 0.08) 46%, rgba(157, 0, 255, 0.48));
+      background: linear-gradient(135deg, rgba(0, 255, 157, 0.44), rgba(255, 255, 255, 0.06) 48%, rgba(157, 0, 255, 0.46));
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
       pointer-events: none;
     }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
 
-    /* === HERO === */
     .kicker {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
+      align-self: flex-start;
+      padding: 6px 13px;
       border-radius: 999px;
-      background: rgba(157, 0, 255, 0.20);
-      border: 1px solid rgba(192, 132, 252, 0.46);
+      background: rgba(157, 0, 255, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.42);
       font-family: 'JetBrains Mono', monospace;
       font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.11em;
+      letter-spacing: 0.10em;
       color: #e9d5ff;
       text-transform: uppercase;
     }
@@ -133,20 +148,20 @@
       box-shadow: 0 0 10px #00ff9d;
     }
 
-    .hero-head {
+    .hero-title-row {
       display: flex;
       align-items: center;
       gap: 18px;
-      margin-top: 18px;
+      margin-top: 20px;
     }
     .hero-emblem {
-      width: 68px;
-      height: 68px;
-      min-width: 68px;
-      border-radius: 18px;
-      border: 1.5px solid rgba(192, 132, 252, 0.52);
+      width: 64px;
+      height: 64px;
+      min-width: 64px;
+      border-radius: 17px;
+      border: 1.5px solid rgba(192, 132, 252, 0.50);
       background: radial-gradient(circle at 32% 24%, #4c1d95, #140724 62%, #05030a 100%);
-      box-shadow: 0 0 26px rgba(157, 0, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      box-shadow: 0 0 24px rgba(157, 0, 255, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.18);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -156,117 +171,121 @@
 
     h1 {
       font-family: 'Syne', sans-serif;
-      font-size: 36px;
+      font-size: 38px;
       font-weight: 800;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       line-height: 1.05;
-      background: linear-gradient(110deg, #ffffff 18%, #c7ffe9 46%, #ffffff 68%, #e9d5ff 90%);
+      background: linear-gradient(110deg, #ffffff 18%, #c7ffe9 48%, #ffffff 72%, #e9d5ff 92%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 0 16px rgba(0, 255, 157, 0.22));
+      filter: drop-shadow(0 0 16px rgba(0, 255, 157, 0.20));
     }
     .hero-sub {
       margin-top: 6px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
+      font-size: 11px;
       color: #00ff9d;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
     }
 
     .manifesto {
-      margin-top: 20px;
+      margin-top: 22px;
       font-size: 18px;
-      font-weight: 600;
-      line-height: 1.55;
-      color: #f8fafc;
-      letter-spacing: -0.01em;
+      font-weight: 500;
+      line-height: 1.6;
+      color: #e2e8f0;
+      max-width: 540px;
     }
     .manifesto span {
       color: #00ff9d;
-      text-shadow: 0 0 16px rgba(0, 255, 157, 0.28);
+      font-weight: 700;
+      text-shadow: 0 0 16px rgba(0, 255, 157, 0.24);
     }
 
-    /* === STATS STRIP === */
+    /* === RIGHT 2x2 STATS BENTO === */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin: 24px 0;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
     }
     .stat-box {
-      padding: 15px 10px;
-      border-radius: 16px;
-      background: rgba(6, 10, 14, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      text-align: center;
-      transition: border-color 0.18s ease, transform 0.16s ease;
+      padding: 22px 18px;
+      border-radius: 20px;
+      background: linear-gradient(160deg, rgba(10, 15, 19, 0.84), rgba(6, 9, 13, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.2s ease, transform 0.16s ease;
     }
     .stat-box:hover {
       border-color: rgba(0, 255, 157, 0.36);
       transform: translateY(-2px);
     }
     .stat-num {
-      font-family: 'Syne', sans-serif;
-      font-size: 24px;
-      font-weight: 800;
-      color: #00ff9d;
-      text-shadow: 0 0 18px rgba(0, 255, 157, 0.34);
-    }
-    .stat-box:nth-child(2) .stat-num { color: #f87171; text-shadow: 0 0 18px rgba(248, 113, 113, 0.30); }
-    .stat-box:nth-child(3) .stat-num { color: #d8b4fe; text-shadow: 0 0 18px rgba(157, 0, 255, 0.38); }
-    .stat-box:nth-child(4) .stat-num { color: #67e8f9; text-shadow: 0 0 18px rgba(56, 189, 248, 0.34); }
-    .stat-lbl {
-      margin-top: 5px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      line-height: 1.1;
+      color: #00ff9d;
+      text-shadow: 0 0 18px rgba(0, 255, 157, 0.28);
+    }
+    .stat-box:nth-child(2) .stat-num { color: #f87171; text-shadow: 0 0 18px rgba(248, 113, 113, 0.26); }
+    .stat-box:nth-child(3) .stat-num { color: #d8b4fe; text-shadow: 0 0 18px rgba(157, 0, 255, 0.32); }
+    .stat-box:nth-child(4) .stat-num { color: #67e8f9; text-shadow: 0 0 18px rgba(56, 189, 248, 0.28); }
+    .stat-lbl {
+      font-size: 12.5px;
       color: #94a3b8;
-      line-height: 1.4;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
+      line-height: 1.45;
+      font-weight: 500;
     }
 
-    /* === CHAPTER TIMELINE === */
+    /* === 2x2 CHAPTERS BENTO === */
     .chapters {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 13px;
-      margin-top: 6px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 18px;
     }
     .chapter {
-      position: relative;
-      padding: 18px 20px 18px 22px;
-      border-radius: 18px;
-      background: rgba(7, 11, 15, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      overflow: hidden;
-      transition: border-color 0.2s ease, transform 0.16s ease;
+      padding: 26px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
     }
-    .chapter::before {
+    .chapter::after {
       content: "";
       position: absolute;
-      left: 0;
-      top: 14px;
-      bottom: 14px;
-      width: 3px;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 2px;
       border-radius: 999px;
-      background: #00ff9d;
-      box-shadow: 0 0 12px #00ff9d;
+      background: linear-gradient(90deg, #00ff9d, transparent 78%);
+      opacity: 0.78;
     }
-    .chapter:nth-child(2)::before { background: #f87171; box-shadow: 0 0 12px #f87171; }
-    .chapter:nth-child(3)::before { background: #c084fc; box-shadow: 0 0 12px #9D00FF; }
-    .chapter:nth-child(4)::before { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; }
+    .chapter:nth-child(2)::after { background: linear-gradient(90deg, #f87171, transparent 78%); }
+    .chapter:nth-child(3)::after { background: linear-gradient(90deg, #c084fc, transparent 78%); }
+    .chapter:nth-child(4)::after { background: linear-gradient(90deg, #38bdf8, transparent 78%); }
+
     .chapter:hover {
-      border-color: rgba(255, 255, 255, 0.18);
-      transform: translateX(3px);
+      border-color: rgba(255, 255, 255, 0.20);
+      transform: translateY(-2px);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.68);
     }
 
     .ch-tag {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.11em;
+      letter-spacing: 0.10em;
       color: #00ff9d;
       text-transform: uppercase;
     }
@@ -275,100 +294,110 @@
     .chapter:nth-child(4) .ch-tag { color: #67e8f9; }
 
     .chapter h2 {
-      margin-top: 6px;
-      font-family: 'Syne', sans-serif;
-      font-size: 18px;
+      margin-top: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 20px;
       font-weight: 800;
+      line-height: 1.32;
+      letter-spacing: -0.015em;
       color: #ffffff;
-      letter-spacing: 0.01em;
     }
     .chapter p {
-      margin-top: 8px;
+      margin-top: 12px;
       font-size: 14.5px;
-      line-height: 1.68;
+      line-height: 1.72;
       color: #cbd5e1;
     }
     .chapter strong { color: #ffffff; font-weight: 600; }
 
-    /* === QUOTE BLOCK === */
-    blockquote {
-      margin: 24px 0 22px;
-      padding: 20px 22px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, rgba(0, 255, 157, 0.09), rgba(157, 0, 255, 0.10));
-      border: 1px solid rgba(0, 255, 157, 0.28);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    /* === BOTTOM ROW: QUOTE + FOUNDERS & CTAs === */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .quote-card {
+      padding: 28px 28px;
+      background: linear-gradient(135deg, rgba(0, 255, 157, 0.08), rgba(10, 14, 20, 0.84) 48%, rgba(157, 0, 255, 0.10));
+      border: 1px solid rgba(0, 255, 157, 0.24);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
     }
     .q-text {
-      font-size: 16px;
-      line-height: 1.65;
+      font-size: 16.5px;
+      line-height: 1.68;
       color: #f8fafc;
       font-weight: 500;
     }
     .q-by {
-      margin-top: 12px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.10em;
       color: #00ff9d;
       text-transform: uppercase;
     }
 
-    /* === CO-FOUNDERS STRIP === */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: space-between;
+    }
     .founders {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-bottom: 24px;
     }
     .founder-card {
       display: flex;
       align-items: center;
-      gap: 13px;
-      padding: 14px 16px;
-      border-radius: 16px;
-      background: rgba(6, 10, 14, 0.78);
+      gap: 12px;
+      padding: 16px 16px;
+      border-radius: 18px;
+      background: rgba(8, 12, 16, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
     }
     .f-badge {
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Syne', sans-serif;
-      font-size: 15px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
       font-weight: 800;
       color: #00ff9d;
       background: rgba(0, 255, 157, 0.12);
       border: 1px solid rgba(0, 255, 157, 0.36);
-      box-shadow: 0 0 16px rgba(0, 255, 157, 0.16);
     }
     .founder-card:nth-child(2) .f-badge {
       color: #d8b4fe;
       background: rgba(157, 0, 255, 0.16);
       border-color: rgba(192, 132, 252, 0.42);
-      box-shadow: 0 0 16px rgba(157, 0, 255, 0.22);
     }
     .f-name {
-      font-family: 'Syne', sans-serif;
-      font-size: 15.5px;
-      font-weight: 800;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
       color: #ffffff;
-      letter-spacing: 0.03em;
     }
     .f-role {
-      margin-top: 3px;
+      margin-top: 2px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
+      font-size: 10px;
       color: #94a3b8;
       letter-spacing: 0.04em;
     }
 
-    /* === CTA ROW === */
     .cta-row {
       display: grid;
       grid-template-columns: 1.25fr 1fr;
@@ -378,13 +407,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      padding: 14px 18px;
+      gap: 8px;
+      padding: 15px 16px;
       border-radius: 14px;
       text-decoration: none;
-      font-family: 'Syne', sans-serif;
-      font-size: 13.5px;
-      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
@@ -392,11 +421,11 @@
     .cta-btn.primary {
       color: #02110a;
       background: linear-gradient(135deg, #00ff9d, #34d399 55%, #67e8f9);
-      box-shadow: 0 0 24px rgba(0, 255, 157, 0.36), 0 10px 28px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 0 22px rgba(0, 255, 157, 0.34), 0 10px 26px rgba(0, 0, 0, 0.4);
     }
     .cta-btn.primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 0 36px rgba(0, 255, 157, 0.56), 0 14px 34px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 34px rgba(0, 255, 157, 0.54), 0 14px 32px rgba(0, 0, 0, 0.5);
     }
     .cta-btn.secondary {
       color: #fde68a;
@@ -407,14 +436,22 @@
       transform: translateY(-2px);
       border-color: #fbbf24;
       background: rgba(251, 191, 36, 0.18);
-      box-shadow: 0 0 22px rgba(251, 191, 36, 0.22);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.22);
     }
 
-    @media (max-width: 640px) {
-      .bio-card { padding: 22px 17px 20px; border-radius: 22px; }
-      h1 { font-size: 27px; }
+    @media (max-width: 920px) {
+      .hero-grid, .chapters, .bottom-grid { grid-template-columns: 1fr; }
+      .top-nav { padding-left: 48px; }
+    }
+    @media (max-width: 560px) {
+      main { padding: 18px 14px 48px; }
+      .top-nav { padding-left: 46px; margin-bottom: 16px; }
+      .hero-main { padding: 22px 18px; }
+      h1 { font-size: 28px; }
       .manifesto { font-size: 16px; }
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-num { font-size: 23px; }
+      .chapter { padding: 20px 18px; }
+      .chapter h2 { font-size: 18px; }
       .founders, .cta-row { grid-template-columns: 1fr; }
     }
   </style>
@@ -425,130 +462,139 @@
   <div class="bg-scanlines" aria-hidden="true"></div>
 
   <main>
-    <div class="top-nav">
+    <nav class="top-nav" aria-label="Navigation">
       <a class="nav-pill" href="./index.html">&larr; BACK TO HUB</a>
       <div class="nav-group">
         <a class="nav-pill" href="./reviews.html">REVIEWS &rarr;</a>
         <a class="nav-pill" href="./landing-old.html">CLASSIC &nearr;</a>
       </div>
-    </div>
+    </nav>
 
-    <article class="bio-card">
-      <span class="kicker">
-        <span class="kicker-dot"></span>
-        TWO FRIENDS &middot; ONE OBSESSION &middot; YOUSSEFQTT &amp; DADIMOX
-      </span>
+    <!-- HERO BENTO -->
+    <section class="hero-grid">
+      <div class="glass hero-main">
+        <span class="kicker">
+          <span class="kicker-dot"></span>
+          TWO FRIENDS &middot; YOUSSEFQTT &amp; DADIMOX
+        </span>
 
-      <div class="hero-head">
-        <div class="hero-emblem" aria-hidden="true">
-          <svg viewBox="0 0 64 64">
-            <defs>
-              <linearGradient id="hqGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="50%" stop-color="#d8b4fe" />
-                <stop offset="100%" stop-color="#00ff9d" />
-              </linearGradient>
-              <filter id="hqGlow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="2.2" result="b" />
-                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-              </filter>
-            </defs>
-            <circle cx="32" cy="32" r="23" fill="none" stroke="url(#hqGrad)" stroke-width="1.8" opacity="0.82" />
-            <text x="32" y="44" text-anchor="middle" font-family="'Syne', sans-serif" font-size="35" font-weight="800" fill="url(#hqGrad)" filter="url(#hqGlow)">?</text>
-          </svg>
+        <div class="hero-title-row">
+          <div class="hero-emblem" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <defs>
+                <linearGradient id="hqGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="50%" stop-color="#d8b4fe" />
+                  <stop offset="100%" stop-color="#00ff9d" />
+                </linearGradient>
+                <filter id="hqGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="2.2" result="b" />
+                  <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+              </defs>
+              <circle cx="32" cy="32" r="23" fill="none" stroke="url(#hqGrad)" stroke-width="1.8" opacity="0.82" />
+              <text x="32" y="44" text-anchor="middle" font-family="'Syne', sans-serif" font-size="34" font-weight="800" fill="url(#hqGrad)" filter="url(#hqGlow)">?</text>
+            </svg>
+          </div>
+          <div>
+            <h1>Who&rsquo;s Xacto?</h1>
+            <div class="hero-sub">Built From Scar Tissue, Raw Data &amp; Zero BS</div>
+          </div>
         </div>
-        <div>
-          <h1>Who&rsquo;s Xacto?</h1>
-          <div class="hero-sub">Built From Scar Tissue, Raw Data &amp; Zero BS</div>
-        </div>
+
+        <p class="manifesto">
+          We knew trading was the hardest puzzle on earth. <span>We just knew we were bigger than it.</span>
+        </p>
       </div>
 
-      <p class="manifesto">
-        We knew trading was the hardest puzzle on earth. <span>We just knew we were bigger than it.</span>
-      </p>
-
-      <div class="stats-grid">
+      <div class="stats-grid" aria-label="Xacto Track Record">
         <div class="stat-box">
           <div class="stat-num">2</div>
-          <div class="stat-lbl">Friends &middot; Web Builders Turned Quant Traders</div>
+          <div class="stat-lbl">Close friends &mdash; web builders turned systematic traders</div>
         </div>
         <div class="stat-box">
           <div class="stat-num">20+ / 30+</div>
-          <div class="stat-lbl">Discords Joined &amp; Courses Bought</div>
+          <div class="stat-lbl">Discords joined &amp; courses bought before exposing the noise</div>
         </div>
         <div class="stat-box">
           <div class="stat-num">20+ YRS</div>
-          <div class="stat-lbl">Historical Data Behind Our Model</div>
+          <div class="stat-lbl">Historical market data powering our proprietary model</div>
         </div>
         <div class="stat-box">
           <div class="stat-num">100+</div>
-          <div class="stat-lbl">Students Paid (Live &amp; Funded Prop Firms)</div>
+          <div class="stat-lbl">Students paid on personal live &amp; funded prop firm accounts</div>
         </div>
       </div>
+    </section>
 
-      <div class="chapters">
-        <section class="chapter">
-          <div class="ch-tag">01 &middot; FROM THE WEB TO THE ULTIMATE PUZZLE</div>
-          <h2>We Didn&rsquo;t Come Looking For Easy Money &mdash; We Came For A Challenge</h2>
-          <p>
-            Long before Xacto existed, <strong>Youssefqtt</strong> and <strong>Dadimox</strong> were two close friends spending years building, scaling, and living in the web space. When we stepped into financial markets, we didn&rsquo;t treat trading like a lottery ticket &mdash; we saw it as the <strong>ultimate puzzle</strong>. We wanted to get straight to the core of how price and time actually move. We knew it was a massive challenge, and that&rsquo;s exactly why we stepped in: <strong>we knew we were bigger than it.</strong>
-          </p>
-        </section>
+    <!-- 2x2 CHAPTERS BENTO -->
+    <section class="chapters" aria-label="Our Story">
+      <article class="glass chapter">
+        <div class="ch-tag">01 &middot; FROM THE WEB TO THE ULTIMATE PUZZLE</div>
+        <h2>We Didn&rsquo;t Come Looking For Easy Money &mdash; We Came For A Challenge</h2>
+        <p>
+          Long before Xacto existed, <strong>Youssefqtt</strong> and <strong>Dadimox</strong> were two close friends spending years building and scaling in the web space. When we stepped into financial markets, we didn&rsquo;t treat trading like a lottery ticket &mdash; we saw it as the <strong>ultimate puzzle</strong>. We wanted to crack the very core of how price and time move. We knew it was a massive challenge, and we stepped in anyway because <strong>we knew we were bigger than it.</strong>
+        </p>
+      </article>
 
-        <section class="chapter">
-          <div class="ch-tag">02 &middot; HEAVY LOSSES, 20+ DISCORDS &amp; 30+ COURSES</div>
-          <h2>We Paid Our Tuition &mdash; And Realized Almost Everyone Was Lying</h2>
-          <p>
-            Nothing was handed to us. Early on, we <strong>lost heavily</strong>. We jumped into <strong>more than 20 Discord groups</strong> and bought <strong>over 30 different courses</strong> trying to find what actually worked. What we found instead was the ugly truth of the trading industry: recycled buzzwords, cherry-picked hindsight charts, and &ldquo;gurus&rdquo; making money from memberships instead of the markets.
-          </p>
-        </section>
+      <article class="glass chapter">
+        <div class="ch-tag">02 &middot; HEAVY LOSSES, 20+ DISCORDS &amp; 30+ COURSES</div>
+        <h2>We Paid Our Tuition &mdash; And Realized Almost Everyone Was Lying</h2>
+        <p>
+          Nothing was handed to us. Early on, we <strong>lost heavily</strong>. We joined <strong>more than 20 Discord groups</strong> and bought <strong>over 30 different courses</strong> trying to find what actually worked. What we uncovered instead was the ugly reality of the industry: recycled buzzwords, cherry-picked hindsight charts, and &ldquo;gurus&rdquo; getting paid from subscriptions instead of real market execution.
+        </p>
+      </article>
 
-        <section class="chapter">
-          <div class="ch-tag">03 &middot; CLOSING THE NOISE &amp; BUILDING OUR OWN MODEL</div>
-          <h2>When Nobody Tells The Truth, You Engineer Your Own Edge</h2>
-          <p>
-            So we shut out every single voice and went back to first principles. Combining our builder mindset with <strong>time cycles, correlation cracks, and 20+ years of historical data</strong>, we engineered our own proprietary execution model from scratch. No vague opinions. No guessing. Just repeatable rules backed by hard statistics &mdash; which became the <strong>Xacto Terminal</strong> you see today.
-          </p>
-        </section>
+      <article class="glass chapter">
+        <div class="ch-tag">03 &middot; CLOSING THE NOISE &amp; BUILDING OUR OWN MODEL</div>
+        <h2>When Nobody Tells The Truth, You Engineer Your Own Edge</h2>
+        <p>
+          So we shut out every single voice and went back to first principles. Combining our builder background with <strong>time cycles, correlation cracks, and 20+ years of historical data</strong>, we engineered our own proprietary execution model from scratch. No vague narratives. No guessing. Just repeatable rules backed by hard statistics &mdash; which became the <strong>Xacto Terminal</strong>.
+        </p>
+      </article>
 
-        <section class="chapter">
-          <div class="ch-tag">04 &middot; REAL PAYOUTS, NOT THEORY</div>
-          <h2>100+ Students Withdrawing Real Money On Live &amp; Funded Accounts</h2>
-          <p>
-            An edge only matters when someone else can execute it and get paid. Using our model, we&rsquo;ve helped <strong>over 100 students</strong> turn confusion into discipline &mdash; pulling real payouts out of both their <strong>personal live accounts</strong> and <strong>funded prop firm accounts</strong>.
-          </p>
-        </section>
-      </div>
+      <article class="glass chapter">
+        <div class="ch-tag">04 &middot; REAL PAYOUTS, NOT THEORY</div>
+        <h2>100+ Students Withdrawing Real Money On Live &amp; Funded Accounts</h2>
+        <p>
+          An edge only counts when someone else can execute it and pull real profits. Using our model, we&rsquo;ve helped <strong>over 100 students</strong> turn confusion into discipline &mdash; taking real payouts out of both their <strong>personal live accounts</strong> and <strong>funded prop firm accounts</strong>.
+        </p>
+      </article>
+    </section>
 
-      <blockquote>
+    <!-- BOTTOM QUOTE + FOUNDERS + CTAs -->
+    <section class="bottom-grid">
+      <blockquote class="glass quote-card">
         <p class="q-text">
           &ldquo;After losing heavily, sitting inside 20+ Discords, and buying 30+ courses, we realized everyone was just lying. The day we stopped listening to noise and built our own data-backed model was the day the puzzle cracked wide open.&rdquo;
         </p>
         <div class="q-by">&mdash; YOUSSEFQTT &amp; DADIMOX &middot; CO-FOUNDERS OF XACTO</div>
       </blockquote>
 
-      <div class="founders">
-        <div class="founder-card">
-          <div class="f-badge">YQ</div>
-          <div>
-            <div class="f-name">Youssefqtt</div>
-            <div class="f-role">CO-FOUNDER &middot; MODEL ARCHITECT &amp; TRADER</div>
+      <div class="right-stack">
+        <div class="founders">
+          <div class="founder-card">
+            <div class="f-badge">YQ</div>
+            <div>
+              <div class="f-name">Youssefqtt</div>
+              <div class="f-role">CO-FOUNDER &middot; MODEL &amp; TRADING</div>
+            </div>
+          </div>
+          <div class="founder-card">
+            <div class="f-badge">DX</div>
+            <div>
+              <div class="f-name">Dadimox</div>
+              <div class="f-role">CO-FOUNDER &middot; SYSTEMS &amp; OPS</div>
+            </div>
           </div>
         </div>
-        <div class="founder-card">
-          <div class="f-badge">DX</div>
-          <div>
-            <div class="f-name">Dadimox</div>
-            <div class="f-role">CO-FOUNDER &middot; SYSTEMS &amp; EXECUTION</div>
-          </div>
-        </div>
-      </div>
 
-      <div class="cta-row">
-        <a class="cta-btn primary" href="./terminal.html">LAUNCH XACTO TERMINAL &rarr;</a>
-        <a class="cta-btn secondary" href="./reviews.html">&#9733; READ TRADER REVIEWS</a>
+        <div class="cta-row">
+          <a class="cta-btn primary" href="./terminal.html">LAUNCH TERMINAL &rarr;</a>
+          <a class="cta-btn secondary" href="./reviews.html">&#9733; REVIEWS</a>
+        </div>
       </div>
-    </article>
+    </section>
   </main>
 
   <script>
