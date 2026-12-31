@@ -1,51 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-<script id="xacto-splash-head-guard">
-(() => {
-  if (window.__xactoSplashHeadGuard) return;
-  window.__xactoSplashHeadGuard = true;
-
-  function forceCloseSplash() {
-    const sp = document.getElementById("v101Splash");
-    if (!sp) return;
-    sp.style.setProperty("opacity", "0", "important");
-    sp.style.setProperty("pointer-events", "none", "important");
-    sp.style.setProperty("visibility", "hidden", "important");
-    sp.style.setProperty("display", "none", "important");
-    setTimeout(() => { try { sp.remove(); } catch (_) {} }, 120);
-  }
-
-  window.__xactoForceCloseSplash = forceCloseSplash;
-
-  document.addEventListener("click", (e) => {
-    const t = e.target;
-    if (t && (t.id === "sp10Skip" || (t.closest && t.closest("#sp10Skip")))) {
-      e.preventDefault();
-      e.stopPropagation();
-      forceCloseSplash();
-    }
-  }, true);
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") forceCloseSplash();
-  }, true);
-
-  // Hard fallback in Safari Private / slow script loads
-  setTimeout(forceCloseSplash, 1600);
-  window.addEventListener("DOMContentLoaded", () => {
-    const skip = document.getElementById("sp10Skip");
-    if (skip) {
-      skip.style.setProperty("pointer-events", "auto", "important");
-      skip.style.setProperty("opacity", "1", "important");
-      skip.style.setProperty("z-index", "1000000", "important");
-    }
-    setTimeout(forceCloseSplash, 1200);
-  }, { once: true });
-  window.addEventListener("load", () => setTimeout(forceCloseSplash, 400), { once: true });
-})();
-</script>
-  <meta charset="UTF-8" />
+<meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Xacto — Data-Driven Execution</title>
   <!-- PWA & META v6 -->
@@ -11241,10 +11197,14 @@ header .brand-radar-row .xacto-emblem svg {
     document.body.appendChild(menuEl);
 
     document.addEventListener("click", (ev) => {
-      if (!menuEl.classList.contains("open")) return;
-      if (menuEl.contains(ev.target) || (trigEl && trigEl.contains(ev.target))) return;
-      closeMenu();
-    });
+      if (menuEl.classList.contains("open")) {
+        if (!menuEl.contains(ev.target) && !(trigEl && trigEl.contains(ev.target))) {
+          closeMenu();
+        }
+      }
+      setTimeout(syncActive, 80);
+    }, true);
+
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape" && menuEl.classList.contains("open")) closeMenu();
     });
@@ -11279,10 +11239,8 @@ header .brand-radar-row .xacto-emblem svg {
         const id = b.getAttribute("data-bt-target");
         const target = document.getElementById(id);
         closeMenu();
-        if (target) {
-          target.click();
-        }
-        setTimeout(syncActive, 60);
+        if (target) target.click();
+        setTimeout(syncActive, 80);
       });
     });
   }
@@ -11305,25 +11263,27 @@ header .brand-radar-row .xacto-emblem svg {
       const el = document.getElementById(it.btnId);
       return el && el.classList.contains("active");
     });
-    trigEl.innerHTML = activeItem
-      ? `BACKTEST · ${activeItem.label} ▾`
-      : `BACKTEST ▾`;
-    trigEl.classList.toggle("active", !!activeItem);
-    if (menuEl && menuEl.classList.contains("open")) renderItems();
+    const nextText = activeItem ? `BACKTEST · ${activeItem.label} ▾` : "BACKTEST ▾";
+    if (trigEl.textContent !== nextText) trigEl.textContent = nextText;
+    const shouldBeActive = !!activeItem || (menuEl && menuEl.classList.contains("open"));
+    if (trigEl.classList.contains("active") !== !!shouldBeActive) {
+      trigEl.classList.toggle("active", !!shouldBeActive);
+    }
   }
 
   function mount() {
     const subRow = document.querySelector(".v10-nav-secondary");
     if (!subRow) return false;
-    if (!document.getElementById("btnBacktestMenu")) {
+    let btn = document.getElementById("btnBacktestMenu");
+    if (!btn) {
       const wrap = document.createElement("span");
       wrap.className = "xbt-wrap";
-      const btn = document.createElement("button");
+      btn = document.createElement("button");
       btn.id = "btnBacktestMenu";
       btn.type = "button";
       btn.className = "v10-nav-btn xbt-trigger";
       btn.title = "All Backtest Engines";
-      btn.innerHTML = "BACKTEST ▾";
+      btn.textContent = "BACKTEST ▾";
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         ensureMenu();
@@ -11332,51 +11292,23 @@ header .brand-radar-row .xacto-emblem svg {
       });
       wrap.appendChild(btn);
       subRow.insertBefore(wrap, subRow.firstChild);
-      trigEl = btn;
-    } else {
-      trigEl = document.getElementById("btnBacktestMenu");
     }
+    trigEl = btn;
+    ensureMenu();
     syncActive();
     return true;
   }
 
-  const obs = new MutationObserver(() => {
-    mount();
-    syncActive();
-  });
+  function tryMount(retries) {
+    if (mount() || retries <= 0) return;
+    setTimeout(() => tryMount(retries - 1), 250);
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      mount();
-      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
-    });
+    document.addEventListener("DOMContentLoaded", () => tryMount(20), { once: true });
   } else {
-    mount();
-    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    tryMount(20);
   }
-  setTimeout(mount, 400);
-  setTimeout(mount, 1400);
-})();
-</script>
-<script id="xacto-splash-watchdog">
-(() => {
-  if (window.__xactoSplashWatchdog) return;
-  window.__xactoSplashWatchdog = true;
-  function dismissSplash() {
-    const sp = document.getElementById("v101Splash");
-    if (!sp) return;
-    sp.classList.add("sp-fadeout");
-    sp.style.opacity = "0";
-    sp.style.pointerEvents = "none";
-    setTimeout(() => { try { sp.remove(); } catch (_) {} }, 350);
-  }
-  document.addEventListener("click", (e) => {
-    const t = e.target;
-    if (t && (t.id === "sp10Skip" || (t.closest && t.closest("#sp10Skip")))) {
-      dismissSplash();
-    }
-  }, true);
-  setTimeout(dismissSplash, 2500);
-  window.addEventListener("load", () => setTimeout(dismissSplash, 600), { once: true });
 })();
 </script>
 </body>
