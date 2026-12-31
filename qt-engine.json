@@ -1,13 +1,13 @@
 {
   "engine": "Xacto Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 \u00b7 OB Limit >=25% 06H \u00b7 Fixed 1:3 \u00b7 TRUE CONT/REV)",
-  "updated_at": "2026-12-31T15:28:25.011452+00:00",
-  "updated_ny_display": "Thu 31 Dec 10:28 NY",
+  "updated_at": "2026-12-31T15:31:28.609841+00:00",
+  "updated_ny_display": "Thu 31 Dec 10:31 NY",
   "current_quarter": {
     "trading_day": "2026-12-31",
     "q6": 3,
     "q6_label": "Q3 NY AM",
-    "q90": 3,
-    "q90_label": "Q3 Distrib"
+    "q90": 4,
+    "q90_label": "Q4 X/Cont"
   },
   "stats": {
     "total": 1,
@@ -34,8 +34,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 27350.2,
-      "change_pct": -0.78,
+      "price": 27320.9,
+      "change_pct": -0.88,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "27,967.70",
@@ -47,7 +47,7 @@
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "BEARISH",
+        "m90": "NONE",
         "h1": "NONE"
       }
     },
@@ -67,8 +67,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 7289.0,
-      "change_pct": -0.59,
+      "price": 7283.0,
+      "change_pct": -0.67,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "7,430.30",
@@ -80,7 +80,7 @@
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "BEARISH",
+        "m90": "NONE",
         "h1": "NONE"
       }
     },
@@ -100,8 +100,8 @@
       "mode": "18:00 7H Profile",
       "summary": "Pre-Day Continuation \u00b7 18:00 7H Profile",
       "score": -6.0,
-      "price": 49676.7,
-      "change_pct": -0.64,
+      "price": 49638.8,
+      "change_pct": -0.72,
       "active_since": "2026-12-31T06:01:46.346027+00:00",
       "true_opens": {
         "two": "50,563.00",
@@ -113,7 +113,7 @@
       },
       "ssmt": {
         "dc_6h": "NONE",
-        "m90": "BEARISH",
+        "m90": "NONE",
         "h1": "NONE"
       }
     },
@@ -133,9 +133,9 @@
       "mode": "Exhausted (87% ADR)",
       "summary": "Untradeable \u00b7 87% ADR Used",
       "score": 0.0,
-      "price": 3584.54,
-      "change_pct": 1.66,
-      "active_since": "2026-12-31T15:28:25.011452+00:00",
+      "price": 3583.64,
+      "change_pct": 1.63,
+      "active_since": "2026-12-31T15:31:28.609841+00:00",
       "true_opens": {
         "two": "3,589.23",
         "two_pos": "BELOW",
@@ -146,7 +146,7 @@
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "BULLISH",
+        "m90": "NONE",
         "h1": "NONE"
       }
     },
@@ -166,9 +166,9 @@
       "mode": "Exhausted (128% ADR)",
       "summary": "Untradeable \u00b7 128% ADR Used",
       "score": 0.0,
-      "price": 42.758,
-      "change_pct": 5.62,
-      "active_since": "2026-12-31T15:28:25.011452+00:00",
+      "price": 42.771,
+      "change_pct": 5.66,
+      "active_since": "2026-12-31T15:31:28.609841+00:00",
       "true_opens": {
         "two": "41.790",
         "two_pos": "ABOVE",
@@ -179,7 +179,7 @@
       },
       "ssmt": {
         "dc_6h": "BEARISH",
-        "m90": "BULLISH",
+        "m90": "NONE",
         "h1": "NONE"
       }
     },
@@ -199,9 +199,9 @@
       "mode": "Exhausted (85% ADR)",
       "summary": "Untradeable \u00b7 85% ADR Used",
       "score": 0.0,
-      "price": 1.05731,
+      "price": 1.05736,
       "change_pct": -0.23,
-      "active_since": "2026-12-31T15:28:25.011452+00:00",
+      "active_since": "2026-12-31T15:31:28.609841+00:00",
       "true_opens": {
         "two": "1.06702",
         "two_pos": "BELOW",
@@ -232,9 +232,9 @@
       "mode": "Exhausted (89% ADR)",
       "summary": "Untradeable \u00b7 89% ADR Used",
       "score": 0.0,
-      "price": 1.26987,
+      "price": 1.26983,
       "change_pct": -0.01,
-      "active_since": "2026-12-31T15:28:25.011452+00:00",
+      "active_since": "2026-12-31T15:31:28.609841+00:00",
       "true_opens": {
         "two": "1.27677",
         "two_pos": "BELOW",
