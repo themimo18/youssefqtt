@@ -3,8 +3,11 @@
   window.__xactoGlobalAudioInit = true;
 
   const PLAYLIST = [{"file": "Personal.mp3", "title": "Personal"}, {"file": "Rose.mp3", "title": "Rose"}, {"file": "lana.mp3", "title": "Lana"}, {"file": "lovesong.mp3", "title": "Lovesong"}, {"file": "youssefqtt.mp3", "title": "XACTO THEME"}];
-  const STATE_KEY = "xacto_global_audio_v1";
-  const isTerminal = /terminal\.html/i.test(window.location.pathname) || !!document.getElementById("v101Splash");
+  const STATE_KEY = "xacto_global_audio_v2";
+  const LAST_KEY = "xacto_last_random_track_v1";
+  const path = window.location.pathname || "/";
+  const isTerminal = /terminal\.html/i.test(path) || !!document.getElementById("v101Splash");
+  const isLanding = /\/$|index\.html$/i.test(path) && !isTerminal;
 
   if (!document.getElementById("xacto-global-audio-css")) {
     const st = document.createElement("style");
@@ -14,41 +17,48 @@
         position: fixed;
         ${isTerminal ? "bottom: 18px; left: 18px;" : "top: 18px; left: 18px;"}
         z-index: 95000;
-        display: inline-flex; align-items: center; gap: 6px; padding: 6px;
-        border-radius: 14px; background: rgba(10, 14, 18, 0.74);
-        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        display: inline-flex;
+        align-items: center;
+        padding: 5px;
+        border-radius: 13px;
+        background: rgba(10, 14, 18, 0.74);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
         border: 1px solid rgba(255, 255, 255, 0.13);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.50);
       }
       .xaf-btn {
-        width: 34px; height: 34px; border-radius: 10px; border: 1px solid transparent;
-        background: rgba(255, 255, 255, 0.05); color: #e2e8f0;
-        display: inline-flex; align-items: center; justify-content: center;
-        cursor: pointer; padding: 0;
-        transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: rgba(255, 255, 255, 0.05);
+        color: #e2e8f0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
       }
       .xaf-btn:hover {
-        background: rgba(0, 255, 157, 0.14); color: #00ff9d;
-        border-color: rgba(0, 255, 157, 0.42); transform: scale(1.04);
+        background: rgba(0, 255, 157, 0.16);
+        color: #00ff9d;
+        border-color: rgba(0, 255, 157, 0.48);
+        box-shadow: 0 0 14px rgba(0, 255, 157, 0.25);
+        transform: scale(1.04);
       }
       .xaf-btn.playing {
-        color: #00ff9d; border-color: rgba(0, 255, 157, 0.36);
+        color: #00ff9d;
+        border-color: rgba(0, 255, 157, 0.38);
         background: rgba(0, 255, 157, 0.11);
       }
-      .xaf-btn.skip { width: 28px; opacity: 0.76; }
-      .xaf-btn.skip:hover { opacity: 1; }
-      .xaf-track {
-        max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0;
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 10.5px; color: #cbd5e1;
-        transition: max-width 0.24s ease, opacity 0.2s ease, padding 0.24s ease;
-      }
-      .xaf-float:hover .xaf-track { max-width: 130px; opacity: 1; padding: 0 5px; }
       @media (max-width: 520px) {
         .xaf-float {
           ${isTerminal ? "bottom: 12px; left: 12px;" : "top: 12px; left: 12px;"}
-          padding: 5px;
+          padding: 4px;
         }
+        .xaf-btn { width: 34px; height: 34px; }
       }
     `;
     document.head.appendChild(st);
@@ -72,47 +82,52 @@
     });
   }
 
+  // Mount single clean Mute/Unmute button (no skip button)
   document.querySelectorAll(".audio-float, .xaf-float").forEach((n) => n.remove());
   const box = document.createElement("div");
   box.className = "xaf-float";
-  box.setAttribute("aria-label", "XACTO Audio Controls");
+  box.setAttribute("aria-label", "XACTO Audio Mute Control");
   box.innerHTML = `
     <button type="button" class="xaf-btn" id="xafMuteBtn" aria-label="Mute or Unmute Audio" title="Mute / Unmute">
-      <svg id="xafVolOn" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg id="xafVolOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
         <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
         <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
       </svg>
-      <svg id="xafVolOff" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <svg id="xafVolOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
         <line x1="23" y1="9" x2="17" y2="15"/>
         <line x1="17" y1="9" x2="23" y2="15"/>
       </svg>
     </button>
-    <span class="xaf-track" id="xafTrackName">XACTO</span>
-    <button type="button" class="xaf-btn skip" id="xafSkipBtn" aria-label="Random Next Track" title="Next Random Track">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
-    </button>
   `;
   document.body.appendChild(box);
 
   const btnMute = document.getElementById("xafMuteBtn");
-  const btnSkip = document.getElementById("xafSkipBtn");
   const icoOn = document.getElementById("xafVolOn");
   const icoOff = document.getElementById("xafVolOff");
-  const trackEl = document.getElementById("xafTrackName");
 
-  let trackIdx = Math.floor(Math.random() * PLAYLIST.length);
+  let trackIdx = 0;
   let userMuted = false;
 
-  function pickRandomIdx(exclude) {
+  function pickRandomIdx(excludeIdx) {
     if (PLAYLIST.length <= 1) return 0;
-    let next = exclude, guard = 0;
-    while (next === exclude && guard < 12) {
+    let next = excludeIdx;
+    let guard = 0;
+    while (next === excludeIdx && guard < 16) {
       next = Math.floor(Math.random() * PLAYLIST.length);
       guard++;
     }
     return next;
+  }
+
+  function pickFreshRandomLandingIdx() {
+    let lastIdx = -1;
+    try {
+      const lastFile = localStorage.getItem(LAST_KEY);
+      if (lastFile) lastIdx = PLAYLIST.findIndex((t) => t.file === lastFile);
+    } catch (_) {}
+    return pickRandomIdx(lastIdx);
   }
 
   function readState() {
@@ -130,11 +145,13 @@
     try {
       const tr = PLAYLIST[trackIdx];
       if (!tr) return;
+      localStorage.setItem(LAST_KEY, tr.file);
       sessionStorage.setItem(STATE_KEY, JSON.stringify({
         file: tr.file,
         time: Number.isFinite(audio.currentTime) ? audio.currentTime : 0,
         playing: typeof forcePlaying === "boolean" ? forcePlaying : (!audio.paused && !userMuted),
         muted: userMuted || audio.muted,
+        fromNav: true,
         ts: Date.now()
       }));
     } catch (_) {}
@@ -153,7 +170,7 @@
     const tr = PLAYLIST[trackIdx];
     audio.src = "./" + encodeURIComponent(tr.file);
     audio.volume = 0.42;
-    if (trackEl) trackEl.textContent = tr.title;
+    try { localStorage.setItem(LAST_KEY, tr.file); } catch (_) {}
 
     const targetTime = Number(o.seekTo || 0);
     if (targetTime > 0.25) {
@@ -179,19 +196,25 @@
     syncIcon();
   }
 
+  // Detect if user arrived via internal page navigation vs fresh landing visit / reload
+  const navEntry = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
+  const isReload = navEntry && navEntry.type === "reload";
+  const sameOriginRef = document.referrer && document.referrer.indexOf(window.location.origin) === 0;
   const saved = readState();
-  if (saved) {
+
+  if (saved && (!isLanding || (sameOriginRef && !isReload))) {
     const foundIdx = PLAYLIST.findIndex((t) => t.file === saved.file);
-    trackIdx = foundIdx !== -1 ? foundIdx : pickRandomIdx(-1);
+    trackIdx = foundIdx !== -1 ? foundIdx : pickFreshRandomLandingIdx();
     userMuted = !!saved.muted;
     const elapsed = (saved.playing && !userMuted) ? Math.min(2.2, Math.max(0, (Date.now() - saved.ts) / 1000)) : 0;
     loadTrack(trackIdx, { seekTo: (saved.time || 0) + elapsed, play: !userMuted });
   } else {
-    trackIdx = pickRandomIdx(-1);
+    trackIdx = pickFreshRandomLandingIdx();
     userMuted = false;
     loadTrack(trackIdx, { seekTo: 0, play: true });
   }
 
+  // Auto-unlock on first user gesture if browser autoplay policy paused initial playback
   const unlock = (ev) => {
     if (userMuted || !audio.paused) return;
     if (ev && ev.target && ev.target.closest && ev.target.closest("#xafMuteBtn")) return;
@@ -200,6 +223,7 @@
     audio.play().then(() => { syncIcon(); saveState(true); }).catch(() => {});
   };
   document.addEventListener("pointerdown", unlock, { passive: true });
+  document.addEventListener("touchstart", unlock, { passive: true });
   document.addEventListener("keydown", unlock, { passive: true });
 
   audio.addEventListener("play", () => { silenceDuplicates(); syncIcon(); saveState(true); });
@@ -224,16 +248,6 @@
       }
       syncIcon();
       saveState(!audio.paused && !userMuted);
-    });
-  }
-
-  if (btnSkip) {
-    btnSkip.addEventListener("click", (e) => {
-      e.stopPropagation();
-      userMuted = false;
-      audio.muted = false;
-      loadTrack(pickRandomIdx(trackIdx), { seekTo: 0, play: true });
-      saveState(true);
     });
   }
 

@@ -306,42 +306,107 @@
       .verified-blue, .verified-blue svg { width: 19px; height: 19px; }
     }
       .verified-blue.sm, .verified-blue.sm svg { width: 17px; height: 17px; }
+    .verified-blue.sm, .verified-blue.sm svg { width: 17px; height: 17px; display: inline-flex; }
   
+    /* === XACTO TERMINAL NEON PULSING / SHIMMERING BANNER === */
+    @keyframes xactoNeonPulse {
+      0%, 100% {
+        border-color: rgba(0, 255, 157, 0.92);
+        box-shadow:
+          0 0 12px rgba(0, 255, 157, 0.55),
+          0 0 28px rgba(0, 255, 157, 0.28),
+          0 0 52px rgba(56, 189, 248, 0.16),
+          inset 0 0 18px rgba(0, 255, 157, 0.18),
+          inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+      42% {
+        border-color: rgba(103, 232, 249, 0.95);
+        box-shadow:
+          0 0 20px rgba(0, 255, 157, 0.85),
+          0 0 42px rgba(0, 255, 157, 0.44),
+          0 0 70px rgba(56, 189, 248, 0.26),
+          inset 0 0 26px rgba(0, 255, 157, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.36);
+      }
+      50% {
+        border-color: rgba(0, 255, 157, 0.45);
+        box-shadow:
+          0 0 6px rgba(0, 255, 157, 0.30),
+          0 0 16px rgba(0, 255, 157, 0.14),
+          inset 0 0 8px rgba(0, 255, 157, 0.08);
+      }
+      58% {
+        border-color: rgba(0, 255, 157, 1);
+        box-shadow:
+          0 0 22px rgba(0, 255, 157, 0.92),
+          0 0 48px rgba(0, 255, 157, 0.48),
+          inset 0 0 28px rgba(0, 255, 157, 0.30);
+      }
+    }
+    @keyframes xactoNeonSweep {
+      0%   { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+      18%  { opacity: 0.95; }
+      52%  { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+      100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+    }
+    @keyframes xactoNeonText {
+      0%, 100% { text-shadow: 0 0 8px rgba(0, 255, 157, 0.72), 0 0 20px rgba(0, 255, 157, 0.35); }
+      50%      { text-shadow: 0 0 14px rgba(0, 255, 157, 1), 0 0 32px rgba(103, 232, 249, 0.65); }
+    }
     .action-banner.terminal-gif {
       position: relative;
-      background: url('./terminal-banner.gif?v=2') no-repeat center center;
+      background: url('./terminal-banner.gif?v=3') no-repeat center center;
       background-size: cover;
-      border: 1px solid rgba(0, 255, 157, 0.48);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 22px rgba(0, 255, 157, 0.18);
+      border: 1.5px solid #00ff9d;
       overflow: hidden;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      animation: xactoNeonPulse 2.4s ease-in-out infinite;
+      transition: transform 0.2s ease, filter 0.2s ease;
     }
     .action-banner.terminal-gif::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, rgba(3, 8, 6, 0.70) 0%, rgba(6, 9, 13, 0.74) 55%, rgba(16, 8, 26, 0.68) 100%);
+      background: linear-gradient(135deg, rgba(2, 14, 10, 0.66) 0%, rgba(4, 10, 14, 0.72) 55%, rgba(6, 22, 18, 0.62) 100%);
       z-index: 1;
       transition: background 0.2s ease;
     }
+    .action-banner.terminal-gif::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: 0;
+      width: 42%;
+      height: 140%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 157, 0.28), rgba(255, 255, 255, 0.22), rgba(103, 232, 249, 0.24), transparent);
+      z-index: 2;
+      pointer-events: none;
+      animation: xactoNeonSweep 3.2s ease-in-out infinite;
+    }
     .action-banner.terminal-gif:hover {
-      transform: translateY(-2px);
-      border-color: rgba(0, 255, 157, 0.82);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 38px rgba(0, 0, 0, 0.74), 0 0 32px rgba(0, 255, 157, 0.30);
+      transform: translateY(-2px) scale(1.012);
+      filter: brightness(1.08);
     }
     .action-banner.terminal-gif:hover::before {
-      background: linear-gradient(135deg, rgba(2, 6, 4, 0.56) 0%, rgba(5, 8, 12, 0.60) 55%, rgba(14, 7, 22, 0.54) 100%);
+      background: linear-gradient(135deg, rgba(2, 12, 8, 0.52) 0%, rgba(4, 9, 13, 0.58) 55%, rgba(6, 20, 16, 0.48) 100%);
     }
     .action-banner.terminal-gif > * {
       position: relative;
-      z-index: 2;
+      z-index: 3;
     }
     .action-banner.terminal-gif .banner-thumb {
-      background: rgba(2, 6, 4, 0.85);
-      border-color: rgba(0, 255, 157, 0.64);
-      box-shadow: 0 0 16px rgba(0, 255, 157, 0.32);
+      background: rgba(2, 8, 6, 0.88);
+      border: 1.5px solid #00ff9d;
+      box-shadow: 0 0 18px rgba(0, 255, 157, 0.65), inset 0 0 12px rgba(0, 255, 157, 0.25);
     }
-    .verified-blue.sm, .verified-blue.sm svg { width: 17px; height: 17px; display: inline-flex; }
+    .action-banner.terminal-gif .banner-title span:first-child {
+      color: #ecfff7;
+      animation: xactoNeonText 2.4s ease-in-out infinite;
+    }
+    .action-banner.terminal-gif .banner-arrow {
+      color: #00ff9d;
+      text-shadow: 0 0 12px rgba(0, 255, 157, 0.85);
+    }
+
   </style>
 </head>
 <body>
@@ -599,7 +664,7 @@
     tickClock();
     setInterval(tickClock, 1000);
 
-    // 2) Audio handled by xacto-audio.js
+    // 2) Audio handled by xacto-audio.js?v=2
     // 3) Subtle 3D tilt on desktop pointer
     const card = document.getElementById("glassCard");
     if (card && window.matchMedia("(pointer: fine)").matches) {
