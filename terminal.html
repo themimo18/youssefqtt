@@ -11325,10 +11325,33 @@ header .brand-radar-row .xacto-emblem svg {
     });
   }
 
+  function isSignalRoot(el) {
+    if (!el) return false;
+    const id = (el.id || "").toLowerCase();
+    return id.includes("signal") || id === "qtsignalsview";
+  }
+
+  function closeBacktestHub() {
+    if (hubBar) hubBar.classList.remove("open");
+    if (hubBtn) hubBtn.classList.remove("active");
+    for (const item of discovered) {
+      if (item.origBtn) item.origBtn.classList.remove("active");
+    }
+    document.querySelectorAll('[id^="qtt-"][id$="-root"]').forEach((r) => {
+      if (!isSignalRoot(r)) r.style.display = "none";
+    });
+  }
+
   function openModel(key) {
     sweepOriginals();
     const item = discovered.find((d) => d.key === key) || discovered[0];
     if (!item || !item.origBtn) return;
+
+    const sigBtn = document.getElementById("btnQtSignalsTab");
+    if (sigBtn) sigBtn.classList.remove("active");
+    document.querySelectorAll('[id^="qtt-"][id$="-root"], #qtSignalsView').forEach((r) => {
+      if (isSignalRoot(r)) r.style.display = "none";
+    });
 
     activeKey = item.key;
     try { localStorage.setItem(LAST_KEY, activeKey); } catch (_) {}
@@ -11336,6 +11359,8 @@ header .brand-radar-row .xacto-emblem svg {
     item.origBtn.click();
 
     const activateUi = () => {
+      const sb = document.getElementById("btnQtSignalsTab");
+      if (sb) sb.classList.remove("active");
       ensureHubBar().classList.add("open");
       if (hubBtn) hubBtn.classList.add("active");
       document.querySelectorAll("#xbtHubPills .xbt-pill").forEach((p) => {
@@ -11348,11 +11373,15 @@ header .brand-radar-row .xacto-emblem svg {
   }
 
   function anyBacktestVisible() {
+    const sigBtn = document.getElementById("btnQtSignalsTab");
+    if (sigBtn && sigBtn.classList.contains("active")) return null;
+
     for (const item of discovered) {
       if (item.origBtn && item.origBtn.classList.contains("active")) return item.key;
     }
     const roots = document.querySelectorAll('[id^="qtt-"][id$="-root"]');
     for (const r of roots) {
+      if (isSignalRoot(r)) continue;
       const st = window.getComputedStyle(r);
       if (st.display !== "none" && st.visibility !== "hidden" && r.offsetHeight > 0) {
         return activeKey || (discovered[0] && discovered[0].key) || "__open";
@@ -11413,6 +11442,12 @@ header .brand-radar-row .xacto-emblem svg {
     const t = ev.target;
     if (!t || !t.closest) return;
     if (t.closest("#btnBacktestHub") || t.closest("#xbtHubBar")) return;
+    if (t.closest("#btnQtSignalsTab")) {
+      closeBacktestHub();
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(syncHubState, 120);
+      return;
+    }
     if (t.closest("button, a")) {
       clearTimeout(syncTimer);
       syncTimer = setTimeout(syncHubState, 110);
