@@ -42,32 +42,7 @@
       background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px);
     }
 
-    /* === GUNS.LOL CLICK-TO-ENTER GATE (guarantees auto-play audio on Safari/iOS, instant dismiss) === */
-    #enterGate {
-      position: fixed; inset: 0; z-index: 90;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-      background: rgba(3, 5, 4, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      cursor: pointer;
-      transition: opacity 0.28s ease;
-    }
-    #enterGate.hidden { opacity: 0; pointer-events: none; }
-    .enter-txt {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 15px; font-weight: 600; letter-spacing: 0.16em;
-      color: #f8fafc;
-      text-shadow: 0 0 18px rgba(0, 255, 157, 0.45);
-      animation: enterPulse 1.8s ease-in-out infinite;
-    }
-    .enter-sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px; letter-spacing: 0.14em;
-      color: rgba(148, 163, 184, 0.65);
-      text-transform: uppercase;
-    }
-    @keyframes enterPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-
+    
     /* === FLOATING CORNER AUDIO MUTE CONTROL (guns.lol style) === */
     .audio-float {
       position: fixed; top: 18px; left: 18px; z-index: 70;
@@ -290,6 +265,30 @@
       .banner-title { font-size: 14.5px; }
       .mini-banner { font-size: 10px; padding: 8px 9px; }
     }
+  
+    .xacto-wm-img {
+      height: 30px;
+      width: auto;
+      max-width: 190px;
+      object-fit: contain;
+      display: block;
+      
+      filter: drop-shadow(0 0 12px rgba(0, 255, 157, 0.34));
+    }
+    .verified-blue {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 10px rgba(29, 155, 240, 0.55));
+    }
+    .verified-blue svg { width: 21px; height: 21px; display: block; }
+    @media (max-width: 520px) {
+      .xacto-wm-img { height: 25px; max-width: 155px; }
+      .verified-blue, .verified-blue svg { width: 19px; height: 19px; }
+    }
   </style>
 </head>
 <body>
@@ -297,12 +296,6 @@
   <div class="bg-vignette" aria-hidden="true"></div>
   <div class="bg-scanlines" aria-hidden="true"></div>
   <audio id="xactoAudio" preload="auto" playsinline></audio>
-
-  <!-- GUNS.LOL CLICK-TO-ENTER GATE (instant unlock for auto music) -->
-  <div id="enterGate" role="button" tabindex="0" aria-label="Click to enter XACTO">
-    <span class="enter-txt">click to enter...</span>
-    <span class="enter-sub">XACTO &middot; AUDIO ON</span>
-  </div>
 
   <!-- FLOATING CORNER MUTE / UNMUTE BUTTON (guns.lol style) -->
   <div class="audio-float" aria-label="Audio Controls">
@@ -370,10 +363,11 @@
 
         <div class="head-info">
           <div class="name-row">
-            <h1 class="xacto-name">XACTO</h1>
-            <span class="badge-pill" title="Verified Quant Desk">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+            <img class="xacto-wm-img" src="./xacto-wordmark.png" alt="XACTO" />
+            <span class="verified-blue" title="Verified" aria-label="Verified">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#1D9BF0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/>
+                <path fill="#ffffff" d="M10.54 16.2L6.8 12.46l1.41-1.42 2.33 2.34 5.25-5.26 1.42 1.41-6.67 6.67z"/>
               </svg>
             </span>
           </div>
@@ -389,41 +383,28 @@
           <div class="banner-thumb" aria-hidden="true">
             <svg viewBox="0 0 64 64">
               <defs>
-                <radialGradient id="tBg" cx="30%" cy="22%" r="80%">
-                  <stop offset="0%" stop-color="#0d3526" />
-                  <stop offset="65%" stop-color="#05130e" />
+                <radialGradient id="tBg" cx="32%" cy="24%" r="82%">
+                  <stop offset="0%" stop-color="#0e3b29" />
+                  <stop offset="62%" stop-color="#05140e" />
                   <stop offset="100%" stop-color="#020705" />
                 </radialGradient>
-                <linearGradient id="tLine" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#00b871" />
-                  <stop offset="55%" stop-color="#00ff9d" />
-                  <stop offset="100%" stop-color="#a7f3d0" />
+                <linearGradient id="dGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#eafff7" />
+                  <stop offset="48%" stop-color="#00ff9d" />
+                  <stop offset="100%" stop-color="#059669" />
                 </linearGradient>
-                <filter id="tGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="2.2" result="b" />
+                <filter id="dGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="2.4" result="b" />
                   <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
                 </filter>
               </defs>
               <rect width="64" height="64" fill="url(#tBg)" />
-              <!-- Subtle trading grid -->
-              <g stroke="#00ff9d" stroke-opacity="0.12" stroke-width="0.75">
+              <g stroke="#00ff9d" stroke-opacity="0.11" stroke-width="0.75">
                 <line x1="0" y1="16" x2="64" y2="16" /><line x1="0" y1="32" x2="64" y2="32" /><line x1="0" y1="48" x2="64" y2="48" />
                 <line x1="16" y1="0" x2="16" y2="64" /><line x1="32" y1="0" x2="32" y2="64" /><line x1="48" y1="0" x2="48" y2="64" />
               </g>
-              <!-- Candlesticks -->
-              <g stroke-linecap="round">
-                <line x1="14" y1="32" x2="14" y2="52" stroke="#64748b" stroke-width="1.5" />
-                <rect x="11.5" y="38" width="5" height="10" rx="1" fill="#475569" />
-                <line x1="25" y1="24" x2="25" y2="46" stroke="#00ff9d" stroke-width="1.5" />
-                <rect x="22.5" y="29" width="5" height="12" rx="1" fill="#00ff9d" fill-opacity="0.72" />
-                <line x1="36" y1="20" x2="36" y2="40" stroke="#38bdf8" stroke-width="1.5" />
-                <rect x="33.5" y="24" width="5" height="11" rx="1" fill="#38bdf8" fill-opacity="0.75" />
-                <line x1="48" y1="11" x2="48" y2="34" stroke="#00ff9d" stroke-width="1.7" />
-                <rect x="45.5" y="15" width="5" height="14" rx="1" fill="#00ff9d" filter="url(#tGlow)" />
-              </g>
-              <!-- Rising equity curve -->
-              <path d="M 8 50 L 20 42 L 31 44 L 44 26 L 55 14" fill="none" stroke="url(#tLine)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#tGlow)" />
-              <circle cx="55" cy="14" r="3" fill="#ffffff" filter="url(#tGlow)" />
+              <circle cx="32" cy="32" r="21" fill="none" stroke="#00ff9d" stroke-opacity="0.28" stroke-width="1.2" />
+              <text x="32" y="44" text-anchor="middle" font-family="'Inter', 'JetBrains Mono', sans-serif" font-size="36" font-weight="800" fill="url(#dGrad)" filter="url(#dGlow)">$</text>
             </svg>
           </div>
           <div class="banner-body">
@@ -627,10 +608,9 @@
     tickClock();
     setInterval(tickClock, 1000);
 
-    // 2) Auto-play Audio + Guns.lol click-to-enter + floating Mute button
+    // 2) Auto-play Audio (direct entry, zero gate + corner mute toggle)
     const PLAYLIST = [{"file": "youssefqtt.mp3", "title": "XACTO THEME"}, {"file": "Personal.mp3", "title": "Personal"}, {"file": "Rose.mp3", "title": "Rose"}, {"file": "lana.mp3", "title": "Lana"}, {"file": "lovesong.mp3", "title": "Lovesong"}];
     const audio = document.getElementById("xactoAudio");
-    const gate = document.getElementById("enterGate");
     const btnMute = document.getElementById("btnMuteToggle");
     const btnSkip = document.getElementById("btnSkipTrack");
     const icoOn = document.getElementById("icoVolOn");
@@ -638,6 +618,7 @@
     const trackEl = document.getElementById("afTrackName");
 
     let trackIdx = 0;
+    let userMuted = false;
 
     function syncAudioIcon() {
       const active = !!(audio && !audio.paused && !audio.muted);
@@ -660,19 +641,6 @@
       }
     }
 
-    function dismissGate(startSound) {
-      if (gate && !gate.classList.contains("hidden")) {
-        gate.classList.add("hidden");
-        setTimeout(() => { try { gate.remove(); } catch (_) {} }, 300);
-      }
-      if (startSound && audio) {
-        audio.muted = false;
-        const p = audio.play();
-        if (p && typeof p.catch === "function") p.catch(() => {});
-      }
-      syncAudioIcon();
-    }
-
     if (audio) {
       loadTrack(0, false);
       audio.addEventListener("play", syncAudioIcon);
@@ -680,32 +648,32 @@
       audio.addEventListener("volumechange", syncAudioIcon);
       audio.addEventListener("ended", () => loadTrack(trackIdx + 1, true));
 
-      // Attempt immediate autoplay; if allowed by browser, skip click-to-enter automatically
-      const p = audio.play();
-      if (p && typeof p.then === "function") {
-        p.then(() => {
-          dismissGate(false);
-        }).catch(() => {
-          syncAudioIcon();
-        });
-      }
+      const startIfBlocked = (ev) => {
+        if (userMuted || !audio.paused) return;
+        if (ev.target && ev.target.closest && ev.target.closest("#btnMuteToggle")) return;
+        audio.muted = false;
+        audio.play().catch(() => {});
+      };
 
-      if (gate) {
-        gate.addEventListener("click", () => dismissGate(true), { once: true });
-        gate.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " " || e.key === "Escape") dismissGate(e.key !== "Escape");
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          syncAudioIcon();
+          document.addEventListener("pointerdown", startIfBlocked, { once: true });
+          document.addEventListener("keydown", startIfBlocked, { once: true });
         });
       }
 
       if (btnMute) {
         btnMute.addEventListener("click", (e) => {
           e.stopPropagation();
-          dismissGate(false);
           if (audio.paused) {
+            userMuted = false;
             audio.muted = false;
             audio.play().catch(() => {});
           } else {
             audio.muted = !audio.muted;
+            userMuted = audio.muted;
           }
           syncAudioIcon();
         });
@@ -714,7 +682,7 @@
       if (btnSkip) {
         btnSkip.addEventListener("click", (e) => {
           e.stopPropagation();
-          dismissGate(false);
+          userMuted = false;
           loadTrack(trackIdx + 1, true);
         });
       }
