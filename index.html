@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style id="xacto-guns-landing">
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -121,11 +121,18 @@
     .head-info { min-width: 0; flex: 1; }
     .name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .xacto-name {
-      font-size: 31px; font-weight: 800; letter-spacing: 0.1em; line-height: 1.05;
-      background: linear-gradient(110deg, #ffffff 15%, #b8ffe3 38%, #ffffff 55%, #d8b4fe 78%, #ffffff 95%);
-      background-size: 240% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
-      filter: drop-shadow(0 0 14px rgba(0,255,157,0.34));
-      animation: shimmerWord 4.5s linear infinite;
+      font-family: 'Syne', sans-serif;
+      font-size: 33px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      background: linear-gradient(110deg, #ffffff 18%, #c7ffe9 42%, #ffffff 60%, #e9d5ff 80%, #ffffff 96%);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 14px rgba(0, 255, 157, 0.30));
+      animation: shimmerWord 5s linear infinite;
     }
     @keyframes shimmerWord { 0% { background-position: 0% center; } 100% { background-position: 240% center; } }
     .badge-pill {
@@ -260,7 +267,7 @@
       .card-head { gap: 14px; margin-bottom: 16px; }
       .avatar-ring { width: 78px; height: 78px; min-width: 78px; }
       .avatar-inner svg { width: 68px; height: 68px; }
-      .xacto-name { font-size: 25px; }
+      .xacto-name { font-size: 27px; }
       .banner-thumb { width: 46px; height: 46px; min-width: 46px; border-radius: 12px; }
       .banner-title { font-size: 14.5px; }
       .mini-banner { font-size: 10px; padding: 8px 9px; }
@@ -363,7 +370,7 @@
 
         <div class="head-info">
           <div class="name-row">
-            <img class="xacto-wm-img" src="./xacto-wordmark.png" alt="XACTO" />
+            <h1 class="xacto-name">XACTO</h1>
             <span class="verified-blue" title="Verified" aria-label="Verified">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="#1D9BF0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/>
