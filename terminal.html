@@ -3944,6 +3944,65 @@ header .brand-radar-row .xacto-emblem svg {
 }
 /* === /XACTO_TERM_LOGO_FIX === */
 </style>
+<style id="xacto-backtest-menu-css">
+/* === XACTO TOP BANNER BACKTEST DROPDOWN === */
+.xbt-wrap { position: relative; display: inline-flex; align-items: center; }
+.xbt-trigger {
+  display: inline-flex; align-items: center; gap: 6px;
+  cursor: pointer; font-family: inherit;
+  border: 1px solid rgba(0,255,157,.42);
+  background: rgba(0,255,157,.10);
+  color: #eafff7;
+}
+.xbt-trigger:hover, .xbt-trigger.active {
+  border-color: #00ff9d;
+  background: rgba(0,255,157,.18);
+  color: #ffffff;
+}
+.xbt-menu {
+  position: fixed;
+  z-index: 99990;
+  min-width: 248px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(9, 13, 21, 0.98);
+  border: 1px solid rgba(0,255,157,.32);
+  box-shadow: 0 20px 50px rgba(0,0,0,.65);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  backdrop-filter: blur(12px);
+}
+.xbt-menu.open { display: flex; }
+.xbt-item {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: inherit; font-size: 12px; font-weight: 600;
+  text-align: left; cursor: pointer;
+}
+.xbt-item:hover {
+  background: rgba(0,255,157,.10);
+  border-color: rgba(0,255,157,.28);
+  color: #fff;
+}
+.xbt-item.active {
+  background: rgba(157,0,255,.18);
+  border-color: rgba(157,0,255,.55);
+  color: #f3e8ff;
+}
+.xbt-tag {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .04em;
+  padding: 2px 6px; border-radius: 999px;
+  background: rgba(255,255,255,.07); color: #94a3b8;
+  font-family: ui-monospace, Menlo, monospace;
+}
+.xbt-item.active .xbt-tag { background: rgba(0,255,157,.18); color: #00ff9d; }
+</style>
 </head>
 <body>
 <!-- V10.1 3D SPLASH -->
@@ -11109,5 +11168,150 @@ header .brand-radar-row .xacto-emblem svg {
   <script src="qt-tempmodel-25.js?v=1798593883"></script>
   <script src="qt-tempmodel-25-v2.js?v=1798593883"></script>
   <script src="qt-xau-06h25.js?v=1798593883"></script>
+<script id="xacto-backtest-menu-js">
+(() => {
+  if (window.__xactoBacktestMenuInit) return;
+  window.__xactoBacktestMenuInit = true;
+
+  const ITEMS = [
+    { label: "Gold Backtest",   btnId: "btnGoldBacktestTab",  tag: "XAU" },
+    { label: "Abdo V1",         btnId: "btnAbdoV1Tab",        tag: "V1" },
+    { label: "TempModel V1",    btnId: "btnBacktestTab",      tag: "TM1" },
+    { label: "TempModel 25%",   btnId: "btnTempModel25Tab",   tag: "25%" },
+    { label: "TempModel 25 V2", btnId: "btnTempModel25V2Tab", tag: "25V2" },
+    { label: "RevCont",         btnId: "btnRevContTab",       tag: "REV" },
+    { label: "TempModel",       btnId: "btnTempModelTab",     tag: "TM" },
+    { label: "Q3 NAS",          btnId: "btnQ3NasTab",         tag: "1:3" },
+    { label: "Q3 NAS V2",       btnId: "btnQ3NasV2Tab",       tag: "1:2" },
+  ];
+
+  let menuEl = null;
+  let trigEl = null;
+
+  function ensureMenu() {
+    if (menuEl) return menuEl;
+    menuEl = document.createElement("div");
+    menuEl.id = "xactoBacktestMenu";
+    menuEl.className = "xbt-menu";
+    menuEl.setAttribute("role", "menu");
+    document.body.appendChild(menuEl);
+
+    document.addEventListener("click", (ev) => {
+      if (!menuEl.classList.contains("open")) return;
+      if (menuEl.contains(ev.target) || (trigEl && trigEl.contains(ev.target))) return;
+      closeMenu();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && menuEl.classList.contains("open")) closeMenu();
+    });
+    window.addEventListener("resize", () => { if (menuEl.classList.contains("open")) positionMenu(); });
+    window.addEventListener("scroll", () => { if (menuEl.classList.contains("open")) positionMenu(); }, true);
+    return menuEl;
+  }
+
+  function positionMenu() {
+    if (!trigEl || !menuEl) return;
+    const r = trigEl.getBoundingClientRect();
+    const mw = menuEl.offsetWidth || 248;
+    const left = Math.max(10, Math.min(window.innerWidth - mw - 10, r.left));
+    const top = Math.min(window.innerHeight - 20, r.bottom + 6);
+    menuEl.style.left = `${left}px`;
+    menuEl.style.top = `${top}px`;
+  }
+
+  function renderItems() {
+    const m = ensureMenu();
+    m.innerHTML = ITEMS.map((it) => {
+      const target = document.getElementById(it.btnId);
+      const isAct = !!(target && target.classList.contains("active"));
+      return `<button type="button" role="menuitem" class="xbt-item ${isAct ? "active" : ""}" data-bt-target="${it.btnId}">
+        <span>${it.label}</span>
+        <span class="xbt-tag">${it.tag}</span>
+      </button>`;
+    }).join("");
+    m.querySelectorAll("[data-bt-target]").forEach((b) => {
+      b.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const id = b.getAttribute("data-bt-target");
+        const target = document.getElementById(id);
+        closeMenu();
+        if (target) {
+          target.click();
+        }
+        setTimeout(syncActive, 60);
+      });
+    });
+  }
+
+  function openMenu() {
+    renderItems();
+    menuEl.classList.add("open");
+    if (trigEl) trigEl.classList.add("active");
+    positionMenu();
+  }
+
+  function closeMenu() {
+    if (menuEl) menuEl.classList.remove("open");
+    if (trigEl) trigEl.classList.remove("active");
+  }
+
+  function syncActive() {
+    if (!trigEl) return;
+    const activeItem = ITEMS.find((it) => {
+      const el = document.getElementById(it.btnId);
+      return el && el.classList.contains("active");
+    });
+    trigEl.innerHTML = activeItem
+      ? `BACKTEST · ${activeItem.label} ▾`
+      : `BACKTEST ▾`;
+    trigEl.classList.toggle("active", !!activeItem);
+    if (menuEl && menuEl.classList.contains("open")) renderItems();
+  }
+
+  function mount() {
+    const subRow = document.querySelector(".v10-nav-secondary");
+    if (!subRow) return false;
+    if (!document.getElementById("btnBacktestMenu")) {
+      const wrap = document.createElement("span");
+      wrap.className = "xbt-wrap";
+      const btn = document.createElement("button");
+      btn.id = "btnBacktestMenu";
+      btn.type = "button";
+      btn.className = "v10-nav-btn xbt-trigger";
+      btn.title = "All Backtest Engines";
+      btn.innerHTML = "BACKTEST ▾";
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        ensureMenu();
+        if (menuEl.classList.contains("open")) closeMenu();
+        else openMenu();
+      });
+      wrap.appendChild(btn);
+      subRow.insertBefore(wrap, subRow.firstChild);
+      trigEl = btn;
+    } else {
+      trigEl = document.getElementById("btnBacktestMenu");
+    }
+    syncActive();
+    return true;
+  }
+
+  const obs = new MutationObserver(() => {
+    mount();
+    syncActive();
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      mount();
+      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    });
+  } else {
+    mount();
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  }
+  setTimeout(mount, 400);
+  setTimeout(mount, 1400);
+})();
+</script>
 </body>
 </html>
