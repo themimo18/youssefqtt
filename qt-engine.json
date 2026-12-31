@@ -1,7 +1,7 @@
 {
   "engine": "Xacto Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 \u00b7 OB Limit >=25% 06H \u00b7 Fixed 1:3 \u00b7 TRUE CONT/REV)",
-  "updated_at": "2026-12-31T21:10:52.248357+00:00",
-  "updated_ny_display": "Thu 31 Dec 16:10 NY",
+  "updated_at": "2026-12-31T21:13:23.032141+00:00",
+  "updated_ny_display": "Thu 31 Dec 16:13 NY",
   "current_quarter": {
     "trading_day": "2026-12-31",
     "q6": 4,
@@ -135,7 +135,7 @@
       "score": 0.0,
       "price": 3571.2,
       "change_pct": 1.28,
-      "active_since": "2026-12-31T21:10:52.248357+00:00",
+      "active_since": "2026-12-31T21:13:23.032141+00:00",
       "true_opens": {
         "two": "3,589.23",
         "two_pos": "BELOW",
@@ -168,7 +168,7 @@
       "score": 0.0,
       "price": 42.177,
       "change_pct": 4.19,
-      "active_since": "2026-12-31T21:10:52.248357+00:00",
+      "active_since": "2026-12-31T21:13:23.032141+00:00",
       "true_opens": {
         "two": "41.790",
         "two_pos": "ABOVE",
@@ -201,7 +201,7 @@
       "score": 0.0,
       "price": 1.05378,
       "change_pct": -0.56,
-      "active_since": "2026-12-31T21:10:52.248357+00:00",
+      "active_since": "2026-12-31T21:13:23.032141+00:00",
       "true_opens": {
         "two": "1.06702",
         "two_pos": "BELOW",
@@ -234,7 +234,7 @@
       "score": 0.0,
       "price": 1.26666,
       "change_pct": -0.26,
-      "active_since": "2026-12-31T21:10:52.248357+00:00",
+      "active_since": "2026-12-31T21:13:23.032141+00:00",
       "true_opens": {
         "two": "1.27677",
         "two_pos": "BELOW",
