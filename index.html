@@ -200,7 +200,16 @@
     .banner-thumb svg { width: 100%; height: 100%; display: block; }
 
     .banner-body { flex: 1; min-width: 0; }
-    .banner-title { display: flex; align-items: center; gap: 7px; font-size: 15.5px; font-weight: 700; color: #ffffff; }
+    .banner-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
     .verified-ico { width: 15px; height: 15px; color: #93c5fd; flex-shrink: 0; }
     .banner-status {
       margin-top: 3px; display: flex; align-items: center; gap: 7px;
@@ -390,33 +399,45 @@
           <div class="banner-thumb" aria-hidden="true">
             <svg viewBox="0 0 64 64">
               <defs>
-                <radialGradient id="tBg" cx="32%" cy="24%" r="82%">
-                  <stop offset="0%" stop-color="#0e3b29" />
+                <radialGradient id="fBg" cx="30%" cy="24%" r="82%">
+                  <stop offset="0%" stop-color="#0f3d2b" />
                   <stop offset="62%" stop-color="#05140e" />
                   <stop offset="100%" stop-color="#020705" />
                 </radialGradient>
-                <linearGradient id="dGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#eafff7" />
-                  <stop offset="48%" stop-color="#00ff9d" />
-                  <stop offset="100%" stop-color="#059669" />
+                <linearGradient id="fSpiral" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#059669" />
+                  <stop offset="52%" stop-color="#00ff9d" />
+                  <stop offset="100%" stop-color="#67e8f9" />
                 </linearGradient>
-                <filter id="dGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="2.4" result="b" />
+                <filter id="fGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="2" result="b" />
                   <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
                 </filter>
               </defs>
-              <rect width="64" height="64" fill="url(#tBg)" />
-              <g stroke="#00ff9d" stroke-opacity="0.11" stroke-width="0.75">
-                <line x1="0" y1="16" x2="64" y2="16" /><line x1="0" y1="32" x2="64" y2="32" /><line x1="0" y1="48" x2="64" y2="48" />
-                <line x1="16" y1="0" x2="16" y2="64" /><line x1="32" y1="0" x2="32" y2="64" /><line x1="48" y1="0" x2="48" y2="64" />
+              <rect width="64" height="64" fill="url(#fBg)" />
+              <!-- Golden Ratio Fibonacci Rectangles Grid -->
+              <g fill="none" stroke="#00ff9d" stroke-opacity="0.28" stroke-width="0.9">
+                <rect x="6" y="16" width="52" height="32" rx="1.5" />
+                <line x1="38" y1="16" x2="38" y2="48" />
+                <line x1="38" y1="36" x2="58" y2="36" />
+                <line x1="46" y1="36" x2="46" y2="48" />
+                <line x1="38" y1="40" x2="46" y2="40" />
+                <line x1="42" y1="36" x2="42" y2="40" />
               </g>
-              <circle cx="32" cy="32" r="21" fill="none" stroke="#00ff9d" stroke-opacity="0.28" stroke-width="1.2" />
-              <text x="32" y="44" text-anchor="middle" font-family="'Inter', 'JetBrains Mono', sans-serif" font-size="36" font-weight="800" fill="url(#dGrad)" filter="url(#dGlow)">$</text>
+              <!-- Glowing Fibonacci Golden Spiral -->
+              <path d="M 6 48 A 32 32 0 0 1 38 16 A 20 20 0 0 1 58 36 A 12 12 0 0 1 46 48 A 8 8 0 0 1 38 40 A 4 4 0 0 1 42 36 A 2.5 2.5 0 0 1 44.5 38.5"
+                    fill="none" stroke="#00ff9d" stroke-opacity="0.35" stroke-width="4.2" stroke-linecap="round" />
+              <path d="M 6 48 A 32 32 0 0 1 38 16 A 20 20 0 0 1 58 36 A 12 12 0 0 1 46 48 A 8 8 0 0 1 38 40 A 4 4 0 0 1 42 36 A 2.5 2.5 0 0 1 44.5 38.5"
+                    fill="none" stroke="url(#fSpiral)" stroke-width="2.4" stroke-linecap="round" filter="url(#fGlow)" />
+              <circle cx="43.5" cy="38.5" r="2.2" fill="#ffffff" filter="url(#fGlow)" />
+              <!-- Subtle Fibonacci ratio numbers -->
+              <text x="10" y="25" font-family="'JetBrains Mono', monospace" font-size="6.5" fill="#a7f3d0" fill-opacity="0.65">1.618</text>
+              <text x="10" y="57" font-family="'JetBrains Mono', monospace" font-size="5.5" letter-spacing="0.8" fill="#67e8f9" fill-opacity="0.55">1 1 2 3 5 8 13</text>
             </svg>
           </div>
           <div class="banner-body">
             <div class="banner-title">
-              <span>terminal.xacto</span>
+              <span>XACTO TERMINAL</span>
               <svg class="verified-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2l2.39 2.13 3.16-.44.89 3.07 2.86 1.4-1.02 3.03 1.02 3.03-2.86 1.4-.89 3.07-3.16-.44L12 22l-2.39-2.13-3.16.44-.89-3.07-2.86-1.4 1.02-3.03-1.02-3.03 2.86-1.4.89-3.07 3.16.44L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.6-1.6-1.4 1.4 3 3z"/>
               </svg>
@@ -426,56 +447,6 @@
               <span>LIVE EXECUTION TERMINAL</span>
             </div>
             <div class="banner-sub">Daily Radar &middot; Backtest Suite &middot; Risk Calculator</div>
-          </div>
-          <span class="banner-arrow" aria-hidden="true">&rarr;</span>
-        </a>
-
-        <!-- 2. GEO-MACRO -->
-        <a class="action-banner geo" href="./geo.html">
-          <div class="banner-thumb" aria-hidden="true">
-            <svg viewBox="0 0 64 64">
-              <defs>
-                <radialGradient id="gBg" cx="35%" cy="25%" r="80%">
-                  <stop offset="0%" stop-color="#0c3454" />
-                  <stop offset="65%" stop-color="#051224" />
-                  <stop offset="100%" stop-color="#02060e" />
-                </radialGradient>
-                <radialGradient id="gOrb" cx="36%" cy="32%" r="65%">
-                  <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.45" />
-                  <stop offset="55%" stop-color="#0284c7" stop-opacity="0.22" />
-                  <stop offset="100%" stop-color="#020617" stop-opacity="0.85" />
-                </radialGradient>
-                <filter id="gGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="2" result="b" />
-                  <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-              </defs>
-              <rect width="64" height="64" fill="url(#gBg)" />
-              <circle cx="32" cy="32" r="22" fill="url(#gOrb)" stroke="#38bdf8" stroke-width="1.6" filter="url(#gGlow)" />
-              <g fill="none" stroke="#67e8f9" stroke-opacity="0.55" stroke-width="1.15">
-                <ellipse cx="32" cy="32" rx="11" ry="22" />
-                <line x1="32" y1="10" x2="32" y2="54" />
-                <line x1="10.5" y1="32" x2="53.5" y2="32" />
-                <path d="M 13.5 22 Q 32 27 50.5 22" />
-                <path d="M 13.5 42 Q 32 37 50.5 42" />
-              </g>
-              <!-- Orbital ping -->
-              <circle cx="43" cy="23" r="5.5" fill="#00ff9d" fill-opacity="0.2" />
-              <circle cx="43" cy="23" r="2.6" fill="#00ff9d" filter="url(#gGlow)" />
-            </svg>
-          </div>
-          <div class="banner-body">
-            <div class="banner-title">
-              <span>geo.xacto</span>
-              <svg class="verified-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2l2.39 2.13 3.16-.44.89 3.07 2.86 1.4-1.02 3.03 1.02 3.03-2.86 1.4-.89 3.07-3.16-.44L12 22l-2.39-2.13-3.16.44-.89-3.07-2.86-1.4 1.02-3.03-1.02-3.03 2.86-1.4.89-3.07 3.16.44L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.6-1.6-1.4 1.4 3 3z"/>
-              </svg>
-            </div>
-            <div class="banner-status">
-              <span class="live-dot"></span>
-              <span>GEO-MACRO INTELLIGENCE</span>
-            </div>
-            <div class="banner-sub">Geopolitics &middot; Cross-Asset Market Impact &middot; Updated Daily</div>
           </div>
           <span class="banner-arrow" aria-hidden="true">&rarr;</span>
         </a>
