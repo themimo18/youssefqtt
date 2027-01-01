@@ -1,13 +1,13 @@
 {
   "engine": "Xacto Hybrid Engine v11.0 (AM Trades 7H Bias + tempmodel25 v2 NAS100 \u00b7 OB Limit >=25% 06H \u00b7 Fixed 1:3 \u00b7 TRUE CONT/REV)",
-  "updated_at": "2027-01-01T18:28:44.888156+00:00",
-  "updated_ny_display": "Fri 01 Jan 13:28 NY",
+  "updated_at": "2027-01-01T18:31:24.227441+00:00",
+  "updated_ny_display": "Fri 01 Jan 13:31 NY",
   "current_quarter": {
     "trading_day": "2027-01-01",
     "q6": 4,
     "q6_label": "Q4 NY PM",
-    "q90": 1,
-    "q90_label": "Q1 Accum"
+    "q90": 2,
+    "q90_label": "Q2 Manip"
   },
   "stats": {
     "total": 1,
