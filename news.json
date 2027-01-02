@@ -1,7 +1,7 @@
 {
-  "updated": "2027-01-01 20:07 ET",
+  "updated": "2027-01-02 00:54 ET",
   "source": "ForexFactory + biquote Live",
-  "weekLabel": "Dec 27 - 31, 2026",
+  "weekLabel": "Dec 27 - Jan 2, 2027",
   "events": [
     {
       "date": "2026-12-27",
@@ -201,7 +201,7 @@
       "title": "Unemployment Claims",
       "forecast": "188K",
       "previous": "181K",
-      "actual": ""
+      "actual": "188K"
     },
     {
       "date": "2026-12-31",
@@ -211,6 +211,16 @@
       "title": "Natural Gas Storage",
       "forecast": "-92B",
       "previous": "-101B",
+      "actual": ""
+    },
+    {
+      "date": "2027-01-02",
+      "timeET": "09:00",
+      "currency": "USD",
+      "impact": "Medium",
+      "title": "President Trump Speaks",
+      "forecast": "",
+      "previous": "",
       "actual": ""
     }
   ]
